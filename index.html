@@ -4080,10 +4080,11 @@ body.cdOn{padding-top:30px}
    (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS1110SU001; the serial never resets) — used in the code AND shown on the
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
-const APP_VERSION = "MCS0711SA211";
+const APP_VERSION = "MCS0711SA212";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0711SA212": "✅ انجمن تاجران بلاک ۵ کے صفحہ ۱ سے ۴۰ تک سب رابطے شامل؛ امپورٹ اب چھوٹے گروپوں میں، ہر گروپ کی 3 کوششیں، رکنے پر وہیں سے آگے؛ کمزور نیٹ پر 0٪ پر نہیں اٹکتا",
   "MCS0711SA211": "✅ نماز کے اوقات، ہوم کے ڈبے اور کیٹگری کے ہندسے Arial میں چھوٹے اور فِٹ — ہر زوم پر کوئی ڈبہ باہر نہیں نکلتا، ایک دوسرے پر نہیں چڑھتا"
 };
 const _OLD_NOTES = {
@@ -9733,51 +9734,76 @@ async function runImport(noConfirm){
   const FB = window.MCSFirebase;
   if(!FB || !FB.writeBatch){ showToast('انٹرنیٹ کنکشن درکار ہے'); return; }
   if(!isAdminSignedIn){ showToast('پہلے ایڈمن لاگ ان کریں'); return; }
-  const list = importReady.slice();
-  if(!list.length) return;
-  if(!noConfirm && !confirm(`${list.length} اندراجات منظور شدہ حالت میں سب کے لیے شائع ہو جائیں گے۔ جاری رکھیں؟`)) return;
+  const all = importReady.slice();
+  if(!all.length) return;
+  if(!noConfirm && !confirm(`${all.length} اندراجات منظور شدہ حالت میں سب کے لیے شائع ہو جائیں گے۔ جاری رکھیں؟`)) return;
   const btn = document.getElementById('importGoBtn'); if(btn){ btn.disabled = true; btn.style.opacity = .6; }
   const prog = document.getElementById('importProgress');
-  if(list.some(x=>x.category === UNASSIGNED_KEY)){ try{ await ensureUnassignedCat(); }catch(e){ showToast('غیر مختص کیٹگری سرور پر محفوظ نہیں ہوئی — انٹرنیٹ چیک کریں', 5000); if(btn){ btn.disabled = false; btn.style.opacity = 1; } return; } }
-  const stamp = Date.now(); let done = 0;
-  /* MCS04OCTSU0355PM: بٹن دباتے ہی پراگرس بار، اور 100 کے چھوٹے گروپ تاکہ گنتی مسلسل آگے بڑھتی نظر آئے */
+  const stamp = Date.now();
+  const withTimeout = (p, ms)=>Promise.race([p, new Promise((_, rej)=>setTimeout(()=>rej({code:'timeout'}), ms))]);
+  /* MCS0711SA212: ہر کارڈ کی شناخت پہلے سے طے — دوبارہ دبانے پر جو پہلے محفوظ ہو چکے وہ چھوڑ کر وہیں سے آگے چلتا ہے */
+  const items = all.map((x, k)=>({x, id: 'imp_p' + (String(x.whatsapp||'').replace(/\D/g,'') || (stamp + '_' + k))}));
+  const have = new Set(store.services.map(s=>s.fsId || s.id));
+  const todo = items.filter(it=>!have.has(it.id));
+  const total = all.length; let done = total - todo.length; const cnicAll = [];
+  let note = '';
   const showProg = ()=>{
-    const pct = Math.round(done*100/list.length);
-    if(prog) prog.innerHTML = `<div style="font-size:13px;margin-bottom:4px;">⏳ بھیجا جا رہا ہے… ${urduDigits(done)} / ${urduDigits(list.length)} (${urduDigits(pct)}٪) — صفحہ بند نہ کریں</div>
-      <div style="height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(pct,3)}%;background:#0f766e;transition:width .3s;"></div></div>`;
+    const pct = Math.round(done*100/total);
+    if(prog) prog.innerHTML = `<div style="font-size:13px;margin-bottom:4px;">⏳ بھیجا جا رہا ہے… ${urduDigits(done)} / ${urduDigits(total)} (${urduDigits(pct)}٪) — صفحہ بند نہ کریں</div>
+      <div style="height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(pct,3)}%;background:#0f766e;transition:width .3s;"></div></div>${note ? `<div style="font-size:12px;color:#b45309;margin-top:4px;">${escapeHtml(note)}</div>` : ''}`;
   };
   showProg();
+  /* غیر مختص کیٹگری: سرور جواب نہ دے تو بھی کارڈ نہ رکیں (کیٹگری بعد میں خود محفوظ ہو جائے گی) */
+  if(items.some(it=>it.x.category === UNASSIGNED_KEY)){ try{ await withTimeout(ensureUnassignedCat(), 15000); }catch(e){ note = 'غیر مختص کیٹگری ابھی سرور پر محفوظ نہیں ہوئی — کارڈ پھر بھی بھیجے جا رہے ہیں'; showProg(); } }
+  const CH = 10, TRIES = 3;
   try{
-    for(let i=0; i<list.length; i+=25){
-      const chunk = list.slice(i, i+25);
-      const batch = FB.writeBatch(FB.db);
-      const locals = [];
-      const cnics = [];
-      chunk.forEach((x, j)=>{
-        const id = 'imp_p' + (String(x.whatsapp||'').replace(/\D/g,'') || (stamp + '_' + (i+j)));   /* MCS0711SA204: شناخت موبائل نمبر سے — دوبارہ کوشش پر دہرے کارڈ نہیں بنتے */
-        const xx = {...x}; const cn = String(xx._cnic || '').replace(/\D/g,''); delete xx._cnic;   /* شناختی کارڈ عام ریکارڈ میں نہیں جاتا */
-        const payload = cleanFsPayload({...xx, approved:true, source:'import', createdAt: FB.serverTimestamp()});
-        batch.set(FB.doc(FB.db, 'services', id), payload);
-        locals.push({...xx, id, fsId:id, approved:true, synced:true, createdAt:stamp, updatedAt:stamp});
-        if(cn.length === 13) cnics.push({id, cn, nameUr: xx.nameUr || '', whatsapp: xx.whatsapp || ''});
-      });
-      await Promise.race([batch.commit(), new Promise((_, rej)=>setTimeout(()=>rej({code:'timeout'}), 30000))]);   /* MCS0711SA204: سرور جواب نہ دے تو 0٪ پر خاموش نہ رکے */
-      if(cnics.length){
-        try{ const m = JSON.parse(localStorage.getItem('mcsRegCnic') || '{}'); cnics.forEach(c=>{ m[c.id] = c.cn; }); localStorage.setItem('mcsRegCnic', JSON.stringify(m)); }catch(e){}
-        try{ const b2 = FB.writeBatch(FB.db); cnics.forEach(c=>b2.set(FB.doc(FB.db, 'regPrivate', c.id), {cnic:c.cn, nameUr:c.nameUr, whatsapp:c.whatsapp, ts:Date.now()}, {merge:true})); b2.commit().catch(e=>{ showToast('کارڈ بن گئے مگر شناختی کارڈ سرور پر محفوظ نہیں ہوئے — Firestore rules میں regPrivate کھولنا ہوگا', 6000); }); }   /* MCS0711SA204: شناختی کارڈ کی وجہ سے کارڈ نہ رکیں */
-        catch(e){ showToast('کارڈ بن گئے مگر شناختی کارڈ سرور پر محفوظ نہیں ہوئے — Firestore rules میں regPrivate کھولنا ہوگا', 6000); }
+    for(let i=0; i<todo.length; i+=CH){
+      const chunk = todo.slice(i, i+CH);
+      let ok = false, lastErr = null;
+      for(let t=1; t<=TRIES && !ok; t++){
+        try{
+          const batch = FB.writeBatch(FB.db);
+          chunk.forEach(it=>{
+            const xx = {...it.x}; delete xx._cnic;   /* شناختی کارڈ عام ریکارڈ میں نہیں جاتا */
+            batch.set(FB.doc(FB.db, 'services', it.id), cleanFsPayload({...xx, approved:true, source:'import', createdAt: FB.serverTimestamp()}));
+          });
+          await withTimeout(batch.commit(), 25000);
+          ok = true;
+        }catch(e){
+          lastErr = e;
+          if(e && e.code === 'permission-denied') break;   /* اجازت کا مسئلہ دوبارہ کوشش سے ٹھیک نہیں ہوتا */
+          note = `⚠️ ${urduDigits(done+1)} سے آگے بھیجنے میں رکاوٹ (${(e&&e.code)||'error'}) — دوبارہ کوشش ${urduDigits(t)}/${urduDigits(TRIES)}`; showProg();
+        }
       }
-      locals.forEach(l=>{ if(!store.services.some(s=>s.fsId===l.fsId)) store.services.push(l); });
+      if(!ok) throw lastErr || {code:'error'};
+      note = '';
+      chunk.forEach(it=>{
+        const cn = String(it.x._cnic || '').replace(/\D/g,''); const xx = {...it.x}; delete xx._cnic;
+        if(cn.length === 13) cnicAll.push({id: it.id, cn, nameUr: xx.nameUr || '', whatsapp: xx.whatsapp || ''});
+        if(!store.services.some(s=>s.fsId===it.id)) store.services.push({...xx, id: it.id, fsId: it.id, approved:true, synced:true, createdAt:stamp, updatedAt:stamp});
+      });
       saveStore();
       done += chunk.length;
       showProg();
     }
+    /* شناختی کارڈ: آخر میں ایک ہی بار، بیک گراؤنڈ میں — ناکام بھی ہوں تو کارڈ اور امپورٹ نہیں رکتے */
+    let cnicMsg = '';
+    if(cnicAll.length){
+      try{ const m = JSON.parse(localStorage.getItem('mcsRegCnic') || '{}'); cnicAll.forEach(c=>{ m[c.id] = c.cn; }); localStorage.setItem('mcsRegCnic', JSON.stringify(m)); }catch(e){}
+      try{
+        for(let i=0; i<cnicAll.length; i+=100){
+          const b2 = FB.writeBatch(FB.db);
+          cnicAll.slice(i, i+100).forEach(c=>b2.set(FB.doc(FB.db, 'regPrivate', c.id), {cnic:c.cn, nameUr:c.nameUr, whatsapp:c.whatsapp, ts:Date.now()}, {merge:true}));
+          await withTimeout(b2.commit(), 20000);
+        }
+      }catch(e){ cnicMsg = `<br><span style="color:#b45309;font-size:12px;">ℹ️ کارڈ سب بن گئے، مگر ${urduDigits(cnicAll.length)} شناختی کارڈ نمبر سرور پر محفوظ نہیں ہوئے (${escapeHtml((e&&e.code)||'error')}) — Firestore rules میں regPrivate کی اجازت چاہیے۔ یہ نمبر فی الحال اس فون میں محفوظ ہیں۔</span>`; }
+    }
     importReady = []; nlRows = []; try{ const t = document.getElementById('nlText'); if(t) t.value = ''; }catch(e){}
     showToast(`${done} اندراجات امپورٹ ہو گئے ✓`);
-    if(prog) prog.innerHTML = `<b style="color:#047857;">✓ ${urduDigits(done)} اندراجات امپورٹ ہو گئے</b>`;
+    if(prog) prog.innerHTML = `<b style="color:#047857;">✓ ${urduDigits(done)} اندراجات امپورٹ ہو گئے</b>${cnicMsg}`;
     if(btn) btn.remove();
   }catch(e){
-    if(prog) { const _c = (e&&e.code)||'error'; const _why = _c==='timeout' ? 'سرور سے جواب نہیں آیا — انٹرنیٹ / Firebase دیکھیں، پھر وہی PDF دوبارہ چنیں' : _c==='permission-denied' ? 'Firebase Rules نے لکھنے کی اجازت نہیں دی — services میں لکھنے کی اجازت چاہیے، اور ایڈمن لاگ اِن ہو' : 'فائل دوبارہ چنیں'; prog.innerHTML = `<span style=\"color:#b91c1c;\">رکاوٹ آ گئی (${escapeHtml(_c)}) — ${urduDigits(done)} بھیجے جا چکے ہیں۔ ${_why}۔ بھیجے گئے نمبر خود چھوڑ دیے جائیں گے۔</span>`; }
+    if(prog) { const _c = (e&&e.code)||'error'; const _why = _c==='timeout' ? 'سرور سے جواب نہیں آیا — انٹرنیٹ / Firebase دیکھیں، پھر یہی بٹن دوبارہ دبائیں، وہیں سے آگے چلے گا' : _c==='permission-denied' ? 'Firebase Rules نے services میں لکھنے کی اجازت نہیں دی — ایڈمن لاگ اِن اور Rules دیکھیں' : 'یہی بٹن دوبارہ دبائیں، وہیں سے آگے چلے گا'; prog.innerHTML = `<span style=\"color:#b91c1c;\">رکاوٹ آ گئی (${escapeHtml(_c)}) — ${urduDigits(done)} / ${urduDigits(total)} محفوظ ہو چکے ہیں۔ ${_why}۔</span>`; }
     if(btn){ btn.disabled = false; btn.style.opacity = 1; }
   }
 }
@@ -14275,7 +14301,7 @@ if('serviceWorker' in navigator){
 
   try{
     const fbApp = initializeApp(firebaseConfig);
-    const db = initializeFirestore(fbApp, { localCache: persistentLocalCache() });
+    const db = initializeFirestore(fbApp, { localCache: persistentLocalCache(), experimentalAutoDetectLongPolling: true })   /* MCS0711SA212: کمزور موبائل نیٹ پر تحریریں 0٪ پر نہ اٹکیں */;
     /* MCS2310FR041: لاگ اِن فون میں پکا محفوظ — پہلے IndexedDB، وہ نہ ہو تو localStorage */
     const auth = initializeAuth(fbApp, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
     window.MCSFirebase = {
@@ -14979,7 +15005,7 @@ html:has(#screen-home.active){overflow-y:hidden;}
 /* MCS0711SA211 (مالک کا حکم): انجمن تاجران فتح پور — ڈاکٹر اعظم ہسپتال روڈ تا چک 107/ML بلاک 5 (تصویری لسٹ، ہاتھ سے پڑھی گئی)
    ہر قطار: [دکان کا نام، دکاندار کا نام (ولدیت کے بغیر)، موبائل، شناختی کارڈ]۔ خراب/ادھورے/دہرے نمبر امپورٹ کے وقت خود چھوٹ جاتے ہیں۔ */
 const TAJRAN_B5 = [];
-const TAJRAN_B5_PAGES = 6;
+const TAJRAN_B5_PAGES = 40;
 function prepTajranB5(){
   try{
     const have = new Set();
