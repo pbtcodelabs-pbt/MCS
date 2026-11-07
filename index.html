@@ -3555,21 +3555,6 @@ body.cdOn{padding-top:30px}
         <button class="btn block accent" onclick="openSheetEditor()">📊 شیٹ کھولیں</button>
       </div>
 
-      <!-- MCS2710TU068: فتح پور نئی لسٹ کے 8 نئے ریکارڈ — ایک بٹن سے فیڈ (فائل چننے کی ضرورت نہیں) -->
-      <div class="backup-card" id="adminFp8Box" style="display:none;">
-        <div class="backup-card-title">🆕 فتح پور کے نئے ریکارڈ</div>
-        <div class="cp-hint" style="margin-bottom:10px;">نئی لسٹ کے صاف ریکارڈ — جو نمبر ایپ میں پہلے سے ہو وہ خود چھوڑ دیا جائے گا۔</div>
-        <button class="btn block accent" onclick="prepFatehpurNew()">🆕 نئے ریکارڈ دیکھیں</button>
-      </div>
-
-      <!-- MCS0711SA190: انجمن تاجران فتح پور (فہرست B-1) — بنیادی معلومات کے کارڈ (نام، موبائل، شناختی کارڈ)؛ رجسٹریشن بعد میں «رجسٹریشن مکمل کریں» سے -->
-      <div class="backup-card" id="adminTajBox" style="display:none;">
-        <div class="backup-card-title">📋 انجمن تاجران فتح پور — بنیادی معلومات</div>
-        <div class="cp-hint" style="margin-bottom:10px;">صرف نام، موبائل اور شناختی کارڈ۔ ہر کارڈ کے نیچے «📝 رجسٹریشن مکمل کریں» آئے گا۔ جو نمبر ایپ میں پہلے سے ہو وہ خود چھوڑ دیا جائے گا۔ شناختی کارڈ کارڈ پر ظاہر نہیں ہوتا، الگ محفوظ ہوتا ہے۔</div>
-        <select id="tajCat" class="ag-big" onfocus="fillTajCats()" style="width:100%;margin-bottom:8px;"><option value="">— کیٹگری چنیں —</option></select>
-        <button class="btn block accent" onclick="prepTajran()">📋 لسٹ دیکھیں</button>
-      </div>
-
       <!-- MCS2710TU067: فتح پور پرانی فیڈ کے ٹوٹے ہوئے نام ایک بار درست کریں — صرف ایڈمن -->
       <div class="backup-card" id="adminNameFixBox" style="display:none;">
         <div class="backup-card-title">🔤 فتح پور ناموں کی درستگی</div>
@@ -3578,11 +3563,21 @@ body.cdOn{padding-top:30px}
         <div class="cp-hint" id="nameFixProgress" style="margin-top:6px;"></div>
       </div>
 
+      <!-- MCS0711SA191: ایک سادہ «نئی لسٹ شامل کریں» — کیٹگری چنیں، فائل چنیں یا نمبر چسپاں کریں، ایک بٹن -->
       <div class="backup-card" id="adminImportBox" style="display:none;">
-        <div class="backup-card-title">📥 لسٹ امپورٹ کریں (Excel / CSV)</div>
-        <div class="cp-hint" style="margin-bottom:10px;">فائل میں یہ خانے ہوں: دکان کا نام، دکاندار کا نام، موبائل نمبر، کیٹگری، علاقہ، شہر، ضلع۔ کیٹگری کا نام بالکل ایپ والی کیٹگری جیسا ہو۔ غلط نمبر، دہرے نمبر اور پہلے سے موجود نمبر خود چھوڑ دیے جاتے ہیں۔</div>
-        <button class="btn block accent" onclick="document.getElementById('importFileInput').click()">📂 فائل چنیں</button>
-        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="onImportFileChosen(this)">
+        <div class="backup-card-title">📥 نئی لسٹ شامل کریں</div>
+        <div class="cp-hint" style="margin-bottom:10px;">۱) کیٹگری چنیں &nbsp; ۲) فائل چنیں یا نام اور نمبر چسپاں کریں &nbsp; ۳) «امپورٹ» دبائیں۔ غلط، دہرے اور ایپ میں پہلے سے موجود نمبر خود چھوڑ دیے جاتے ہیں۔ شناختی کارڈ ہو تو الگ محفوظ ہوتا ہے۔</div>
+        <select id="nlCat" class="ag-big" onfocus="nlFillCats()" onchange="nlReparse()" style="width:100%;margin-bottom:8px;"><option value="">— کیٹگری چنیں —</option></select>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="nlCity" type="text" placeholder="شہر" oninput="nlReparse()" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #d8dee4;">
+          <input id="nlDist" type="text" placeholder="ضلع" oninput="nlReparse()" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #d8dee4;">
+        </div>
+        <button class="btn block accent" onclick="prepTajran()">📋 انجمن تاجران فتح پور کی لسٹ — خود کیٹگریوں میں تقسیم (فائل یا کیٹگری چننے کی ضرورت نہیں)</button>
+        <div class="cp-hint" style="margin:8px 0 4px;text-align:center;">یا نئی لسٹ</div>
+        <button class="btn block secondary" onclick="document.getElementById('importFileInput').click()">📂 فائل چنیں (Excel / CSV)</button>
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="nlFileChosen(this)">
+        <div class="cp-hint" style="margin:8px 0 4px;text-align:center;">یا</div>
+        <textarea id="nlText" rows="5" placeholder="یہاں نام اور نمبر چسپاں کریں — ہر لائن میں ایک ریکارڈ، مثلاً:&#10;ناصر عباس 0306-8665872 00000-0000000-0" oninput="nlTextInput()" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #d8dee4;font-family:inherit;"></textarea>
         <div id="importPreview" style="margin-top:10px;"></div>
       </div>
 
@@ -4010,7 +4005,7 @@ body.cdOn{padding-top:30px}
    (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS1110SU001; the serial never resets) — used in the code AND shown on the
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
-const APP_VERSION = "MCS0711SA186";
+const APP_VERSION = "MCS0711SA193";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 const UPDATE_NOTE = "ہوم کے نیچے ریکارڈ کی فہرست ہٹائی — صاف اسکرین، تلاش «🔍 تلاش کریں» سے";
 const DEFAULT_CONTACT = { whatsapp:"0320-6793793", gmail:"pbtcodelabs@gmail.com" };
@@ -9015,7 +9010,7 @@ function toggleAdminPasswordVisibility(){
 /* MCS0511TH156 (ہیلپ ڈیسک #83): ڈویلپر پینل — ایڈمن کے حصے یہاں منتقل؛ ورژن پر 7 ٹیپ یا «Developer» دبانے سے */
 function dpInit(){
   const body = document.getElementById('devPanelBody'); if(!body || body.dataset.ok) return;
-  ['adminLockedHint','adminStatsBox','adminPanelBox','adminAddCategoryBox','adminPfBox','adminSheetBox','adminFp8Box','adminTajBox','adminNameFixBox','adminImportBox','cpContactBox'].forEach(id => { const e = document.getElementById(id); if(e) body.appendChild(e); });
+  ['adminLockedHint','adminStatsBox','adminPanelBox','adminAddCategoryBox','adminPfBox','adminSheetBox','adminNameFixBox','adminImportBox','cpContactBox'].forEach(id => { const e = document.getElementById(id); if(e) body.appendChild(e); });
   const tk = document.querySelector('#cpContent [onclick*="openTickerAdmin"]'); if(tk){ const c = tk.closest('.backup-card'); if(c) body.appendChild(c); }
   const sum = document.getElementById('cpDataSummary'); if(sum){ const f = sum.closest('.field'); if(f) body.appendChild(f); }
   const rs = document.querySelector('#cpContent [onclick="resetAllData()"]'); if(rs) body.appendChild(rs);
@@ -9065,8 +9060,6 @@ function syncAdminPanelSections(){
   set('adminSheetBox', on);
   set('adminPfBox', on); try{ pfFeatRender(); }catch(e){}
   set('adminNameFixBox', on);
-  set('adminFp8Box', on);
-  set('adminTajBox', on); try{ fillTajCats(); }catch(e){}
   set('cpContactBox', on);
   set('adminLockedHint', !on);
 }
@@ -9165,24 +9158,31 @@ function fillTajCats(){
   sel.innerHTML = '<option value="">— کیٹگری چنیں —</option>' + keys.map(k=>`<option value="${escapeAttr(k)}">${CATEGORY_META[k].emoji || ''} ${escapeHtml(CATEGORY_META[k].ur || k)}</option>`).join('');
   if(cur && keys.includes(cur)) sel.value = cur;
 }
+/* MCS0711SA193: انجمن تاجران — ہر کارڈ دکان کے نام سے خود اپنی کیٹگری میں؛ جو سمجھ نہ آئے وہ «غیر مختص» میں */
+const UNASSIGNED_KEY = 'cat_unassigned';
+async function ensureUnassignedCat(){
+  if(CATEGORY_META[UNASSIGNED_KEY]) return;
+  const FB = window.MCSFirebase;
+  const cat = {key:UNASSIGNED_KEY, group:'business', emoji:'❓', ur:'غیر مختص', nameLabel:'دکان کا نام', typeLabel:'زمرہ / قسم',
+    listTitle:'غیر مختص کی فہرست', addBtn:'نیا غیر مختص شامل کریں', addOptLabel:'نئی قسم'};
+  applyCustomCategories([cat]);
+  try{ renderCustomCategoryTiles(); }catch(e){}
+  if(FB && FB.setDoc) await FB.setDoc(FB.doc(FB.db,'appConfig','categories'), {list: FB_arrayOfCategories()}, {merge:true});
+}
 function prepTajran(){
-  fillTajCats();
-  const cat = (document.getElementById('tajCat') || {}).value || '';
-  if(!cat){ showToast('پہلے کیٹگری چنیں'); return; }
   const have = new Set([...store.services, ...store.doctors].map(x=>tajNorm(x.whatsapp)).filter(Boolean));
-  importReady = TAJRAN_B1.filter(x=>!have.has(tajNorm(x[1]))).map(x=>({category:cat, nameUr:x[0], nameEn:'', type:'', intro:'', address:'', whatsapp:x[1],
+  importReady = TAJRAN_B1.filter(x=>!have.has(tajNorm(x[1]))).map(x=>({category:x[3] || UNASSIGNED_KEY, nameUr:x[0], nameEn:'', type:'', intro:'', address:'', whatsapp:x[1],
     country:'پاکستان', province:'پنجاب', district:'لیہ', city:'فتح پور', area:'', stage:'basic', _cnic:x[2] || ''}));
   const skip = TAJRAN_B1.length - importReady.length, nC = importReady.filter(x=>x._cnic).length;
+  const byCat = {}; importReady.forEach(x=>{ byCat[x.category] = (byCat[x.category]||0)+1; });
+  const lab = k=> k === UNASSIGNED_KEY ? '❓ غیر مختص (کیٹگری سمجھ نہیں آئی — بعد میں خود چن لیں)' : `${(CATEGORY_META[k] && CATEGORY_META[k].emoji) || '🏷️'} ${escapeHtml((CATEGORY_META[k] && CATEGORY_META[k].ur) || k)}`;
   const box = document.getElementById('importPreview');
   box.innerHTML = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;font-size:13px;line-height:1.9;">
-      <b>📋 انجمن تاجران — نئے کارڈ: ${urduDigits(importReady.length)}</b><br>
-      ${CATEGORY_META[cat].emoji || '🏷️'} کیٹگری: ${escapeHtml(CATEGORY_META[cat].ur)}<br>
-      🪪 شناختی کارڈ والے: ${urduDigits(nC)}<br>
-      <hr style="border:none;border-top:1px solid #d1fae5;margin:6px 0;">
-      ${importReady.slice(0, 8).map(x=>`• ${escapeHtml(x.nameUr)} — <span dir="ltr">${x.whatsapp}</span>`).join('<br>')}${importReady.length > 8 ? '<br>…' : ''}
+      <b>📋 انجمن تاجران — نئے کارڈ: ${urduDigits(importReady.length)}</b> &nbsp;(🪪 شناختی کارڈ والے: ${urduDigits(nC)})<br>
+      ${Object.keys(byCat).sort((p,q)=>(p===UNASSIGNED_KEY)-(q===UNASSIGNED_KEY) || byCat[q]-byCat[p]).map(k=>`${lab(k)}: ${urduDigits(byCat[k])}`).join('<br>')}
       ${skip ? `<hr style="border:none;border-top:1px solid #d1fae5;margin:6px 0;">ایپ میں پہلے سے موجود (چھوڑ دیے): ${urduDigits(skip)}` : ''}
     </div>
-    ${importReady.length ? `<button class="btn block accent" style="margin-top:10px;" id="importGoBtn" onclick="runImport()">📥 ${urduDigits(importReady.length)} کارڈ امپورٹ کریں</button>` : '<div class="cp-hint" style="margin-top:6px;">✓ سب ریکارڈ پہلے ہی ایپ میں ہیں</div>'}
+    ${importReady.length ? `<button class="btn block accent" style="margin-top:10px;" id="importGoBtn" onclick="runImport(true)">📥 ${urduDigits(importReady.length)} کارڈ اپنی اپنی کیٹگری میں امپورٹ کریں</button>` : '<div class="cp-hint" style="margin-top:6px;">✓ سب ریکارڈ پہلے ہی ایپ میں ہیں</div>'}
     <div class="cp-hint" id="importProgress" style="margin-top:6px;"></div>`;
   document.getElementById('adminImportBox').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -9200,15 +9200,122 @@ function prepFatehpurNew(){
     <div class="cp-hint" id="importProgress" style="margin-top:6px;"></div>`;
   document.getElementById('adminImportBox').scrollIntoView({behavior:'smooth', block:'start'});
 }
-async function runImport(){
+/* ===== MCS0711SA191: سادہ «نئی لسٹ شامل کریں» =====
+   فائل (Excel/CSV) یا چسپاں متن → خود نام، موبائل، شناختی کارڈ پہچانتا ہے → پیش نظارہ → ایک بٹن۔
+   فائل میں «کیٹگری» کا خانہ ہو تو ہر ریکارڈ اپنی کیٹگری میں جاتا ہے، ورنہ اوپر چنی ہوئی کیٹگری میں۔ */
+let nlRows = [], nlTimer = null;
+function nlFillCats(){
+  const sel = document.getElementById('nlCat'); if(!sel) return; const cur = sel.value;
+  const keys = Object.keys(CATEGORY_META).filter(k=>CATEGORY_META[k]);
+  const opt = k=>`<option value="${escapeAttr(k)}">${CATEGORY_META[k].emoji || ''} ${escapeHtml(CATEGORY_META[k].ur || k)}</option>`;
+  const biz = keys.filter(k=>CATEGORY_META[k].group === 'business'), oth = keys.filter(k=>CATEGORY_META[k].group !== 'business');
+  sel.innerHTML = '<option value="">— کیٹگری چنیں (یا فائل سے خود لے) —</option>'
+    + (biz.length ? '<optgroup label="کاروبار">' + biz.map(opt).join('') + '</optgroup>' : '')
+    + (oth.length ? '<optgroup label="پیشہ ور / دیگر">' + oth.map(opt).join('') + '</optgroup>' : '');
+  if(cur && keys.includes(cur)) sel.value = cur;
+  const c = document.getElementById('nlCity'), d = document.getElementById('nlDist');
+  if(c && !c.dataset.init){ let m = {}; try{ m = JSON.parse(localStorage.getItem('mcsImpLoc') || '{}') || {}; }catch(e){} c.value = m.city || 'فتح پور'; d.value = m.dist || 'لیہ'; c.dataset.init = '1'; }
+}
+function nlTextInput(){ clearTimeout(nlTimer); nlTimer = setTimeout(()=>{ nlRows = (document.getElementById('nlText').value || '').split(/\r?\n/).map(l=>[l]); nlBuild(); }, 400); }
+function nlReparse(){ if(nlRows.length) nlBuild(); }
+async function nlFileChosen(input){
+  const file = input.files && input.files[0]; input.value = '';
+  if(!file) return;
+  const box = document.getElementById('importPreview');
+  box.innerHTML = '<div class="cp-hint">فائل پڑھی جا رہی ہے…</div>';
+  try{
+    if(/\.(txt)$/i.test(file.name)){ nlRows = (await file.text()).split(/\r?\n/).map(l=>[l]); }
+    else {
+      try{ await loadSheetLib(); }catch(e){ box.innerHTML = '<div class="cp-hint" style="color:#b91c1c;">Excel پڑھنے کا پروگرام لوڈ نہیں ہوا — انٹرنیٹ چیک کریں</div>'; return; }
+      const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
+      const sn = wb.SheetNames.find(n=>impNorm(n)===impNorm('شائع کرنے کے لیے')) || wb.SheetNames[0];
+      nlRows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false});
+    }
+  }catch(e){ box.innerHTML = '<div class="cp-hint" style="color:#b91c1c;">فائل نہیں پڑھی جا سکی</div>'; return; }
+  nlBuild();
+}
+function nlBuild(){
+  nlFillCats();
+  const box = document.getElementById('importPreview');
+  const defCat = (document.getElementById('nlCat') || {}).value || '';
+  const defCity = ((document.getElementById('nlCity') || {}).value || '').trim(), defDist = ((document.getElementById('nlDist') || {}).value || '').trim();
+  try{ localStorage.setItem('mcsImpLoc', JSON.stringify({city:defCity, dist:defDist})); }catch(e){}
+  /* عنوان کی لائن (اگر ہو) — خانوں کے نام سے */
+  const hi = nlRows.findIndex(r=>r.some(c=>{ const n = impNorm(c); return n.includes('موبائل') || n.includes('فون') || n.toLowerCase().includes('mobile') || n.toLowerCase().includes('phone') || n.includes('نمبر'); }) && r.some(c=>/[^\d\s\-+]/.test(String(c))));
+  let C = null;
+  if(hi > -1){
+    const head = nlRows[hi].map(c=>impNorm(c).toLowerCase());
+    const col = (...names)=>{ for(const n of names){ const i = head.findIndex(h=>h===impNorm(n).toLowerCase()); if(i>-1) return i; } return -1; };
+    C = { shop:col('دکان کا نام','نام دکان','نام','name'), owner:col('دکاندار کا نام','دکاندار'), cat:col('کیٹگری','category'),
+      area:col('علاقہ','area'), city:col('شہر','city'), district:col('ضلع','district'), address:col('پتہ','address') };
+  }
+  const body = hi > -1 ? nlRows.slice(hi+1) : nlRows;
+  const have = new Set([...store.services, ...store.doctors].map(x=>String(x.whatsapp||'').replace(/\D/g,'')).filter(Boolean));
+  const seen = new Set(); const unknown = {}; let bad = 0, dupFile = 0, dupApp = 0;
+  const out = [];
+  body.forEach(r=>{
+    const cells = r.map(c=>String(c==null?'':c).replace(/\s+/g,' ').trim());
+    if(!cells.some(Boolean)) return;
+    const g = i=> (C && i > -1) ? (cells[i] || '') : '';
+    /* شناختی کارڈ اور موبائل — پوری لائن میں سے پہچانیں */
+    let joined = cells.join(' | ');
+    let cn = '';
+    const mc = joined.match(/(?<!\d)\d{5}[-\s]?\d{7}[-\s]?\d(?!\d)/);
+    if(mc){ cn = mc[0].replace(/\D/g,''); joined = joined.replace(mc[0], ' | '); }
+    const mp = joined.match(/(?<!\d)(?:\+?92|0092|0)?[-\s]?3\d{2}[-\s]?\d{7}(?!\d)/);
+    let ph = '';
+    if(mp){ let raw = mp[0].replace(/[^0-9+]/g,''); if(/^3\d{9}$/.test(raw)) raw = '0' + raw; ph = normalizePkNumber(raw); }
+    if(!/^03\d{2}-\d{7}$/.test(ph)){ if(cells.some(c=>/\d{6,}/.test(c)) || mp === null) bad++; return; }
+    const digits = ph.replace(/\D/g,'');
+    if(seen.has(digits)){ dupFile++; return; }
+    seen.add(digits);
+    if(have.has(digits)){ dupApp++; return; }
+    /* کیٹگری */
+    let key = defCat;
+    if(C && C.cat > -1){ const fk = impCatKey(g(C.cat)); if(fk) key = fk; else if(!defCat){ const k = g(C.cat) || '(خالی)'; unknown[k] = (unknown[k]||0)+1; return; } }
+    if(!key){ unknown['(کیٹگری نہیں چنی)'] = (unknown['(کیٹگری نہیں چنی)']||0)+1; return; }
+    /* نام */
+    let shop = g(C && C.shop), owner = g(C && C.owner);
+    if(!shop && !owner){
+      const txt = cells.filter(c=>c && /[^\d\s\-+|.,،:]/.test(c)).map(c=>c.replace(mc ? mc[0] : '§§', '').replace(mp ? mp[0] : '§§', '').replace(/[\d\-+|]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+      shop = txt[0] || '';
+    }
+    if(!(shop || owner)){ bad++; return; }
+    const area = g(C && C.area), address = g(C && C.address);
+    const district = g(C && C.district) || defDist;
+    out.push({ category:key, nameUr: shop || owner, nameEn:'', type:'', intro: (owner && shop) ? ('دکاندار: ' + owner) : '', address, whatsapp: ph,
+      country:'پاکستان', province: impProvinceOf(district) || 'پنجاب', district, city: g(C && C.city) || defCity, area,
+      stage: (area || address) ? '' : 'basic', _cnic: cn });
+  });
+  importReady = out;
+  const byCat = {}; out.forEach(x=>{ byCat[x.category] = (byCat[x.category]||0)+1; });
+  const unk = Object.keys(unknown), nC = out.filter(x=>x._cnic).length;
+  box.innerHTML = `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;font-size:13px;line-height:1.9;">
+      <b>✅ امپورٹ کے لیے تیار: ${urduDigits(out.length)}</b>${nC ? ` &nbsp;(🪪 شناختی کارڈ والے: ${urduDigits(nC)})` : ''}<br>
+      ${Object.keys(byCat).map(k=>`${CATEGORY_META[k].emoji||'🏷️'} ${escapeHtml(CATEGORY_META[k].ur)}: ${urduDigits(byCat[k])}`).join('<br>')}
+      ${out.length ? '<hr style="border:none;border-top:1px solid #d1fae5;margin:6px 0;">' + out.slice(0,6).map(x=>`• ${escapeHtml(x.nameUr)} — <span dir="ltr">${x.whatsapp}</span>`).join('<br>') + (out.length > 6 ? '<br>…' : '') : ''}
+      <hr style="border:none;border-top:1px solid #d1fae5;margin:6px 0;">
+      غلط / ادھورے (چھوڑ دیے): ${urduDigits(bad)}<br>
+      فائل میں دہرے نمبر (چھوڑ دیے): ${urduDigits(dupFile)}<br>
+      ایپ میں پہلے سے موجود (چھوڑ دیے): ${urduDigits(dupApp)}
+    </div>
+    ${unk.length ? `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;font-size:13px;line-height:1.9;margin-top:8px;">
+      <b>⚠️ ان کی کیٹگری معلوم نہیں</b> (اوپر سے کیٹگری چن لیں تو یہ بھی شامل ہو جائیں گے):<br>
+      ${unk.map(k=>`• ${escapeHtml(k)}: ${urduDigits(unknown[k])}`).join('<br>')}</div>` : ''}
+    ${out.length ? `<button class="btn block accent" style="margin-top:10px;" id="importGoBtn" onclick="runImport(true)">📥 ${urduDigits(out.length)} اندراجات امپورٹ کریں</button>` : (nlRows.length ? '<div class="cp-hint" style="margin-top:6px;">کوئی نیا ریکارڈ نہیں ملا</div>' : '')}
+    <div class="cp-hint" id="importProgress" style="margin-top:6px;"></div>`;
+}
+async function runImport(noConfirm){
   const FB = window.MCSFirebase;
   if(!FB || !FB.writeBatch){ showToast('انٹرنیٹ کنکشن درکار ہے'); return; }
   if(!isAdminSignedIn){ showToast('پہلے ایڈمن لاگ ان کریں'); return; }
   const list = importReady.slice();
   if(!list.length) return;
-  if(!confirm(`${list.length} اندراجات منظور شدہ حالت میں سب کے لیے شائع ہو جائیں گے۔ جاری رکھیں؟`)) return;
+  if(!noConfirm && !confirm(`${list.length} اندراجات منظور شدہ حالت میں سب کے لیے شائع ہو جائیں گے۔ جاری رکھیں؟`)) return;
   const btn = document.getElementById('importGoBtn'); if(btn){ btn.disabled = true; btn.style.opacity = .6; }
   const prog = document.getElementById('importProgress');
+  if(list.some(x=>x.category === UNASSIGNED_KEY)){ try{ await ensureUnassignedCat(); }catch(e){ showToast('غیر مختص کیٹگری سرور پر محفوظ نہیں ہوئی — انٹرنیٹ چیک کریں', 5000); if(btn){ btn.disabled = false; btn.style.opacity = 1; } return; } }
   const stamp = Date.now(); let done = 0;
   /* MCS04OCTSU0355PM: بٹن دباتے ہی پراگرس بار، اور 100 کے چھوٹے گروپ تاکہ گنتی مسلسل آگے بڑھتی نظر آئے */
   const showProg = ()=>{
@@ -9242,7 +9349,7 @@ async function runImport(){
       done += chunk.length;
       showProg();
     }
-    importReady = [];
+    importReady = []; nlRows = []; try{ const t = document.getElementById('nlText'); if(t) t.value = ''; }catch(e){}
     showToast(`${done} اندراجات امپورٹ ہو گئے ✓`);
     if(prog) prog.innerHTML = `<b style="color:#047857;">✓ ${urduDigits(done)} اندراجات امپورٹ ہو گئے</b>`;
     if(btn) btn.remove();
