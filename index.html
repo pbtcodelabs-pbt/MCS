@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS2811SA708";
+const APP_VERSION = "MCS2911SU709";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS2911SU709":"🔢 Business Tools → «Shop Calculator» مکمل: بڑا کیلکولیٹر (MC / MR / M+ / M−، C، ⌫، 00، × ÷ پہلے + − بعد میں، صفر پر تقسیم سے حفاظت) + منافع / مارجن، رعایت (% یا رقم)، GST / ٹیکس، فی یونٹ قیمت — Clear All، Copy Result، Print؛ کچھ محفوظ نہیں ہوتا",
   "MCS2811SA708":"🎨 ابتدائی اسکرین: صرف سفید پس منظر اور بیچ میں اصل لوگو (چوڑائی کا 25%)، باقی سب سجاوٹ ختم",
   "MCS2811SA707":"🎨 ابتدائی اسکرین: «Welcome to Your Beautiful City» اور شہر کا نام ہٹا دیا، لوگو بیس فیصد چھوٹا",
   "MCS2811SA706":"⚡ اپڈیٹ کا نظام تیز • ورژن نمبر موٹا اور صاف",
@@ -34192,6 +34193,281 @@ html.sb-open #fzCtl{display:none!important}
     bind();loadScope();var d=new Date();cy=d.getFullYear();cm=d.getMonth();
     $('bgOv').classList.remove('on');paintAll();openModal('bgModal');
   };
+})();
+</script>
+
+<!-- MCS2911SU709 (#457، Admin 2 کی درخواست، Admin 1 کا ⚡ حکم + مالک کی دی ہوئی تصویر کا ڈیزائن): Business Tools → Shop Calculator (window.bt_calc, #xcModal) — standard calculator (memory, × ÷ before + −, ÷0 guard) + Profit Margin / Discount / GST / Unit Price; nothing saved except the chosen shop / account (mcsCalcAcc_v1) -->
+<style>
+#xcModal.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}
+#xcModal .xc-page{width:100%;max-width:960px;margin:0 auto;height:100%;background:#eef2f8;display:flex;flex-direction:column;color:#0f1e3a;position:relative;overflow:hidden;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr}
+#xcModal .xc-hd{background:linear-gradient(135deg,#0b2a5b,#13418c);color:#fff;padding:8px 8px 9px;flex:none}
+#xcModal .xc-t1{display:flex;align-items:center;gap:8px;padding-right:150px}
+#xcModal .xc-back{width:30px;height:30px;border-radius:50%;border:1.5px solid #fff;background:transparent;color:#fff;font-size:16px;font-weight:800;line-height:1;padding:0;cursor:pointer;flex:none}
+#xcModal .xc-ic{font-size:30px;line-height:1;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+#xcModal .xc-ti{flex:1;min-width:0;line-height:1.15}
+#xcModal .xc-ti b{display:block;font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xcModal .xc-ti small{display:block;font-size:12px;opacity:.95}
+#xcModal .xc-acc{display:block;margin:7px 0 0 auto;max-width:330px;border:1.5px solid #fff;border-radius:10px;padding:3px 8px 6px}
+#xcModal .xc-acc span{display:block;font-size:12px;font-weight:600}
+#xcModal .xc-acc select{width:100%;border:0;border-radius:7px;background:#fff;font-size:15px;font-weight:700;padding:4px 6px;font-family:inherit;color:#0f1e3a}
+#xcModal .xc-sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 90px}
+#xcModal .xc-in{zoom:var(--ui-zoom,1);display:flex;flex-direction:column;gap:8px}
+#xcModal .xc-grid{display:grid;grid-template-columns:1fr;gap:8px}
+#xcModal .xc-std{background:#0d2f63;border-radius:14px;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#xcModal .xc-disp{background:linear-gradient(#f3fbe6,#e3f3cf);border:2px solid #b8cfa0;border-radius:10px;text-align:right;cursor:pointer;position:relative;overflow:hidden}
+#xcModal .xc-disp.sel,#xcModal .xc-r.sel{outline:3px solid #f59e0b;outline-offset:1px}
+#xcModal .xc-cur{padding:8px 10px 6px;font-size:40px;font-weight:800;line-height:1.1;word-break:break-all;font-family:Arial,sans-serif;color:#111}
+#xcModal .xc-cur.err{font-size:19px;color:#b91c1c;padding:16px 10px 10px}
+#xcModal .xc-ex{min-height:22px;background:#e8edf2;border-top:1.5px solid #b8c4cf;padding:4px 10px;font-size:16px;color:#1f2937;word-break:break-all;font-family:Arial,sans-serif}
+#xcModal .xc-pv{position:absolute;left:8px;bottom:34px;font-size:13px;font-weight:700;color:#15803d;font-family:Arial,sans-serif}
+#xcModal .xc-mi{position:absolute;left:9px;top:6px;font-size:12px;font-weight:800;color:#1d4ed8;font-family:Arial,sans-serif}
+#xcModal .xc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;background:#f4f6f9;border-radius:10px;padding:6px}
+#xcModal .xc-keys .mr{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#xcModal .xc-keys button{height:48px;border-radius:10px;border:1.5px solid #c3cad4;font-size:24px;font-weight:800;cursor:pointer;font-family:Arial,sans-serif;background:linear-gradient(#fff,#e6e9ee);color:#111;box-shadow:0 2px 0 #aab3bf;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:0}
+#xcModal .xc-keys button:active{transform:translateY(1px);box-shadow:none}
+#xcModal .xc-keys .m{height:40px;font-size:15px;background:linear-gradient(#2f6fe0,#1747b5);border-color:#123a94;color:#fff;box-shadow:0 2px 0 #0d2c74}
+#xcModal .xc-keys .cl,#xcModal .xc-keys .bk{height:40px;font-size:17px;background:linear-gradient(#ef4444,#c81e1e);border-color:#991b1b;color:#fff;box-shadow:0 2px 0 #7f1d1d}
+#xcModal .xc-keys .op{background:linear-gradient(#dbeafe,#a9cbf5);border-color:#7aa6dc;color:#0b2a5b;font-size:26px}
+#xcModal .xc-keys .eq{grid-column:1/-1;height:50px;background:linear-gradient(#3fb73f,#178a17);border-color:#0f6b0f;color:#fff;font-size:34px;box-shadow:0 2px 0 #0b520b}
+#xcModal .xc-cards{display:flex;flex-direction:column;gap:8px;min-width:0}
+#xcModal .xc-card{background:#fff;border:1.5px solid #cfd8e6;border-radius:12px;overflow:hidden;min-width:0}
+#xcModal .xc-ch{background:linear-gradient(#174a9c,#0d2f63);color:#fff;font-size:17px;font-weight:800;padding:6px 10px;display:flex;align-items:center;gap:8px}
+#xcModal .xc-cb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px;padding:6px}
+#xcModal .xc-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+#xcModal .xc-f label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;font-weight:600;color:#1f2937;min-width:0}
+#xcModal .xc-f label span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xcModal .xc-f input{width:72px;flex:none;box-sizing:border-box;border:1.5px solid #b6c1d1;border-radius:7px;padding:5px 4px;font-size:15px;font-weight:700;text-align:center;font-family:Arial,sans-serif;color:#111;background:#fff}
+#xcModal .xc-f input:focus{outline:0;border-color:#1d4ed8;background:#f5f9ff}
+#xcModal .xc-f input.bad{border-color:#dc2626;background:#fff5f5}
+#xcModal .xc-tg{display:flex;gap:4px}
+#xcModal .xc-tg button{flex:1;height:26px;border-radius:7px;border:1.5px solid #b6c1d1;background:#fff;color:#0b2a5b;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;padding:0}
+#xcModal .xc-tg button.on{background:#13418c;border-color:#13418c;color:#fff}
+#xcModal .xc-o{border-radius:9px;padding:4px 6px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+#xcModal .xc-o.g{background:#e7f6dc}#xcModal .xc-o.b{background:#dfeefc}#xcModal .xc-o.y{background:#fdf4d3}#xcModal .xc-o.p{background:#ece6fb}
+#xcModal .xc-r{display:block;width:100%;border:0;background:transparent;border-radius:6px;padding:2px 3px;text-align:right;cursor:pointer;font-family:inherit;color:#111;font-size:13px;line-height:1.3;min-width:0}
+#xcModal .xc-r b{font-family:Arial,sans-serif;font-size:15px;font-weight:900;white-space:nowrap}
+#xcModal .xc-r.neg b{color:#dc2626}
+#xcModal .xc-r.big{text-align:center}
+#xcModal .xc-r.big small{display:block;font-size:13px}
+#xcModal .xc-r.big b{font-size:19px}
+#xcModal .xc-err{font-size:11.5px;font-weight:700;color:#dc2626;padding:0 8px 6px}
+#xcModal .xc-err:empty{display:none}
+#xcModal .xc-tip{font-size:11.5px;color:#475569;text-align:center}
+#xcModal .xc-bar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:8px;background:rgba(238,242,248,.97);border-top:1px solid #cfd8e6;z-index:5}
+#xcModal .xc-bar button{min-height:48px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;color:#0f1e3a;box-shadow:0 2px 4px rgba(0,0,0,.18);touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px}
+#xcModal .xc-bar .ca{background:linear-gradient(#fbfcfd,#e3e7ec);border:1.5px solid #9aa5b3}
+#xcModal .xc-bar .cp{background:linear-gradient(#eef6ff,#cfe3fb);border:1.5px solid #8fb4e3}
+#xcModal .xc-bar .pr{background:linear-gradient(#effcea,#cdeec2);border:1.5px solid #8cc97d}
+#xcModal .xc-bar i{font-style:normal;font-size:20px}
+@media(max-width:380px){#xcModal .xc-bar button{font-size:13.5px}#xcModal .xc-bar i{font-size:17px}#xcModal .xc-f input{width:64px}}
+@media(min-width:700px){
+ #xcModal .xc-hd{display:flex;align-items:center;gap:12px}
+ #xcModal .xc-t1{flex:1;min-width:0;padding-right:0}
+ #xcModal .xc-acc{margin:0 150px 0 0;min-width:250px}
+ #xcModal .xc-grid{grid-template-columns:minmax(300px,.85fr) 1.15fr;align-items:start}
+ #xcModal .xc-bar{max-width:960px;margin:0 auto}
+ #xcModal .xc-f input{width:96px}
+}
+</style>
+<div class="modal-overlay" id="xcModal" data-noen="1">
+  <div class="xc-page" id="xcPage">
+    <div class="xc-hd"><div class="xc-t1"><button type="button" class="xc-back" onclick="closeModal('xcModal')" aria-label="Back">←</button><span class="xc-ic">🏪</span>
+      <div class="xc-ti"><b>Shop Calculator</b><small>Business Calculator for Shop</small></div></div>
+      <label class="xc-acc"><span>Shop / Account</span><select id="xcAcc" aria-label="Shop / Account"></select></label></div>
+    <div class="xc-sc"><div class="xc-in">
+      <div class="xc-grid">
+        <div class="xc-std">
+          <div class="xc-disp sel" id="xcDisp" data-sel="std" title="Tap to select for Copy"><span class="xc-mi" id="xcMi"></span><div class="xc-cur" id="xcCur">0</div><div class="xc-pv" id="xcPv"></div><div class="xc-ex" id="xcEx"></div></div>
+          <div class="xc-keys" id="xcKeys">
+            <div class="mr"><button type="button" class="m" data-k="MC">MC</button><button type="button" class="m" data-k="MR">MR</button><button type="button" class="m" data-k="M+">M+</button><button type="button" class="m" data-k="M-">M−</button><button type="button" class="cl" data-k="C">C</button><button type="button" class="bk" data-k="BK" aria-label="Backspace">⌫</button></div>
+            <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="op" data-k="/">÷</button>
+            <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="op" data-k="*">×</button>
+            <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="op" data-k="-">−</button>
+            <button type="button" data-k="0">0</button><button type="button" data-k="00">00</button><button type="button" data-k=".">.</button><button type="button" class="op" data-k="+">+</button>
+            <button type="button" class="eq" data-k="=">=</button>
+          </div>
+        </div>
+        <div class="xc-cards">
+          <div class="xc-card" data-c="pm"><div class="xc-ch">📈 Profit Margin</div><div class="xc-cb">
+            <div class="xc-f"><label><span>Purchase Price (Rs.)</span><input data-i="pp" inputmode="decimal" autocomplete="off" placeholder="0"></label><label><span>Sale Price (Rs.)</span><input data-i="sp" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+            <div class="xc-o g"><button type="button" class="xc-r" data-sel="pm1"><span id="xcPmL">Profit</span>: <b id="xcPm1">Rs. 0.00</b></button><button type="button" class="xc-r" data-sel="pm2">Margin: <b id="xcPm2">0.00%</b></button></div></div>
+            <div class="xc-err" id="xcPmE"></div></div>
+          <div class="xc-card" data-c="dc"><div class="xc-ch">％ Discount Calculator</div><div class="xc-cb">
+            <div class="xc-f"><label><span>Amount (Rs.)</span><input data-i="oa" inputmode="decimal" autocomplete="off" placeholder="0"></label><label><span id="xcDcL">Discount (%)</span><input data-i="dv" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+              <div class="xc-tg" id="xcDcT"><button type="button" class="on" data-t="pct">%</button><button type="button" data-t="fix">Rs. Fixed</button></div></div>
+            <div class="xc-o b"><button type="button" class="xc-r" data-sel="dc1">Discount: <b id="xcDc1">Rs. 0.00</b></button><button type="button" class="xc-r" data-sel="dc2">Net Amount: <b id="xcDc2">Rs. 0.00</b></button></div></div>
+            <div class="xc-err" id="xcDcE"></div></div>
+          <div class="xc-card" data-c="tx"><div class="xc-ch">🪙 GST / Tax Calculator</div><div class="xc-cb">
+            <div class="xc-f"><label><span>Amount (Rs.)</span><input data-i="ta" inputmode="decimal" autocomplete="off" placeholder="0"></label><label><span>Tax Rate (%)</span><input data-i="tr" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+            <div class="xc-o y"><button type="button" class="xc-r" data-sel="tx1">Tax: <b id="xcTx1">Rs. 0.00</b></button><button type="button" class="xc-r" data-sel="tx2">Total: <b id="xcTx2">Rs. 0.00</b></button></div></div>
+            <div class="xc-err" id="xcTxE"></div></div>
+          <div class="xc-card" data-c="up"><div class="xc-ch">📦 Unit Price Calculator</div><div class="xc-cb">
+            <div class="xc-f"><label><span>Total Amount (Rs.)</span><input data-i="ua" inputmode="decimal" autocomplete="off" placeholder="0"></label><label><span>Quantity (Units)</span><input data-i="uq" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+            <div class="xc-o p"><button type="button" class="xc-r big" data-sel="up1"><small>Unit Price:</small><b id="xcUp1">Rs. 0.00</b></button></div></div>
+            <div class="xc-err" id="xcUpE"></div></div>
+        </div>
+      </div>
+      <div class="xc-tip">Tap any result (or the calculator display) to choose it for «Copy Result». Nothing is saved — no records or transactions are created.</div>
+    </div></div>
+    <div class="xc-bar"><button type="button" class="ca" id="xcClr"><i>↻</i>Clear All</button><button type="button" class="cp" id="xcCopy"><i>⧉</i>Copy Result</button><button type="button" class="pr" id="xcPrint"><i>🖨️</i>Print</button></div>
+  </div>
+</div>
+<script id="mcsCalc457">
+(function(){
+  var ACCK='mcsCalcAcc_v1', bound=false, MEM=0, memOn=false, sel='std', dcMode='pct';
+  var S={toks:[],cur:'0',err:'',ex:'',fresh:false};   /* toks: numbers + ops; cur: number being typed */
+  var OPS={'+':'+','-':'−','*':'×','/':'÷'};
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toast(m){try{showToast(m);}catch(e){}}
+  function rnd(x){return Math.round(x*1e10)/1e10;}
+  function fmtN(x){if(!isFinite(x))return '—';var a=Math.abs(x);if(a>=1e15||(a>0&&a<1e-6))return x.toExponential(6);return rnd(x).toLocaleString('en-US',{maximumFractionDigits:8});}
+  function rs(x){return (x<0?'− ':'')+'Rs. '+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function pct(x){return (x<0?'− ':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';}
+  function digits(v){return String(v||'').replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x06F0;}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x0660;}).replace(/[٫،,]/g,'.');}
+  /* numeric validation: digits + one decimal point, no minus, max 12 digits before the point and 4 after */
+  function clean(v){v=digits(v).replace(/[^0-9.]/g,'');var i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,4);var p=v.split('.');p[0]=p[0].slice(0,12);return p.join('.');}
+  function val(k){var e=document.querySelector('#xcModal [data-i="'+k+'"]');if(!e||e.value==='')return null;var n=parseFloat(e.value);return isFinite(n)?n:null;}
+
+  /* ---------- account (shop) context ---------- */
+  function accs(){var A=[];try{(typeof mpListReal==='function'?mpListReal():[]).forEach(function(x){var r=x.rec||{};var n=String(r.nameEn||r.nameUr||r.name||'').trim();if(n&&A.indexOf(n)<0)A.push(n);});}catch(e){}if(A.indexOf('Home / Personal')<0)A.push('Home / Personal');return A;}
+  function paintAcc(){var s=$('xcAcc'),cur=s.value;try{cur=cur||localStorage.getItem(ACCK)||'';}catch(e){}
+    s.innerHTML=accs().map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('');
+    if(cur&&[].some.call(s.options,function(o){return o.value===cur;}))s.value=cur;}
+
+  /* ---------- standard calculator (× ÷ before + −, no eval) ---------- */
+  function calc(t){
+    var a=[t[0]];
+    for(var i=1;i<t.length;i+=2){var o=t[i],n=t[i+1];
+      if(o==='*'||o==='/'){var l=a.pop();if(o==='/'&&n===0)return {err:'Cannot divide by zero'};a.push(o==='*'?l*n:l/n);}else a.push(o,n);}
+    var r=a[0];for(var j=1;j<a.length;j+=2)r=a[j]==='+'?r+a[j+1]:r-a[j+1];
+    r=rnd(r);if(!isFinite(r)||Math.abs(r)>1e18)return {err:'Number too large'};return {v:r};
+  }
+  function curNum(){var n=parseFloat(S.cur);return isFinite(n)?n:0;}
+  function exprTxt(t){return t.map(function(x){return typeof x==='number'?fmtN(x):' '+OPS[x]+' ';}).join('');}
+  function stdResult(){if(S.err)return null;var t=S.toks.concat([curNum()]);var r=calc(t);return r.err?null:r.v;}
+  function key(k){
+    if(S.err&&k!=='C'&&k!=='MC'&&k!=='MR'){S.err='';S.toks=[];S.cur='0';S.ex='';}
+    if(/^\d+$/.test(k)){
+      if(S.fresh){S.cur='0';S.fresh=false;S.ex='';}
+      var nd=S.cur.replace(/[^0-9]/g,'').length;if(nd+k.length>15)return toast('Maximum 15 digits');
+      S.cur=(S.cur==='0'?(k==='00'?'0':k):S.cur+k);
+    }else if(k==='.'){if(S.fresh){S.cur='0';S.fresh=false;S.ex='';}if(S.cur.indexOf('.')<0)S.cur+='.';}
+    else if(k==='BK'){if(S.fresh){S.fresh=false;S.ex='';}S.cur=S.cur.length>1?S.cur.slice(0,-1):'0';if(S.cur==='-')S.cur='0';}
+    else if(k==='C'){S.toks=[];S.cur='0';S.err='';S.ex='';S.fresh=false;}
+    else if(OPS[k]){
+      if(S.toks.length&&S.cur===''){S.toks[S.toks.length-1]=k;}   /* change operator */
+      else{S.toks.push(curNum(),k);S.cur='';}
+      S.fresh=false;S.ex='';
+    }else if(k==='='){
+      if(!S.toks.length){S.fresh=true;}
+      else{var t=S.toks.slice();if(S.cur==='')t.pop();else t.push(curNum());var r=calc(t);S.ex=exprTxt(t)+' =';
+        if(r.err){S.err=r.err;S.toks=[];S.cur='0';}else{S.cur=String(r.v);S.toks=[];S.fresh=true;}}
+    }else if(k==='MC'){MEM=0;memOn=false;toast('Memory cleared');}
+    else if(k==='MR'){if(!memOn)return toast('Memory is empty');S.err='';S.cur=String(MEM);S.fresh=false;}
+    else if(k==='M+'||k==='M-'){var v=S.err?null:(S.toks.length?stdResult():curNum());if(v===null)return toast('Nothing to add to memory');MEM=rnd(MEM+(k==='M+'?v:-v));memOn=true;S.fresh=true;toast('M = '+fmtN(MEM));}
+    paintStd();selectR('std');
+  }
+  function paintStd(){
+    var c=$('xcCur'),cur=S.cur===''?'':(S.cur.slice(-1)==='.'?fmtN(parseFloat(S.cur)||0)+'.':(S.cur.indexOf('.')>=0?S.cur.split('.')[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+S.cur.split('.')[1]:fmtN(curNum())));
+    c.classList.toggle('err',!!S.err);
+    if(S.fresh&&!S.toks.length&&!S.err&&Math.abs(curNum())<1e15)cur=curNum().toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8});
+    c.textContent=S.err?'⚠️ '+S.err:(cur||'0');
+    $('xcEx').textContent=S.toks.length?exprTxt(S.toks):S.ex;
+    var pv='';if(!S.err&&S.toks.length&&S.cur!==''){var r=calc(S.toks.concat([curNum()]));pv=r.err?'⚠️ '+r.err:'= '+fmtN(r.v);}
+    $('xcPv').textContent=pv;
+    $('xcMi').textContent=memOn?'M '+fmtN(MEM):'';
+  }
+
+  /* ---------- business calculators (each independent) ---------- */
+  var R={};
+  function setR(id,txt,num,cls){var b=$(id);b.textContent=txt;R[id]=num;var box=b.parentNode;b.closest('.xc-r').classList.toggle('neg',num!=null&&num<0);}
+  function bad(k,on){var e=document.querySelector('#xcModal [data-i="'+k+'"]');if(e)e.classList.toggle('bad',!!on);}
+  function pm(){var p=val('pp'),s=val('sp'),E='';bad('pp',0);bad('sp',0);
+    if(p==null||s==null){setR('xcPm1','Rs. 0.00',null);setR('xcPm2','0.00%',null);$('xcPmL').textContent='Profit';$('xcPmE').textContent='';return;}
+    var pr=rnd(s-p);$('xcPmL').textContent=pr<0?'Loss':'Profit';setR('xcPm1',rs(pr),pr);
+    if(p===0){setR('xcPm2','—',null);E='Purchase Price must be more than 0 to work out the margin';bad('pp',1);}else setR('xcPm2',pct(pr/p*100),rnd(pr/p*100));   /* margin on purchase price — as in the owner's design (100 → 130 = 30%) */
+    if(!E&&pr<0)E='Sale price is lower than purchase price — this is a loss';
+    $('xcPmE').textContent=E;}
+  function dc(){var o=val('oa'),d=val('dv'),E='';bad('dv',0);
+    $('xcDcL').textContent=dcMode==='pct'?'Discount (%)':'Discount (Rs.)';
+    if(o==null||d==null){setR('xcDc1','Rs. 0.00',null);setR('xcDc2',o==null?'Rs. 0.00':rs(o),o);$('xcDcE').textContent='';return;}
+    var a=dcMode==='pct'?o*d/100:d;
+    if(dcMode==='pct'&&d>100){E='Discount cannot be more than 100%';}
+    else if(dcMode==='fix'&&d>o){E='Discount cannot be more than the original amount';}
+    if(E){bad('dv',1);setR('xcDc1','—',null);setR('xcDc2','—',null);}
+    else{a=rnd(a);setR('xcDc1',rs(a),a);setR('xcDc2',rs(rnd(o-a)),rnd(o-a));}
+    $('xcDcE').textContent=E;}
+  function tx(){var a=val('ta'),r=val('tr'),E='';bad('tr',0);
+    if(a==null||r==null){setR('xcTx1','Rs. 0.00',null);setR('xcTx2',a==null?'Rs. 0.00':rs(a),a);$('xcTxE').textContent='';return;}
+    if(r>100){E='Tax rate cannot be more than 100%';bad('tr',1);setR('xcTx1','—',null);setR('xcTx2','—',null);}
+    else{var t=rnd(a*r/100);setR('xcTx1',rs(t),t);setR('xcTx2',rs(rnd(a+t)),rnd(a+t));}
+    $('xcTxE').textContent=E;}
+  function up(){var a=val('ua'),q=val('uq'),E='';bad('uq',0);
+    if(a==null||q==null){setR('xcUp1','Rs. 0.00',null);$('xcUpE').textContent='';return;}
+    if(q===0){E='Quantity must be more than 0 (cannot divide by zero)';bad('uq',1);setR('xcUp1','—',null);}
+    else{var u=rnd(a/q);setR('xcUp1',rs(u),u);}
+    $('xcUpE').textContent=E;}
+  var BIZ={pm:pm,dc:dc,tx:tx,up:up};
+  function allBiz(){pm();dc();tx();up();}
+
+  /* ---------- selection / copy / print ---------- */
+  var LBL={std:'Calculator',pm1:'Profit',pm2:'Profit Margin',dc1:'Discount Amount',dc2:'Net Amount',tx1:'Tax Amount',tx2:'Total Including Tax',up1:'Price Per Unit'};
+  var RID={pm1:'xcPm1',pm2:'xcPm2',dc1:'xcDc1',dc2:'xcDc2',tx1:'xcTx1',tx2:'xcTx2',up1:'xcUp1'};
+  function selectR(id){sel=id;[].forEach.call(document.querySelectorAll('#xcModal [data-sel]'),function(b){b.classList.toggle('sel',b.dataset.sel===id);});}
+  function selText(){
+    if(sel==='std'){if(S.err)return null;var v=S.toks.length?stdResult():curNum();return v==null?null:fmtN(v);}
+    var n=R[RID[sel]];if(n==null)return null;return $(RID[sel]).textContent.replace('− ','-');
+  }
+  function copy(){
+    var t=selText();if(t==null)return toast('No result to copy yet');
+    var lab=sel==='std'?'':LBL[sel]+': ';
+    function done(){toast('📋 Copied — '+lab+t);}
+    function fb(){try{var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();done();}catch(e){toast('Could not copy');}}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();}catch(e){fb();}
+  }
+  function clearAll(){
+    S={toks:[],cur:'0',err:'',ex:'',fresh:false};MEM=0;memOn=false;dcMode='pct';
+    [].forEach.call(document.querySelectorAll('#xcModal [data-i]'),function(e){e.value='';e.classList.remove('bad');});
+    [].forEach.call(document.querySelectorAll('#xcDcT button'),function(b){b.classList.toggle('on',b.dataset.t==='pct');});
+    paintStd();allBiz();selectR('std');toast('🧹 All cleared');
+  }
+  function row(a,b,strong){return '<tr><td>'+esc(a)+'</td><td class="v'+(strong?' s':'')+'">'+esc(b)+'</td></tr>';}
+  function printIt(){
+    var d=new Date(),secs=[],v;
+    var sv=stdResult();
+    if(!S.err&&(S.toks.length||S.ex||S.cur!=='0')){var ex=S.toks.length?exprTxt(S.toks.concat([curNum()])):(S.ex||'');secs.push(['Standard Calculator',(ex?row('Calculation',ex.replace(/ =$/,'')):'')+row('Result',fmtN(sv==null?curNum():sv),1)]);}
+    if(val('pp')!=null&&val('sp')!=null)secs.push(['Profit Margin',row('Purchase Price',rs(val('pp')))+row('Sale Price',rs(val('sp')))+row($('xcPmL').textContent+' Amount',$('xcPm1').textContent,1)+row('Profit Margin (%)',$('xcPm2').textContent,1)]);
+    if(val('oa')!=null&&val('dv')!=null)secs.push(['Discount',row('Original Amount',rs(val('oa')))+row(dcMode==='pct'?'Discount (%)':'Discount (Fixed)',dcMode==='pct'?pct(val('dv')):rs(val('dv')))+row('Discount Amount',$('xcDc1').textContent)+row('Net Amount',$('xcDc2').textContent,1)]);
+    if(val('ta')!=null&&val('tr')!=null)secs.push(['GST / Tax',row('Amount',rs(val('ta')))+row('Tax Rate',pct(val('tr')))+row('Tax Amount',$('xcTx1').textContent)+row('Total Including Tax',$('xcTx2').textContent,1)]);
+    if(val('ua')!=null&&val('uq')!=null)secs.push(['Unit Price',row('Total Amount',rs(val('ua')))+row('Quantity (Units)',fmtN(val('uq')))+row('Price Per Unit',$('xcUp1').textContent,1)]);
+    if(memOn)secs.push(['Memory',row('M',fmtN(MEM))]);
+    if(!secs.length)return toast('Nothing to print yet — enter a calculation first');
+    var html='<!doctype html><html><head><meta charset="utf-8"><title>Shop Calculator</title><style>body{font-family:Arial,sans-serif;margin:18px;color:#000}h1{font-size:20px;margin:0}p{margin:3px 0;font-size:13px}h2{font-size:15px;margin:14px 0 4px}table{width:100%;border-collapse:collapse;font-size:14px}td{border:1px solid #000;padding:6px 8px}td.v{text-align:right;width:45%}td.s{font-weight:900}.f{margin-top:14px;font-size:11px;color:#444}</style></head><body>'
+      +'<h1>Shop Calculator — Calculation Report</h1><p><b>Shop / Account:</b> '+esc($('xcAcc').value)+'</p><p><b>Date:</b> '+esc(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}))+' &nbsp; <b>Time:</b> '+esc(d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}))+'</p>'
+      +secs.map(function(s){return '<h2>'+esc(s[0])+'</h2><table>'+s[1]+'</table>';}).join('')
+      +'<p class="f">For reference only — not a bill or receipt. No transaction was recorded.</p></body></html>';
+    var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
+    var w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();
+    setTimeout(function(){try{w.focus();w.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);},250);
+  }
+
+  function bind(){
+    if(bound)return;bound=true;
+    $('xcKeys').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b)key(b.dataset.k);});
+    $('xcModal').addEventListener('input',function(e){var i=e.target.closest('[data-i]');if(!i)return;var c=clean(i.value);if(c!==i.value)i.value=c;var box=i.closest('[data-c]');if(box)BIZ[box.dataset.c]();});
+    $('xcModal').addEventListener('click',function(e){var s=e.target.closest('[data-sel]');if(s)selectR(s.dataset.sel);});
+    $('xcDcT').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;dcMode=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});dc();});
+    $('xcAcc').addEventListener('change',function(){try{localStorage.setItem(ACCK,this.value);}catch(e){}});
+    $('xcClr').addEventListener('click',clearAll);$('xcCopy').addEventListener('click',copy);$('xcPrint').addEventListener('click',printIt);
+    document.addEventListener('keydown',function(e){
+      var m=$('xcModal');if(!m||!m.classList.contains('active'))return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+      var k=e.key,map={'Enter':'=','=':'=','Backspace':'BK','Escape':'C','Delete':'C','x':'*','X':'*'};k=map[k]||k;
+      if(/^[0-9]$/.test(k)||k==='.'||OPS[k]||k==='='||k==='BK'||k==='C'){e.preventDefault();key(k);}
+    });
+  }
+  window.bt_calc=function(){bind();paintAcc();paintStd();allBiz();selectR(sel);openModal('xcModal');};
+  window.__xcTest={key:key,S:function(){return S;},calc:calc};
 })();
 </script>
 
