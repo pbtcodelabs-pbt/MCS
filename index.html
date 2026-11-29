@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS2911SU709";
+const APP_VERSION = "MCS2911SU710";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS2911SU710":"⇄ Business Tools → نیا «Unit Converter» (ہیلپ ڈیسک #465): 8 زمرے — Length، Distance، Mass، Liquid / Volume، Area، Time، Speed، Power & Energy؛ Unit 1 / Unit 2 ڈراپ ڈاؤن، لکھتے ہی فوری نتیجہ، اعشاریہ، Swap، Clear، Copy Result؛ انٹرنیٹ نہیں چاہیے، کچھ محفوظ نہیں ہوتا",
   "MCS2911SU709":"🔢 Business Tools → «Shop Calculator» مکمل: بڑا کیلکولیٹر (MC / MR / M+ / M−، C، ⌫، 00، × ÷ پہلے + − بعد میں، صفر پر تقسیم سے حفاظت) + منافع / مارجن، رعایت (% یا رقم)، GST / ٹیکس، فی یونٹ قیمت — Clear All، Copy Result، Print؛ کچھ محفوظ نہیں ہوتا",
   "MCS2811SA708":"🎨 ابتدائی اسکرین: صرف سفید پس منظر اور بیچ میں اصل لوگو (چوڑائی کا 25%)، باقی سب سجاوٹ ختم",
   "MCS2811SA707":"🎨 ابتدائی اسکرین: «Welcome to Your Beautiful City» اور شہر کا نام ہٹا دیا، لوگو بیس فیصد چھوٹا",
@@ -7511,7 +7512,8 @@ const BT_TOOLS = [
   ['calc', 'Shop Calculator', 'Business calculator with profit, discount & tax', '🔢', '#7c3aed', '#f3e8ff', '#c4b5fd'],
   ['sbill', 'Simple Bill (Free)', 'Quick paper-style shop bill — free for every user', '📃', '#15803d', '#f0fdf4', '#86efac'],
   ['fx', 'Currency Converter', 'Convert between currencies using exchange rates', '💱', '#ea580c', '#fff1e6', '#fdba74'],
-  ['bgt', 'Budget Maker', 'Plan and manage your business or personal budget (Income, Expenses & Balance).', '📋', '#0e7490', '#cffafe', '#67e8f9', 'NEW']
+  ['bgt', 'Budget Maker', 'Plan and manage your business or personal budget (Income, Expenses & Balance).', '📋', '#0e7490', '#cffafe', '#67e8f9', 'NEW'],
+  ['unit', 'Unit Converter', 'Convert length, mass, volume, area, time, speed, power & energy', '⇄', '#92400e', '#fff4e6', '#fdba74', 'NEW']
 ];
 function btOpen(){
   const g = document.getElementById('btGrid');
@@ -34468,6 +34470,160 @@ html.sb-open #fzCtl{display:none!important}
   }
   window.bt_calc=function(){bind();paintAcc();paintStd();allBiz();selectR(sel);openModal('xcModal');};
   window.__xcTest={key:key,S:function(){return S;},calc:calc};
+})();
+</script>
+
+<!-- MCS2911SU710 (#465): Business Tools → Unit Converter (window.bt_unit, #ucModal) — 8 categories, instant offline conversion, Swap / Clear / Copy Result; nothing is saved, no internet or API -->
+<style>
+#ucModal.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}
+#ucModal .uc-page{width:100%;max-width:820px;margin:0 auto;height:100%;background:#fbf7f2;display:flex;flex-direction:column;color:#3b1d08;position:relative;overflow:hidden;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr}
+#ucModal .uc-hd{background:linear-gradient(135deg,#6b2f08,#a4510f);color:#fff;padding:10px 10px 11px;flex:none;display:flex;align-items:center;gap:8px;padding-right:128px}
+#ucModal .uc-back{width:32px;height:32px;border-radius:50%;border:1.5px solid #fff;background:transparent;color:#fff;font-size:17px;font-weight:800;line-height:1;padding:0;cursor:pointer;flex:none}
+#ucModal .uc-hi{font-size:26px;line-height:1;flex:none}
+#ucModal .uc-hd b{font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ucModal .uc-sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 96px}
+#ucModal .uc-in{zoom:var(--ui-zoom,1);display:flex;flex-direction:column;gap:12px}
+#ucModal .uc-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#ucModal .uc-cat{appearance:none;border:1.5px solid #e3cdb4;border-radius:14px;background:linear-gradient(#fffaf4,#f6e7d4);color:#4a2308;font-family:inherit;font-weight:800;font-size:12.5px;line-height:1.15;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;cursor:pointer;box-shadow:0 2px 4px rgba(90,40,5,.12);touch-action:manipulation;min-width:0}
+#ucModal .uc-cat i{font-style:normal;font-size:24px;line-height:1}
+#ucModal .uc-cat span{display:block;text-align:center;word-break:break-word}
+#ucModal .uc-cat.on{background:linear-gradient(#a4510f,#6b2f08);border-color:#5a2705;color:#fff;box-shadow:0 3px 7px rgba(90,40,5,.4)}
+#ucModal .uc-card{background:#fff;border:1.5px solid #ead9c4;border-radius:18px;padding:12px 12px 14px;box-shadow:0 2px 8px rgba(90,40,5,.1);display:flex;flex-direction:column;gap:6px}
+#ucModal .uc-lb{font-size:15px;font-weight:800;color:#3b1d08}
+#ucModal .uc-lb small{font-weight:600;font-size:13px;color:#6b4a2e}
+#ucModal .uc-row{display:flex;border:1.5px solid #cdb79f;border-radius:12px;background:#fffdfa;overflow:hidden;min-width:0}
+#ucModal .uc-row input{flex:1 1 40%;min-width:0;border:0;background:transparent;font-size:26px;font-weight:700;padding:10px 10px;font-family:Arial,sans-serif;color:#111;outline:0}
+#ucModal .uc-row input::placeholder{color:#c0ab93;font-weight:600}
+#ucModal .uc-row:focus-within{border-color:#a4510f;box-shadow:0 0 0 3px rgba(164,81,15,.15)}
+#ucModal .uc-row select,#ucModal .uc-sel{border:0;font-family:inherit;font-size:15px;font-weight:600;color:#3b1d08;background:transparent;min-width:0;cursor:pointer;outline:0;text-overflow:ellipsis}
+#ucModal .uc-row select{flex:1 1 60%;border-left:1.5px solid #cdb79f;padding:0 6px 0 10px}
+#ucModal .uc-sel{width:100%;box-sizing:border-box;border:1.5px solid #cdb79f;border-radius:12px;background:#fffdfa;padding:13px 10px;font-size:16px}
+#ucModal .uc-sw{display:flex;align-items:center;gap:10px;margin:4px 0 0}
+#ucModal .uc-sw:before,#ucModal .uc-sw:after{content:"";flex:1;height:1.5px;background:#d9c5ae}
+#ucModal .uc-sw button{width:54px;height:44px;border-radius:12px;border:0;background:linear-gradient(#b4600f,#6b2f08);color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 3px 6px rgba(90,40,5,.35);touch-action:manipulation;padding:0}
+#ucModal .uc-sw button:active{transform:translateY(1px)}
+#ucModal .uc-res{display:flex;align-items:center;gap:12px;background:linear-gradient(#fdeedd,#f9dfc2);border:1.5px solid #e8c49b;border-radius:14px;padding:12px 12px;margin-top:6px;min-width:0}
+#ucModal .uc-res .ic{font-size:34px;line-height:1;flex:none;padding-right:10px;border-right:1.5px solid #d9a877}
+#ucModal .uc-res div{min-width:0;flex:1}
+#ucModal .uc-res small{display:block;font-size:14px;font-weight:700;color:#5a3414}
+#ucModal .uc-res b{display:block;font-size:30px;font-weight:900;color:#6b2f08;font-family:Arial,sans-serif;line-height:1.2;word-break:break-all}
+#ucModal .uc-res b.sm{font-size:22px}
+#ucModal .uc-eq{font-size:13px;color:#6b4a2e;font-family:Arial,sans-serif;word-break:break-word;margin-top:2px}
+#ucModal .uc-tip{font-size:12px;color:#6b4a2e;text-align:center;line-height:1.5}
+#ucModal .uc-bar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:9px;background:rgba(251,247,242,.97);border-top:1px solid #e3cdb4;z-index:5}
+#ucModal .uc-bar button{min-height:50px;border-radius:13px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 4px rgba(0,0,0,.18);touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px}
+#ucModal .uc-bar .ca{background:linear-gradient(#fffdfa,#efe2d2);border:1.5px solid #c9ad8d;color:#3b1d08}
+#ucModal .uc-bar .cp{background:linear-gradient(#b4600f,#6b2f08);border:1.5px solid #5a2705;color:#fff}
+#ucModal .uc-bar i{font-style:normal;font-size:20px}
+@media(max-width:360px){#ucModal .uc-cat{font-size:11.5px}#ucModal .uc-row input{font-size:22px}#ucModal .uc-res b{font-size:25px}}
+</style>
+<div class="modal-overlay" id="ucModal" data-noen="1">
+  <div class="uc-page">
+    <div class="uc-hd"><button type="button" class="uc-back" onclick="closeModal('ucModal')" aria-label="Back">←</button><span class="uc-hi">⇄</span><b>Unit Converter</b></div>
+    <div class="uc-sc"><div class="uc-in">
+      <div class="uc-cats" id="ucCats"></div>
+      <div class="uc-card">
+        <div class="uc-lb">Unit 1 <small>(From)</small></div>
+        <div class="uc-row"><input id="ucVal" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value" aria-label="Value"><select id="ucU1" aria-label="Unit 1"></select></div>
+        <div class="uc-sw"><button type="button" id="ucSwap" aria-label="Swap units" title="Swap units">⇅</button></div>
+        <div class="uc-lb">Unit 2 <small>(To)</small></div>
+        <select class="uc-sel" id="ucU2" aria-label="Unit 2"></select>
+        <div class="uc-res"><span class="ic">🧮</span><div><small>Converted Result</small><b id="ucOut">0.00</b><div class="uc-eq" id="ucEq"></div></div></div>
+      </div>
+      <div class="uc-tip">Works fully offline — no internet or API needed. Nothing is saved.</div>
+    </div></div>
+    <div class="uc-bar"><button type="button" class="ca" id="ucClr"><i>↻</i>Clear</button><button type="button" class="cp" id="ucCopy"><i>⧉</i>Copy Result</button></div>
+  </div>
+</div>
+<script id="mcsUnitConv465">
+(function(){
+  /* factor = how many BASE units are in 1 of this unit (exact definitions); g = sub-group inside a category (Power vs Energy) */
+  var CATS=[
+    {id:'len',n:'Length',i:'📏',base:'m',u:[['mm','Millimeter (mm)',0.001],['cm','Centimeter (cm)',0.01],['m','Meter (m)',1],['in','Inch (in)',0.0254],['ft','Foot (ft)',0.3048],['gaz','Gaz / Yard (yd)',0.9144],['km','Kilometer (km)',1000]]},
+    {id:'dis',n:'Distance',i:'📍',base:'m',u:[['m','Meter (m)',1],['km','Kilometer (km)',1000],['mi','Mile (mi)',1609.344],['nmi','Nautical Mile (nmi)',1852],['fur','Furlong',201.168],['yd','Yard (yd)',0.9144],['ft','Foot (ft)',0.3048]]},
+    {id:'mas',n:'Mass',i:'⚖️',base:'g',u:[['mg','Milligram (mg)',0.001],['g','Gram (g)',1],['kg','Kilogram (kg)',1000],['qt','Quintal (100 kg)',100000],['t','Metric Ton (t)',1000000],['lb','Pound (lb)',453.59237],['oz','Ounce (oz)',28.349523125],['tola','Tola',11.6638038],['seer','Seer (80 tola)',933.104304],['man','Maund / Man (40 seer)',37324.17216]]},
+    {id:'vol',n:'Liquid / Volume',i:'💧',base:'l',u:[['ml','Milliliter (ml)',0.001],['l','Liter (L)',1],['m3','Cubic Meter (m³)',1000],['cm3','Cubic Centimeter (cm³)',0.001],['galus','Gallon US (gal)',3.785411784],['galuk','Gallon UK (gal)',4.54609],['qtus','Quart US (qt)',0.946352946],['cup','Cup US',0.2365882365],['floz','Fluid Ounce US (fl oz)',0.0295735295625],['tbsp','Tablespoon US (tbsp)',0.01478676478125],['tsp','Teaspoon US (tsp)',0.00492892159375],['ft3','Cubic Foot (ft³)',28.316846592]]},
+    {id:'are',n:'Area',i:'🔲',base:'m2',u:[['in2','Square Inch (sq in)',0.00064516],['ft2','Square Foot (sq ft)',0.09290304],['yd2','Square Yard (sq yd)',0.83612736],['m2','Square Meter (sq m)',1],['marla','Marla (272.25 sq ft)',25.2928526400],['kanal','Kanal (20 marla)',505.857052800],['ac','Acre',4046.8564224],['ha','Hectare (ha)',10000],['km2','Square Kilometer (sq km)',1000000],['mi2','Square Mile (sq mi)',2589988.110336]]},
+    {id:'tim',n:'Time',i:'🕐',base:'s',u:[['ms','Millisecond (ms)',0.001],['s','Second (s)',1],['min','Minute (min)',60],['h','Hour (h)',3600],['d','Day',86400],['w','Week',604800],['mo','Month (30.4375 days)',2629800],['y','Year (365.25 days)',31557600]]},
+    {id:'spd',n:'Speed',i:'🚀',base:'ms',u:[['ms','Meter / second (m/s)',1],['kmh','Kilometer / hour (km/h)',1/3.6],['mph','Mile / hour (mph)',0.44704],['kn','Knot (kn)',1852/3600],['fts','Foot / second (ft/s)',0.3048],['mach','Mach (at sea level)',340.29]]},
+    {id:'pwr',n:'Power & Energy',i:'⚡',base:'',u:[
+      ['W','Watt (W)',1,'Power'],['kW','Kilowatt (kW)',1000,'Power'],['MW','Megawatt (MW)',1000000,'Power'],['hp','Horsepower (hp)',745.69987158227,'Power'],['btuh','BTU / hour',0.29307107017,'Power'],
+      ['J','Joule (J)',1,'Energy'],['kJ','Kilojoule (kJ)',1000,'Energy'],['cal','Calorie (cal)',4.184,'Energy'],['kcal','Kilocalorie (kcal)',4184,'Energy'],['Wh','Watt-hour (Wh)',3600,'Energy'],['kWh','Kilowatt-hour (kWh)',3600000,'Energy'],['btu','BTU',1055.05585262,'Energy']]}
+  ];
+  var SYM={};   /* short label for result */
+  CATS.forEach(function(c){c.u.forEach(function(x){var m=/\(([^)]+)\)\s*$/.exec(x[1]);x.sym=(m&&!/\d/.test(m[1]))?m[1]:x[1].split(' ')[0];x.grp=x[3]||'';});});
+  var cat=CATS[0], bound=false, last='';
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function digits(v){return String(v||'').replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x06F0;}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x0660;}).replace(/[٫،,]/g,'.');}
+  /* digits + one decimal point only; up to 15 digits before the point, 10 after */
+  function clean(v){v=digits(v).replace(/[^0-9.]/g,'');var i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,10);var p=v.split('.');p[0]=p[0].slice(0,15);return p.join('.');}
+  function fmt(x){
+    if(!isFinite(x))return '—';
+    x=parseFloat(x.toPrecision(12));   /* remove binary floating-point noise */
+    if(x===0)return '0.00';
+    var a=Math.abs(x);
+    if(a>=1e15||a<1e-6){return x.toExponential(6);}
+    return x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:a<1?10:8});
+  }
+  function findU(id){for(var i=0;i<cat.u.length;i++){if(cat.u[i][0]===id)return cat.u[i];}return null;}
+  function fill(sel,list,keep){
+    var h='',g='',open=false;
+    list.forEach(function(x){
+      if(cat.id==='pwr'&&sel.id==='ucU1'&&x.grp!==g){if(open)h+='</optgroup>';h+='<optgroup label="'+esc(x.grp)+'">';g=x.grp;open=true;}
+      h+='<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>';
+    });
+    if(open)h+='</optgroup>';
+    sel.innerHTML=h;
+    if(keep&&list.some(function(x){return x[0]===keep;}))sel.value=keep;
+  }
+  function fillU2(keep){   /* Unit 2 lists only units of the same kind as Unit 1 (Power with Power, Energy with Energy) */
+    var u1=findU($('ucU1').value), list=cat.u.filter(function(x){return x.grp===(u1?u1.grp:'');});
+    fill($('ucU2'),list,keep);
+  }
+  function paintCats(){
+    $('ucCats').innerHTML=CATS.map(function(c){return '<button type="button" class="uc-cat'+(c===cat?' on':'')+'" data-c="'+c.id+'"><i>'+c.i+'</i><span>'+esc(c.n)+'</span></button>';}).join('');
+  }
+  function setCat(c){
+    cat=c;paintCats();
+    fill($('ucU1'),cat.u);
+    var d1=0,d2=1;
+    var pick={len:['cm','m'],dis:['km','mi'],mas:['kg','lb'],vol:['l','ml'],are:['ft2','marla'],tim:['h','min'],spd:['kmh','mph'],pwr:['kW','hp']}[cat.id];
+    $('ucU1').value=pick[0];fillU2();$('ucU2').value=pick[1];
+    calc();
+  }
+  function calc(){
+    var u1=findU($('ucU1').value),u2=findU($('ucU2').value),raw=$('ucVal').value;
+    if(!u1||!u2)return;
+    var out=$('ucOut'),eq=$('ucEq');
+    if(raw===''||raw==='.'){out.textContent='0.00 '+u2.sym;out.className=out.textContent.length>16?'sm':'';eq.textContent='';last='';return;}
+    var n=parseFloat(raw);
+    if(!isFinite(n)){out.textContent='—';eq.textContent='';last='';return;}
+    var r=n*u1[2]/u2[2], s=fmt(r)+' '+u2.sym;
+    out.textContent=s;out.className=s.length>16?'sm':'';
+    last=(fmt(n).replace(/\.00$/,''))+' '+u1.sym+' = '+s;
+    eq.textContent=last;
+  }
+  function toast(m){try{showToast(m);}catch(e){}}
+  function copy(){
+    if(!last){toast('⚠️ Enter a value first');return;}
+    var t=last, done=function(){toast('📋 Result copied');};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,old);return;}}catch(e){}
+    old();
+    function old(){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();if(ok)done();else toast('Copy failed');}catch(e){toast('Copy failed');}}
+  }
+  function bind(){
+    if(bound)return;bound=true;
+    $('ucCats').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;for(var i=0;i<CATS.length;i++){if(CATS[i].id===b.dataset.c){setCat(CATS[i]);break;}}});
+    $('ucVal').addEventListener('input',function(){var c=clean(this.value);if(c!==this.value)this.value=c;calc();});
+    $('ucU1').addEventListener('change',function(){fillU2($('ucU2').value);calc();});
+    $('ucU2').addEventListener('change',calc);
+    $('ucSwap').addEventListener('click',function(){var a=$('ucU1').value,b=$('ucU2').value;$('ucU1').value=b;fillU2(a);$('ucU2').value=a;calc();});
+    $('ucClr').addEventListener('click',function(){$('ucVal').value='';calc();try{$('ucVal').focus();}catch(e){}});
+    $('ucCopy').addEventListener('click',copy);
+  }
+  window.bt_unit=function(){bind();if(!$('ucCats').firstChild)setCat(cat);else calc();openModal('ucModal');};
+  window.__ucTest={CATS:CATS,setCat:setCat,calc:calc,fmt:fmt};
 })();
 </script>
 
