@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS3011MO720";
+const APP_VERSION = "MCS3011MO721";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS3011MO721":"🎬 سائن اپ اور لاگ اِن دونوں صفحوں سے پرانی ویڈیوز ہٹا دی گئیں؛ ان کی جگہ صرف ایک بٹن «Take a Tour» (ہیلپ ڈیسک #492) — دبائیں تو ایپ کے اندر ہی 12 سلائیڈوں کا خودکار ٹور چلتا ہے: کاروبار ریکارڈ کرنے کے فائدے، زیادہ لوگوں تک پہنچ، اشتہار، فون ڈائریکٹری، چھ مفت بزنس ٹولز (Bill Maker، Cash Counter، Shop Calculator، Currency Converter، Budget Maker، Unit Converter)، Earn، Ask us / Help Desk اور شیئر۔ ہر سلائیڈ اردو + انگلش، آگے / پیچھے / رکنے کے بٹن، سوائپ، آخر میں Get Started",
   "MCS3011MO720":"🛠️ ① ایپ کے اندر Help Desk بٹن اب ہر حال میں کھلتا ہے (widget نہ آئے تو دوبارہ لوڈ، پھر Help Desk کا صفحہ) اور ہیلپ ڈیسک کو ایپ کا درست ورژن جاتا ہے ② Shop Calculator میں ڈسپلے کے کونے پر فل سکرین کا چھوٹا نشان — دبائیں تو صرف کیلکولیٹر پوری اسکرین، دوبارہ دبائیں تو چاروں بزنس کیلکولیٹر واپس ③ پوری ایپ 100% پر پکی: ہر صفحے کے کونے کا + / − زوم بٹن (اور فارم کا زوم) ختم",
   "MCS3011MO719":"🧮 Shop Calculator نیا انداز (عمران صاحب، #490): اوپر بھورا سر — بیک، My City Shines، عنوان اور ? مدد؛ میموری قطار MU MC MR M+ M− MRC GT؛ AC CE ⌫ ± % ÷؛ دائیں طرف × − + اور بڑا سبز =؛ نیچے 0 00 000 .؛ چار بزنس کیلکولیٹر (Profit Margin، Discount، GST / Tax، Unit Price) دو دو کی ترتیب میں؛ نیچے Clear All / Copy Result / Print — ایپ کی نیچے والی پٹی جوں کی توں",
   "MCS3011MO718":"💱 Currency Converter نیا انداز (عمران صاحب، #478): بھورا سر + ? مدد، لائیو ریٹ کی حالت (سبز نقطہ، تاریخ / وقت) اور ⟳ Refresh، ریٹ دونوں طرف، پسندیدہ کرنسیاں ⭐ اوپر، فہرست میں 5 قطاریں (اندر سکرول)، نیچے Swap / Refresh / Copy Result / Clear — سب ایک اسکرین میں",
@@ -28179,7 +28180,8 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
     const signup = !!ov.querySelector('#uaName'), want = signup ? 'su' : 'lg', old = card.querySelector('.suVid');
     if(old && old.dataset.m === want) return; if(old) old.remove();
     const d = document.createElement('div'); d.className = 'suVid'; d.dataset.m = want;
-    d.innerHTML = VIDS.map((v, i) => (signup || !v.signup) ? vRow(v, i) : '').join('');
+    d.className = 'suVid tourBox';   /* MCS3011MO721 (#492، مالک کا حکم): پرانی ویڈیوز ختم — سائن اپ اور لاگ اِن دونوں پر صرف «Take a Tour» */
+    d.innerHTML = '<button type="button" class="tourBtn" onclick="mcsTour()"><span class="tb-ic">🎬</span><span class="tb-tx"><b>Take a Tour</b><small data-noen>ایپ کی تمام خوبیاں دیکھیں — صرف ایک منٹ</small></span><i>▶</i></button>';
     card.appendChild(d);
   }
   new MutationObserver(() => { if(suVidPlace._t) return; suVidPlace._t = setTimeout(() => { suVidPlace._t = 0; suVidPlace(); }, 120); }).observe(document.documentElement, { subtree: true, childList: true });
@@ -35219,6 +35221,193 @@ body:has(#xcModal.active) #fzCtl{display:none !important}
 #fxModal .fx-acts button:active{transform:scale(.97)}
 @media (max-width:370px){#fxModal .fx-acts button{font-size:10.5px}}
 </style>
+<style id="mcsTour721css">
+/* MCS3011MO721 (ہیلپ ڈیسک #492، مالک کا حکم): «🎬 Take a Tour» — سائن اپ اور لاگ اِن دونوں پر، ایپ کے اندر چلنے والا خودکار ٹور (پرانی ویڈیوز ختم) */
+.tourBox{margin-top:12px;direction:ltr}
+.tourBtn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:12px 14px;cursor:pointer;color:#fff;text-align:left;font-family:'Segoe UI',Selawik,Arial,sans-serif;background:linear-gradient(135deg,#0f766e,#0d3b66 60%,#4c1d95);box-shadow:0 6px 0 rgba(0,0,0,.16),0 10px 22px rgba(13,59,102,.35);position:relative;overflow:hidden}
+.tourBtn:active{transform:translateY(2px)}
+.tourBtn .tb-ic{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px}
+.tourBtn .tb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tourBtn .tb-tx b{font-size:18px;font-weight:900;letter-spacing:.2px}
+.tourBtn .tb-tx small{font-size:13px;opacity:.92;line-height:1.7;direction:rtl;text-align:left}
+.tourBtn i{flex:none;font-style:normal;width:38px;height:38px;border-radius:50%;background:#fff;color:#0d3b66;display:flex;align-items:center;justify-content:center;font-size:15px;animation:tbPulse 1.6s ease-in-out infinite}
+@keyframes tbPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+#mcsTour{position:fixed;inset:0;z-index:2147483640;display:flex;flex-direction:column;color:#fff;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr;background:#06231f;overflow:hidden;-webkit-user-select:none;user-select:none}
+#mcsTour .tbg{position:absolute;inset:0;transition:background .6s}
+#mcsTour .tbg::before,#mcsTour .tbg::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);opacity:.45;animation:tFloat 9s ease-in-out infinite}
+#mcsTour .tbg::before{width:62vw;height:62vw;background:#fff;top:-18vw;left:-14vw;opacity:.14}
+#mcsTour .tbg::after{width:70vw;height:70vw;background:#fbbf24;bottom:-30vw;right:-22vw;opacity:.16;animation-delay:-4s}
+@keyframes tFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(4vw,3vw)}}
+#mcsTour .tsegs{position:relative;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+#mcsTour .tsegs span{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+#mcsTour .tsegs span i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+#mcsTour .tsegs span.d i{width:100%}
+#mcsTour .tsegs span.a i{animation:tFill var(--dur,7s) linear forwards}
+#mcsTour.pz .tsegs span.a i,#mcsTour.pz .tscene *{animation-play-state:paused!important}
+@keyframes tFill{to{width:100%}}
+#mcsTour .tbar{position:relative;display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+#mcsTour .tbar b{font-size:14px;opacity:.9;letter-spacing:.3px}
+#mcsTour .tbar b em{font-style:normal;opacity:.7;font-weight:600}
+#mcsTour .tbar button{margin-inline-start:auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}
+#mcsTour .tbar button+button{margin-inline-start:0}
+#mcsTour .tbody{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:6px 18px 0;overflow:hidden}
+#mcsTour .tscene{flex:none;width:100%;max-width:420px;height:min(31vh,235px);display:flex;align-items:center;justify-content:center;position:relative}
+#mcsTour .ttxt{flex:1;min-height:0;width:100%;max-width:460px;overflow:auto;text-align:center;padding:4px 0 8px;animation:tIn .6s ease both}
+@keyframes tIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#mcsTour h2{margin:6px 0 4px;font-size:clamp(22px,6.4vw,29px);font-weight:900;line-height:1.2;letter-spacing:.2px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+#mcsTour .tur{direction:rtl;font-size:clamp(16px,4.6vw,19px);line-height:1.9;font-weight:700;color:#fef3c7;margin:2px 0 8px}
+#mcsTour ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:start}
+#mcsTour li{direction:rtl;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:6px 12px;font-size:clamp(14.5px,4.1vw,16.5px);line-height:1.7;opacity:0;animation:tIn .55s ease forwards;backdrop-filter:blur(4px)}
+#mcsTour li:nth-child(1){animation-delay:.35s}#mcsTour li:nth-child(2){animation-delay:.75s}#mcsTour li:nth-child(3){animation-delay:1.15s}
+#mcsTour li s{flex:none;text-decoration:none;font-size:24px}
+#mcsTour .tnav{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#mcsTour .tnav button{border:0;border-radius:16px;height:46px;min-width:56px;padding:0 16px;font:800 16px 'Segoe UI',Arial,sans-serif;color:#fff;background:rgba(255,255,255,.2);cursor:pointer}
+#mcsTour .tnav button.go{flex:1;max-width:240px;background:#f59e0b;color:#3b2300;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#mcsTour .tnav button.fin{background:#22c55e;color:#052e12}
+#mcsTour .tnav button:disabled{opacity:.35}
+/* scenes */
+.sc{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.sc .glow{position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 68%);animation:scPulse 2.4s ease-in-out infinite}
+@keyframes scPulse{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+.sc .big{font-size:92px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));animation:scBob 3s ease-in-out infinite}
+@keyframes scBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sc .orb{position:absolute;left:50%;top:50%;width:0;height:0;animation:scSpin 11s linear infinite}
+.sc .orb span{position:absolute;font-size:34px;transform:translate(-50%,-50%);animation:scSpinB 11s linear infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+@keyframes scSpin{to{transform:rotate(360deg)}}@keyframes scSpinB{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.card3{position:relative;width:min(300px,86%);background:#fff;color:#0f1f45;border-radius:18px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.35);animation:cardIn .8s cubic-bezier(.2,1.3,.4,1) both;direction:ltr;text-align:left}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.85) rotate(-4deg)}to{opacity:1;transform:none}}
+.card3 .r1{display:flex;gap:10px;align-items:center}
+.card3 .av{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0f766e,#0d3b66);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.card3 b{display:block;font-size:15.5px}.card3 small{color:#64748b;font-size:12.5px}
+.card3 .ln{height:9px;border-radius:5px;background:#e2e8f0;margin-top:8px;transform-origin:left;animation:lnIn .6s ease both}
+.card3 .ln:nth-of-type(1){animation-delay:.6s;width:80%}.card3 .ln:nth-of-type(2){animation-delay:.9s;width:62%}.card3 .ln:nth-of-type(3){animation-delay:1.2s;width:72%}
+@keyframes lnIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.card3 .acts{display:flex;gap:8px;margin-top:12px}
+.card3 .acts i{flex:1;font-style:normal;text-align:center;border-radius:11px;padding:8px 0;font-weight:800;font-size:13.5px;color:#fff;animation:pop .5s ease both}
+.card3 .acts i:nth-child(1){background:#2563eb;animation-delay:1.4s}.card3 .acts i:nth-child(2){background:#16a34a;animation-delay:1.7s}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.stamp{position:absolute;right:-8px;top:-14px;background:#16a34a;color:#fff;font-weight:900;font-size:13px;padding:5px 11px;border-radius:999px;transform:rotate(8deg);animation:pop .5s 2s ease both;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.rings i{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid rgba(255,255,255,.7);animation:ring 3s ease-out infinite}
+.rings i:nth-child(2){animation-delay:1s}.rings i:nth-child(3){animation-delay:2s}
+@keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(3.6);opacity:0}}
+.ppl{position:absolute;font-size:30px;animation:pop .5s ease both;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.rows{width:min(310px,88%);display:flex;flex-direction:column;gap:7px}
+.rows div{display:flex;align-items:center;gap:10px;background:#fff;color:#0f1f45;border-radius:13px;padding:8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.25);animation:rowIn .6s ease both;direction:ltr}
+.rows div em{font-style:normal;font-size:22px}.rows div b{flex:1;font-size:14.5px}.rows div small{color:#0f766e;font-weight:800;font-size:12.5px}
+@keyframes rowIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.ad{position:relative;width:min(300px,88%)}
+.ad .bn{background:linear-gradient(135deg,#f97316,#dc2626);border-radius:16px;padding:16px 14px;box-shadow:0 12px 26px rgba(0,0,0,.35);animation:cardIn .8s ease both;display:flex;gap:12px;align-items:center}
+.ad .bn em{font-style:normal;font-size:44px;animation:scBob 1.6s ease-in-out infinite}.ad .bn b{font-size:19px;display:block}.ad .bn small{opacity:.92;font-size:13px}
+.ad .gr{display:flex;align-items:flex-end;gap:8px;height:84px;margin-top:12px;padding:0 10px}
+.ad .gr i{flex:1;border-radius:7px 7px 0 0;background:#fde68a;height:0;animation:grow 1s ease both}
+.ad .gr i:nth-child(1){--h:24%;animation-delay:.8s}.ad .gr i:nth-child(2){--h:42%;animation-delay:1s}.ad .gr i:nth-child(3){--h:64%;animation-delay:1.2s}.ad .gr i:nth-child(4){--h:88%;animation-delay:1.4s;background:#86efac}
+@keyframes grow{to{height:var(--h)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(320px,92%)}
+.tiles div{border-radius:16px;padding:11px 4px 8px;text-align:center;color:#fff;font-weight:800;font-size:11.5px;box-shadow:0 8px 16px rgba(0,0,0,.3);animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+.tiles div em{display:block;font-style:normal;font-size:30px;margin-bottom:3px}
+.tiles div:nth-child(1){animation-delay:.2s}.tiles div:nth-child(2){animation-delay:.45s}.tiles div:nth-child(3){animation-delay:.7s}.tiles div:nth-child(4){animation-delay:.95s}.tiles div:nth-child(5){animation-delay:1.2s}.tiles div:nth-child(6){animation-delay:1.45s}
+.free{position:absolute;top:2px;right:6px;background:#22c55e;color:#052e12;font-weight:900;padding:5px 12px;border-radius:999px;font-size:13px;animation:pop .5s 1.9s ease both;transform:rotate(6deg)}
+.bill{width:min(250px,70%);background:#fffdf5;color:#1f2937;border-radius:6px 6px 0 0;padding:12px 14px 20px;box-shadow:0 14px 28px rgba(0,0,0,.4);animation:cardIn .8s ease both;direction:ltr;text-align:left;font-family:'Courier New',monospace;font-size:13px;position:relative}
+.bill::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(-45deg,transparent 6px,#fffdf5 0) 0 0/12px 8px,linear-gradient(45deg,transparent 6px,#fffdf5 0) 0 0/12px 8px;background-repeat:repeat-x}
+.bill h6{margin:0 0 6px;text-align:center;font-size:14px;letter-spacing:1px}
+.bill p{margin:3px 0;display:flex;justify-content:space-between;opacity:0;animation:rowIn .5s ease forwards}
+.bill p:nth-of-type(1){animation-delay:.5s}.bill p:nth-of-type(2){animation-delay:.9s}.bill p:nth-of-type(3){animation-delay:1.3s}
+.bill .tt{border-top:2px dashed #94a3b8;margin-top:7px;padding-top:6px;font-weight:900;font-size:15px;display:flex;justify-content:space-between;opacity:0;animation:pop .5s 1.8s ease forwards}
+.notes{position:absolute;right:6%;top:6%;display:flex;flex-direction:column;gap:6px}
+.notes i{font-style:normal;background:linear-gradient(135deg,#34d399,#059669);border-radius:7px;padding:4px 12px;font-weight:900;font-size:13px;box-shadow:0 5px 10px rgba(0,0,0,.3);animation:rowIn .5s ease both}
+.notes i:nth-child(1){animation-delay:1s}.notes i:nth-child(2){animation-delay:1.3s}.notes i:nth-child(3){animation-delay:1.6s}
+.calc{margin-right:34%;width:min(200px,56%);background:#1e293b;border-radius:18px;padding:11px;box-shadow:0 14px 30px rgba(0,0,0,.4);animation:cardIn .8s ease both;direction:ltr}
+.calc .dp{background:#14532d;color:#bbf7d0;border-radius:10px;padding:7px 10px;text-align:right;font:900 24px 'Courier New',monospace;min-height:34px;overflow:hidden}
+.calc .dp span{display:inline-block;animation:dsw 8s steps(1) infinite}
+.calc .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.calc .kp i{font-style:normal;background:#fff;color:#0f172a;border-radius:8px;text-align:center;font-weight:900;padding:6px 0;font-size:14px}
+.calc .kp i.o{background:#ef4444;color:#fff}.calc .kp i.b{background:#3b82f6;color:#fff}.calc .kp i.g{background:#22c55e;color:#fff}
+.calc .tg{display:inline-block;margin-top:7px;background:#fbbf24;color:#3b2300;font-weight:900;font-size:12px;padding:2px 10px;border-radius:999px;animation:pop .5s 1.2s ease both}
+.fxc{position:absolute;right:0;bottom:14%;width:min(112px,32%);background:#fff;color:#0f1f45;border-radius:14px;padding:9px 10px;box-shadow:0 12px 24px rgba(0,0,0,.4);animation:cardIn .9s .5s ease both;direction:ltr;text-align:left;font-size:13px}
+.fxc b{font-size:15px;display:block}.fxc .sw{display:block;text-align:center;font-size:20px;animation:spin2 3s ease-in-out infinite}
+@keyframes spin2{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+.bgt{width:min(300px,88%);background:#fff;color:#0f1f45;border-radius:16px;padding:12px;box-shadow:0 12px 26px rgba(0,0,0,.35);animation:cardIn .8s ease both;direction:ltr;text-align:left}
+.bgt .h{display:flex;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:8px}
+.bgt .b{height:13px;border-radius:7px;background:#e2e8f0;margin-top:7px;overflow:hidden}.bgt .b i{display:block;height:100%;border-radius:7px;width:0;animation:fillw 1.2s ease both}
+.bgt .b:nth-of-type(1) i{--w:78%;background:#14b8a6;animation-delay:.6s}.bgt .b:nth-of-type(2) i{--w:52%;background:#f59e0b;animation-delay:.9s}.bgt .b:nth-of-type(3) i{--w:30%;background:#8b5cf6;animation-delay:1.2s}
+@keyframes fillw{to{width:var(--w)}}
+.unit{margin-top:10px;display:flex;align-items:center;gap:8px;background:#fff7ed;border-radius:11px;padding:7px 10px;font-weight:900;font-size:14px;color:#9a3412;animation:pop .5s 1.6s ease both}
+.coins i{position:absolute;font-style:normal;font-size:34px;bottom:-10px;animation:coinUp 3.2s ease-in infinite}
+@keyframes coinUp{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}100%{transform:translateY(-250px) scale(1.1) rotate(360deg);opacity:0}}
+.bub{max-width:80%;padding:9px 13px;border-radius:16px;font-weight:700;font-size:14px;box-shadow:0 6px 14px rgba(0,0,0,.28);animation:pop .5s ease both}
+.bub.q{background:#fff;color:#0f1f45;border-bottom-left-radius:4px;align-self:flex-start}.bub.a{background:#d9fdd3;color:#0b3d1d;border-bottom-right-radius:4px;align-self:flex-end;animation-delay:1.2s}
+@media (max-height:700px){#mcsTour .tscene{height:26vh}#mcsTour li{padding:4px 10px}#mcsTour h2{font-size:21px}}
+#mcsTour .tscene .sc>*{zoom:.9}
+</style>
+<script id="mcsTour721js">
+(function(){
+  const GR = ['linear-gradient(160deg,#0f766e,#0d3b66)','linear-gradient(160deg,#7c2d12,#b91c1c)','linear-gradient(160deg,#1e3a8a,#0e7490)','linear-gradient(160deg,#14532d,#0f766e)','linear-gradient(160deg,#9a3412,#c2410c)','linear-gradient(160deg,#4c1d95,#1e3a8a)','linear-gradient(160deg,#166534,#0d9488)','linear-gradient(160deg,#6d28d9,#be185d)','linear-gradient(160deg,#0c4a6e,#0f766e)','linear-gradient(160deg,#854d0e,#15803d)','linear-gradient(160deg,#0f766e,#1e3a8a)','linear-gradient(160deg,#064e3b,#0d3b66)'];
+  const S = [
+   { sc: () => `<div class="sc"><div class="glow"></div><div class="big">🏙️</div><div class="orb"><span style="left:96px;top:0">🏪</span><span style="left:-96px;top:0">📞</span><span style="left:0;top:96px">💬</span><span style="left:0;top:-96px">📢</span></div></div>`,
+     en: 'Welcome to My City Shines', ur: 'آپ کا شہر، آپ کا کاروبار، آپ کی پہچان — سب کچھ ایک ہی ایپ میں',
+     p: [['🏪', 'شہر کے سارے کاروبار ایک جگہ'], ['📞', 'ایک ٹچ پر کال اور واٹس ایپ'], ['🆓', 'مفت ڈاؤن لوڈ — ایک منٹ میں پوری ایپ دیکھیں']] },
+   { sc: () => `<div class="sc"><div class="card3"><div class="stamp">✓ Registered</div><div class="r1"><div class="av">🏪</div><div><b>Al-Noor Mobile Shop</b><small>Owner · Mobile Phones</small></div></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="acts"><i>📞 Call</i><i>💬 WhatsApp</i></div></div></div>`,
+     en: 'Record Your Business', ur: 'اپنا کاروبار ایک بار درج کریں، ہمیشہ کے لیے ریکارڈ ہو جائے',
+     p: [['📇', 'نام، مالک، فون، پتہ اور زمرہ — آپ کا ڈیجیٹل بزنس کارڈ تیار'], ['🗂️', 'سارا ریکارڈ ایک جگہ، گاہک کے رابطے گم نہیں ہوتے'], ['🌟', 'آپ کی دکان کی اپنی پہچان بنتی ہے']] },
+   { sc: () => `<div class="sc"><div class="rings"><i></i><i></i><i></i></div><div class="big" style="font-size:70px">🏪</div><span class="ppl" style="left:8%;top:14%;animation-delay:.6s">🧑</span><span class="ppl" style="right:8%;top:10%;animation-delay:1s">👩</span><span class="ppl" style="left:12%;bottom:12%;animation-delay:1.4s">👨</span><span class="ppl" style="right:10%;bottom:14%;animation-delay:1.8s">🧔</span></div>`,
+     en: 'Reach More People', ur: 'آپ کے شہر کے لوگ آپ کو خود ڈھونڈیں اور رابطہ کریں',
+     p: [['👥', 'گاہک ایپ کھولتے ہی آپ کا کاروبار دیکھتے ہیں'], ['💬', 'ایک ٹچ پر کال یا واٹس ایپ'], ['📈', 'زیادہ لوگوں تک پہنچ — زیادہ گاہک']] },
+   { sc: () => `<div class="sc"><div class="rows"><div style="animation-delay:.2s"><em>🍽️</em><b>City Restaurant</b><small>📞 Call</small></div><div style="animation-delay:.6s"><em>💊</em><b>Shifa Pharmacy</b><small>📞 Call</small></div><div style="animation-delay:1s"><em>🔧</em><b>Ali Electric Works</b><small>📞 Call</small></div><div style="animation-delay:1.4s"><em>📚</em><b>Iqra Book Centre</b><small>📞 Call</small></div></div></div>`,
+     en: 'Business Phone Directory', ur: 'شہر کے کاروباروں کے نمبر ایک ہی ڈائریکٹری میں',
+     p: [['🔎', 'نام یا زمرے سے فوراً تلاش کریں'], ['📱', 'فون نمبر ایک ٹچ پر سامنے'], ['🏙️', 'اپنے شہر کے ہر کاروبار تک رسائی']] },
+   { sc: () => `<div class="sc"><div class="ad"><div class="bn"><em>📢</em><div><b>Grand Opening!</b><small>Your offer, seen by everyone</small></div></div><div class="gr"><i></i><i></i><i></i><i></i></div></div></div>`,
+     en: 'Advertise Your Business', ur: 'اشتہار سے اپنی دکان کو سب کے سامنے لائیں',
+     p: [['📢', 'آپ کا اشتہار ایپ میں سب کو نظر آئے'], ['🎯', 'پیغام آپ کے اپنے شہر کے لوگوں تک'], ['🛍️', 'نیا کاروبار یا نئی پیشکش — سب کا اعلان آسان']] },
+   { sc: () => { const T = [['🧾', 'Bill Maker', '#22c55e,#15803d'], ['🧮', 'Shop Calculator', '#8b5cf6,#6d28d9'], ['💱', 'Currency Converter', '#fb923c,#ea580c'], ['📊', 'Budget Maker', '#14b8a6,#0f766e'], ['⇄', 'Unit Converter', '#d97706,#9a3412'], ['💵', 'Cash Counter', '#3b82f6,#1d4ed8']]; return `<div class="sc"><div class="free">100% FREE</div><div class="tiles">${T.map(t => `<div style="background:linear-gradient(135deg,${t[2]})"><em>${t[0]}</em>${t[1]}</div>`).join('')}</div></div>`; },
+     en: 'Free Business Tools', ur: 'دکان پر بیٹھے بیٹھے چھ مفت بزنس ٹولز — ہر صارف کے لیے مفت',
+     p: [['🆓', 'سارے ٹولز بالکل مفت استعمال کریں'], ['🛠️', 'کاروبار کے روزمرہ کام ایک ہی جگہ'], ['⚡', 'اگلی سلائیڈوں میں ایک ایک ٹول دیکھیں']] },
+   { sc: () => `<div class="sc"><div class="bill"><h6>MY SHOP — BILL</h6><p><span>Rice 5 kg</span><b>1,750</b></p><p><span>Sugar 2 kg</span><b>   480</b></p><p><span>Oil 1 L</span><b>   520</b></p><div class="tt"><span>TOTAL</span><span>2,750</span></div></div><div class="notes"><i>5000 × 1</i><i>500 × 2</i><i>= 6,000</i></div></div>`,
+     en: 'Bill Maker & Cash Counter', ur: 'دکان پر بیٹھے کاغذی طرز کا فوری بل بنائیں اور نوٹ گن کر کل رقم دیکھیں',
+     p: [['🧾', 'Bill Maker — فوری بل، ہر صارف کے لیے مفت'], ['💵', 'Cash Counter — نوٹ گنیں، کل رقم خود جمع ہو'], ['🖨️', 'پرنٹ اور ریکارڈ محفوظ کریں']] },
+   { sc: () => `<div class="sc"><div class="calc"><div class="dp"><span>1,250</span></div><div class="kp"><i class="o">÷</i><i class="o">×</i><i class="b">−</i><i class="b">+</i><i>7</i><i>8</i><i>9</i><i class="o">%</i><i>4</i><i>5</i><i>6</i><i class="b">C</i><i>0</i><i>00</i><i>000</i><i class="g">=</i></div><span class="tg">Profit 12% ✓</span></div><div class="fxc"><b>1 USD ⇄ PKR</b><span class="sw">⇅</span><b>Live rate 💱</b></div></div>`,
+     en: 'Shop Calculator & Currency Converter', ur: 'مختلف فیصد (پرسنٹیج) کے حساب کے لیے شاپ کیلکولیٹر اور فارن کرنسی کے لیے کرنسی کنورٹر',
+     p: [['🧮', 'منافع، رعایت اور ٹیکس — فیصد کا حساب لمحوں میں'], ['💱', 'USD / PKR جیسی کرنسیوں میں فوری تبدیلی'], ['🆓', 'دونوں ٹولز مفت']] },
+   { sc: () => `<div class="sc"><div class="bgt"><div class="h"><span>📊 Monthly Budget</span><span>Rs 80,000</span></div><div class="b"><i></i></div><div class="b"><i></i></div><div class="b"><i></i></div><div class="unit">⇄ &nbsp;1 kg = 1000 g &nbsp;·&nbsp; 1 ft = 12 in</div></div></div>`,
+     en: 'Unit Converter & Budget Maker', ur: 'لمبائی، وزن، رقبہ وغیرہ کی تبدیلی اور اپنا بجٹ بنانا',
+     p: [['⇄', 'لمبائی، فاصلہ، وزن، مائع، رقبہ، وقت، رفتار اور توانائی'], ['📊', 'کاروبار یا گھر کا بجٹ بنائیں اور سنبھالیں'], ['🆓', 'دونوں ٹولز مفت']] },
+   { sc: () => `<div class="sc"><div class="big" style="font-size:80px">💰</div><div class="coins"><i style="left:22%;animation-delay:0s">🪙</i><i style="left:40%;animation-delay:.8s">🪙</i><i style="left:58%;animation-delay:1.6s">🪙</i><i style="left:74%;animation-delay:2.2s">🪙</i></div></div>`,
+     en: 'Earn With My City Shines', ur: 'ایپ کے ساتھ کمائی کا موقع بھی',
+     p: [['🤝', 'دوسروں کو ایپ سے جوڑنے میں مدد کریں'], ['📱', 'ہوم پر «Earn With My City Shines» کا بٹن دبا کر تفصیل دیکھیں'], ['🌱', 'اپنے شہر کے ساتھ آپ بھی ترقی کریں']] },
+   { sc: () => `<div class="sc" style="flex-direction:column;gap:10px"><div class="bub q">Is this app free? 🤔</div><div class="bub a">Ask us — no sign-up needed 💬</div><div class="bub q" style="animation-delay:2s">📤 Share it with friends!</div></div>`,
+     en: "We're Always Here", ur: 'کوئی سوال ہو تو پوچھیں، اور ایپ دوستوں کو بھی شیئر کریں',
+     p: [['💬', 'Ask us — سائن اپ کے بغیر بھی سوال پوچھیں'], ['🆘', 'Help Desk — مسئلہ یا مشورہ بھیجیں'], ['📤', 'ایپ شیئر کر کے دوسروں کو بھی بتائیں']] },
+   { sc: () => `<div class="sc"><div class="glow"></div><div class="big">🚀</div><div class="orb"><span style="left:90px;top:0">🏪</span><span style="left:-90px;top:0">🧰</span><span style="left:0;top:90px">📢</span><span style="left:0;top:-90px">💬</span></div></div>`,
+     en: "Join My City Shines — it's free to start", ur: 'ابھی سائن اپ کریں اور اپنے کاروبار کو شہر کی پہچان بنائیں',
+     p: [['✅', 'اپنا کاروبار درج کریں'], ['🧰', 'مفت بزنس ٹولز استعمال کریں'], ['📈', 'زیادہ لوگوں تک پہنچیں']], last: 1 }
+  ];
+  const DUR = 7;
+  let i = 0, root = null;
+  const E = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function draw(){
+    const s = S[i], last = i === S.length - 1;
+    root.querySelector('.tbg').style.background = GR[i % GR.length];
+    root.querySelector('.tsegs').innerHTML = S.map((_, k) => `<span class="${k < i ? 'd' : k === i ? 'a' : ''}"><i style="--dur:${DUR}s"></i></span>`).join('');
+    root.querySelector('.tbar b').innerHTML = 'My City Shines <em>· Take a Tour ' + (i + 1) + '/' + S.length + '</em>';
+    root.querySelector('.tbody').innerHTML = `<div class="tscene">${s.sc()}</div><div class="ttxt"><h2>${E(s.en)}</h2><div class="tur">${E(s.ur)}</div><ul>${s.p.map(p => `<li><s>${p[0]}</s><span>${E(p[1])}</span></li>`).join('')}</ul></div>`;
+    root.querySelector('.tnav').innerHTML = `<button type="button" data-t="prev"${i ? '' : ' disabled'}>‹</button><button type="button" data-t="pz">${root.classList.contains('pz') ? '▶' : '❚❚'}</button>` + (last ? `<button type="button" class="go fin" data-t="close">Get Started ✓</button>` : `<button type="button" class="go" data-t="next">Next ›</button>`);
+    const a = root.querySelector('.tsegs .a i'); if(a) a.onanimationend = () => { if(i < S.length - 1){ i++; draw(); } };
+  }
+  function close(){ if(root){ root.remove(); root = null; } document.removeEventListener('keydown', key); }
+  function key(e){ if(e.key === 'Escape') close(); else if(e.key === 'ArrowRight' && i < S.length - 1){ i++; draw(); } else if(e.key === 'ArrowLeft' && i){ i--; draw(); } }
+  window.mcsTour = function(){
+    if(root) return; i = 0;
+    root = document.createElement('div'); root.id = 'mcsTour'; root.setAttribute('data-noen', '1'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Take a Tour');
+    root.innerHTML = '<div class="tbg"></div><div class="tsegs"></div><div class="tbar"><b></b><button type="button" data-t="close" aria-label="Close">✕</button></div><div class="tbody"></div><div class="tnav"></div>';
+    root.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(!b) return; const t = b.dataset.t;
+      if(t === 'close') close(); else if(t === 'next' && i < S.length - 1){ i++; draw(); } else if(t === 'prev' && i){ i--; draw(); }
+      else if(t === 'pz'){ root.classList.toggle('pz'); b.textContent = root.classList.contains('pz') ? '▶' : '❚❚'; } });
+    let sx = 0; root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) < 60) return; if(dx < 0 && i < S.length - 1){ i++; draw(); } else if(dx > 0 && i){ i--; draw(); } }, { passive: true });
+    document.body.appendChild(root); document.addEventListener('keydown', key); draw();
+  };
+  window.mcsIntroVideo = window.mcsTour;
+})();
+</script>
 </body>
 
 </html>
