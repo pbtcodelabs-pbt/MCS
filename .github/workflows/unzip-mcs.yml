@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Check zip name, then unzip or delete
         run: |
@@ -57,6 +59,7 @@ jobs:
               unzip -Z1 "$ZIP" | grep -v '/$' | grep -Ev '^(server/|\.github/|\.\./|/)' | grep -v '\.\.' > /tmp/zfiles.txt || true
               while IFS= read -r m; do unzip -o "$ZIP" "$m" -d . ; git add -- "$m"; done < /tmp/zfiles.txt
               git add index.html
+              python3 .github/zipguard.py || touch /tmp/zg_fail   # 🛡️ زپ کا چوکیدار: پرانی زپ main کا نیا کام نہ مٹائے + جانچ
               MSG="Auto-update from $ZIP"
             else
               echo "::warning::'$ZIP' has no index.html inside - nothing changed. Deleting it."
@@ -74,3 +77,9 @@ jobs:
           else
             echo "No zip to handle"
           fi
+
+      - name: 🛡️ زپ کا چوکیدار — نتیجہ
+        if: always()
+        run: |
+          if [ -f /tmp/zg_fail ]; then echo "::error::❌ زپ کی جانچ ناکام — کوئی فائل نہیں لگی؛ درست زپ دوبارہ اپلوڈ کریں (تفصیل اوپر)"; exit 1; fi
+          echo "✅ زپ کا چوکیدار: سب ٹھیک"
