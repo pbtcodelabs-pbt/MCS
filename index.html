@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS3011MO722";
+const APP_VERSION = "MCS3011MO723";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS3011MO723":"⇄ Unit Converter: new white, green and blue design with Share button • 🪪 Business Profile: new view with Call, WhatsApp, SMS, details and map",
   "MCS3011MO722":"💬 دعوتی پیغام: 25 نئے پیغام (کسی کا نام نہیں، ایپ کا نام My City Shines، «ریکارڈ ہٹوانا ہو تو بتا دیں» کا جملہ) ایک ایک کر کے بغیر دہرائے چلتے ہیں، 25 پورے ہوں تو نئی ترتیب سے دوبارہ — ⏱️ دو پیغاموں کا وقفہ اب پکا ڈھائی منٹ نہیں: ہر بار خود بخود نیا بے ترتیب وقت (1:10 سے 4:15 منٹ، سیکنڈ بھی الگ)",
   "MCS3011MO721":"🎬 سائن اپ اور لاگ اِن دونوں صفحوں سے پرانی ویڈیوز ہٹا دی گئیں؛ ان کی جگہ صرف ایک بٹن «Take a Tour» (ہیلپ ڈیسک #492) — دبائیں تو ایپ کے اندر ہی 12 سلائیڈوں کا خودکار ٹور چلتا ہے: کاروبار ریکارڈ کرنے کے فائدے، زیادہ لوگوں تک پہنچ، اشتہار، فون ڈائریکٹری، چھ مفت بزنس ٹولز (Bill Maker، Cash Counter، Shop Calculator، Currency Converter، Budget Maker، Unit Converter)، Earn، Ask us / Help Desk اور شیئر۔ ہر سلائیڈ اردو + انگلش، آگے / پیچھے / رکنے کے بٹن، سوائپ، آخر میں Get Started",
   "MCS3011MO720":"🛠️ ① ایپ کے اندر Help Desk بٹن اب ہر حال میں کھلتا ہے (widget نہ آئے تو دوبارہ لوڈ، پھر Help Desk کا صفحہ) اور ہیلپ ڈیسک کو ایپ کا درست ورژن جاتا ہے ② Shop Calculator میں ڈسپلے کے کونے پر فل سکرین کا چھوٹا نشان — دبائیں تو صرف کیلکولیٹر پوری اسکرین، دوبارہ دبائیں تو چاروں بزنس کیلکولیٹر واپس ③ پوری ایپ 100% پر پکی: ہر صفحے کے کونے کا + / − زوم بٹن (اور فارم کا زوم) ختم",
@@ -6541,12 +6542,41 @@ async function pfEditAuth(){
   if(ok){ pfUnlocked[c.rk] = 1; try{ pfRender(); }catch(e){} }
   return ok;
 }
+/* MCS3011MO723 (#494): دیکھنے والے کے لیے صرف پڑھنے والا بزنس پروفائل — مالک / ایڈمن کا صفحہ وہی */
+function bpvHtml(c, x, map){
+  const E = escapeHtml, A = escapeAttr, {r, cm, d, more, own, phones, loc, shopImg} = x, rec = c.rec;
+  const dig = t => String(t || '').replace(/[^0-9]/g, '');
+  const ph = dig(phones[0]), w = dig(more.wa2 || phones[0]), wa = w ? 'https://wa.me/92' + w.replace(/^(92|0)/, '') : '';
+  let sid = ''; try{ sid = shortRecordId(c.kind, rec) || ''; }catch(e){}
+  let subs = ''; try{ subs = (more.subs || []).length ? clsSubsUr(more).join('، ') : ''; }catch(e){}
+  const pt = CLS_PTYPES.find(t => t[0] === (more.ptype || clsDefType(rec.category)));
+  const prods = (more.prods || []).join('، ') || more.services || (d.items || []).map(i => i.n + (i.p ? ' — Rs ' + i.p : '')).join('، ');
+  const row = (ic, k, v) => `<div class="bpv-r"><span>${ic} ${k}</span><b dir="auto">${E(v || '—')}</b></div>`;
+  const q = d.map && isFinite(d.map.lat) ? d.map.lat + ',' + (d.map.lon != null ? d.map.lon : d.map.lng) : ((/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/.exec(String(more.map || '')) || [])[0] || loc);
+  const btn = (cls, href, t) => href ? `<a class="${cls}" href="${A(href)}"${cls === 'w' ? ' target="_blank" rel="noopener"' : ''}>${t}</a>` : '';
+  const about = d.about || own.rest;
+  return `<div class="bpv">
+  <div class="bpv-c"><div class="bpv-top">
+    <div class="bpv-ph">${shopImg ? `<img data-pfimg="${A(shopImg.id)}" data-ts="${shopImg.ts}" alt="">` : (more.selfie ? `<img src="${A(more.selfie)}" alt="">` : `<span>${cm.emoji}</span>`)}</div>
+    <div class="bpv-n"><b dir="auto">${E(r.nameEn || r.name || '')}</b><b class="u" dir="rtl">${E(r.nameUr || '')}</b>${own.owner ? `<small dir="auto">👤 ${E(own.owner)}</small>` : ''}</div>
+    <div class="bpv-ct">${ph ? `<span>📞 <bdi dir="ltr">${E(phones[0])}</bdi></span>` : ''}${w ? `<span>💬 <bdi dir="ltr">${E(more.wa2 || phones[0])}</bdi></span>` : ''}${more.email ? `<a href="mailto:${A(more.email)}">✉️ ${E(more.email)}</a>` : ''}</div>
+  </div><div class="bpv-act">${btn('c', ph && 'tel:' + ph, '📞 Call')}${btn('w', wa, '💬 WhatsApp')}${btn('s', ph && 'sms:' + ph, '✉️ SMS')}</div></div>
+  <div class="bpv-c"><h4>Profile Information</h4>
+    ${row('🆔', 'Subscription ID', sid)}${row('🏷️', 'Profile Type', pt ? pt[2] : '')}${row('🗂️', 'Profile Category', more.mcat || cm.ur)}${row('🔖', 'Profile SubType', subs)}${row('🛍️', 'Products or Services', prods)}${row('🏢', 'Organization / Brand', more.org)}
+    ${phones.slice(1).map(t => `<div class="bpv-r"><span>📞 Other Number</span><b><a href="tel:${dig(t)}" dir="ltr">${E(t)}</a></b></div>`).join('')}
+    ${d.hours ? row('🕘', 'Hours', d.hours) : ''}${d.off ? row('🚫', 'Closed', d.off) : ''}${about ? row('📝', 'About', about) : ''}${(d.links || []).map(l => `<a class="bpv-l" href="${A(l)}" target="_blank" rel="noopener">🌐 ${E(l)}</a>`).join('')}</div>
+  <div class="bpv-c"><h4>Location</h4>
+    ${row('🏙️', 'District', rec.district || r.city)}${row('📌', 'Locality Area', r.area)}${row('🏠', 'Complete Address', d.addr || r.address)}${row('🗺️', 'Google Map Location', q !== loc ? q : loc)}
+    ${q && navigator.onLine ? `<iframe class="bpv-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed"></iframe>` : ''}
+    ${map ? `<a class="bpv-go" href="${A(map)}" target="_blank" rel="noopener">📍 Open in Google Maps</a>` : ''}</div></div>`;
+}
 function pfOneHtml(c, x){
   const E = escapeHtml, A = escapeAttr, {r, cm, own, p, d, more, owner, adm, phones, loc, mapUrl, left, st, shopImg} = x;
   const nm = r.nameUr || r.name || '', sf = more.selfie || '';
   const ph0 = phones[0] ? String(phones[0]).replace(/[^0-9]/g, '') : '';
   const wa = ph0 ? 'https://wa.me/92' + ph0.replace(/^0/, '') : '';
   const map = mapUrl || mcsMapUrl({}, {}, nm, loc);   /* MCS1511SU434: «dir» نہیں — اسی جگہ پن */
+  if(!owner && !adm) return bpvHtml(c, x, map);
   const cap = (ic, lb, val, cls) => val ? `<div class="pf1-cap ${cls || ''}"><i>${ic}</i><span><small>${lb}</small><b>${val}</b></span></div>` : '';
   const hrs = d.hours ? E(d.hours) : '';
   const items = (d.items || []).slice(0, 20).map(i => `<span class="pf1-it">${E(i.n)}${i.p ? ` <b>Rs ${E(i.p)}</b>` : ''}</span>`).join('');
@@ -34702,6 +34732,25 @@ body:has(#xcModal.active) #fzCtl{display:none !important}
 })();
 </script>
 
+<style>
+.bpv{display:flex;flex-direction:column;gap:10px;color:#0f172a;text-align:left;direction:ltr}
+.bpv-c{background:#fff;border:1.5px solid #a7f3d0;border-radius:16px;padding:10px;box-shadow:0 2px 8px rgba(15,118,110,.12)}
+.bpv-c h4{margin:0 0 4px;font-size:16px;font-weight:900;color:#0f766e}
+.bpv-top{display:grid;grid-template-columns:34% minmax(0,1fr);gap:8px}
+.bpv-ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:38px}
+.bpv-ph img{width:100%;height:100%;object-fit:cover}
+.bpv-n{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.bpv-n .u{font-size:18px;line-height:1.9}
+.bpv-ct{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;background:#eff6ff;border-radius:10px;padding:6px 9px;overflow-wrap:anywhere}
+.bpv-act{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:8px}
+.bpv-act a,.bpv-go{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:13.5px;border-radius:11px;padding:9px 4px}
+.bpv-act .c{background:#1d4ed8}.bpv-act .w{background:#15803d}.bpv-act .s{background:#0f766e}
+.bpv-r{display:grid;grid-template-columns:44% minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #e2f5ee;font-size:13px;align-items:center}
+.bpv-r span{color:#475569}.bpv-r b{overflow-wrap:anywhere;text-align:left}
+.bpv-l{display:block;font-size:13px;padding:5px 0;overflow-wrap:anywhere}
+.bpv-map{width:100%;height:150px;border:0;border-radius:12px;margin-top:8px}
+.bpv-go{background:#1d4ed8;margin-top:8px}
+</style>
 <!-- MCS2911SU710 (#465): Business Tools → Unit Converter (window.bt_unit, #ucModal) — 8 categories, instant offline conversion, Swap / Clear / Copy Result; nothing is saved, no internet or API -->
 <style>
 #ucModal.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}
@@ -34745,6 +34794,31 @@ body:has(#xcModal.active) #fzCtl{display:none !important}
 #ucModal .uc-bar .cp{background:linear-gradient(#b4600f,#6b2f08);border:1.5px solid #5a2705;color:#fff}
 #ucModal .uc-bar i{font-style:normal;font-size:20px}
 @media(max-width:360px){#ucModal .uc-cat{font-size:11.5px}#ucModal .uc-row input{font-size:22px}#ucModal .uc-res b{font-size:25px}}
+/* MCS3011MO723 (#493): سفید / سبز / نیلا، چھوٹے بٹن — حساب وہی */
+#ucModal .uc-page{background:#fff;color:#0f172a}
+#ucModal .uc-hd{background:linear-gradient(135deg,#064e3b,#0f766e)}
+#ucModal .uc-in{gap:9px}
+#ucModal .uc-cat{background:#eff6ff;border-color:#93c5fd;color:#0f172a;border-radius:12px;font-size:11.5px;padding:6px 2px}
+#ucModal .uc-cat i{font-size:20px}
+#ucModal .uc-cat.on{background:linear-gradient(#22c55e,#15803d);border-color:#166534;color:#fff;box-shadow:0 2px 6px rgba(21,128,61,.35)}
+#ucModal .uc-card{border-color:#bfdbfe;box-shadow:0 2px 8px rgba(30,64,175,.08);padding:10px}
+#ucModal .uc-lb,#ucModal .uc-lb small{color:#0f2a5c;font-size:13px}
+#ucModal .uc-row,#ucModal .uc-sel{border-color:#93c5fd;background:#f8fbff;color:#0f172a}
+#ucModal .uc-row:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+#ucModal .uc-row input{font-size:20px;padding:7px 9px}
+#ucModal .uc-row select{border-color:#93c5fd;color:#0f172a;font-size:14px}
+#ucModal .uc-sel{font-size:14px;padding:9px}
+#ucModal .uc-sw:before,#ucModal .uc-sw:after{background:#bfdbfe}
+#ucModal .uc-sw button{background:linear-gradient(#3b82f6,#1d4ed8);box-shadow:0 2px 6px rgba(29,78,216,.35);width:64px;height:36px;font-size:20px}
+#ucModal .uc-res{background:linear-gradient(#ecfdf5,#d1fae5);border-color:#4ade80;padding:10px}
+#ucModal .uc-res .ic{border-color:#86efac;font-size:28px}
+#ucModal .uc-res small,#ucModal .uc-eq,#ucModal .uc-tip{color:#0f2a5c}
+#ucModal .uc-res b{color:#166534;font-size:26px}
+#ucModal .uc-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#fff;border-color:#bfdbfe}
+#ucModal .uc-bar button{min-height:40px;font-size:13.5px;border-radius:11px;gap:5px}
+#ucModal .uc-bar .ca{background:#eff6ff;border-color:#93c5fd;color:#0f2a5c}
+#ucModal .uc-bar .cp{background:linear-gradient(#3b82f6,#1d4ed8);border-color:#1e40af}
+#ucModal .uc-bar .sh{background:linear-gradient(#22c55e,#15803d);border:1.5px solid #166534;color:#fff}
 </style>
 <div class="modal-overlay" id="ucModal" data-noen="1">
   <div class="uc-page">
@@ -34761,9 +34835,15 @@ body:has(#xcModal.active) #fzCtl{display:none !important}
       </div>
       <div class="uc-tip">Works fully offline — no internet or API needed. Nothing is saved.</div>
     </div></div>
-    <div class="uc-bar"><button type="button" class="ca" id="ucClr"><i>↻</i>Clear</button><button type="button" class="cp" id="ucCopy"><i>⧉</i>Copy Result</button></div>
+    <div class="uc-bar"><button type="button" class="ca" id="ucClr"><i>↻</i>Clear</button><button type="button" class="cp" id="ucCopy"><i>⧉</i>Copy Result</button><button type="button" class="sh" onclick="ucShare()"><i>📤</i>Share</button></div>
   </div>
 </div>
+<script>
+function ucShare(){ var v=(document.getElementById('ucVal')||{}).value; if(!v){ showToast('Enter a value first'); return; }
+ var t=(document.getElementById('ucEq').textContent.trim()||('Result: '+document.getElementById('ucOut').textContent))+'\n— My City Shines';
+ var wa=function(){ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); };
+ if(navigator.share) navigator.share({text:t}).catch(function(e){ if(!e||e.name!=='AbortError') wa(); }); else wa(); }
+</script>
 <script id="mcsUnitConv465">
 (function(){
   /* factor = how many BASE units are in 1 of this unit (exact definitions); g = sub-group inside a category (Power vs Energy) */
