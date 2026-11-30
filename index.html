@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS3011MO725";
+const APP_VERSION = "MCS3011MO726";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS3011MO726":"🧾 Bill Maker (#495): پوری سکرین دائیں سے بائیں — جدول کی ترتیب (دائیں سے) نمبر، آئٹم، تعداد، یونٹ، ریٹ، رقم، اور ڈیلیٹ سب سے بائیں؛ کل رقم / گرینڈ ٹوٹل کا نام دائیں اور رقم بائیں؛ واٹس ایپ پوسٹر جیسا",
   "MCS3011MO725":"🧾 Bill Maker (#495): جدول اب ایک ہی صفحے میں — کوئی بائیں / دائیں سکرول نہیں؛ رقم کے خانے میں کم از کم 8 ہندسے صاف نظر آتے ہیں؛ اشاریہ اور .00 ختم (رقم، کل رقم اور پوسٹر پر بھی)",
   "MCS3011MO724":"🧾 Bill Maker (#495): جدول کی ترتیب اب Delete | S.No | Item Name | Qty | Unit | Rate | Amount؛ جدول افقی سکرول ہوتا ہے (نظر آنے والا سکرول بار)، آئٹم نام / تعداد / رقم کے خانے چوڑے، چھوٹا فونٹ — رقم یا ہندسے کٹتے نہیں؛ کل رقم اور گرینڈ ٹوٹل کی نئی نمایاں پٹی • حساب اور محفوظ کرنے کا نظام وہی",
   "MCS3011MO723":"⇄ Unit Converter: new white, green and blue design with Share button • 🪪 Business Profile: new view with Call, WhatsApp, SMS, details and map",
@@ -33561,6 +33562,15 @@ html.sb-open #fzCtl{display:none!important}
 #sbModal .sb-r .uw{padding:5px 1px}
 #sbModal .sb-r select.u{font-size:10px;height:28px;border-radius:8px}
 #sbModal .sb-r .x i{width:18px;height:18px;line-height:18px;font-size:13px}
+/* MCS3011MO726 (#495): مکمل دائیں سے بائیں */
+#sbModal .sb-th,#sbModal .sb-r{direction:rtl;grid-template-columns:24px minmax(0,1fr) 36px 46px 58px 80px 26px}
+#sbModal .sb-th>div,#sbModal .sb-r>*{border-left:0;border-right:1px solid #e0e7d2}
+#sbModal .sb-th>div{border-right:1px solid rgba(255,255,255,.28)}
+#sbModal .sb-th>div:first-child,#sbModal .sb-r>*:first-child{border-right:0}
+#sbModal .sb-r input.r{text-align:center;padding:0 2px}
+#sbModal .sb-r .a{justify-content:center;padding:0 2px}
+#sbModal .sb-gt .gtr{direction:rtl}
+#sbModal .sb-gt .gtr span{unicode-bidi:plaintext;text-align:right;line-height:1.3}
 #sbModal .sb-gt{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px}
 #sbModal .sb-gt .gtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #sbModal .sb-gt .gtr span{color:#136a1a;font-size:17px;font-weight:800}
@@ -33590,7 +33600,7 @@ html.sb-open #fzCtl{display:none!important}
       </div>
       <datalist id="sbCuL"></datalist>
       <div class="sb-tb"><div class="sb-ts"><div class="sb-tw">
-        <div class="sb-th"><div></div><div data-t="sno"></div><div data-t="item"></div><div data-t="qty"></div><div data-t="unit"></div><div data-t="rate"></div><div data-t="amt"></div></div>
+        <div class="sb-th"><div data-t="sno"></div><div data-t="item"></div><div data-t="qty"></div><div data-t="unit"></div><div data-t="rate"></div><div data-t="amt"></div><div></div></div>
         <div id="sbRows"></div>
       </div></div></div>
       <div class="sb-gt"><div class="gtr tot"><span data-t="ta"></span><b id="sbTa"></b></div><div class="gtr"><span data-t="gt"></span><b id="sbGt"></b></div></div>
@@ -33678,7 +33688,7 @@ html.sb-open #fzCtl{display:none!important}
   function amtOf(r){return counted(r)?r2(qtyOf(r)*num(r.r)):0;}
   function total(){return r2(D.draft.rows.reduce(function(s,r){return s+amtOf(r);},0));}
   function rowHtml(r,i){var a=amtOf(r);
-    return '<div class="sb-r" data-i="'+i+'"><button type="button" class="x" aria-label="'+esc(t('del'))+'"><i>×</i></button><span class="s">'+(i+1)+'</span><div class="nw"><input class="n" enterkeyhint="next" dir="auto" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="'+esc(i===0?t('itemPh'):'')+'" value="'+esc(r.n)+'">'+SEARCH+'</div><input class="q" enterkeyhint="next" inputmode="decimal" placeholder="1" value="'+esc(r.q)+'"><div class="uw">'+unitSel(r.u)+'</div><input class="r" enterkeyhint="next" inputmode="decimal" placeholder="0" value="'+esc(r.r)+'"><span class="a'+(a>0?'':' z')+'">'+money(a)+'</span></div>';}
+    return '<div class="sb-r" data-i="'+i+'"><span class="s">'+(i+1)+'</span><div class="nw"><input class="n" enterkeyhint="next" dir="auto" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="'+esc(i===0?t('itemPh'):'')+'" value="'+esc(r.n)+'">'+SEARCH+'</div><input class="q" enterkeyhint="next" inputmode="decimal" placeholder="1" value="'+esc(r.q)+'"><div class="uw">'+unitSel(r.u)+'</div><input class="r" enterkeyhint="next" inputmode="decimal" placeholder="0" value="'+esc(r.r)+'"><span class="a'+(a>0?'':' z')+'">'+money(a)+'</span><button type="button" class="x" aria-label="'+esc(t('del'))+'"><i>×</i></button></div>';}
   /* MCS2811SA705: یونٹ کا کالم */
   var UNITS=[['pcs','Pcs','پیس'],['kg','KG','کلو'],['g','Gram','گرام'],['ltr','Ltr','لیٹر'],['ml','ML','ملی'],['dz','Dozen','درجن'],['box','Box','ڈبہ'],['pkt','Packet','پیکٹ'],['btl','Bottle','بوتل'],['plate','Plate','پلیٹ'],['m','Meter','میٹر'],['bag','Bag','بوری']];
   function unitName(k){for(var i=0;i<UNITS.length;i++)if(UNITS[i][0]===k)return UNITS[i][lang==='ur'?2:1];return '';}
