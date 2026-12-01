@@ -4895,10 +4895,12 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0112TU727";
+const APP_VERSION = "MCS0112TU729";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0112TU729":"📊 Budget Maker (#496): نیچے دو نئے بٹن — Share as PDF (A4، پرنٹ کے لیے تیار، کئی صفحے خود) اور Share as Image (ہائی ریزولیوشن PNG)؛ رپورٹ میں چھ خلاصہ کارڈ، کیش بیلنس، آمدن اور اخراجات کی پوری جدول، نوٹس، تاریخ اور صفحہ نمبر؛ سیدھا واٹس ایپ وغیرہ پر شیئر",
+  "MCS0112TU728":"🏪 بزنس پروفائل کا نیا ڈیزائن (#497): اوپر تصویر، نام اور رابطہ، تین بٹن کال / واٹس ایپ / ایس ایم ایس؛ نیچے Profile Information اور Location کے الگ کارڈ، نقشہ اور Open in Google Maps — مالک، ایڈمن 1 اور ایڈمن 2 کو اسی صفحے پر ایڈٹ؛ MCS ID اور موبائل نمبر مالک نہیں بدل سکتا",
   "MCS0112TU727":"🛡️ ڈیٹا کی حفاظت: فون اب اس ایپ کا ڈیٹا پکی جگہ میں رکھتا ہے — جگہ کم ہونے پر اینڈرائیڈ / کروم خود نہیں مٹاتا",
   "MCS3011MO726":"🧾 Bill Maker (#495): پوری سکرین دائیں سے بائیں — جدول کی ترتیب (دائیں سے) نمبر، آئٹم، تعداد، یونٹ، ریٹ، رقم، اور ڈیلیٹ سب سے بائیں؛ کل رقم / گرینڈ ٹوٹل کا نام دائیں اور رقم بائیں؛ واٹس ایپ پوسٹر جیسا",
   "MCS3011MO725":"🧾 Bill Maker (#495): جدول اب ایک ہی صفحے میں — کوئی بائیں / دائیں سکرول نہیں؛ رقم کے خانے میں کم از کم 8 ہندسے صاف نظر آتے ہیں؛ اشاریہ اور .00 ختم (رقم، کل رقم اور پوسٹر پر بھی)",
@@ -6546,33 +6548,73 @@ async function pfEditAuth(){
   if(ok){ pfUnlocked[c.rk] = 1; try{ pfRender(); }catch(e){} }
   return ok;
 }
-/* MCS3011MO723 (#494): دیکھنے والے کے لیے صرف پڑھنے والا بزنس پروفائل — مالک / ایڈمن کا صفحہ وہی */
+/* MCS0112TU728 (#497 + مالک کا حکم): بزنس پروفائل کا نیا ڈیزائن — سب کے لیے ایک ہی صفحہ؛ دیکھنے والے کو صرف پڑھنا، مالک / ایڈمن 1 / ایڈمن 2 کو ایڈٹ کا بٹن */
+function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }
+function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn()); }catch(e){ return false; } }
+function bpIsReg(rec){ try{ return !!(rec && (rec.stage === 'registered' || pfActive(rec) || (pfActEntry(rec) || {}).until)); }catch(e){ return false; } }
 function bpvHtml(c, x, map){
-  const E = escapeHtml, A = escapeAttr, {r, cm, d, more, own, phones, loc, shopImg} = x, rec = c.rec;
+  const E = escapeHtml, A = escapeAttr, {r, cm, d, more, own, phones, loc, shopImg, owner, adm, st, left} = x, rec = c.rec;
   const dig = t => String(t || '').replace(/[^0-9]/g, '');
   const ph = dig(phones[0]), w = dig(more.wa2 || phones[0]), wa = w ? 'https://wa.me/92' + w.replace(/^(92|0)/, '') : '';
   let sid = ''; try{ sid = shortRecordId(c.kind, rec) || ''; }catch(e){}
   let subs = ''; try{ subs = (more.subs || []).length ? clsSubsUr(more).join('، ') : ''; }catch(e){}
   const pt = CLS_PTYPES.find(t => t[0] === (more.ptype || clsDefType(rec.category)));
-  const prods = (more.prods || []).join('، ') || more.services || (d.items || []).map(i => i.n + (i.p ? ' — Rs ' + i.p : '')).join('، ');
-  const row = (ic, k, v) => `<div class="bpv-r"><span>${ic} ${k}</span><b dir="auto">${E(v || '—')}</b></div>`;
+  const pl = []; (more.prods || []).concat((d.items || []).map(i => i.n + (i.p ? ' — Rs ' + i.p : ''))).forEach(t => { t = String(t || '').trim(); if(t && pl.indexOf(t) < 0) pl.push(t); });
+  const prods = pl.length ? pl.join('، ') : (more.services || '');
+  const row = (ic, k, v, cls) => `<div class="bpv-r"><span><i>${ic}</i>${k}</span><em>:</em><b dir="auto" class="${cls || ''}">${E(v || '—')}</b></div>`;
   const q = d.map && isFinite(d.map.lat) ? d.map.lat + ',' + (d.map.lon != null ? d.map.lon : d.map.lng) : ((/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/.exec(String(more.map || '')) || [])[0] || loc);
   const btn = (cls, href, t) => href ? `<a class="${cls}" href="${A(href)}"${cls === 'w' ? ' target="_blank" rel="noopener"' : ''}>${t}</a>` : '';
   const about = d.about || own.rest;
+  const canEdit = bpCanEdit(rec);
+  const ci = (cls, ic, t, href) => t ? `<div class="bpv-ci"><i class="${cls}">${ic}</i>${href ? `<a href="${A(href)}" dir="ltr">${E(t)}</a>` : `<b dir="ltr">${E(t)}</b>`}</div>` : '';
+  const photo = shopImg ? `<img data-pfimg="${A(shopImg.id)}" data-ts="${shopImg.ts}" alt="">` : (more.shop ? `<img src="${A(more.shop)}" alt="">` : (more.selfie ? `<img src="${A(more.selfie)}" alt="">` : `<span>${cm.emoji}</span>`));
+  const addPh = !shopImg && !more.shop && canEdit;
+  const own2 = (owner || adm || canEdit) ? `<div class="bpv-c bpv-own">
+    ${st ? `<div class="bpv-st"><span>👀 ${st.view}</span><span>📞 ${st.call}</span><span>💬 ${st.wa}</span><small>${st.days} دن</small></div>` : ''}
+    ${left != null ? `<div class="bpv-st"><span>${left > 0 ? '⭐ ممبرشپ فعال — ' + left + ' دن باقی' : '⚠️ مدت ختم'}</span></div>` : ''}
+    <div class="bpv-eb">${canEdit ? `<button type="button" class="e" onclick="bpEdit('${c.kind}','${A(rec.id)}')">✏️ Edit Profile</button><button type="button" class="s" onclick="pfEditOpen()">🛍️ Services &amp; Hours</button>` : ''}${(owner || adm) ? `<button type="button" class="f" onclick="fpOpen('${c.kind}','${A(rec.id)}')">📄 Full Profile</button>` : ''}</div>
+    ${canEdit ? `<small class="bpv-lk">🔒 MCS ID اور موبائل نمبر نہیں بدلتے — باقی سب کچھ ایڈٹ ہو سکتا ہے</small>` : ''}</div>` : '';
   return `<div class="bpv">
-  <div class="bpv-c"><div class="bpv-top">
-    <div class="bpv-ph">${shopImg ? `<img data-pfimg="${A(shopImg.id)}" data-ts="${shopImg.ts}" alt="">` : (more.selfie ? `<img src="${A(more.selfie)}" alt="">` : `<span>${cm.emoji}</span>`)}</div>
-    <div class="bpv-n"><b dir="auto">${E(r.nameEn || r.name || '')}</b><b class="u" dir="rtl">${E(r.nameUr || '')}</b>${own.owner ? `<small dir="auto">👤 ${E(own.owner)}</small>` : ''}</div>
-    <div class="bpv-ct">${ph ? `<span>📞 <bdi dir="ltr">${E(phones[0])}</bdi></span>` : ''}${w ? `<span>💬 <bdi dir="ltr">${E(more.wa2 || phones[0])}</bdi></span>` : ''}${more.email ? `<a href="mailto:${A(more.email)}">✉️ ${E(more.email)}</a>` : ''}</div>
-  </div><div class="bpv-act">${btn('c', ph && 'tel:' + ph, '📞 Call')}${btn('w', wa, '💬 WhatsApp')}${btn('s', ph && 'sms:' + ph, '✉️ SMS')}</div></div>
-  <div class="bpv-c"><h4>Profile Information</h4>
-    ${row('🆔', 'Subscription ID', sid)}${row('🏷️', 'Profile Type', pt ? pt[2] : '')}${row('🗂️', 'Profile Category', more.mcat || cm.ur)}${row('🔖', 'Profile SubType', subs)}${row('🛍️', 'Products or Services', prods)}${row('🏢', 'Organization / Brand', more.org)}
-    ${phones.slice(1).map(t => `<div class="bpv-r"><span>📞 Other Number</span><b><a href="tel:${dig(t)}" dir="ltr">${E(t)}</a></b></div>`).join('')}
-    ${d.hours ? row('🕘', 'Hours', d.hours) : ''}${d.off ? row('🚫', 'Closed', d.off) : ''}${about ? row('📝', 'About', about) : ''}${(d.links || []).map(l => `<a class="bpv-l" href="${A(l)}" target="_blank" rel="noopener">🌐 ${E(l)}</a>`).join('')}</div>
-  <div class="bpv-c"><h4>Location</h4>
-    ${row('🏙️', 'District', rec.district || r.city)}${row('📌', 'Locality Area', r.area)}${row('🏠', 'Complete Address', d.addr || r.address)}${row('🗺️', 'Google Map Location', q !== loc ? q : loc)}
-    ${q && navigator.onLine ? `<iframe class="bpv-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed"></iframe>` : ''}
-    ${map ? `<a class="bpv-go" href="${A(map)}" target="_blank" rel="noopener">📍 Open in Google Maps</a>` : ''}</div></div>`;
+  <div class="bpv-c bpv-hd"><div class="bpv-top">
+    <div class="bpv-ph${addPh ? ' add' : ''}"${addPh ? ` onclick="pfHeroAdd(0)"` : ''}>${addPh ? '<span class="pf-plus">＋</span><em>دکان کی تصویر لگائیں</em>' : photo}</div>
+    <div class="bpv-n"><b dir="auto">${E(r.nameEn || r.name || '')}</b><b class="u" dir="rtl">${E(r.nameUr || '')}</b><i class="bpv-ul"></i>${own.owner ? `<small dir="auto">👤 ${E(own.owner)}</small>` : ''}</div>
+  </div>
+  <div class="bpv-cts">${ci('p', '📞', phones[0], ph && 'tel:' + ph)}${ci('w', '💬', more.wa2 || phones[0], wa)}${ci('m', '✉️', more.email, more.email && 'mailto:' + more.email)}</div>
+  <div class="bpv-act">${btn('c', ph && 'tel:' + ph, '📞 Call')}${btn('w', wa, '💬 WhatsApp')}${btn('s', ph && 'sms:' + ph, '💬 SMS')}</div></div>
+  <div class="bpv-c bpv-sec"><div class="bpv-sh"><i>ℹ️</i><span>Profile Information</span></div><div class="bpv-sb">
+    ${row('🆔', 'Subscription ID', sid, 'pill')}${row('👤', 'Profile Type', pt ? pt[2] : '')}${row('🗂️', 'Profile Category', more.mcat || cm.ur)}${row('🔖', 'Profile SubType', subs)}${row('🛍️', 'Products / Services', prods)}${row('🤝', 'Associated Organization / Brand', more.org)}
+    ${phones.slice(1).map(t => `<div class="bpv-r"><span><i>📞</i>Other Number</span><em>:</em><b><a href="tel:${dig(t)}" dir="ltr">${E(t)}</a></b></div>`).join('')}
+    ${d.hours ? row('🕘', 'Hours', d.hours) : ''}${d.off ? row('🚫', 'Closed', d.off) : ''}${about ? row('📝', 'About', about) : ''}${(d.links || []).map(l => `<a class="bpv-l" href="${A(l)}" target="_blank" rel="noopener">🌐 ${E(l)}</a>`).join('')}</div></div>
+  <div class="bpv-c bpv-sec"><div class="bpv-sh"><i>📍</i><span>Location</span></div><div class="bpv-sb">
+    ${row('🏛️', 'District', rec.district || r.city)}${row('📌', 'Locality Area', r.area)}${row('🏠', 'Address', d.addr || r.address)}${row('🗺️', 'Google Map Location', q !== loc ? q : loc)}
+    <div class="bpv-mp">${q && navigator.onLine ? `<iframe class="bpv-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed"></iframe>` : '<div class="bpv-map nomap">🗺️</div>'}
+    ${map ? `<a class="bpv-go" href="${A(map)}" target="_blank" rel="noopener">📍 Open in Google Maps</a>` : ''}</div></div></div>
+  ${own2}</div>`;
+}
+/* ایڈٹ: ایڈمن 1 (پاس ورڈ) / ایڈمن 2 (PIN) / خود مالک (اپنا MCS PIN) — کوئی چوتھا نہیں */
+async function bpEdit(kind, id){
+  const rec = pfRecById(kind, id); if(!rec) return;
+  if(!bpCanEdit(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک، ایڈمن 1 اور ایڈمن 2 کے لیے ہے', 4500); return; }
+  if(!pfCur || !pfCur.rec || pfCur.rec.id !== id){ try{ await pfOpen(kind, id); }catch(e){} }
+  if(!(await pfEditAuth())) return;
+  bpOpenForm(kind, id);
+}
+function bpOpenForm(kind, id){
+  const rec = pfRecById(kind, id); if(!rec) return;
+  try{ closeModal('pfModal'); closeModal('recViewModal'); }catch(e){}
+  if(kind === 'doctor') openDoctorForm(id);
+  else { if(rec.category && CATEGORY_META[rec.category]) currentServiceCategory = rec.category; openServiceForm(id); }
+}
+/* موبائل نمبر کا قفل — صرف ایڈمن 1 / ایڈمن 2 بدل سکتے ہیں؛ مالک نہیں */
+function bpFormLock(inputId, kind, id){
+  try{
+    const el = document.getElementById(inputId); if(!el) return;
+    const rec = id ? pfRecById(kind, id) : null;
+    const lock = !!(rec && !bpPriv() && bpIsReg(rec));
+    el.readOnly = lock; el.style.opacity = lock ? '.65' : ''; el.style.background = lock ? '#f1f5f9' : '';
+    let h = document.getElementById(inputId + 'Lk'); if(h) h.remove();
+    if(lock){ h = document.createElement('div'); h.id = inputId + 'Lk'; h.style.cssText = 'font-size:12px;color:#b45309;margin-top:3px'; h.textContent = '🔒 موبائل نمبر نہیں بدلا جا سکتا — بدلوانے کے لیے ایڈمن سے رابطہ کریں'; el.parentNode.appendChild(h); }
+  }catch(e){}
 }
 function pfOneHtml(c, x){
   const E = escapeHtml, A = escapeAttr, {r, cm, own, p, d, more, owner, adm, phones, loc, mapUrl, left, st, shopImg} = x;
@@ -6580,7 +6622,7 @@ function pfOneHtml(c, x){
   const ph0 = phones[0] ? String(phones[0]).replace(/[^0-9]/g, '') : '';
   const wa = ph0 ? 'https://wa.me/92' + ph0.replace(/^0/, '') : '';
   const map = mapUrl || mcsMapUrl({}, {}, nm, loc);   /* MCS1511SU434: «dir» نہیں — اسی جگہ پن */
-  if(!owner && !adm) return bpvHtml(c, x, map);
+  return bpvHtml(c, x, map);   /* MCS0112TU728: مالک / ایڈمن / دیکھنے والا — سب کو نیا ایک ہی صفحہ */
   const cap = (ic, lb, val, cls) => val ? `<div class="pf1-cap ${cls || ''}"><i>${ic}</i><span><small>${lb}</small><b>${val}</b></span></div>` : '';
   const hrs = d.hours ? E(d.hours) : '';
   const items = (d.items || []).slice(0, 20).map(i => `<span class="pf1-it">${E(i.n)}${i.p ? ` <b>Rs ${E(i.p)}</b>` : ''}</span>`).join('');
@@ -6626,7 +6668,7 @@ async function cardEdit(kind, id){
   const r = await uaCheckPin(pin);
   if(!(r && r.ok)){ showToast(r && r.reason === 'wait' ? '⏳ کئی بار غلط PIN — 15 منٹ بعد کوشش کریں' : r && r.reason === 'net' ? '📡 انٹرنیٹ نہیں — دوبارہ کوشش کریں' : '❌ PIN غلط ہے — کچھ نہیں کھلا', 4000); return; }
   await pfOpen(kind, id);
-  if(pfCur && pfCur.rec && pfCur.rec.id === id){ pfUnlocked[pfCur.rk] = 1; await pfEditOpen(); }
+  if(pfCur && pfCur.rec && pfCur.rec.id === id){ pfUnlocked[pfCur.rk] = 1; bpOpenForm(kind, id); }   /* MCS0112TU728: مالک کو پورا ایڈٹ فارم (نام، شہر، علاقہ، لوکیشن…) */
 }
 function cardDel(kind, id){
   if(admUi()){ if(kind === 'doctor') deleteDoctor(id); else deleteService(id); return; }
@@ -9233,17 +9275,20 @@ function openDoctorForm(id, pendingRec){
   setFormMode('doctorFormModal');
   fhSetup();
   fhLoad('doc', (id || pendingRec) ? (pendingRec || store.doctors.find(x=>x.id===id)) : null);
+  bpFormLock('docWhatsapp', 'doctor', pendingRec ? null : id);   /* MCS0112TU728 */
   openModal('doctorFormModal');
   flowStart('doctorFormModal', !id && !pendingRec);
 }
 function saveDoctor(approve){
-  if(codevOn() && editingDoctorId){ codevBlock(); return; }
+  if(codevOn() && editingDoctorId){ if(codevBlock()) return; }   /* MCS0112TU728 */
+  if(editingDoctorId && !pendingFormCtx){ const _g = store.doctors.find(x=>x.id===editingDoctorId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ پروفائل آپ کی نہیں — ایڈٹ صرف مالک، ایڈمن 1 اور ایڈمن 2 کر سکتے ہیں', 4500); return; } }
   if(pendingFormCtx && pendingFormCtx.col==='doctors') return savePendingFromForm('doctors', !!approve);
   const nameUr = document.getElementById('docNameUr').value.trim();
   const nameEn = document.getElementById('docNameEn').value.trim();
   const address = document.getElementById('docAddress').value.trim();
   const intro = document.getElementById('docIntro').value.trim();
-  const whatsapp = normalizePkNumber(document.getElementById('docWhatsapp').value.trim());
+  let whatsapp = normalizePkNumber(document.getElementById('docWhatsapp').value.trim());
+  if(editingDoctorId && !pendingFormCtx && !bpPriv()){ const _w = store.doctors.find(x=>x.id===editingDoctorId); if(_w && bpIsReg(_w) && _w.whatsapp) whatsapp = _w.whatsapp; }   /* MCS0112TU728 */
   if(!nameUr){ showToast('ڈاکٹر کا نام اردو میں لکھیں'); return; }
   if(!whatsapp){ showToast('واٹس ایپ نمبر لکھیں'); return; }
   if(!/^03\d{2}-\d{7}$/.test(whatsapp)){ showToast('نمبر درست نہیں — 11 ہندسوں کا نمبر لکھیں جو 03 سے شروع ہو، مثلاً 0300-1234567'); return; }
@@ -11984,6 +12029,7 @@ function openServiceForm(id, pendingRec){
   svcApplyStage(id, pendingRec);
   fhSetup();
   fhLoad('svc', (id || pendingRec) ? (pendingRec || store.services.find(x=>x.id===id)) : null);   /* لیبل کا متن بدلنے سے 👁 مٹ جاتا ہے — دوبارہ لگائیں */
+  bpFormLock('svcWhatsapp', 'service', pendingRec ? null : id);   /* MCS0112TU728 */
   openModal('serviceFormModal');
   flowStart('serviceFormModal', !id && !pendingRec);
 }
@@ -12055,13 +12101,15 @@ function svcCategoryChanged(){
   if(k!==currentServiceCategory) showToast('محفوظ کرنے پر یہ ریکارڈ "' + m.ur + '" میں چلا جائے گا');
 }
 function saveService(approve){
-  if(codevOn() && editingServiceId){ codevBlock(); return; }   /* MCS0811SU217: ایڈمن نیا اندراج بھیج سکتا ہے (ایڈمن کی منظوری کے بعد لائیو)، ترمیم نہیں */
+  if(codevOn() && editingServiceId){ if(codevBlock()) return; }   /* MCS0112TU728: ایڈمن 2 اب ایڈٹ محفوظ کر سکتا ہے (پہلے خاموشی سے رک جاتا تھا) */
+  if(editingServiceId && !pendingFormCtx){ const _g = store.services.find(x=>x.id===editingServiceId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، ایڈمن 1 اور ایڈمن 2 کر سکتے ہیں', 4500); return; } }
   if(pendingFormCtx && pendingFormCtx.col==='services') return savePendingFromForm('services', !!approve);
   const nameUr = document.getElementById('svcNameUr').value.trim();
   const nameEn = document.getElementById('svcNameEn').value.trim();
   const address = document.getElementById('svcAddress').value.trim();
   const intro = document.getElementById('svcIntro').value.trim();
-  const whatsapp = normalizePkNumber(document.getElementById('svcWhatsapp').value.trim());
+  let whatsapp = normalizePkNumber(document.getElementById('svcWhatsapp').value.trim());
+  if(editingServiceId && !pendingFormCtx && !bpPriv()){ const _w = store.services.find(x=>x.id===editingServiceId); if(_w && bpIsReg(_w) && _w.whatsapp) whatsapp = _w.whatsapp; }   /* MCS0112TU728: مالک موبائل نمبر نہیں بدل سکتا */
   if(!nameUr){ showToast('نام اردو میں لکھیں'); return; }
   if(!whatsapp){ showToast('واٹس ایپ نمبر لکھیں'); return; }
   /* MCS2510SU057: ایمرجنسی اور سرکاری دفاتر میں لینڈ لائن یا چھوٹے نمبر (15، 1122، 0606-...) بھی چلیں */
@@ -34051,6 +34099,16 @@ html.sb-open #fzCtl{display:none!important}
 #bgModal .bg-act .nw{background:linear-gradient(#2563eb,#1d4ed8)}
 #bgModal .bg-act .cp{background:linear-gradient(#7c3aed,#5b21b6)}
 #bgModal .bg-act .hs{background:linear-gradient(#92400e,#6b2d0c)}
+#bgModal .bg-rep{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border:1.5px solid #86efac;border-radius:14px;padding:8px;margin-top:2px}
+#bgModal .bg-rt{grid-column:1/-1;font-weight:800;font-size:14px;color:#166534}
+#bgModal .bg-rt small{font-weight:600;color:#64748b;font-size:11px;margin-left:4px}
+#bgModal .bg-rep button{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:9px 8px;color:#fff;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 3px 6px rgba(0,0,0,.22)}
+#bgModal .bg-rep button:disabled{opacity:.6}
+#bgModal .bg-rep .pd{background:linear-gradient(#16a34a,#166534)}
+#bgModal .bg-rep .im{background:linear-gradient(#0ea5e9,#0369a1)}
+#bgModal .bg-rep button i{font-style:normal;font-size:26px;flex:none}
+#bgModal .bg-rep button b{display:block;font-size:14px;font-weight:800;line-height:1.2}
+#bgModal .bg-rep button small{display:block;font-size:10.5px;opacity:.92;font-weight:600;line-height:1.2}
 #bgModal .bg-ov{position:absolute;inset:0;background:rgba(40,20,5,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:10px}
 #bgModal .bg-ov.on{display:flex}
 #bgModal .bg-ovc{background:#fff;border-radius:14px;width:100%;max-width:440px;max-height:92%;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
@@ -34110,6 +34168,9 @@ html.sb-open #fzCtl{display:none!important}
         <button type="button" class="cp" id="bgCopy">📄 Copy Recurring to Next Month</button>
         <button type="button" class="hs" id="bgHist">📊 Budget History</button>
       </div>
+      <div class="bg-rep"><div class="bg-rt">📤 Share Monthly Report <small>A4 • print-ready</small></div>
+        <button type="button" class="pd" id="bgRepPdf"><i>📄</i><span><b>Share as PDF</b><small>A4 portrait • print ready</small></span></button>
+        <button type="button" class="im" id="bgRepImg"><i>🖼️</i><span><b>Share as Image</b><small>High-resolution PNG</small></span></button></div>
     </div></div>
     <div class="bg-ov" id="bgOv"></div>
   </div>
@@ -34326,6 +34387,155 @@ html.sb-open #fzCtl{display:none!important}
       +'<li>Data stays on this phone, separately for each account / shop.</li></ul>',[{t:'OK',c:'pri'}]);
   }
 
+  /* ---------- MCS0112TU729 (#496): Monthly Budget Report — A4 PDF + PNG image, share ---------- */
+  function rcMoney(n){n=r2(n);return (n<0?'-':'')+'Rs. '+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+  function rcRtl(t){return /[\u0600-\u06FF]/.test(t);}
+  function rcRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function rcLoadLogo(){return new Promise(function(res){var im=new Image();var done=false;function f(v){if(!done){done=true;res(v);}}im.onload=function(){f(im);};im.onerror=function(){f(null);};setTimeout(function(){f(null);},2500);try{im.src='icons/icon-192.png';}catch(e){f(null);}});}
+  var RC_FU='"Jameel Noori Nastaleeq Regular","Noto Nastaleeq Urdu","Segoe UI",Tahoma,Arial,sans-serif',RC_FN='"Segoe UI",Roboto,Arial,sans-serif',RC_FE='"Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif';
+  function rcText(c,t,x,y,w,o){ /* o: {size,bold,color,align:'l'|'r'|'c', min} — shrinks to fit, never clips */
+    o=o||{};t=String(t==null?'':t);var sz=o.size||22,mn=o.min||14,rtl=rcRtl(t),f=function(s){return (o.bold?'bold ':'')+s+'px '+(rtl?RC_FU:RC_FN);};
+    c.font=f(sz);while(w&&c.measureText(t).width>w&&sz>mn){sz-=1;c.font=f(sz);}
+    c.fillStyle=o.color||'#111827';c.direction=rtl?'rtl':'ltr';c.textBaseline='middle';
+    var al=o.align||'l';if(rtl&&al==='l')al='r'; /* Urdu text sits at the right edge of its cell */
+    c.textAlign=al==='l'?'left':al==='r'?'right':'center';
+    var px=al==='l'?x:al==='r'?x+w:x+w/2;c.fillText(t,px,y);c.direction='ltr';
+  }
+  function rcWrap(c,t,w,size){ /* returns lines (max 3) */
+    t=String(t||'');var rtl=rcRtl(t);c.font=size+'px '+(rtl?RC_FU:RC_FN);if(c.measureText(t).width<=w)return [t];
+    var words=t.split(/\s+/),L=[],cur='';
+    words.forEach(function(wd){var tr=cur?cur+' '+wd:wd;if(c.measureText(tr).width<=w||!cur){cur=tr;}else{L.push(cur);cur=wd;}});
+    if(cur)L.push(cur);
+    if(L.length>3){var x=L.slice(0,2);x.push(L.slice(2).join(' '));L=x;}
+    return L;
+  }
+  async function rcBuild(){
+    flush();var b=B(),T=tot(b),K=1.4,W=1240,H=1754,M=40,LIM=H-150;
+    var inc=b.inc.filter(function(r){return r.p>0||r.a>0||String(r.d).trim();}),exp=b.exp.filter(function(r){return r.p>0||r.a>0||String(r.d).trim();});
+    try{await Promise.all([document.fonts.load('28px "Jameel Noori Nastaleeq Regular"'),document.fonts.load('bold 28px "Segoe UI"')]);}catch(e){}
+    var logo=await rcLoadLogo(),monthTxt=MN[cm]+' '+cy,biz=bizs[bizI]?(bizs[bizI].en||bizs[bizI].ur||''):'';
+    var pages=[],c=null,y=0;
+    function newPage(first){
+      var cv=document.createElement('canvas');cv.width=Math.round(W*K);cv.height=Math.round(H*K);c=cv.getContext('2d');c.scale(K,K);
+      c.fillStyle='#fff';c.fillRect(0,0,W,H);c.strokeStyle='#86efac';c.lineWidth=3;rcRR(c,14,14,W-28,H-28,22);c.stroke();
+      pages.push(cv);
+      if(first){head();}else{
+        if(logo)c.drawImage(logo,M,30,56,56);
+        rcText(c,'My City Shines',M+68,58,300,{size:28,bold:true,color:'#15803d'});
+        rcText(c,'Monthly Budget — '+monthTxt+' (continued)',420,58,W-M-420,{size:26,bold:true,color:'#166534',align:'r'});
+        y=108;
+      }
+    }
+    function head(){
+      if(logo){c.save();rcRR(c,M,28,92,92,16);c.clip();c.drawImage(logo,M,28,92,92);c.restore();}
+      rcText(c,'My City Shines',M+104,58,250,{size:30,bold:true,color:'#15803d'});rcText(c,'Budget Maker',M+104,92,250,{size:20,color:'#475569'});
+      var g=c.createLinearGradient(380,0,880,0);g.addColorStop(0,'#166534');g.addColorStop(1,'#15803d');c.fillStyle=g;rcRR(c,380,26,500,100,24);c.fill();
+      rcText(c,'Monthly Budget',380,64,500,{size:46,bold:true,color:'#fff',align:'c'});rcText(c,'Budget Maker Report',380,102,500,{size:26,color:'#dcfce7',align:'c'});
+      rcText(c,monthTxt,900,64,W-M-900,{size:36,bold:true,color:'#0f172a',align:'r',min:20});
+      if(biz)rcText(c,biz,900,102,W-M-900,{size:22,color:'#475569',align:'r',min:14});
+      var cards=[['💰','Planned Income',T.ip,'#dcfce7','#86efac'],['📥','Received Income',T.ir,'#dbeafe','#93c5fd'],['⏳','Remaining to Receive',T.im,'#dbeafe','#93c5fd'],['👛','Planned Expense',T.ep,'#fee2e2','#fca5a5'],['✅','Paid Expense',T.ea,'#ede9fe','#c4b5fd'],['🪙','Remaining to Pay',T.em,'#fef3c7','#fcd34d']];
+      var cw=(W-2*M-32)/3,ch=84;
+      cards.forEach(function(k,i){var cx=M+(i%3)*(cw+16),cy2=156+Math.floor(i/3)*(ch+14);c.fillStyle=k[3];rcRR(c,cx,cy2,cw,ch,18);c.fill();c.strokeStyle=k[4];c.lineWidth=2;c.stroke();
+        c.font='40px '+RC_FE;c.fillStyle='#000';c.textAlign='left';c.textBaseline='middle';c.fillText(k[0],cx+14,cy2+ch/2+2);
+        rcText(c,k[1],cx+70,cy2+27,cw-80,{size:22,bold:true,color:'#1f2937'});rcText(c,rcMoney(k[2]),cx+70,cy2+60,cw-80,{size:32,bold:true,color:'#0f172a',min:18});});
+      var by=156+2*(ch+14)+4;c.fillStyle='#15803d';rcRR(c,M,by,W-2*M,76,18);c.fill();
+      c.font='38px '+RC_FE;c.textAlign='left';c.textBaseline='middle';c.fillText('💵',M+16,by+40);
+      rcText(c,'Actual Cash Balance (Received − Paid):',M+78,by+38,640,{size:30,bold:true,color:'#fff'});
+      c.fillStyle='#f0f9ff';rcRR(c,W-M-330,by+10,314,56,14);c.fill();rcText(c,rcMoney(T.cash),W-M-330,by+38,314,{size:36,bold:true,color:T.cash<0?'#dc2626':'#15803d',align:'c',min:18});
+      y=by+76+26;
+    }
+    var COLS=[70,170,440,160,160,160];
+    function tHead(kind){
+      var x=M;c.fillStyle='#bfdbfe';c.fillRect(M,y,W-2*M,58);c.strokeStyle='#64748b';c.lineWidth=1.2;c.strokeRect(M,y,W-2*M,58);
+      var N=['S.No.',kind==='inc'?'Income Type':'Expense Type',kind==='inc'?'Income Details':'Expense Details','Planned Amount',kind==='inc'?'Received Amount':'Paid Amount','Remaining Amount'];
+      COLS.forEach(function(w,i){var t=N[i],sp=t.indexOf(' ');
+        if(sp>0){rcText(c,t.slice(0,sp),x+4,y+20,w-8,{size:21,bold:true,color:'#0f172a',align:'c',min:14});rcText(c,t.slice(sp+1),x+4,y+42,w-8,{size:21,bold:true,color:'#0f172a',align:'c',min:14});}
+        else rcText(c,t,x+4,y+29,w-8,{size:21,bold:true,color:'#0f172a',align:'c',min:14});x+=w;});y+=58;
+    }
+    function section(kind,rows,title,emoji){
+      var tt=kind==='inc'?[T.ip,T.ir,T.im]:[T.ep,T.ea,T.em];
+      if(y+56+58+46>LIM)newPage(false);
+      c.fillStyle='#15803d';rcRR(c,M,y,W-2*M,56,16);c.fill();c.font='30px '+RC_FE;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(emoji,M+16,y+30);
+      rcText(c,title,M+66,y+29,500,{size:34,bold:true,color:'#fff'});y+=56+8;tHead(kind);
+      if(!rows.length){c.fillStyle='#fff';c.fillRect(M,y,W-2*M,50);c.strokeRect(M,y,W-2*M,50);rcText(c,'No entries',M,y+25,W-2*M,{size:22,color:'#64748b',align:'c'});y+=50;}
+      rows.forEach(function(r,i){
+        var dl=rcWrap(c,r.d,COLS[2]-16,22),lh=28,h=Math.max(42,dl.length*lh+12);
+        if(y+h>LIM){newPage(false);tHead(kind);}
+        c.fillStyle=i%2?'#f8fafc':'#fff';c.fillRect(M,y,W-2*M,h);c.strokeStyle='#94a3b8';c.lineWidth=1;c.strokeRect(M,y,W-2*M,h);
+        var x=M;rcText(c,String(i+1),x+2,y+h/2,COLS[0]-4,{size:22,align:'c'});x+=COLS[0];
+        rcText(c,r.ty,x+8,y+h/2,COLS[1]-16,{size:22,align:'c',min:14});x+=COLS[1];
+        var top=y+h/2-(dl.length-1)*lh/2;dl.forEach(function(t,k){rcText(c,t,x+8,top+k*lh,COLS[2]-16,{size:22,min:22});});x+=COLS[2];
+        rcText(c,rcMoney(r.p),x+4,y+h/2,COLS[3]-14,{size:22,align:'r',min:14});x+=COLS[3];
+        rcText(c,rcMoney(r.a),x+4,y+h/2,COLS[4]-14,{size:22,align:'r',min:14});x+=COLS[4];
+        rcText(c,rcMoney(r2(r.p-r.a)),x+4,y+h/2,COLS[5]-14,{size:22,align:'r',color:r.p-r.a>0?'#b91c1c':'#15803d',bold:r.p-r.a>0,min:14});
+        x=M;COLS.slice(0,-1).forEach(function(w){x+=w;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h);c.stroke();});
+        y+=h;
+      });
+      if(y+58>LIM){newPage(false);tHead(kind);}
+      c.fillStyle='#dcfce7';c.fillRect(M,y,W-2*M,56);c.strokeStyle='#15803d';c.lineWidth=2;c.strokeRect(M,y,W-2*M,56);
+      rcText(c,kind==='inc'?'Total Income':'Total Expense',M+16,y+28,COLS[0]+COLS[1]+COLS[2]-20,{size:28,bold:true,color:'#166534'});
+      var x2=M+COLS[0]+COLS[1]+COLS[2];tt.forEach(function(v,i){rcText(c,rcMoney(v),x2+4,y+28,COLS[3+i]-14,{size:26,bold:true,color:'#0f172a',align:'r',min:14});x2+=COLS[3+i];});
+      y+=56+30;
+    }
+    newPage(true);
+    section('inc',inc,'Income Details','💵');
+    section('exp',exp,'Expense Details','🛒');
+    if(y+110>LIM)newPage(false);
+    c.font='34px '+RC_FE;c.textAlign='left';c.textBaseline='middle';c.fillText('📝',M+4,y+22);
+    rcText(c,'Notes:',M+56,y+22,120,{size:28,bold:true,color:'#15803d'});
+    c.strokeStyle='#64748b';c.lineWidth=1.5;c.setLineDash([2,5]);[y+32,y+72].forEach(function(ly){c.beginPath();c.moveTo(M+180,ly);c.lineTo(W-M-340,ly);c.stroke();});c.setLineDash([]);
+    var N=pages.length,gen=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-');
+    pages.forEach(function(cv,i){var g=cv.getContext('2d');g.setTransform(K,0,0,K,0,0);
+      g.fillStyle='#ecfdf5';g.beginPath();g.moveTo(14,H-70);g.quadraticCurveTo(W/2,H-120,W-14,H-60);g.lineTo(W-14,H-36);g.quadraticCurveTo(W-30,H-14,W-60,H-14);g.lineTo(60,H-14);g.quadraticCurveTo(30,H-14,14,H-36);g.closePath();g.fill();
+      g.strokeStyle='#15803d';g.lineWidth=2;g.beginPath();g.moveTo(W-330,H-146);g.lineTo(W-330,H-76);g.stroke();
+      rcText(g,'Report Generated: '+gen,W-320,H-124,280,{size:22,color:'#111827',align:'r',min:14});rcText(g,'Page '+(i+1)+' of '+N,W-320,H-92,280,{size:22,color:'#111827',align:'r'});
+      rcText(g,'My City Shines — Budget Maker',M+10,H-40,500,{size:20,bold:true,color:'#15803d'});});
+    return pages;
+  }
+  function rcPdf(pages){
+    var enc=new TextEncoder(),parts=[],off=[],len=0,N=pages.length;
+    function add(x){if(typeof x==='string')x=enc.encode(x);parts.push(x);len+=x.length;}
+    function obj(n,body,stream){off[n]=len;add(n+' 0 obj\n'+body);if(stream!=null){add('\nstream\n');add(stream);add('\nendstream');}add('\nendobj\n');}
+    function bytes(cv){var s=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+    add('%PDF-1.4\n');var kids=[];for(var i=0;i<N;i++)kids.push((3+i*3)+' 0 R');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>');
+    pages.forEach(function(cv,i){var pid=3+i*3,cid=pid+1,iid=pid+2,ct='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q',u=bytes(cv);
+      obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>');
+      obj(cid,'<< /Length '+ct.length+' >>',ct);
+      obj(iid,'<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+u.length+' >>',u);});
+    var xo=len,total=2+N*3,x='xref\n0 '+(total+1)+'\n0000000000 65535 f \n';
+    for(var n=1;n<=total;n++)x+=('0000000000'+off[n]).slice(-10)+' 00000 n \n';
+    add(x+'trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  async function rcShareFile(blob,name,type){
+    var f=null;try{f=new File([blob],name,{type:type});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:'Monthly Budget — '+MN[cm]+' '+cy,text:'My City Shines — Monthly Budget Report ('+MN[cm]+' '+cy+')'});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
+    try{downloadBlob(blob,name);}catch(e){}
+    toast('📥 File saved on this phone — attach it from WhatsApp 📎',4500);
+  }
+  var rcBusy=false;
+  async function rcShare(mode){
+    if(rcBusy)return;var b=B();
+    if(!b.inc.length&&!b.exp.length){toast('⚠️ Add at least one income or expense entry first');return;}
+    rcBusy=true;var btns=[$('bgRepPdf'),$('bgRepImg')];btns.forEach(function(x){if(x)x.disabled=true;});
+    toast(mode==='pdf'?'📄 Preparing PDF report…':'🖼️ Preparing image report…',2500);
+    try{
+      var pages=await rcBuild(),nm='MCS-Budget-'+cy+'-'+p2(cm+1);
+      if(mode==='pdf'){await rcShareFile(rcPdf(pages),nm+'.pdf','application/pdf');}
+      else{
+        var big=pages[0];
+        if(pages.length>1){big=document.createElement('canvas');big.width=pages[0].width;big.height=pages[0].height*pages.length;var g=big.getContext('2d');pages.forEach(function(p,i){g.drawImage(p,0,i*p.height);});}
+        var bl=await new Promise(function(r){big.toBlob(r,'image/png');});
+        if(!bl)throw new Error('png');await rcShareFile(bl,nm+'.png','image/png');
+      }
+    }catch(e){toast('⚠️ Could not create the report — please try again');}
+    rcBusy=false;btns.forEach(function(x){if(x)x.disabled=false;});
+  }
+
   function bind(){
     if(bound)return;bound=true;
     ['bgIRows','bgERows'].forEach(function(id){var b=$(id);b.addEventListener('input',onInput);b.addEventListener('change',onChange);b.addEventListener('click',onClick);
@@ -34341,6 +34551,8 @@ html.sb-open #fzCtl{display:none!important}
     $('bgCopy').addEventListener('click',copyRec);
     $('bgHist').addEventListener('click',history);
     $('bgHelp').addEventListener('click',help);
+    $('bgRepPdf').addEventListener('click',function(){rcShare('pdf');});
+    $('bgRepImg').addEventListener('click',function(){rcShare('img');});
     document.addEventListener('visibilitychange',function(){if(document.hidden)flush();});
     window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',flush);
   }
@@ -34788,23 +35000,50 @@ body:has(#xcModal.active) #fzCtl{display:none !important}
 </script>
 
 <style>
-.bpv{display:flex;flex-direction:column;gap:10px;color:#0f172a;text-align:left;direction:ltr}
-.bpv-c{background:#fff;border:1.5px solid #a7f3d0;border-radius:16px;padding:10px;box-shadow:0 2px 8px rgba(15,118,110,.12)}
-.bpv-c h4{margin:0 0 4px;font-size:16px;font-weight:900;color:#0f766e}
-.bpv-top{display:grid;grid-template-columns:34% minmax(0,1fr);gap:8px}
-.bpv-ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:38px}
+.bpv{display:flex;flex-direction:column;gap:12px;color:#0f172a;text-align:left;direction:ltr;padding-bottom:6px}
+.bpv-c{background:linear-gradient(180deg,#fff,#eef6ff);border:1.5px solid #bfe3d6;border-radius:18px;padding:10px;box-shadow:0 3px 10px rgba(15,118,110,.14)}
+.bpv-top{display:grid;grid-template-columns:38% minmax(0,1fr);gap:10px;align-items:center}
+.bpv-ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#ecfdf5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:38px;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.2)}
 .bpv-ph img{width:100%;height:100%;object-fit:cover}
-.bpv-n{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:15px;overflow-wrap:anywhere}
-.bpv-n .u{font-size:18px;line-height:1.9}
-.bpv-ct{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;background:#eff6ff;border-radius:10px;padding:6px 9px;overflow-wrap:anywhere}
-.bpv-act{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:8px}
-.bpv-act a,.bpv-go{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:13.5px;border-radius:11px;padding:9px 4px}
-.bpv-act .c{background:#1d4ed8}.bpv-act .w{background:#15803d}.bpv-act .s{background:#0f766e}
-.bpv-r{display:grid;grid-template-columns:44% minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #e2f5ee;font-size:13px;align-items:center}
-.bpv-r span{color:#475569}.bpv-r b{overflow-wrap:anywhere;text-align:left}
+.bpv-ph.add{border:2px dashed #0f766e;background:#ecfdf5;cursor:pointer;color:#0f766e}
+.bpv-ph.add em{font-size:11px;font-style:normal;font-weight:800;text-align:center;padding:0 4px}
+.bpv-ph.add .pf-plus{font-size:30px;line-height:1}
+.bpv-n{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:16px;font-weight:900;color:#0b2a5b;overflow-wrap:anywhere;line-height:1.25}
+.bpv-n .u{font-size:20px;line-height:1.9;color:#0f766e;font-weight:700}
+.bpv-n small{font-size:12px;font-weight:700;color:#475569}
+.bpv-ul{display:block;height:3px;width:70%;border-radius:3px;background:linear-gradient(90deg,#f59e0b,#fde68a);margin:0 0 4px}
+.bpv-cts{display:flex;flex-direction:column;margin-top:8px}
+.bpv-ci{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #dbeafe;font-size:15px;font-weight:800;min-width:0}
+.bpv-ci:last-child{border-bottom:0}
+.bpv-ci i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;color:#fff}
+.bpv-ci i.p{background:#0f4c5c}.bpv-ci i.w{background:#16a34a}.bpv-ci i.m{background:#1d4ed8}
+.bpv-ci a,.bpv-ci b{color:#0f172a;text-decoration:none;overflow-wrap:anywhere}
+.bpv-act{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+.bpv-act a,.bpv-go{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:10px 4px;box-shadow:0 3px 7px rgba(15,23,42,.25)}
+.bpv-act .c{background:linear-gradient(180deg,#2563eb,#1d4ed8)}.bpv-act .w{background:linear-gradient(180deg,#22c55e,#15803d)}.bpv-act .s{background:linear-gradient(180deg,#9333ea,#7e22ce)}
+.bpv-sec{padding:0;overflow:hidden}
+.bpv-sh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,#0f766e,#115e59);color:#fff;font-weight:900;font-size:17px;border-bottom:3px solid #facc15}
+.bpv-sh i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.bpv-sb{padding:6px 10px 10px}
+.bpv-r{display:grid;grid-template-columns:42% 10px minmax(0,1fr);gap:4px;padding:7px 0;border-bottom:1px solid #d9ecf7;font-size:13.5px;align-items:center}
+.bpv-r:last-of-type{border-bottom:0}
+.bpv-r span{color:#0f172a;font-weight:800;display:flex;gap:6px;align-items:center}
+.bpv-r span i{font-style:normal;color:#0f766e}
+.bpv-r em{font-style:normal;font-weight:900;color:#475569}
+.bpv-r b{overflow-wrap:anywhere;text-align:left;font-weight:700}
+.bpv-r b.pill{display:inline-block;justify-self:start;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:999px;padding:3px 12px;font-weight:900;color:#7c2d12}
 .bpv-l{display:block;font-size:13px;padding:5px 0;overflow-wrap:anywhere}
-.bpv-map{width:100%;height:150px;border:0;border-radius:12px;margin-top:8px}
-.bpv-go{background:#1d4ed8;margin-top:8px}
+.bpv-mp{position:relative;margin-top:8px}
+.bpv-map{width:100%;height:170px;border:0;border-radius:14px;display:block;background:#e5eef4}
+.bpv-map.nomap{display:flex;align-items:center;justify-content:center;font-size:40px}
+.bpv-go{position:absolute;left:10px;right:10px;bottom:10px;background:linear-gradient(180deg,#2563eb,#1d4ed8);font-size:14px}
+.bpv-own{border-color:#f59e0b}
+.bpv-st{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;font-weight:800;padding:3px 0}
+.bpv-st span{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px}
+.bpv-eb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.bpv-eb button{border:0;border-radius:12px;padding:10px 6px;font-weight:900;font-size:13.5px;color:#fff;font-family:inherit}
+.bpv-eb .e{background:linear-gradient(180deg,#f59e0b,#d97706)}.bpv-eb .s{background:linear-gradient(180deg,#0d9488,#0f766e)}.bpv-eb .f{background:linear-gradient(180deg,#475569,#334155);grid-column:1/-1}
+.bpv-lk{display:block;text-align:center;color:#92400e;font-size:12px;margin-top:6px;direction:rtl}
 </style>
 <!-- MCS2911SU710 (#465): Business Tools → Unit Converter (window.bt_unit, #ucModal) — 8 categories, instant offline conversion, Swap / Clear / Copy Result; nothing is saved, no internet or API -->
 <style>
