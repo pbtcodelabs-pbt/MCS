@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0112TU729";
+const APP_VERSION = "MCS0112TU730";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0112TU730":"🧹 صفائی: ایڈمن 1 کے فائربیس میٹر میں «Keep only MCS numbers» — بیک اپ کے بعد MCS نمبر کے بغیر سب کارڈ (فائربیس، سرور کی نقل، ہر فون) اور لاگ اِن اکاؤنٹ حذف؛ آخر میں بچے MCS نمبروں کی فہرست (PDF / فائل)",
   "MCS0112TU729":"📊 Budget Maker (#496): نیچے دو نئے بٹن — Share as PDF (A4، پرنٹ کے لیے تیار، کئی صفحے خود) اور Share as Image (ہائی ریزولیوشن PNG)؛ رپورٹ میں چھ خلاصہ کارڈ، کیش بیلنس، آمدن اور اخراجات کی پوری جدول، نوٹس، تاریخ اور صفحہ نمبر؛ سیدھا واٹس ایپ وغیرہ پر شیئر",
   "MCS0112TU728":"🏪 بزنس پروفائل کا نیا ڈیزائن (#497): اوپر تصویر، نام اور رابطہ، تین بٹن کال / واٹس ایپ / ایس ایم ایس؛ نیچے Profile Information اور Location کے الگ کارڈ، نقشہ اور Open in Google Maps — مالک، ایڈمن 1 اور ایڈمن 2 کو اسی صفحے پر ایڈٹ؛ MCS ID اور موبائل نمبر مالک نہیں بدل سکتا",
   "MCS0112TU727":"🛡️ ڈیٹا کی حفاظت: فون اب اس ایپ کا ڈیٹا پکی جگہ میں رکھتا ہے — جگہ کم ہونے پر اینڈرائیڈ / کروم خود نہیں مٹاتا",
@@ -28221,7 +28222,8 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
     const q = QM && QM.quota; const tm = d => new Date(d).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
     const pub = parseInt(LS.get('mcsDirPub') || '0', 10), dn = parseInt(LS.get('mcsDirN') || '0', 10);
     const dirLine = `<div class="qm-f">🗂️ Cards without MCS number: <b>${dn ? N(dn) : '—'}</b> kept as a server copy (no Firebase reads) · ${pub ? 'published ' + new Date(pub).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' }) : 'not published yet'}
-      <button type="button" id="qmPub" class="qm-btn" onclick="event.stopPropagation();mcsDirPublish()">🔄 Publish copy now</button></div>`;
+      <button type="button" id="qmPub" class="qm-btn" onclick="event.stopPropagation();mcsDirPublish()">🔄 Publish copy now</button>
+      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button></div>`;
     if(!q) return '<div class="qm-l">⏳ Loading Firebase usage…</div>' + dirLine;
     const left = Math.max(0, q.resetAt - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left % 3600e3 / 60e3);
     const bar = (lb, n, max) => { const p = Math.min(100, Math.round(n / max * 100)), c = p >= 90 ? '#dc2626' : p >= 70 ? '#ea8a00' : '#16a34a';
@@ -35824,6 +35826,116 @@ function ucShare(){ var v=(document.getElementById('ucVal')||{}).value; if(!v){ 
 </script>
 <script id="mcsPersist727">/* 🛡️ MCS0112TU727 (مالک کا حکم — ڈیٹا کی حفاظت، قدم 1): ہر بار کھلنے پر فون سے پکی جگہ (پہلے صرف سیلفی محفوظ کرتے وقت مانگی جاتی تھی) */
 try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p) navigator.storage.persist(); }).catch(function(){}); }catch(e){}
+</script>
+<script id="mcsPrune730">
+/* MCS0112TU730 (مالک کا حکم — «جن کو MCS نمبر الاٹ ہو چکا وہ رکھیں، باقی سب حذف»): ایڈمن 1 کا ایک بٹن «🧹 Keep only MCS numbers»
+   (Firebase میٹر میں «Publish copy now» کے ساتھ) — ایڈمن پاس ورڈ → (1) سرور کا پورا بیک اپ (/mcsbackup run) (2) فائربیس کے سب کارڈ پڑھ کر
+   رکھیں: mcsLive / more.sid / more.subid / mcsId / واٹس ایپ نمبر جس کی MCS ID ہو — باقی کی JSON نقل اسی فون میں ڈاؤن لوڈ، پھر فائربیس سے حذف
+   (3) حذف کی فہرست /mcsdel (ہر فون سے ہٹیں) (4) سرور کی نقل (/mcsdir) خالی (5) بغیر MCS نمبر کے لاگ اِن اکاؤنٹ /mcsprune (سرور پر prunebk میں نقل)
+   (6) رپورٹ + بچے MCS نمبروں کی فہرست (PDF / پرنٹ)۔ */
+(function(){
+  'use strict';
+  const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  const post = async (path, b, h) => { const r = await fetch(API + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'text/plain' }, h || {}), body: JSON.stringify(b) }); return r.json(); };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const N = n => Number(n || 0).toLocaleString('en-US');
+  const last10 = v => String(v || '').replace(/\D/g, '').slice(-10);
+  const b64 = u8 => { let s = ''; for(let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+  async function gz(str){ const cs = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip')); return b64(new Uint8Array(await new Response(cs).arrayBuffer())); }
+  const sidTxt = s => String(s || '').replace(/[\s-]/g, '').toUpperCase();
+  function hasMcs(x, kind){
+    try{ const a = pfAct[pfKeyOf(x, kind)]; if(a && (a.subid || a.sid)) return true; }catch(e){}
+    const m = (x && x.more) || {};
+    return !!(x && (x.mcsLive === true || m.subid || m.sid || /^MCS\d/.test(sidTxt(x.mcsId)) || /^MCS\d/.test(sidTxt(x.mcsSubId))));
+  }
+  let busy = false, box = null;
+  function ui(lines, done){
+    if(!box){ box = document.createElement('div'); box.id = 'mcsPr730'; document.body.appendChild(box); }
+    box.innerHTML = `<div class="pr-card"><div class="pr-h">🧹 Keep only MCS numbers</div><div class="pr-l">${lines.map(l => `<div>${l}</div>`).join('')}</div>${done || ''}</div>`;
+  }
+  function save(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  function listHtml(kept, rep){
+    const d = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
+    return `<!doctype html><html><head><meta charset="utf-8"><title>MCS numbers ${d}</title><style>
+      body{font-family:Segoe UI,Arial,sans-serif;margin:18px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0 10px;color:#444;font-size:13px}
+      table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:5px 7px;text-align:left}th{background:#0f3d63;color:#fff}tr:nth-child(even) td{background:#f1f5f9}
+      @page{size:A4;margin:12mm}</style></head><body>
+      <h1>My City Shines — MCS numbers kept (${N(kept.length)})</h1>
+      <p>${esc(d)} · Business cards kept: ${N(rep.cardsKept)} · Cards deleted: ${N(rep.cardsDel)} · Accounts deleted: ${N(rep.accDel)}</p>
+      <table><thead><tr><th>#</th><th>MCS ID</th><th>Name</th><th>Mobile</th><th>District</th><th>Cards</th></tr></thead><tbody>
+      ${kept.map((k, i) => `<tr><td>${i + 1}</td><td><b>${esc(sidTxt(k.sid))}</b></td><td>${esc(k.name || '')}</td><td>0${esc(last10(k.mob))}</td><td>${esc(k.district || '')}</td><td>${esc((k.cards || []).join(', '))}</td></tr>`).join('')}
+      </tbody></table></body></html>`;
+  }
+  function printHtml(html){ const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); setTimeout(() => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(() => f.remove(), 60000); }, 400); }
+
+  window.mcsPrune730 = async function(){
+    let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
+    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(busy) return; const FB = window.MCSFirebase; if(!FB || !FB.getDocsFromServer || !FB.deleteDoc){ alert('Firebase not ready — check internet and try again.'); return; }
+    if(!(await askAdminPassword('🧹 Keep ONLY accounts and cards that have an MCS number. Everything else is deleted from Firebase, the server copy, every phone, and login accounts without an MCS number. A full backup is made first.', '🧹 Yes, delete all without MCS number'))) return;
+    busy = true; const L = [], step = t => { L.push(t); ui(L); };
+    const rep = { cardsKept: 0, cardsDel: 0, delFail: 0, accDel: 0 };
+    try{
+      const h = await vfAdminHdr();
+      step('⏳ 1/6 Server backup…');
+      const bk = await post('/mcsbackup', { op: 'run' }, h); if(!bk || !bk.ok) throw new Error('backup failed: ' + ((bk && (bk.error || bk.reason)) || 'net'));
+      L[L.length - 1] = '✅ 1/6 Server backup done (' + esc(bk.day || '') + ')';
+      step('⏳ 2/6 Reading MCS numbers…');
+      const sc = await post('/mcsprune', { op: 'scan' }, h); if(!sc || !sc.ok) throw new Error('scan failed: ' + ((sc && (sc.error || sc.reason)) || 'net'));
+      const keepMob = new Set((sc.kept || []).map(k => last10(k.mob)).filter(m => m.length === 10));
+      L[L.length - 1] = `✅ 2/6 MCS numbers: ${N((sc.kept || []).length)}`;
+      step('⏳ 3/6 Reading all cards from Firebase…');
+      const del = [], keepCards = {}, bak = { app: 'My City Shines', kind: 'deleted-cards', at: Date.now(), services: [], doctors: [] };
+      for(const col of ['services', 'doctors']){
+        const snap = await FB.getDocsFromServer(FB.collection(FB.db, col)); const kind = col === 'doctors' ? 'doctor' : 'service';
+        snap.forEach(d => { const x = d.data() || {}, rec = Object.assign({}, x, { fsId: d.id }), mob = last10(x.whatsapp || x.phone || x.mobile);
+          if(hasMcs(rec, kind) || (mob.length === 10 && keepMob.has(mob))){ rep.cardsKept++; if(mob) (keepCards[mob] = keepCards[mob] || []).push(x.nameEn || x.name || x.nameUr || ''); return; }
+          del.push({ col, id: d.id }); bak[col].push(rec); });
+      }
+      L[L.length - 1] = `✅ 3/6 Cards kept: ${N(rep.cardsKept)} · to delete: ${N(del.length)}`;
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+      save('MCS-deleted-cards-backup-' + stamp + '.json', JSON.stringify(bak, (k, v) => (v && typeof v === 'object' && typeof v.toMillis === 'function') ? v.toMillis() : v));
+      step(`⏳ 4/6 Deleting ${N(del.length)} cards… 0%`);
+      for(let i = 0; i < del.length; i += 25){
+        const part = del.slice(i, i + 25);
+        const res = await Promise.allSettled(part.map(x => FB.deleteDoc(FB.doc(FB.db, x.col, x.id))));
+        res.forEach(r => { if(r.status === 'fulfilled') rep.cardsDel++; else rep.delFail++; });
+        L[L.length - 1] = `⏳ 4/6 Deleting cards… ${Math.round(Math.min(del.length, i + 25) / Math.max(1, del.length) * 100)}%`; ui(L);
+      }
+      const ids = del.map(x => x.id);
+      for(let i = 0; i < ids.length; i += 50){ try{ await post('/mcsdel', { op: 'add', ids: ids.slice(i, i + 50), mob: '', nm: 'prune730' }, h); }catch(e){} }
+      L[L.length - 1] = `✅ 4/6 Cards deleted: ${N(rep.cardsDel)}${rep.delFail ? ' · ⚠️ failed: ' + N(rep.delFail) : ''}`;
+      step('⏳ 5/6 Clearing server copy…');
+      const dr = await post('/mcsdir', { op: 'put', data: await gz(JSON.stringify({ services: [], doctors: [] })), n: 0 }, h);
+      try{ localStorage.setItem('mcsDirN', '0'); localStorage.setItem('mcsDirPub', String(Date.now())); localStorage.removeItem('mcsDirV'); }catch(e){}
+      L[L.length - 1] = dr && dr.ok ? '✅ 5/6 Server copy cleared' : '⚠️ 5/6 Server copy not cleared';
+      step('⏳ 6/6 Deleting login accounts without MCS number…');
+      const pr = await post('/mcsprune', { op: 'run' }, h); if(!pr || !pr.ok) throw new Error('accounts: ' + ((pr && (pr.error || pr.reason)) || 'net'));
+      rep.accDel = pr.accDel || 0;
+      L[L.length - 1] = `✅ 6/6 Login accounts deleted: ${N(rep.accDel)} (kept: ${N((pr.kept || []).length)})`;
+      /* اپنے فون سے بھی فوراً */
+      try{ const S = new Set(); ids.forEach(id => { S.add(id); S.add('fs_' + id); });
+        ['services', 'doctors'].forEach(k => { store[k] = (store[k] || []).filter(r => !(S.has(r.fsId) || S.has(r.id))); }); saveStore(); refreshVisibleLists(); }catch(e){}
+      try{ window.mcsDirCheck && mcsDirCheck(); }catch(e){} try{ window.mcsDelPull && mcsDelPull(); }catch(e){}
+      const kept = (pr.kept || []).map(k => Object.assign({}, k, { cards: keepCards[last10(k.mob)] || [] }));
+      const html = listHtml(kept, rep);
+      window._mcsPr730 = html;
+      ui(L, `<div class="pr-sum">✅ Done — ${N(kept.length)} MCS numbers kept · ${N(rep.cardsDel)} cards + ${N(rep.accDel)} accounts deleted</div>
+        <div class="pr-b"><button type="button" onclick="mcsPr730Print()">📄 PDF / Print list</button><button type="button" onclick="mcsPr730Save()">💾 Save list file</button><button type="button" onclick="document.getElementById('mcsPr730').remove()">✕ Close</button></div>`);
+    }catch(e){ console.warn('prune730', e); ui(L.concat(['❌ Stopped: ' + esc(e && e.message || e) + ' — nothing more was deleted after this step.']), `<div class="pr-b"><button type="button" onclick="document.getElementById('mcsPr730').remove()">✕ Close</button></div>`); }
+    finally { busy = false; }
+  };
+  window.mcsPr730Print = () => printHtml(window._mcsPr730 || '');
+  window.mcsPr730Save = () => save('MCS-numbers-' + new Date().toISOString().slice(0, 10) + '.html', window._mcsPr730 || '', 'text/html');
+  const st = document.createElement('style'); st.textContent = `#mcsPr730{position:fixed;inset:0;z-index:2147483600;background:rgba(2,12,27,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+    #mcsPr730 .pr-card{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:16px;font-family:Segoe UI,Arial,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+    #mcsPr730 .pr-h{font-weight:800;font-size:18px;color:#0f3d63;margin-bottom:8px}#mcsPr730 .pr-l div{padding:4px 0;border-bottom:1px solid #eef2f7;font-size:14px}
+    #mcsPr730 .pr-sum{margin-top:10px;font-weight:700;color:#166534}#mcsPr730 .pr-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    #mcsPr730 .pr-b button{flex:1;min-width:120px;border:0;border-radius:12px;padding:10px;font-weight:700;background:#0f3d63;color:#fff;font-size:14px}
+    .qm-btn.pr730{background:#b91c1c !important;color:#fff !important;margin-top:6px}`;
+  document.head.appendChild(st);
+})();
 </script>
 </body>
 
