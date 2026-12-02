@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0212WE733";
+const APP_VERSION = "MCS0212WE734";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0212WE734":"🏠 New home ready: https://pbt-mycityshines.pages.dev/ — safe encrypted data bridge (all your settings, saved items and login move with you; nothing is deleted on the old address)",
   "MCS0212WE733":"✏️ ہیلپ ڈیسک #516: پوری ایپ میں ایک ہی نیا Edit Profile صفحہ — اوپر دو تصویریں (اکاؤنٹ 350×350، کاروبار 730×350؛ کیمرہ یا گیلری)، پروفائل کی پوری معلومات، مقام کے ساتھ نقشہ اور حرکت کرنے والا پن (GPS، Lat/Long، View on Google Maps)، نیچے صرف Save اور Cancel۔ کارڈ کا ✏️، بزنس پروفائل کا Edit Profile، My Account کا Edit، ایڈمن کا Edit any business — سب اسی صفحے پر کھلتے ہیں۔",
   "MCS0112TU732":"🏘️ Business Community کارڈ کا نیا ڈیزائن: بائیں تصویر اور اکاؤنٹ بیج (Business Account / Free User)، بیچ میں نام، ذیلی قسم، علاقہ اور پورا پتہ، دائیں چار بٹن — Favorite، Call Now، WhatsApp، Message؛ کارڈ دبانے سے پروفائل کھلتا ہے، بٹن الگ کام کرتے ہیں",
   "MCS0112TU731":"➕ Invite & Register: ہر سائن اپ کی حالت (✅ رجسٹرڈ / 📝 ادھورا کارڈ / 👤 صرف سائن اپ)، اوپر گنتی اور چھانٹی، ہر بندے کو 💬 واٹس ایپ دعوت (تیار پیغام) اور 📞 کال — Admin 1، Admin 2 اور ایجنٹ سب کے لیے",
@@ -36635,6 +36636,133 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
 })();
 </script>
 
+<script id="mcsHome734">
+/* 🏠 MCS0212WE734 — الگ گھر (PBT-PLAN، مالک کا حکم 2 دسمبر 2026): My City Shines کا نیا پتہ https://pbt-mycityshines.pages.dev/
+   ڈیٹا کا پل: پرانا پتہ (pbtcodelabs-pbt.github.io/MCS) اپنی ہی چیزیں جمع کرتا ہے — localStorage کی `mcs…` کلیدیں، IndexedDB mcsVault / mcsDurable / mcsSelfieDB،
+   اور فائربیس لاگ اِن کا اپنا ریکارڈ (اسی apiKey کا) — gzip + AES-GCM (چابی صرف لنک کے # میں، سرور کبھی نہیں دیکھتا) → AIO worker `/xfer` ٹکڑے →
+   نیا پتہ لا کر لگاتا اور **گنتی ملاتا** ہے؛ برابر ہو تو «ok» (سرور سے ڈبہ فوراً مٹ)، ورنہ «fail» اور ایپ پرانے پتے پر ہی۔
+   پرانا ڈیٹا کبھی نہیں مٹتا۔ ابھی (ریہرسل) صرف ہاتھ سے: پرانے پتے پر `?movehome=1`؛ منتقلی کامیاب ہو تو اسی فون پر پرانا پتہ آگے سے خود نئے پر بھیجتا ہے (`?stay=1` سے نہیں)۔ */
+(function(){
+  'use strict';
+  var NEW = 'https://pbt-mycityshines.pages.dev/', API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/xfer';
+  var DBS = ['mcsVault', 'mcsDurable', 'mcsSelfieDB'], FB = 'firebaseLocalStorageDb';
+  var isNew = location.hostname === 'pbt-mycityshines.pages.dev';
+  var LSRX = /^mcs/i, CHUNK = 1200000;
+  function ov(t, p){
+    var o = document.getElementById('mh731');
+    if(!o){ o = document.createElement('div'); o.id = 'mh731'; o.setAttribute('data-noen', '1');
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,Arial,sans-serif';
+      o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:20px;text-align:center;color:#0f172a"><div style="font-size:42px">🏠</div><b id="mh731t" style="display:block;font-size:17px;margin:6px 0"></b><div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0"><i id="mh731p" style="display:block;height:100%;width:0;background:#16a34a;transition:width .3s"></i></div><div id="mh731b"></div></div>';
+      (document.body || document.documentElement).appendChild(o); }
+    document.getElementById('mh731t').textContent = t; if(p != null) document.getElementById('mh731p').style.width = Math.round(p) + '%';
+    return o;
+  }
+  function post(b){ return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
+  function idbOpen(name){ return new Promise(function(res){ try{ var r = indexedDB.open(name); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; r.onupgradeneeded = function(){ /* پہلے سے نہیں تھا */ }; }catch(e){ res(null); } }); }
+  function b64(u8){ var s = '', i; for(i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); }
+  function unb64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function blobToUrl(bl){ return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ res(''); }; fr.readAsDataURL(bl); }); }
+  async function enc(v){ if(v instanceof Blob) return { __b: await blobToUrl(v) }; return v; }
+  function dec(v){ if(v && typeof v === 'object' && typeof v.__b === 'string'){ try{ var p = v.__b.split(','), m = /data:([^;]*)/.exec(p[0]); return new Blob([unb64(p[1])], { type: m ? m[1] : '' }); }catch(e){ return null; } } return v; }
+  async function dumpDb(name, filter){
+    var db = await idbOpen(name); if(!db) return null;
+    var out = { v: db.version, stores: {} };
+    for(var sn of Array.from(db.objectStoreNames)){
+      var rows = await new Promise(function(res){ var R = []; try{ var st = db.transaction(sn, 'readonly').objectStore(sn), meta = { kp: st.keyPath, ai: st.autoIncrement, ix: Array.from(st.indexNames).map(function(n){ var x = st.index(n); return [n, x.keyPath, x.unique, x.multiEntry]; }) };
+        var c = st.openCursor(); c.onsuccess = function(){ var cu = c.result; if(cu){ R.push([cu.primaryKey, cu.value]); cu.continue(); } else res({ meta: meta, R: R }); }; c.onerror = function(){ res({ meta: meta, R: R }); }; }catch(e){ res({ meta: {}, R: R }); } });
+      if(filter) rows.R = rows.R.filter(filter);
+      for(var r of rows.R) r[1] = await enc(r[1]);
+      out.stores[sn] = rows;
+    }
+    db.close(); return out;
+  }
+  function counts(P){ var c = { ls: Object.keys(P.ls).length, db: {} }; Object.keys(P.db).forEach(function(d){ var x = P.db[d]; if(!x) return; Object.keys(x.stores).forEach(function(s){ c.db[d + '/' + s] = x.stores[s].R.length; }); }); return c; }
+  async function collect(){
+    var P = { app: 'MCS', at: Date.now(), from: location.href, ls: {}, db: {} };
+    for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && LSRX.test(k)) P.ls[k] = localStorage.getItem(k); }
+    for(var d of DBS) P.db[d] = await dumpDb(d);
+    var key = ''; try{ key = (window.firebase && firebase.apps && firebase.apps[0] && firebase.apps[0].options.apiKey) || ''; }catch(e){}
+    if(key) P.db[FB] = await dumpDb(FB, function(r){ var v = r[1] || {}, fk = String(v.fbase_key || r[0] || ''); return fk.indexOf(key) >= 0; });
+    P.count = counts(P);
+    return P;
+  }
+  async function gz(u8, inflate){ var cs = inflate ? new DecompressionStream('gzip') : new CompressionStream('gzip'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
+  /* ===== پرانا پتہ: بھیجنا ===== */
+  async function moveOut(){
+    try{
+      ov('Packing your data…', 5);
+      var P = await collect(), raw = new TextEncoder().encode(JSON.stringify(P)), z = await gz(raw);
+      var key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+      var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, z)), kraw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+      var all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+      var s = b64(all), n = Math.ceil(s.length / CHUNK), id = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+      if(n > 40) throw new Error('too big');
+      for(var i = 0; i < n; i++){ ov('Sending to your new home… (' + (i + 1) + '/' + n + ')', 10 + 80 * (i + 1) / n);
+        var r = await post({ act: 'put', id: id, part: i, n: n, app: 'MCS', data: s.slice(i * CHUNK, (i + 1) * CHUNK) }); if(!r.ok) throw new Error(r.reason || 'put'); }
+      try{ localStorage.setItem('mcsHomeMove', JSON.stringify({ id: id, at: Date.now(), count: P.count })); }catch(e){}
+      ov('Opening your new home…', 100);
+      var k = b64(kraw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      location.href = NEW + '?mhome=' + id + '#mk=' + k;
+    }catch(e){ ov('⚠️ Move did not start — nothing changed, your data is safe here. (' + (e && e.message || e) + ')', 0); setTimeout(function(){ var o = document.getElementById('mh731'); if(o) o.remove(); }, 6000); }
+  }
+  /* ===== نیا پتہ: لانا، لگانا، گنتی ملانا ===== */
+  async function putDb(name, x){
+    if(!x) return;
+    var db = await new Promise(function(res){ var r = indexedDB.open(name, x.v || 1); r.onupgradeneeded = function(){ var d = r.result; Object.keys(x.stores).forEach(function(sn){ if(d.objectStoreNames.contains(sn)) return; var m = x.stores[sn].meta || {}; var o = {}; if(m.kp != null) o.keyPath = m.kp; if(m.ai) o.autoIncrement = true; var st = d.createObjectStore(sn, o); (m.ix || []).forEach(function(q){ try{ st.createIndex(q[0], q[1], { unique: !!q[2], multiEntry: !!q[3] }); }catch(e){} }); }); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; });
+    if(!db) throw new Error('idb ' + name);
+    for(var sn of Object.keys(x.stores)){
+      if(!db.objectStoreNames.contains(sn)) continue;
+      var rows = x.stores[sn].R, kp = (x.stores[sn].meta || {}).kp;
+      await new Promise(function(res, rej){ var tx = db.transaction(sn, 'readwrite'), st = tx.objectStore(sn); rows.forEach(function(r){ var v = dec(r[1]); if(kp != null) st.put(v); else st.put(v, r[0]); }); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; });
+    }
+    db.close();
+  }
+  async function moveIn(id, k){
+    var r0 = await post({ act: 'get', id: id, part: 0 }); if(!r0.ok) throw new Error(r0.reason || 'get');
+    var parts = [r0.data]; for(var i = 1; i < r0.n; i++){ ov('Bringing your data… (' + (i + 1) + '/' + r0.n + ')', 10 + 60 * (i + 1) / r0.n); var r = await post({ act: 'get', id: id, part: i }); if(!r.ok) throw new Error(r.reason || 'get'); parts.push(r.data); }
+    var all = unb64(parts.join('')), key = await crypto.subtle.importKey('raw', unb64(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)), { name: 'AES-GCM' }, false, ['decrypt']);
+    var z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12) }, key, all.subarray(12)));
+    var P = JSON.parse(new TextDecoder().decode(await gz(z, true)));
+    ov('Setting up your data…', 80);
+    Object.keys(P.ls).forEach(function(k2){ localStorage.setItem(k2, P.ls[k2]); });
+    for(var d of Object.keys(P.db)) await putDb(d, P.db[d]);
+    /* گنتی: جو آیا وہ سب یہاں موجود ہے؟ */
+    var miss = [];
+    Object.keys(P.ls).forEach(function(k2){ if(localStorage.getItem(k2) !== P.ls[k2]) miss.push('ls:' + k2); });
+    for(var d2 of Object.keys(P.db)){ var x = P.db[d2]; if(!x) continue; var got = await dumpDb(d2); Object.keys(x.stores).forEach(function(sn){ var have = got && got.stores[sn] ? got.stores[sn].R.length : 0; if(have < x.stores[sn].R.length) miss.push(d2 + '/' + sn + ' ' + have + '<' + x.stores[sn].R.length); }); }
+    var info = JSON.stringify(P.count).slice(0, 250);
+    if(miss.length){ await post({ act: 'fail', id: id, info: miss.join(', ').slice(0, 290) }); throw new Error('count ' + miss[0]); }
+    await post({ act: 'ok', id: id, info: info });
+    localStorage.setItem('mcsHomeFrom', JSON.stringify({ at: Date.now(), from: P.from, count: P.count }));
+    return P.count;
+  }
+  /* ===== پرانا پتہ: پچھلی منتقلی کا نتیجہ ===== */
+  async function checkOld(){
+    var m = null; try{ m = JSON.parse(localStorage.getItem('mcsHomeMove') || 'null'); }catch(e){}
+    var q = new URLSearchParams(location.search);
+    if(localStorage.getItem('mcsHomeDone') && !q.has('stay')){ location.replace(NEW + location.hash); return; }
+    if(!m || !m.id) return;
+    try{ var r = await post({ act: 'status', id: m.id });
+      if(r.st === 'ok'){ localStorage.setItem('mcsHomeDone', String(Date.now())); localStorage.removeItem('mcsHomeMove'); if(!q.has('stay')) location.replace(NEW); }
+      else if(r.st === 'fail' || r.st === 'none'){ localStorage.removeItem('mcsHomeMove'); }
+    }catch(e){}
+  }
+  window.mcsMoveHome = moveOut;
+  if(isNew){
+    var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), id = q.get('mhome'), k = h.get('mk');
+    if(id && k){
+      var run = function(){ ov('Welcome to your new home — bringing your data…', 8);
+        moveIn(id, k).then(function(c){ ov('✅ All your data moved safely (' + c.ls + ' settings). Opening…', 100); try{ history.replaceState(null, '', location.pathname); }catch(e){} setTimeout(function(){ location.replace(location.pathname); }, 1500); })
+          .catch(function(e){ ov('⚠️ Could not move your data — it is still safe on the old address. Opening the old address…', 0); setTimeout(function(){ location.replace('https://pbtcodelabs-pbt.github.io/MCS/?stay=1'); }, 4000); });
+      };
+      if(document.body) run(); else document.addEventListener('DOMContentLoaded', run);
+    }
+  } else if(/\/MCS\//.test(location.pathname)){
+    var go = function(){ if(new URLSearchParams(location.search).has('movehome')) setTimeout(moveOut, 2500); else checkOld(); };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+})();
+</script>
 </body>
 
 </html>
