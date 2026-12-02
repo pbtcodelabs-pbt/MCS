@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0212WE734";
+const APP_VERSION = "MCS0212WE735";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0212WE735":"🏠 New home: your login also moves with you now; the new Play Store app brings your data from the old address by itself on first open",
   "MCS0212WE734":"🏠 New home ready: https://pbt-mycityshines.pages.dev/ — safe encrypted data bridge (all your settings, saved items and login move with you; nothing is deleted on the old address)",
   "MCS0212WE733":"✏️ ہیلپ ڈیسک #516: پوری ایپ میں ایک ہی نیا Edit Profile صفحہ — اوپر دو تصویریں (اکاؤنٹ 350×350، کاروبار 730×350؛ کیمرہ یا گیلری)، پروفائل کی پوری معلومات، مقام کے ساتھ نقشہ اور حرکت کرنے والا پن (GPS، Lat/Long، View on Google Maps)، نیچے صرف Save اور Cancel۔ کارڈ کا ✏️، بزنس پروفائل کا Edit Profile، My Account کا Edit، ایڈمن کا Edit any business — سب اسی صفحے پر کھلتے ہیں۔",
   "MCS0112TU732":"🏘️ Business Community کارڈ کا نیا ڈیزائن: بائیں تصویر اور اکاؤنٹ بیج (Business Account / Free User)، بیچ میں نام، ذیلی قسم، علاقہ اور پورا پتہ، دائیں چار بٹن — Favorite، Call Now، WhatsApp، Message؛ کارڈ دبانے سے پروفائل کھلتا ہے، بٹن الگ کام کرتے ہیں",
@@ -36636,7 +36637,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
 })();
 </script>
 
-<script id="mcsHome734">
+<script id="mcsHome735">
 /* 🏠 MCS0212WE734 — الگ گھر (PBT-PLAN، مالک کا حکم 2 دسمبر 2026): My City Shines کا نیا پتہ https://pbt-mycityshines.pages.dev/
    ڈیٹا کا پل: پرانا پتہ (pbtcodelabs-pbt.github.io/MCS) اپنی ہی چیزیں جمع کرتا ہے — localStorage کی `mcs…` کلیدیں، IndexedDB mcsVault / mcsDurable / mcsSelfieDB،
    اور فائربیس لاگ اِن کا اپنا ریکارڈ (اسی apiKey کا) — gzip + AES-GCM (چابی صرف لنک کے # میں، سرور کبھی نہیں دیکھتا) → AIO worker `/xfer` ٹکڑے →
@@ -36681,7 +36682,8 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var P = { app: 'MCS', at: Date.now(), from: location.href, ls: {}, db: {} };
     for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && LSRX.test(k)) P.ls[k] = localStorage.getItem(k); }
     for(var d of DBS) P.db[d] = await dumpDb(d);
-    var key = ''; try{ key = (window.firebase && firebase.apps && firebase.apps[0] && firebase.apps[0].options.apiKey) || ''; }catch(e){}
+    var key = ''; try{ var F = window.MCSFirebase; key = (F && F.auth && F.auth.app && F.auth.app.options.apiKey) || ''; }catch(e){}   /* MCS0212WE735: فائربیس v12 (پہلے window.firebase ڈھونڈتا تھا — لاگ اِن ساتھ نہیں جاتا تھا) */
+    if(!key){ try{ var mk = /apiKey:\s*["']([A-Za-z0-9_-]{20,})/.exec(document.documentElement.innerHTML); if(mk) key = mk[1]; }catch(e){} }
     if(key) P.db[FB] = await dumpDb(FB, function(r){ var v = r[1] || {}, fk = String(v.fbase_key || r[0] || ''); return fk.indexOf(key) >= 0; });
     P.count = counts(P);
     return P;
@@ -36750,6 +36752,11 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   window.mcsMoveHome = moveOut;
   if(isNew){
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), id = q.get('mhome'), k = h.get('mk');
+    if(!(id && k) && !localStorage.getItem('mcsHomeFrom') && !localStorage.getItem('mcsBounce735') && !q.has('nobridge')){
+      /* MCS0212WE735: نئے پتے پر پہلی بار (نئی پلے اسٹور ایپ بھی) — ایک بار پرانے پتے سے ڈیٹا لانے جائیں؛ پرانا خالی ہو تب بھی واپس یہیں */
+      try{ localStorage.setItem('mcsBounce735', String(Date.now())); }catch(e){}
+      location.replace('https://pbtcodelabs-pbt.github.io/MCS/?movehome=1'); return;
+    }
     if(id && k){
       var run = function(){ ov('Welcome to your new home — bringing your data…', 8);
         moveIn(id, k).then(function(c){ ov('✅ All your data moved safely (' + c.ls + ' settings). Opening…', 100); try{ history.replaceState(null, '', location.pathname); }catch(e){} setTimeout(function(){ location.replace(location.pathname); }, 1500); })
