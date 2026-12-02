@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0212WE738";
+const APP_VERSION = "MCS0312TH739";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH739":"✏️ ایڈٹ پروفائل اب ہر جگہ ایک ہی نیا صفحہ — رجسٹریشن والا پرانا «Create Your Business Card» فارم دوبارہ نہیں کھلتا، My Portal کا ✏️ بھی یہی؛ 🏪 My Portal سے «Business Tools» (Services / Services Hub) ہٹا دیا، ہیلپ ڈیسک کا لنک ہمیشہ نیچے",
   "MCS0212WE738":"🧾 بل میکر (ہیلپ ڈیسک #530): آئٹم کا نام اب پوری چوڑائی کے بڑے خانے میں؛ تعداد، یونٹ، ریٹ اور رقم نیچے کی لائن میں بڑے ہندسوں کے ساتھ — 8-9 ہندسے (10 کروڑ تک) سب موبائلوں پر پورے نظر آتے ہیں",
   "MCS0212WE737":"🛡️ Safer home move: the data bridge never creates empty storage boxes on the phone",
   "MCS0212WE736":"🏠 Fix: the old Play Store app no longer jumps to the new address (no browser address bar on top) — the new app version opens its new home by itself",
@@ -21013,7 +21014,7 @@ function mpoModal(id, hdCls, ic, title, sub, body){
 function mpoT(id, ic, lb, sub, fn, cls){ return `<button type="button" class="pt-t ${cls||''}" onclick="mpoDo('${id}', ${JSON.stringify(fn).replace(/"/g, '&quot;')})"><i>${ic}</i>${lb}${sub ? `<small>${sub}</small>` : ''}</button>`; }
 function mpoDo(id, fn){ try{ closeModal(id); }catch(e){} setTimeout(()=>{ try{ if(typeof fn === 'string'){ const f = window[fn]; if(typeof f === 'function') f(); else showToast('⚠️ یہ سہولت ابھی دستیاب نہیں'); } }catch(e){ showToast('⚠️ ' + (e.message||'')); } }, 160); }
 function mpoRole(){ try{ return ptRole(); }catch(e){ return 'user'; } }
-function mpoEdit(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(!x) return; pfOpen(x.p.kind, x.rec.id); setTimeout(()=>{ try{ pfEditOpen(); }catch(e){} }, 900); }catch(e){} }, 160); }
+function mpoEdit(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(!x) return; if(typeof window.epEdit === 'function') return window.epEdit(x.p.kind, x.rec.id); if(typeof window.epOpen === 'function') return window.epOpen(x.p.kind, x.rec.id, {}); pfOpen(x.p.kind, x.rec.id); setTimeout(()=>{ try{ pfEditOpen(); }catch(e){} }, 900); }catch(e){} }, 160); }   /* MCS0312TH739 (#524 / #527): My Portal کا ✏️ = مرکزی Edit Profile */
 function mpoView(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(x) pfOpen(x.p.kind, x.rec.id); }catch(e){} }, 160); }
 function mpoSub(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(x) mpSubscribe(x.p.rk); }catch(e){} }, 160); }
 function mpoServices(){ const L = (typeof mpListReal === 'function') ? mpListReal() : []; if(L.length) return mpoEdit(0); mpoDo('myPortalModal', 'mpNewMore'); }
@@ -23556,14 +23557,12 @@ html.zoom-up body .doc-card,html body.zoom-up .doc-card,body.zoom-up .doc-card{h
           + '<div class="bz2-bt"><div class="bz2-a' + (x.p.pend ? ' o' : '') + '"><em>' + (x.p.pend ? '⏳' : '✓') + '</em><span>' + stTx.replace(' ', '<br>') + '</span></div>' + gs
           + '<div class="bz2-c3"><span>📍 ' + esc(loc || '—') + '</span>' + (tel ? '<a href="tel:' + escapeAttr(tel) + '" onclick="event.stopPropagation()" aria-label="Call">📞</a>' : '') + '</div></div></div>';
       }).join('');
-      if(needSub) h += '<a class="mx-hl2" onclick="try{mcsHD()}catch(e){}">❓ Need help or guidance? Ask your question in Help Desk</a>';
     } else {
       h += '<div class="mx-card" style="text-align:center;font-size:13.5px;color:#475569">ابھی آپ کا کوئی کاروبار / پروفیشن درج نہیں</div>';
     }
-    h += '<div class="mx-sec">🧰 Business Tools</div><div class="mx-tools">'
-      + '<div class="mx-tl n2" onclick="mpoServices()"><i>🛠️</i><div>Services</div><u>›</u></div>'
-      + (['dev', 'codev', 'agent'].indexOf(rl) >= 0 ? '<div class="mx-tl n2" onclick="mxGo(\'' + ID + '\',\'bzHubOpen\')"><i>🏪</i><div>Services Hub</div><u>›</u></div>' : '')
-      + '</div><div class="mx-ver">' + esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + '</div></div>';
+    /* MCS0312TH739 (ہیلپ ڈیسک #524، مالک کی منظوری): My Portal سے «🧰 Business Tools» (Services / Services Hub) کا حصہ ختم — وہ اپنی جگہوں (ہوم، مینو) پر ویسے؛ Help Desk کا لنک ہمیشہ کاروبار کے نیچے */
+    h += '<a class="mx-hl2" onclick="try{mcsHD()}catch(e){}">❓ Need help or guidance? Ask your question in Help Desk</a>';
+    h += '<div class="mx-ver">' + esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + '</div></div>';
     shell(ID, h);
     /* قیمت: Google Play سے آئے تو وہی (Rs کی شکل میں)، ورنہ Rs 1000 ہی رہے */
     setTimeout(function(){ try{
@@ -26939,6 +26938,8 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
   window.wzDdFilter = function(q){ q = String(q || '').trim().toLowerCase(); document.querySelectorAll('#wzDdRows .wzDdRow').forEach(r => { const hit = !q || (r.dataset.q || '').indexOf(q) >= 0; r.style.display = hit ? '' : 'none'; r.classList.toggle('hit', !!q && hit); }); const a = $('wzDdAdd'); if(a) a.innerHTML = addRowHtml(q); };
   function s2(){
     const c = S.c, rec = myCard(), m = (rec && rec.more) || {};
+    /* MCS0312TH739 (ہیلپ ڈیسک #527 = #516 دوبارہ): کارڈ بن چکا ہو تو مرحلہ 2 کا پرانا «Create Your Business Card» فارم (Preview / Create / Back / Delete) کبھی نہیں — پرانے محفوظ `edit2` یا مرحلے کے بٹن سے بھی سیدھا مرکزی Edit Profile (`epOpen`) */
+    if(rec && typeof window.epOpen === 'function'){ const kd = (store.services || []).some(x => x.id === rec.id) ? 'service' : 'doctor'; S.edit2 = 0; S.step = 1; save(); mcsWizClose(); setTimeout(() => { try{ window.epOpen(kd, rec.id, {from: 'wz'}); }catch(e){} }, 120); return; }
     if(rec && (!c.init || (!c.ptype && !c.nameUr && !(c.subs || []).length))){ c.init = 1; if(!c.ownEn && m.ownerEn) c.ownEn = m.ownerEn; if(!c.ownUr){ try{ const o9 = splitOwnerIntro(rec.intro).owner; if(/[\u0600-\u06FF]/.test(o9)) c.ownUr = o9; }catch(e){} } c.nameUr = c.nameUr || rec.nameUr || ''; c.nameEn = c.nameEn || rec.nameEn || ''; c.ptype = c.ptype || m.ptype || ''; c.mcat = c.mcat || m.mcat || ''; if(!(c.subs || []).length && Array.isArray(m.subs)) c.subs = m.subs.slice(); if(!(c.prods || []).length && Array.isArray(m.prods)) c.prods = m.prods.slice(); c.org = c.org || m.org || ''; c.city = c.city || rec.city || ''; c.addr = c.addr || rec.address || ''; save(); }
     if(!c.city) c.city = S.a.dist || (rec && rec.district) || '';
     if(c.ownEn == null || c.ownUr == null){   /* MCS1711TU503 (مالک کا حکم): مالک کا نام انگلش + اردو، جیسا شناختی کارڈ پر — سائن اپ کا نام خود (دوبارہ نہیں لکھنا) */
