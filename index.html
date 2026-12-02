@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH740";
+const APP_VERSION = "MCS0312TH741";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH741":"⭐ ہوم کے چلتے اشتہاروں میں گوگل پلے تاثرات کا اپنا اشتہار (نوری نستعلیق کشیدہ) — دبائیں تو سیدھا پلے اسٹور",
   "MCS0312TH740":"⭐ ہوم پر «Rate My City Shines on Google Play» کا چھوٹا بٹن، اور چند دن استعمال کے بعد ایک لائن کی پٹی — گوگل پلے پر رائے دینے کی ترغیب (گوگل کے اصولوں کے مطابق)",
   "MCS0312TH739":"✏️ ایڈٹ پروفائل اب ہر جگہ ایک ہی نیا صفحہ — رجسٹریشن والا پرانا «Create Your Business Card» فارم دوبارہ نہیں کھلتا، My Portal کا ✏️ بھی یہی؛ 🏪 My Portal سے «Business Tools» (Services / Services Hub) ہٹا دیا، ہیلپ ڈیسک کا لنک ہمیشہ نیچے",
   "MCS0212WE738":"🧾 بل میکر (ہیلپ ڈیسک #530): آئٹم کا نام اب پوری چوڑائی کے بڑے خانے میں؛ تعداد، یونٹ، ریٹ اور رقم نیچے کی لائن میں بڑے ہندسوں کے ساتھ — 8-9 ہندسے (10 کروڑ تک) سب موبائلوں پر پورے نظر آتے ہیں",
@@ -17339,6 +17340,8 @@ function adPromos(){
   /* MCS0711SA197 (مالک کا حکم): ہوم پر صرف ہمارے اپنے چار اشتہار (یا ایڈمن کی منظور شدہ، ادائیگی والی دکان) — 15 دن 500، مہینہ 800 */
   return [
     ...(adFreeLeft() > 0 ? [{promo:1, ic:'🎁', title:'پہلی 5 دکانوں کا اشتہار 7 دن بالکل مفت!', line: adFreeUsed() ? `${adFreeUsed()} دکانوں کا اشتہار لگ چکا — صرف ${adFreeLeft()} باقی` : '7 دن بالکل مفت — پہلی 5 دکانوں میں آپ بھی شامل ہوں', req:1, freeBar:1}] : [{promo:1, ic:'📢', title:'اپنی دکان کا اشتہار یہاں لگوائیں', line:'شہر کے لوگ روز یہ ایپ کھولتے ہیں — سب سے پہلے آپ کی دکان نظر آئے', req:1, plans:1}]),
+    /* MCS0312TH741 (مالک کا حکم): گوگل پلے پر تاثرات کا اپنا اشتہار — نوری نستعلیق کشیدہ، اردو ہی رہے (ترجمہ نہیں)، دبانے پر سیدھا پلے اسٹور؛ گوگل کے اصول: کوئی انعام / «5 ستارے» نہیں */
+    {promo:1, rate:1, ic:'⭐', title:'آپ کی رائے ایپ کو بہترین بناتی ہے', line:'اپنے اصل تاثرات، تجاویز اور مشورے گوگل پلے پر دیں، تاکہ ہم اسے بہتر سے بہتر بنا سکیں'},
     {promo:1, ic:'📅', title:'15 دن کا اشتہار', line:'اپنی دکان کا اشتہار ہوم پیج پر لگوائیں', req:1},
     {promo:1, ic:'🗓️', title:'ایک مہینے کا اشتہار', line:'پورا مہینہ ہوم پیج پر آپ کی دکان کا اشتہار', req:1},
     {promo:1, ic:'🏪', title:'اپنی دکان مفت درج کروائیں', line:'ایپ میں اپنا نمبر ڈالیں، گاہک سیدھا آپ کو کال کریں', add:1}
@@ -17364,7 +17367,8 @@ function adRender(){
   const sl = adSlides(); if(!sl.length){ box.innerHTML = ''; return; }
   adIdx = adIdx % sl.length; const a = sl[adIdx];
   let go = '';
-  if(a.promo){ go = a.add ? `<button type="button" onclick="toggleAddStrip('business')">➕ دکان درج کریں</button>` : `<button type="button" onclick="adRequestOpen()">📨 درخواست بھیجیں</button>`; }
+  if(a.rate){ go = `<a class="ad-rate-go" href="https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines" target="_blank" rel="noopener" onclick="try{const s=JSON.parse(localStorage.getItem('mcsRate_v1')||'{}');s.rated=Date.now();localStorage.setItem('mcsRate_v1',JSON.stringify(s));}catch(e){}"><svg viewBox="0 0 24 26" width="17" height="18" aria-hidden="true" style="background:#fff;border-radius:4px;padding:1px"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg><span>رائے دیں</span></a>`; }
+  else if(a.promo){ go = a.add ? `<button type="button" onclick="toggleAddStrip('business')">➕ دکان درج کریں</button>` : `<button type="button" onclick="adRequestOpen()">📨 درخواست بھیجیں</button>`; }
   else { const d = String(a.phone||'').replace(/[^0-9]/g,''); if(d){ go = `<a class="ad-call" href="tel:${d}">📞 کال</a><a href="https://wa.me/92${d.replace(/^0/,'')}" target="_blank" rel="noopener">💬 واٹس ایپ</a>`; } }
   const fx = adAnim; adAnim = ''; box.style.setProperty('--fxd', (((adCfgDraft||adCfg).fxMs)||700)/1000 + 's');
   box.innerHTML = adCardHtml(a, go, fx)
@@ -17374,6 +17378,7 @@ function adRender(){
 function adStAttr(st){ if(!st) return ''; return ` style="--ab0:${st.bg};--ab1:${st.bg2||st.bg};--abr:${st.br};--atx:${st.tx}"`; }
 function adCardHtml(a, go, fx){
   const stc = (!a.promo && a.st) ? ' st shp-' + (a.st.shape||'round') : '';
+  if(a.rate) return `<div class="ad-card ad-rate${fx && fx!=='none' ? ' fx-' + fx + (adDir < 0 ? ' fx-back' : '') : ''}" data-noen="1" translate="no" onclick="if(!event.target.closest('a,button')){const g=this.querySelector('.ad-rate-go');if(g)g.click();}"><span class="ad-tag">⭐ Google Play</span><div class="ad-row"><img class="ad-vc ad-rate-ic" src="icons/icon-192.png" alt=""><div class="ad-tx"><b>${escapeHtml(a.title)}</b><span>${escapeHtml(a.line)}</span></div></div><div class="ad-go">${go}</div>${isAdminSignedIn?'<button type="button" class="ad-admin" onclick="adOpenAdmin()">⚙️</button>':''}</div>`;
   return `<div class="ad-card${a.promo?'':' paid'}${stc}${fx && fx!=='none' ? ' fx-' + fx + (adDir < 0 ? ' fx-back' : '') : ''}"${stc ? adStAttr(a.st) : ''}${a.promo?'':` onclick="if(!event.target.closest('a,button'))adView(${a.id})"`}><span class="ad-tag">${a.promo?'📢 اشتہار کی جگہ':'AD • اشتہار'}</span>${(!a.promo && isAdminSignedIn && a.until) ? adCdHtml(a).replace('class="ad-cd', 'class="ad-cd ad-cd-home') : ''}${a.promo?'<span class="ad-ribbon">خالی</span>':''}<div class="ad-row">${(!a.promo && a.img) ? (adImgCache[a.img] ? `<img class="ad-vc" src="${adImgCache[a.img]}" alt="" >` : (adImg(a.img), `<span class="ad-ic">${a.ic||'🏪'}</span>`)) : `<span class="ad-ic">${a.ic || '🏪'}</span>`}<div class="ad-tx"><b>${escapeHtml(a.title)}</b><span>${escapeHtml(a.line || (a.owner ? '👤 ' + a.owner : '') || '')}</span>${a.freeBar ? adFreeBar() : ''}${a.plans ? '<div class="ad-planchips"><i>📅 15 دن</i><i class="best">🗓️ ایک مہینہ</i></div>' : ''}</div></div><div class="ad-go">${go}</div>${isAdminSignedIn?'<button type="button" class="ad-admin" onclick="adOpenAdmin()">⚙️</button>':''}</div>`;
 }
 function appVh(){ try{ document.documentElement.style.setProperty('--app-vh', window.innerHeight + 'px'); }catch(e){} }
@@ -36848,6 +36853,24 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   setInterval(paint, 2500);
 })();
 </script>
+<style id="mcsAdRate741">
+/* MCS0312TH741: گوگل پلے تاثرات والا اشتہار — نوری نستعلیق کشیدہ، سبز / سنہری */
+#homeAds .ad-card.ad-rate{background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 55%,#fef3c7 100%) !important;border:2px solid #10b981 !important;border-style:solid !important;box-shadow:0 4px 0 #10b981,0 8px 16px rgba(16,185,129,.2) !important;direction:rtl}
+#homeAds .ad-card.ad-rate .ad-tx b{font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq Regular',serif !important;color:#065f46 !important;font-size:19px !important;line-height:1.6 !important;font-weight:400 !important}
+#homeAds .ad-card.ad-rate .ad-tx span{font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq Regular',serif !important;color:#064e3b !important;font-size:13px !important;line-height:1.75 !important;font-weight:400 !important}
+#homeAds .ad-card.ad-rate .ad-rate-ic{width:48px !important;height:48px !important;border-radius:12px !important;object-fit:cover;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#homeAds .ad-card.ad-rate .ad-go a.ad-rate-go{display:inline-flex;align-items:center;gap:6px;background:#0f9d58 !important;color:#fff !important;text-decoration:none;font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq Regular',serif !important;font-weight:400 !important;font-size:15px !important}
+#homeAds .ad-card.ad-rate .ad-tag{left:auto !important;right:10px !important}
+#homeAds .ad-card.ad-rate{flex-direction:row !important;align-items:center !important;gap:8px !important;padding:16px 10px 14px !important}
+#homeAds .ad-card.ad-rate .ad-row{flex:1 1 auto;min-width:0;gap:8px !important}
+#homeAds .ad-card.ad-rate .ad-tx{min-width:0}
+html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3.75vw,15px) !important;line-height:1.55 !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;display:block !important;max-width:none !important}
+#homeAds .ad-card.ad-rate .ad-tx span{font-size:12px !important;line-height:1.75 !important;display:block !important;-webkit-line-clamp:unset !important;max-height:none !important;text-overflow:clip !important}
+#homeAds .ad-card.ad-rate .ad-rate-ic{width:42px !important;height:42px !important}
+#homeAds .ad-card.ad-rate .ad-go{flex:none !important;width:auto !important}
+#homeAds .ad-card.ad-rate .ad-go a.ad-rate-go{flex-direction:column;gap:2px !important;min-height:0 !important;padding:7px 9px !important;font-size:13px !important;line-height:1.4 !important;border-radius:12px !important}
+#homeAds .ad-card.ad-rate .ad-go a.ad-rate-go svg{width:22px;height:24px}
+</style>
 </body>
 
 </html>
