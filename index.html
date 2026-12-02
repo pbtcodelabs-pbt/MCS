@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0212WE735";
+const APP_VERSION = "MCS0212WE736";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0212WE736":"🏠 Fix: the old Play Store app no longer jumps to the new address (no browser address bar on top) — the new app version opens its new home by itself",
   "MCS0212WE735":"🏠 New home: your login also moves with you now; the new Play Store app brings your data from the old address by itself on first open",
   "MCS0212WE734":"🏠 New home ready: https://pbt-mycityshines.pages.dev/ — safe encrypted data bridge (all your settings, saved items and login move with you; nothing is deleted on the old address)",
   "MCS0212WE733":"✏️ ہیلپ ڈیسک #516: پوری ایپ میں ایک ہی نیا Edit Profile صفحہ — اوپر دو تصویریں (اکاؤنٹ 350×350، کاروبار 730×350؛ کیمرہ یا گیلری)، پروفائل کی پوری معلومات، مقام کے ساتھ نقشہ اور حرکت کرنے والا پن (GPS، Lat/Long، View on Google Maps)، نیچے صرف Save اور Cancel۔ کارڈ کا ✏️، بزنس پروفائل کا Edit Profile، My Account کا Edit، ایڈمن کا Edit any business — سب اسی صفحے پر کھلتے ہیں۔",
@@ -36742,10 +36743,13 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   async function checkOld(){
     var m = null; try{ m = JSON.parse(localStorage.getItem('mcsHomeMove') || 'null'); }catch(e){}
     var q = new URLSearchParams(location.search);
-    if(localStorage.getItem('mcsHomeDone') && !q.has('stay')){ location.replace(NEW + location.hash); return; }
+    /* MCS0212WE736: پرانی پلے اسٹور ایپ (TWA، پرانا پتہ) کے اندر کبھی خود نئے پتے پر نہیں — وہاں نیا پتہ «اپنا» نہیں (اوپر پتے کی پٹی آتی تھی)؛
+       کروم اور TWA ایک ہی الماری بانٹتے ہیں، اس لیے کروم کی منتقلی کا نشان ایپ میں بھی پہنچ جاتا ہے۔ نئی ایپ (v86+) کا گھر خود نیا پتہ ہے۔ */
+    var inApp = false; try{ if(/^android-app:/.test(document.referrer)) sessionStorage.setItem('mcsInTwa', '1'); inApp = !!sessionStorage.getItem('mcsInTwa') || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)); }catch(e){}
+    if(localStorage.getItem('mcsHomeDone') && !q.has('stay') && !inApp){ location.replace(NEW + location.hash); return; }
     if(!m || !m.id) return;
     try{ var r = await post({ act: 'status', id: m.id });
-      if(r.st === 'ok'){ localStorage.setItem('mcsHomeDone', String(Date.now())); localStorage.removeItem('mcsHomeMove'); if(!q.has('stay')) location.replace(NEW); }
+      if(r.st === 'ok'){ localStorage.setItem('mcsHomeDone', String(Date.now())); localStorage.removeItem('mcsHomeMove'); if(!q.has('stay') && !inApp) location.replace(NEW); }
       else if(r.st === 'fail' || r.st === 'none'){ localStorage.removeItem('mcsHomeMove'); }
     }catch(e){}
   }
