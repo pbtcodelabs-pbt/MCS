@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0212WE736";
+const APP_VERSION = "MCS0212WE737";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0212WE737":"🛡️ Safer home move: the data bridge never creates empty storage boxes on the phone",
   "MCS0212WE736":"🏠 Fix: the old Play Store app no longer jumps to the new address (no browser address bar on top) — the new app version opens its new home by itself",
   "MCS0212WE735":"🏠 New home: your login also moves with you now; the new Play Store app brings your data from the old address by itself on first open",
   "MCS0212WE734":"🏠 New home ready: https://pbt-mycityshines.pages.dev/ — safe encrypted data bridge (all your settings, saved items and login move with you; nothing is deleted on the old address)",
@@ -36660,7 +36661,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     return o;
   }
   function post(b){ return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
-  function idbOpen(name){ return new Promise(function(res){ try{ var r = indexedDB.open(name); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; r.onupgradeneeded = function(){ /* پہلے سے نہیں تھا */ }; }catch(e){ res(null); } }); }
+  function idbOpen(name){ return new Promise(function(res){ try{ var r = indexedDB.open(name); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; r.onupgradeneeded = function(){ /* MCS0212WE737 / AIO0212WE285: یہ الماری اس فون پر ہے ہی نہیں — خالی نہ بنائیں (ورنہ ایپ اپنی الماری نہیں بنا پاتی) */ try{ r.transaction.abort(); }catch(x){} }; }catch(e){ res(null); } }); }
   function b64(u8){ var s = '', i; for(i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); }
   function unb64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function blobToUrl(bl){ return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ res(''); }; fr.readAsDataURL(bl); }); }
