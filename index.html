@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH746";
+const APP_VERSION = "MCS0312TH747";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH747":"♻️ Admin 1: سبز «Restore all MCS businesses» دبائیں تو وہی بٹن 0 سے 100% تک پراگرس بار بنتا ہے (بیک اپ پڑھنا ← جانچ ← واپسی)، آخر میں بتاتا ہے کتنے رجسٹرڈ کارڈ واپس آئے اور ان کے نام",
   "MCS0312TH746":"♻️ Admin 1: «Restore all MCS businesses» — سرور کی بیک اپ (صفائی سے پہلے والی) سے سب گمشدہ کارڈ خود ڈھونڈ کر، رجسٹرڈ / MCS نمبر والے پہلے سے ✓، ایک بٹن سے واپس",
   "MCS0312TH745":"♻️ حذف شدہ کارڈ واپس: Admin 1 ← Firebase میٹر ← «Restore deleted cards» (2 دسمبر کی بیک اپ فائل)؛ آئندہ صفائی کبھی رجسٹرڈ / MCS نمبر والا کارڈ نہیں ہٹائے گی",
   "MCS0312TH744":"⭐ «Rate My City Shines on Google Play» بٹن پر اب گوگل پلے کا آئیکن اور ہلکا سبز رنگ",
@@ -28271,7 +28272,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
     const pub = parseInt(LS.get('mcsDirPub') || '0', 10), dn = parseInt(LS.get('mcsDirN') || '0', 10);
     const dirLine = `<div class="qm-f">🗂️ Cards without MCS number: <b>${dn ? N(dn) : '—'}</b> kept as a server copy (no Firebase reads) · ${pub ? 'published ' + new Date(pub).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' }) : 'not published yet'}
       <button type="button" id="qmPub" class="qm-btn" onclick="event.stopPropagation();mcsDirPublish()">🔄 Publish copy now</button>
-      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button><button type="button" class="qm-btn" style="background:#15803d;color:#fff" onclick="event.stopPropagation();window.mcsRestoreSrv746 && mcsRestoreSrv746()">♻️ Restore all MCS businesses (server backup)</button><button type="button" class="qm-btn" onclick="event.stopPropagation();window.mcsRestore745 && mcsRestore745()">📁 Restore from backup file</button></div>`;
+      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button><button type="button" class="qm-btn" id="rs747" style="background:#15803d;color:#fff" onclick="event.stopPropagation();window.mcsRestore747 && mcsRestore747()">♻️ Restore all MCS businesses (server backup)</button><button type="button" class="qm-btn" onclick="event.stopPropagation();window.mcsRestore745 && mcsRestore745()">📁 Restore from backup file</button></div>`;
     if(!q) return '<div class="qm-l">⏳ Loading Firebase usage…</div>' + dirLine;
     const left = Math.max(0, q.resetAt - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left % 3600e3 / 60e3);
     const bar = (lb, n, max) => { const p = Math.min(100, Math.round(n / max * 100)), c = p >= 90 ? '#dc2626' : p >= 70 ? '#ea8a00' : '#16a34a';
@@ -36977,6 +36978,98 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
     L.sort((a, b) => (b.on - a.on));
     return chooser(L, 'From server backups (last ' + Math.min(10, days.length) + ' days). ');
   };
+})();
+</script>
+<style id="mcsRestore747css">
+#rs747.run{position:relative;overflow:hidden;background:#dcfce7!important;color:#14532d!important;border:2px solid #15803d!important;min-width:230px;pointer-events:none}
+#rs747.run i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#15803d);transition:width .35s}
+#rs747.run span{position:relative;z-index:1;font-weight:800;text-shadow:0 0 3px #fff}
+#rs747.done{background:#15803d!important;color:#fff!important}
+#mcsRs747{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px;font-family:'Segoe UI',Arial,sans-serif}
+#mcsRs747 .c{background:#fff;border-radius:16px;max-width:480px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+#mcsRs747 .h{padding:12px 14px;background:#15803d;color:#fff;font-weight:800;font-size:16px}
+#mcsRs747 .b{padding:10px 14px;overflow:auto;font-size:13.5px;line-height:1.5}
+#mcsRs747 .n{font-size:30px;font-weight:900;color:#15803d;text-align:center;margin:4px 0}
+#mcsRs747 li{padding:3px 0;border-bottom:1px solid #eef2f7}
+#mcsRs747 .f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #e2e8f0}
+#mcsRs747 .f button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800}
+</style>
+<script id="mcsRestore747">
+/* MCS0312TH747 (مالک کا حکم — «سبز پٹی دبائیں تو وہی 0 سے 100 تک پراگرس بار بنے، آخر میں بتائے کتنے کارڈ واپس آئے»):
+   پہلے (746) بٹن دبانے کے بعد دس دن کی بیک اپس پڑھنے میں کئی منٹ لگتے اور اسکرین پر کچھ نہ دکھتا (صرف 4 سیکنڈ کی پرچی)؛ غلطی بھی خاموش۔
+   اب: ایڈمن پاس ورڈ ← وہی سبز بٹن (#rs747) پراگرس بار: بیک اپ فہرست → ہر دن کی بیک اپ → صرف رجسٹرڈ / MCS نمبر والے کارڈ (important)
+   → ہر ایک کا فائربیس میں ایک getDoc (پورا فائربیس نہیں پڑھتے — کوٹہ بچتا ہے) → جو نہیں وہی setDoc (وہی ID) → /mcsdel undo → mcsDirPublish → 100% + نتیجہ کارڈ۔
+   باقی (بغیر MCS نمبر) کارڈ خود نہیں — نتیجے میں «دوسرے کارڈ بھی دیکھیں» سے پرانا انتخاب (mcsRestoreChooser)۔ پرانا 746 بھی ویسا موجود۔ */
+(function(){
+  'use strict';
+  const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const important = r => { let js = ''; try{ js = JSON.stringify(r); }catch(e){} return r.mcsLive === true || r.stage === 'registered' || /MCS[\s-]?\d{3}/i.test(js) || !!(r.more && (r.more.sid || r.more.subid)); };
+  const ST = { on: false, p: 0, t: '', done: '' };
+  function paint(){ const b = document.getElementById('rs747'); if(!b) return;
+    if(ST.on){ b.classList.add('run'); b.classList.remove('done'); const h = '<i style="width:' + Math.max(3, ST.p) + '%"></i><span>⏳ ' + Math.round(ST.p) + '% — ' + esc(ST.t) + '</span>'; if(b.innerHTML !== h) b.innerHTML = h; }
+    else if(ST.done){ b.classList.remove('run'); b.classList.add('done'); if(b.textContent !== ST.done) b.textContent = ST.done; } }
+  let tk = 0; function set(p, t){ ST.p = Math.max(ST.p, Math.min(100, p)); if(t) ST.t = t; paint(); }
+  function fsDec(v){ if(!v || typeof v !== 'object') return v; if('stringValue' in v) return v.stringValue; if('integerValue' in v) return Number(v.integerValue); if('doubleValue' in v) return v.doubleValue;
+    if('booleanValue' in v) return v.booleanValue; if('nullValue' in v) return null; if('timestampValue' in v) return Date.parse(v.timestampValue) || 0;
+    if('mapValue' in v){ const o = {}, f = (v.mapValue && v.mapValue.fields) || {}; for(const k in f) o[k] = fsDec(f[k]); return o; }
+    if('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsDec); if('geoPointValue' in v) return v.geoPointValue; if('referenceValue' in v) return v.referenceValue; return null; }
+  function docDec(d){ const o = {}; const f = (d && d.fields) || {}; for(const k in f) o[k] = fsDec(f[k]); o.fsId = String(d.name || '').split('/').pop(); return o; }
+  async function gunzipB64(b){ const bin = atob(b), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+  function card(title, body, extra){ const o = document.createElement('div'); o.id = 'mcsRs747';
+    o.innerHTML = '<div class="c"><div class="h">' + title + '</div><div class="b">' + body + '</div><div class="f">' + (extra ? '<button type="button" data-more="1" style="background:#e2e8f0">' + extra + '</button>' : '') + '<button type="button" data-x="1" style="background:#15803d;color:#fff">OK</button></div></div>';
+    document.body.appendChild(o); o.querySelector('[data-x]').onclick = () => o.remove(); return o; }
+  async function run(){
+    let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
+    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(ST.on) return;
+    const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDoc){ alert('Firebase not ready — check internet and try again.'); return; }
+    if(typeof askAdminPassword === 'function' && !(await askAdminPassword('♻️ Find every registered / MCS-number business in the server backups and put back the missing ones?', '♻️ Yes, start'))) return;
+    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Admin 1 first.'); return; }
+    const post = async b => { const r = await fetch(API + '/mcsbackup', { method: 'POST', headers: h, body: JSON.stringify(b) }); if(!r.ok) throw new Error('server ' + r.status); return r.json(); };
+    Object.assign(ST, { on: true, p: 0, t: 'Starting…', done: '' }); tk = setInterval(paint, 400); paint();
+    try{
+      set(3, 'Reading server backup list…');
+      const ls = await post({ op: 'list' }); const days = ((ls && ls.list) || []).filter(x => x && x.day).slice(0, 10);
+      if(!days.length) throw new Error('No server backup found');
+      const best = {}, other = {}; let read = 0;
+      for(let i = 0; i < days.length; i++){ const dd = days[i];
+        set(5 + 45 * i / days.length, 'Backup ' + (i + 1) + ' / ' + days.length + ' (' + dd.day + ')');
+        let j; try{ j = await post({ op: 'get', day: dd.day }); }catch(e){ continue; } if(!j || !j.ok || !j.data) continue;
+        let B; try{ B = JSON.parse(await gunzipB64(j.data)); }catch(e){ continue; } read++;
+        const add = (col, r) => { if(!r || !r.fsId) return; const k = col + '/' + r.fsId; const tgt = important(r) ? best : other; if(!best[k] && !tgt[k]) tgt[k] = { col, r }; };
+        try{ ['services', 'doctors'].forEach(col => (((B.firestore || {}).live || {})[col] || []).forEach(d => add(col, docDec(d)))); }catch(e){}
+        try{ if(B.dirGzipB64){ const D = JSON.parse(await gunzipB64(B.dirGzipB64)); ['services', 'doctors'].forEach(col => (D[col] || []).forEach(r => add(col, Object.assign({}, r, { fsId: r.fsId || String(r.id || '').replace(/^fs_/, '') })))); } }catch(e){}
+      }
+      if(!read) throw new Error('Could not read the server backups');
+      Object.keys(best).forEach(k => delete other[k]);
+      const C = Object.values(best); const miss = [];
+      for(let i = 0; i < C.length; i++){ const x = C[i]; set(50 + 25 * i / Math.max(1, C.length), 'Checking ' + (i + 1) + ' / ' + C.length + ' registered businesses');
+        try{ const s = await FB.getDoc(FB.doc(FB.db, x.col, x.r.fsId)); if(!(s && s.exists && s.exists())) miss.push(x); }catch(e){ miss.push(x); } }
+      let ok = 0, bad = 0; const ids = [], names = [], fails = [];
+      for(let i = 0; i < miss.length; i++){ const x = miss[i]; set(75 + 20 * i / Math.max(1, miss.length), 'Restoring ' + (i + 1) + ' / ' + miss.length);
+        const d = Object.assign({}, x.r); const id = d.fsId; delete d.fsId; d.restoredAt = Date.now(); const nm = x.r.nameEn || x.r.name || x.r.nameUr || id;
+        try{ await FB.setDoc(FB.doc(FB.db, x.col, id), d); ok++; ids.push(id); if(x.r.id) ids.push(x.r.id); names.push(nm + (x.r.mcsId ? ' · ' + x.r.mcsId : '')); }catch(e){ bad++; fails.push(nm); console.warn('restore747', id, e); } }
+      set(96, 'Updating all phones…');
+      try{ for(let i = 0; i < ids.length; i += 50) await fetch(API + '/mcsdel', { method: 'POST', headers: h, body: JSON.stringify({ op: 'undo', ids: ids.slice(i, i + 50) }) }); }catch(e){}
+      try{ if(ok && typeof window.mcsDirPublish === 'function') await window.mcsDirPublish(); }catch(e){}
+      set(100, 'Done');
+      clearInterval(tk); ST.on = false; ST.done = '✅ 100% — ' + ok + ' business card(s) restored'; paint();
+      const oth = Object.values(other);
+      const body = '<div class="n">' + ok + '</div><div style="text-align:center;margin-bottom:8px"><b>registered business card(s) restored</b><br>' + (C.length - miss.length) + ' were already there · ' + C.length + ' registered / MCS-number cards found in ' + read + ' backup day(s)' + (bad ? '<br><b style="color:#dc2626">❌ ' + bad + ' failed (try again later):</b> ' + esc(fails.join(', ')) : '') + '</div>'
+        + (names.length ? '<ol data-noen="1">' + names.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol>' : '<div style="text-align:center;color:#475569">Nothing was missing — every registered business is already in Firebase.</div>')
+        + (ok ? '<div style="margin-top:8px;color:#475569">Other phones get them back on next open (or within 10 minutes).</div>' : '');
+      const o = card('♻️ Restore complete — 100%', body, oth.length ? '📋 Other cards (' + oth.length + ')' : '');
+      const mb = o.querySelector('[data-more]'); if(mb) mb.onclick = () => { o.remove(); if(window.mcsRestoreChooser) window.mcsRestoreChooser(oth.map(x => ({ col: x.col, r: x.r, on: false })), 'Cards WITHOUT an MCS number from the server backups (not restored automatically). '); };
+    }catch(e){
+      clearInterval(tk); ST.on = false; ST.done = '❌ Stopped at ' + Math.round(ST.p) + '% — tap to try again'; paint();
+      card('❌ Restore stopped', '<div>' + esc(e && e.message || e) + '</div><div style="margin-top:6px;color:#475569">Nothing was deleted. Check internet and press the green button again.</div>');
+    }
+    setTimeout(() => { if(!ST.on){ ST.done = ''; const b = document.getElementById('rs747'); if(b){ b.classList.remove('done'); b.textContent = '♻️ Restore all MCS businesses (server backup)'; } } }, 60000);
+  }
+  window.mcsRestore747 = run;
+  window.__rs747 = ST;
 })();
 </script>
 </body>
