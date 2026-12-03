@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH745";
+const APP_VERSION = "MCS0312TH746";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH746":"♻️ Admin 1: «Restore all MCS businesses» — سرور کی بیک اپ (صفائی سے پہلے والی) سے سب گمشدہ کارڈ خود ڈھونڈ کر، رجسٹرڈ / MCS نمبر والے پہلے سے ✓، ایک بٹن سے واپس",
   "MCS0312TH745":"♻️ حذف شدہ کارڈ واپس: Admin 1 ← Firebase میٹر ← «Restore deleted cards» (2 دسمبر کی بیک اپ فائل)؛ آئندہ صفائی کبھی رجسٹرڈ / MCS نمبر والا کارڈ نہیں ہٹائے گی",
   "MCS0312TH744":"⭐ «Rate My City Shines on Google Play» بٹن پر اب گوگل پلے کا آئیکن اور ہلکا سبز رنگ",
   "MCS0312TH743":"🏠 ہوم: «Explore Business Community» بٹن پر کاروباروں کی گنتی اب نہیں دکھتی",
@@ -28270,7 +28271,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
     const pub = parseInt(LS.get('mcsDirPub') || '0', 10), dn = parseInt(LS.get('mcsDirN') || '0', 10);
     const dirLine = `<div class="qm-f">🗂️ Cards without MCS number: <b>${dn ? N(dn) : '—'}</b> kept as a server copy (no Firebase reads) · ${pub ? 'published ' + new Date(pub).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' }) : 'not published yet'}
       <button type="button" id="qmPub" class="qm-btn" onclick="event.stopPropagation();mcsDirPublish()">🔄 Publish copy now</button>
-      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button><button type="button" class="qm-btn" style="background:#15803d;color:#fff" onclick="event.stopPropagation();window.mcsRestore745 && mcsRestore745()">♻️ Restore deleted cards (backup file)</button></div>`;
+      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button><button type="button" class="qm-btn" style="background:#15803d;color:#fff" onclick="event.stopPropagation();window.mcsRestoreSrv746 && mcsRestoreSrv746()">♻️ Restore all MCS businesses (server backup)</button><button type="button" class="qm-btn" onclick="event.stopPropagation();window.mcsRestore745 && mcsRestore745()">📁 Restore from backup file</button></div>`;
     if(!q) return '<div class="qm-l">⏳ Loading Firebase usage…</div>' + dirLine;
     const left = Math.max(0, q.resetAt - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left % 3600e3 / 60e3);
     const bar = (lb, n, max) => { const p = Math.min(100, Math.round(n / max * 100)), c = p >= 90 ? '#dc2626' : p >= 70 ? '#ea8a00' : '#16a34a';
@@ -36917,9 +36918,13 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
     let bak; try{ bak = JSON.parse(await f.text()); }catch(e){ alert('❌ This is not the backup file.'); return; }
     const L = []; ['services', 'doctors'].forEach(col => (bak[col] || []).forEach(r => { if(r && r.fsId) L.push({ col, r, on: important(r) }); }));
     if(!L.length){ alert('❌ No cards found in this file.'); return; }
+    return chooser(L);
+  };
+  async function chooser(L, note){
+    const FB = window.MCSFirebase;
     L.sort((a, b) => (b.on - a.on));
     const o = document.createElement('div'); o.id = 'mcsRs745';
-    o.innerHTML = '<div class="c"><div class="h">♻️ Restore deleted cards (' + L.length + ')</div><div class="b"><div style="margin-bottom:6px">✓ = registered / has MCS number (ticked already). Tick any other card you want back.</div>'
+    o.innerHTML = '<div class="c"><div class="h">♻️ Restore deleted cards (' + L.length + ')</div><div class="b"><div style="margin-bottom:6px">' + (note || '') + '✓ = registered / has MCS number (ticked already). Tick any other card you want back.</div>'
       + L.map((x, i) => { const r = x.r; return '<label class="r"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span data-noen="1"><b>' + esc(r.nameEn || r.name || r.nameUr || '—') + '</b><small>' + esc([r.whatsapp, r.city, r.stage, r.mcsId].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('')
       + '</div><div class="f"><button type="button" data-x="1" style="background:#e2e8f0">Cancel</button><button type="button" data-go="1" style="background:#15803d;color:#fff">♻️ Restore ticked</button></div></div>';
     document.body.appendChild(o);
@@ -36937,6 +36942,40 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
       close(); alert('✅ Restored: ' + ok + (bad ? ' · ❌ failed: ' + bad : '') + '\n\nOther phones get them back on next open (or within 10 minutes). Owners see them again in My Portal after login.');
       try{ location.reload(); }catch(e){}
     };
+  }
+  window.mcsRestoreChooser = chooser;
+  /* ===== MCS0312TH746 (مالک کا حکم — «سب MCS والے رجسٹرڈ بزنس ڈھونڈ کر لگاؤ»): سرور کی روزانہ بیک اپ (/mcsbackup — صفائی سے پہلے خود بنی) سے ===== */
+  function fsDec(v){ if(!v || typeof v !== 'object') return v; if('stringValue' in v) return v.stringValue; if('integerValue' in v) return Number(v.integerValue); if('doubleValue' in v) return v.doubleValue;
+    if('booleanValue' in v) return v.booleanValue; if('nullValue' in v) return null; if('timestampValue' in v) return Date.parse(v.timestampValue) || 0;
+    if('mapValue' in v){ const o = {}, f = (v.mapValue && v.mapValue.fields) || {}; for(const k in f) o[k] = fsDec(f[k]); return o; }
+    if('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsDec); if('geoPointValue' in v) return v.geoPointValue; if('referenceValue' in v) return v.referenceValue; return null; }
+  function docDec(d){ const o = {}; const f = (d && d.fields) || {}; for(const k in f) o[k] = fsDec(f[k]); o.fsId = String(d.name || '').split('/').pop(); return o; }
+  async function gunzipB64(b){ const bin = atob(b), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+  window.mcsRestoreSrv746 = async function(){
+    let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
+    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDocsFromServer){ alert('Firebase not ready — check internet and try again.'); return; }
+    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Admin 1 first.'); return; }
+    const post = async b => (await fetch(API + '/mcsbackup', { method: 'POST', headers: h, body: JSON.stringify(b) })).json();
+    try{ showToast('⏳ Reading server backups…', 4000); }catch(e){}
+    const ls = await post({ op: 'list' }); const days = ((ls && ls.list) || []).filter(x => x && x.day);
+    if(!days.length){ alert('❌ No server backup found.'); return; }
+    /* موجودہ فائربیس کارڈ — جو پہلے سے ہیں وہ دوبارہ نہیں */
+    const have = new Set(); for(const col of ['services', 'doctors']){ try{ (await FB.getDocsFromServer(FB.collection(FB.db, col))).forEach(d => have.add(col + '/' + d.id)); }catch(e){} }
+    /* پچھلے 10 دن کی بیک اپس سے سب کارڈ اکٹھے (ہر کارڈ کا سب سے تازہ) */
+    const best = {};
+    for(const dd of days.slice(0, 10)){
+      let j; try{ j = await post({ op: 'get', day: dd.day }); }catch(e){ continue; } if(!j || !j.ok || !j.data) continue;
+      let B; try{ B = JSON.parse(await gunzipB64(j.data)); }catch(e){ continue; }
+      const add = (col, r, src) => { if(!r || !r.fsId) return; const k = col + '/' + r.fsId; if(have.has(k)) return; if(!best[k]) best[k] = { col, r, src }; };
+      try{ ['services', 'doctors'].forEach(col => (((B.firestore || {}).live || {})[col] || []).forEach(d => add(col, docDec(d), dd.day + ' live'))); }catch(e){}
+      try{ if(B.dirGzipB64){ const D = JSON.parse(await gunzipB64(B.dirGzipB64)); ['services', 'doctors'].forEach(col => (D[col] || []).forEach(r => add(col, Object.assign({}, r, { fsId: r.fsId || String(r.id || '').replace(/^fs_/, '') }), dd.day + ' copy'))); } }catch(e){}
+    }
+    const L = Object.values(best).map(x => ({ col: x.col, r: x.r, on: important(x.r) }));
+    if(!L.length){ alert('✅ Nothing missing — every card in the server backups is already in Firebase.'); return; }
+    L.sort((a, b) => (b.on - a.on));
+    return chooser(L, 'From server backups (last ' + Math.min(10, days.length) + ' days). ');
   };
 })();
 </script>
