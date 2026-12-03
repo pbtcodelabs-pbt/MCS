@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH747";
+const APP_VERSION = "MCS0312TH748";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH748":"♻️ Admin 1: سبز «Restore all MCS businesses» (اور پرانا 746 بٹن بھی) اب صرف MCS نمبر / رجسٹرڈ کاروبار دکھاتا ہے — ہر ایک کے ساتھ «♻️ واپس آیا / ✅ پہلے سے موجود (سب فونز پر دوبارہ ظاہر)»؛ 3800 حذف شدہ کارڈ کی فہرست سامنے نہیں آتی",
   "MCS0312TH747":"♻️ Admin 1: سبز «Restore all MCS businesses» دبائیں تو وہی بٹن 0 سے 100% تک پراگرس بار بنتا ہے (بیک اپ پڑھنا ← جانچ ← واپسی)، آخر میں بتاتا ہے کتنے رجسٹرڈ کارڈ واپس آئے اور ان کے نام",
   "MCS0312TH746":"♻️ Admin 1: «Restore all MCS businesses» — سرور کی بیک اپ (صفائی سے پہلے والی) سے سب گمشدہ کارڈ خود ڈھونڈ کر، رجسٹرڈ / MCS نمبر والے پہلے سے ✓، ایک بٹن سے واپس",
   "MCS0312TH745":"♻️ حذف شدہ کارڈ واپس: Admin 1 ← Firebase میٹر ← «Restore deleted cards» (2 دسمبر کی بیک اپ فائل)؛ آئندہ صفائی کبھی رجسٹرڈ / MCS نمبر والا کارڈ نہیں ہٹائے گی",
@@ -37044,12 +37045,14 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
       }
       if(!read) throw new Error('Could not read the server backups');
       Object.keys(best).forEach(k => delete other[k]);
-      const C = Object.values(best); const miss = [];
+      const C = Object.values(best); const miss = [], here = [];
       for(let i = 0; i < C.length; i++){ const x = C[i]; set(50 + 25 * i / Math.max(1, C.length), 'Checking ' + (i + 1) + ' / ' + C.length + ' registered businesses');
-        try{ const s = await FB.getDoc(FB.doc(FB.db, x.col, x.r.fsId)); if(!(s && s.exists && s.exists())) miss.push(x); }catch(e){ miss.push(x); } }
+        try{ const s = await FB.getDoc(FB.doc(FB.db, x.col, x.r.fsId)); if(!(s && s.exists && s.exists())) miss.push(x); else here.push(x); }catch(e){ miss.push(x); } }
       let ok = 0, bad = 0; const ids = [], names = [], fails = [];
+      /* MCS0312TH748: جو کارڈ فائربیس میں موجود ہیں مگر صفائی کی حذف فہرست (/mcsdel) کی وجہ سے فونوں سے چھپ گئے — ان کی بھی undo */
+      here.forEach(x => { ids.push(x.r.fsId); if(x.r.id) ids.push(x.r.id); });
       for(let i = 0; i < miss.length; i++){ const x = miss[i]; set(75 + 20 * i / Math.max(1, miss.length), 'Restoring ' + (i + 1) + ' / ' + miss.length);
-        const d = Object.assign({}, x.r); const id = d.fsId; delete d.fsId; d.restoredAt = Date.now(); const nm = x.r.nameEn || x.r.name || x.r.nameUr || id;
+        const d = Object.assign({}, x.r); const id = d.fsId; delete d.fsId; d.restoredAt = Date.now(); d.mcsLive = true; const nm = x.r.nameEn || x.r.name || x.r.nameUr || id;
         try{ await FB.setDoc(FB.doc(FB.db, x.col, id), d); ok++; ids.push(id); if(x.r.id) ids.push(x.r.id); names.push(nm + (x.r.mcsId ? ' · ' + x.r.mcsId : '')); }catch(e){ bad++; fails.push(nm); console.warn('restore747', id, e); } }
       set(96, 'Updating all phones…');
       try{ for(let i = 0; i < ids.length; i += 50) await fetch(API + '/mcsdel', { method: 'POST', headers: h, body: JSON.stringify({ op: 'undo', ids: ids.slice(i, i + 50) }) }); }catch(e){}
@@ -37058,7 +37061,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
       clearInterval(tk); ST.on = false; ST.done = '✅ 100% — ' + ok + ' business card(s) restored'; paint();
       const oth = Object.values(other);
       const body = '<div class="n">' + ok + '</div><div style="text-align:center;margin-bottom:8px"><b>registered business card(s) restored</b><br>' + (C.length - miss.length) + ' were already there · ' + C.length + ' registered / MCS-number cards found in ' + read + ' backup day(s)' + (bad ? '<br><b style="color:#dc2626">❌ ' + bad + ' failed (try again later):</b> ' + esc(fails.join(', ')) : '') + '</div>'
-        + (names.length ? '<ol data-noen="1">' + names.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol>' : '<div style="text-align:center;color:#475569">Nothing was missing — every registered business is already in Firebase.</div>')
+        + '<div style="font-weight:800;margin:6px 0 2px">Only registered / MCS-number businesses (' + C.length + '):</div><ol data-noen="1">' + C.map(x => { const r = x.r; const st = miss.indexOf(x) < 0 ? '✅ already there (unhidden on all phones)' : (fails.indexOf(r.nameEn || r.name || r.nameUr || r.fsId) >= 0 ? '❌ failed' : '♻️ restored'); return '<li><b>' + esc(r.nameEn || r.name || r.nameUr || '—') + '</b> ' + esc([r.mcsId, r.whatsapp].filter(Boolean).join(' · ')) + '<br><small>' + st + '</small></li>'; }).join('') + '</ol>'
         + (ok ? '<div style="margin-top:8px;color:#475569">Other phones get them back on next open (or within 10 minutes).</div>' : '');
       const o = card('♻️ Restore complete — 100%', body, oth.length ? '📋 Other cards (' + oth.length + ')' : '');
       const mb = o.querySelector('[data-more]'); if(mb) mb.onclick = () => { o.remove(); if(window.mcsRestoreChooser) window.mcsRestoreChooser(oth.map(x => ({ col: x.col, r: x.r, on: false })), 'Cards WITHOUT an MCS number from the server backups (not restored automatically). '); };
@@ -37069,6 +37072,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
     setTimeout(() => { if(!ST.on){ ST.done = ''; const b = document.getElementById('rs747'); if(b){ b.classList.remove('done'); b.textContent = '♻️ Restore all MCS businesses (server backup)'; } } }, 60000);
   }
   window.mcsRestore747 = run;
+  window.mcsRestoreSrv746 = run;   /* MCS0312TH748: پرانا 746 والا (3,800 کارڈوں کی فہرست) اب کبھی نہیں — وہی نیا پراگرس بار */
   window.__rs747 = ST;
 })();
 </script>
