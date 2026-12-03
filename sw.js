@@ -9,7 +9,15 @@
 /* Same version string as index.html's APP_VERSION and the release zip
    filename (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS0311TU125) — keep these three in sync
    on every release so it's always clear which files go together. */
-const CACHE_NAME = 'mcs-cache-MCS0312TH756';
+const CACHE_NAME = 'mcs-cache-MCS0312TH757';
+/* 🌐 0312TH (مالک کا حکم — نئے پتے پر «This site can't be reached / ERR_FAILED»): Cloudflare Pages پر index.html → «/» موڑ (308)؛
+   موڑا ہوا جواب صفحہ کھولنے (navigate) میں کروم رد کر دیتا ہے۔ یہاں ہر navigate جواب صاف (موڑ کے بغیر) اور خالی ہو تو سیدھا نیٹ — کبھی ERR_FAILED نہیں۔ */
+try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav) return;
+  const w = function (p) { const req = this.request; if (!req || req.mode !== 'navigate') return o.call(this, p);
+    return o.call(this, Promise.resolve(p).then(async (r) => { if (!r) return fetch(req);
+      if (r.redirected) return new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }); return r; }, () => fetch(req))); };
+  w.__pbtNav = 1; FetchEvent.prototype.respondWith = w; })(); } catch (e) {}
+
 /* MCS0311TU125: فونٹ (10-13MB) الگ مستقل کیش میں — ہر ورژن پر مٹتے نہیں تھے تو ہر اپڈیٹ کے بعد دوبارہ
    ڈاؤن لوڈ ہوتے اور تب تک نوری نستعلیق/کشیدہ نظر نہیں آتا تھا۔ */
 const FONT_CACHE = 'mcs-fonts-v1';
@@ -35,11 +43,17 @@ const APP_SHELL = [
 /* MCS0811SU241: index.html ہمیشہ سرور کی تازہ کاپی سے — نام کے ساتھ ورژن لگا کر مانگتے ہیں تاکہ درمیان کی کیش (CDN) پرانی فائل نہ دے؛
    اور اگر آئی ہوئی فائل میں یہی ورژن نہ ہو تو پرانی کو نیا کہہ کر محفوظ نہیں کرتے — دوبارہ کوشش، ناکام ہو تو پرانا ورژن چلتا رہے گا */
 const SW_VERSION = CACHE_NAME.replace('mcs-cache-', '');
+async function clean(r) {
+  if (!r || !r.redirected) return r;
+  const body = await r.blob();
+  return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+}
 async function freshIndex(cache) {
   let lastErr = null;
   for (let i = 0; i < 4; i++) {
     try {
-      const r = await fetch('./index.html?v=' + SW_VERSION + '&t=' + Date.now() + '_' + i, { cache: 'reload' });
+      /* MCS0312TH757: نئے پتے (Cloudflare Pages) پر index.html → «/» موڑ (308) — موڑا ہوا جواب کروم کھولتا نہیں (ERR_FAILED)؛ اس لیے سیدھا «./» اور صاف نقل */
+      const r = await clean(await fetch('./?v=' + SW_VERSION + '&t=' + Date.now() + '_' + i, { cache: 'reload' }));
       if (!r.ok) throw new Error('index http ' + r.status);
       const txt = await r.clone().text();
       if (txt.indexOf(SW_VERSION) < 0) throw new Error('stale index');
@@ -108,6 +122,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  /* MCS0312TH757: صفحہ کھولنا (navigate) — محفوظ صفحہ (سوالیہ حصے کے بغیر بھی) پہلے، ہمیشہ صاف (موڑ کے بغیر)؛ کچھ نہ ملے تو کبھی خالی جواب نہیں (ERR_FAILED) */
+  if (event.request.mode === 'navigate' && url.origin === self.location.origin) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const hit = (await cache.match(event.request, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('./index.html'));
+      const net = fetch(event.request).then(clean).then((r) => { if (r && r.status === 200 && /\/(index\.html)?$/.test(url.pathname)) cache.put('./', r.clone()); return r; });
+      if (hit) { net.catch(() => {}); return clean(hit); }
+      try { return await net; } catch (e) { return new Response('<meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;text-align:center">⏳ Internet needed for first open — please try again.<script>setTimeout(function(){location.reload()},3000)</script>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); }
+    })());
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
@@ -118,7 +144,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached); // offline and not cached: nothing more we can do
+        .catch(() => cached || Response.error()); // offline and not cached: nothing more we can do
 
       return cached || networkFetch;
     })
