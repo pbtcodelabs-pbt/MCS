@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH757";
+const APP_VERSION = "MCS0312TH758";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH758":"💾 بجٹ میکر اب سرور پر بھی خود محفوظ (لاگ اِن اکاؤنٹ)، فون سے مٹ جائے تو خود واپس؛ پرانے پتے سے ناکام منتقلی دوبارہ، اور خالی بجٹ والے اکاؤنٹ کا پرانا ڈیٹا ایک بار خود ملایا جاتا ہے",
   "MCS0312TH757":"🌐 نئے پتے پر کبھی کبھار «This site can't be reached / ERR_FAILED» آتا تھا — آف لائن حصہ اب صاف صفحہ دیتا ہے، ایپ سیدھی کھلتی ہے",
   "MCS0312TH756":"🛡️ چالو ممبرشپ (MCS نمبر) کا کارڈ غائب ہو تو ایڈمن 1 کے فون پر خود دوبارہ بنتا ہے (PBT CodeLabs، Admin 2 محمد عمران، MCS015)؛ بڑے پیمانے پر حذف کا راستہ ہمیشہ کے لیے بند",
   "MCS0312TH755":"♻️ ایڈمن 1 کے فون پر خود (بغیر بٹن): سرور کی 30 دن کی بیک اپ سے MCS نمبر والے غائب کاروبار واپس؛ ڈائریکٹری میں ایڈمن کو کارڈ کے بغیر MCS نمبر بھی",
@@ -36799,14 +36800,16 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     }catch(e){ ov('⚠️ Move did not start — nothing changed, your data is safe here. (' + (e && e.message || e) + ')', 0); setTimeout(function(){ var o = document.getElementById('mh731'); if(o) o.remove(); }, 6000); }
   }
   /* ===== نیا پتہ: لانا، لگانا، گنتی ملانا ===== */
-  async function putDb(name, x){
+  async function putDb(name, x, merge){
     if(!x) return;
     var db = await new Promise(function(res){ var r = indexedDB.open(name, x.v || 1); r.onupgradeneeded = function(){ var d = r.result; Object.keys(x.stores).forEach(function(sn){ if(d.objectStoreNames.contains(sn)) return; var m = x.stores[sn].meta || {}; var o = {}; if(m.kp != null) o.keyPath = m.kp; if(m.ai) o.autoIncrement = true; var st = d.createObjectStore(sn, o); (m.ix || []).forEach(function(q){ try{ st.createIndex(q[0], q[1], { unique: !!q[2], multiEntry: !!q[3] }); }catch(e){} }); }); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; });
     if(!db) throw new Error('idb ' + name);
     for(var sn of Object.keys(x.stores)){
       if(!db.objectStoreNames.contains(sn)) continue;
       var rows = x.stores[sn].R, kp = (x.stores[sn].meta || {}).kp;
-      await new Promise(function(res, rej){ var tx = db.transaction(sn, 'readwrite'), st = tx.objectStore(sn); rows.forEach(function(r){ var v = dec(r[1]); if(kp != null) st.put(v); else st.put(v, r[0]); }); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; });
+      await new Promise(function(res, rej){ var tx = db.transaction(sn, 'readwrite'), st = tx.objectStore(sn); rows.forEach(function(r){ var v = dec(r[1]);
+        if(merge){ var q = st.getKey(r[0]); q.onsuccess = function(){ if(q.result === undefined){ try{ if(kp != null) st.put(v); else st.put(v, r[0]); }catch(e){} } }; return; }   /* MCS0312TH758: موجود قطار نہیں دبتی */
+        if(kp != null) st.put(v); else st.put(v, r[0]); }); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; });
     }
     db.close();
   }
@@ -36817,11 +36820,15 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12) }, key, all.subarray(12)));
     var P = JSON.parse(new TextDecoder().decode(await gz(z, true)));
     ov('Setting up your data…', 80);
-    Object.keys(P.ls).forEach(function(k2){ localStorage.setItem(k2, P.ls[k2]); });
-    for(var d of Object.keys(P.db)) await putDb(d, P.db[d]);
+    /* MCS0312TH758: دوسری / بعد کی منتقلی (merge) — یہاں پہلے سے موجود نیا ڈیٹا کبھی نہیں دبتا؛ بجٹ / بل جیسا خانہ مختلف ہو تو پرانا `__old758` میں (adopt749 خالی خانے میں خود لاتا ہے) */
+    var MERGE = !!localStorage.getItem('mcsHomeFrom') || !!localStorage.getItem('mcsAuth');
+    Object.keys(P.ls).forEach(function(k2){ var cur = localStorage.getItem(k2);
+      if(!MERGE || cur == null) localStorage.setItem(k2, P.ls[k2]);
+      else if(cur !== P.ls[k2] && /^mcsB/.test(k2) && !/__old758$/.test(k2)) localStorage.setItem(k2 + '__old758', P.ls[k2]); });
+    for(var d of Object.keys(P.db)) await putDb(d, P.db[d], MERGE);
     /* گنتی: جو آیا وہ سب یہاں موجود ہے؟ */
     var miss = [];
-    Object.keys(P.ls).forEach(function(k2){ if(localStorage.getItem(k2) !== P.ls[k2]) miss.push('ls:' + k2); });
+    Object.keys(P.ls).forEach(function(k2){ var c2 = localStorage.getItem(k2); if(c2 == null || (!MERGE && c2 !== P.ls[k2])) miss.push('ls:' + k2); });
     for(var d2 of Object.keys(P.db)){ var x = P.db[d2]; if(!x) continue; var got = await dumpDb(d2); Object.keys(x.stores).forEach(function(sn){ var have = got && got.stores[sn] ? got.stores[sn].R.length : 0; if(have < x.stores[sn].R.length) miss.push(d2 + '/' + sn + ' ' + have + '<' + x.stores[sn].R.length); }); }
     var info = JSON.stringify(P.count).slice(0, 250);
     if(miss.length){ await post({ act: 'fail', id: id, info: miss.join(', ').slice(0, 290) }); throw new Error('count ' + miss[0]); }
@@ -36846,6 +36853,15 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   window.mcsMoveHome = moveOut;
   if(isNew){
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), id = q.get('mhome'), k = h.get('mk');
+    /* MCS0312TH758 (مالک کا حکم — Admin 2 کا بجٹ میکر کا ڈیٹا): پہلی منتقلی ناکام ہو تو پہلے کبھی دوبارہ کوشش نہیں ہوتی تھی — اب 12 گھنٹے بعد (3 بار تک)؛
+       اور لاگ اِن اکاؤنٹ جس کا یہاں بجٹ خالی ہو، ایک بار پرانے پتے سے «ملاپ» (merge — یہاں کا کچھ نہیں دبتا) */
+    var bgHas = function(){ for(var i = 0; i < localStorage.length; i++){ var kk = localStorage.key(i); if(kk && kk.indexOf('mcsBG_v1_') === 0 && !/_(biz|lang|adopt)$/.test(kk) && (localStorage.getItem(kk) || '').length > 40) return true; } return false; };
+    var bN = +(localStorage.getItem('mcsBounceN') || 0), bAt = +(localStorage.getItem('mcsBounce735') || 0);
+    var again = (!localStorage.getItem('mcsHomeFrom') && bAt && bN < 3 && Date.now() - bAt > 12 * 3600e3) || (!localStorage.getItem('mcsReMerge758') && !!localStorage.getItem('mcsAuth') && !bgHas());
+    if(!(id && k) && !q.has('nobridge') && !q.has('stay') && again){
+      try{ localStorage.setItem('mcsReMerge758', String(Date.now())); localStorage.setItem('mcsBounceN', String(bN + 1)); localStorage.setItem('mcsBounce735', String(Date.now())); }catch(e){}
+      location.replace('https://pbtcodelabs-pbt.github.io/MCS/?movehome=1'); return;
+    }
     if(!(id && k) && !localStorage.getItem('mcsHomeFrom') && !localStorage.getItem('mcsBounce735') && !q.has('nobridge')){
       /* MCS0212WE735: نئے پتے پر پہلی بار (نئی پلے اسٹور ایپ بھی) — ایک بار پرانے پتے سے ڈیٹا لانے جائیں؛ پرانا خالی ہو تب بھی واپس یہیں */
       try{ localStorage.setItem('mcsBounce735', String(Date.now())); }catch(e){}
@@ -37326,6 +37342,42 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   function tick(){ if(!adm()) return; if(Date.now() - +(lsG('mcsReb756at') || 0) > 6 * 3600e3) run(); }
   setTimeout(tick, 15000); setInterval(tick, 10 * 60e3);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(tick, 3000); });
+})();
+</script>
+<script id="mcsUbk758">
+/* MCS0312TH758 (مالک کا حکم — Admin 2: «بجٹ میکر کا ڈیٹا غائب»؛ «یہ ڈیٹا کہاں محفوظ ہوتا ہے؟»): بجٹ میکر پہلے صرف اسی فون میں تھا —
+   اب لاگ اِن اکاؤنٹ کے ہر بجٹ خانے (mcsBG_v1_<موبائل>_…) کی خاموش سرور نقل (AIO worker /mcsubk، صرف اپنے سیشن سے، ہر خانے کا پچھلا ورژن بھی، روز کی بیک اپ میں)؛
+   تبدیلی کے بعد ~1 منٹ میں / ایپ چھپتے ہی؛ کھلنے پر سرور سے: فون میں خانہ نہ ہو یا بالکل خالی ہو تو سرور والا (فون پر جان بوجھ کر مٹایا اندراج واپس نہیں آتا) (فون والا `__loc758` میں محفوظ)۔ کوئی بٹن نہیں۔ */
+(function(){
+  'use strict';
+  var API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/mcsubk';
+  function auth(){ try{ var a = JSON.parse(localStorage.getItem('mcsAuth') || 'null'); var m = a && a.user && String(a.user.mobile || '').replace(/\D/g, '').slice(-10); return a && a.tok && m ? { th: a.tok, mob: m } : null; }catch(e){ return null; } }
+  function post(b){ return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
+  function rows(s){ var n = 0; try{ var v = JSON.parse(s || 'null'); if(v && v.m) Object.keys(v.m).forEach(function(k){ var b = v.m[k] || {}; n += (b.inc || []).length + (b.exp || []).length; }); }catch(e){} return n; }
+  function h(s){ var x = 0; s = String(s || ''); for(var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0; return s.length + ':' + x; }
+  function mine(A){ var P = 'mcsBG_v1_' + A.mob + '_', out = []; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf(P) === 0 && !/_(biz|lang|adopt)$/.test(k)) out.push(k); } return out; }
+  var busy = false;
+  function push(){
+    var A = auth(); if(!A || busy || navigator.onLine === false) return;
+    var sent = {}; try{ sent = JSON.parse(localStorage.getItem('mcsUbkH') || '{}') || {}; }catch(e){}
+    var todo = mine(A).filter(function(k){ var v = localStorage.getItem(k) || ''; return v.length > 20 && sent[k] !== h(v); }); if(!todo.length) return;
+    busy = true;
+    (async function(){ for(var k of todo){ var v = localStorage.getItem(k) || ''; try{ var r = await post({ th: A.th, op: 'put', k: k, data: v }); if(r && r.ok) sent[k] = h(v); else if(r && r.reason === 'session') break; }catch(e){ break; } }
+      try{ localStorage.setItem('mcsUbkH', JSON.stringify(sent)); }catch(e){} })().finally(function(){ busy = false; });
+  }
+  function pull(){
+    var A = auth(); if(!A) return;
+    post({ th: A.th, op: 'list' }).then(function(r){ if(!r || !r.ok || !Array.isArray(r.list)) return; var n = 0, sent = {};
+      try{ sent = JSON.parse(localStorage.getItem('mcsUbkH') || '{}') || {}; }catch(e){}
+      r.list.forEach(function(x){ if(!x || !x.k || x.k.indexOf('mcsBG_v1_' + A.mob + '_') !== 0) return; var cur = localStorage.getItem(x.k);
+        if(cur == null || (rows(cur) === 0 && rows(x.data) > 0)){ try{ if(cur != null) localStorage.setItem(x.k + '__loc758', cur); localStorage.setItem(x.k, x.data); sent[x.k] = h(x.data); n++; }catch(e){} } });
+      try{ localStorage.setItem('mcsUbkH', JSON.stringify(sent)); }catch(e){}
+      if(n){ try{ showToast('♻️ Your saved budgets are back'); }catch(e){} } push(); }).catch(function(){});
+  }
+  setTimeout(pull, 6000);
+  setInterval(push, 60000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') push(); else setTimeout(pull, 1500); });
+  window.addEventListener('online', function(){ setTimeout(push, 2000); });
 })();
 </script>
 </body>
