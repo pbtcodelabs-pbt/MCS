@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH741";
+const APP_VERSION = "MCS0312TH742";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH742":"📲 ہر پوسٹر / شیئر تصویر میں پلے اسٹور کا QR کوڈ اور «گوگل پلے پر یہ لکھ کر سرچ کریں: MyCityShines»",
   "MCS0312TH741":"⭐ ہوم کے چلتے اشتہاروں میں گوگل پلے تاثرات کا اپنا اشتہار (نوری نستعلیق کشیدہ) — دبائیں تو سیدھا پلے اسٹور",
   "MCS0312TH740":"⭐ ہوم پر «Rate My City Shines on Google Play» کا چھوٹا بٹن، اور چند دن استعمال کے بعد ایک لائن کی پٹی — گوگل پلے پر رائے دینے کی ترغیب (گوگل کے اصولوں کے مطابق)",
   "MCS0312TH739":"✏️ ایڈٹ پروفائل اب ہر جگہ ایک ہی نیا صفحہ — رجسٹریشن والا پرانا «Create Your Business Card» فارم دوبارہ نہیں کھلتا، My Portal کا ✏️ بھی یہی؛ 🏪 My Portal سے «Business Tools» (Services / Services Hub) ہٹا دیا، ہیلپ ڈیسک کا لنک ہمیشہ نیچے",
@@ -9762,6 +9763,9 @@ function shareCaptionText(kind, item){
 }
 /* MCS2310FR041: پوسٹر پر "GET IT ON Google Play" کا بٹن اور سرچ کی لائن — cx درمیان، y بٹن کا اوپر */
 function sharePlayBadge(ctx, cx, y, FF, noLine){
+  /* MCS0312TH742 (مالک کا حکم): ہر پوسٹر / شیئر تصویر میں بائیں طرف پلے اسٹور کا QR کوڈ (کیمرے سے سکین → سیدھا ایپ کا صفحہ) اور نیچے «MyCityShines» (ایک لفظ — یہی سرچ میں پکا ملتا ہے)؛ noLine والے پوسٹروں کا اپنا QR پہلے سے ہے */
+  const qs = noLine ? 0 : 135;   /* 45 خانے × 3px — فون کا کیمرہ آسانی سے پڑھ لے */
+  if(qs){ const gw = qs + 26 + 440, gx = cx - gw/2; try{ mcsQrDraw(ctx, MCS_PLAY_URL, gx, y - 6, qs); }catch(e){} cx = gx + qs + 26 + 220; }
   const bw = 300, bh = 64, bx = cx - bw/2;
   ctx.save();
   ctx.fillStyle = '#000'; shareRoundRect(ctx, bx, y, bw, bh, 14); ctx.fill();
@@ -9780,7 +9784,8 @@ function sharePlayBadge(ctx, cx, y, FF, noLine){
   ctx.save();
   ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#3a2600';
   ctx.font = `800 25px "${FF}", sans-serif`;
-  ctx.fillText('پلے اسٹور پر My City Shines لکھ کر سرچ کریں', cx, y + bh + 32);
+  ctx.fillText('گوگل پلے پر یہ لکھ کر سرچ کریں:', cx, y + bh + 30);
+  ctx.direction = 'ltr'; ctx.font = '800 25px Arial, sans-serif'; ctx.fillStyle = '#0a2e52'; ctx.fillText('MyCityShines', cx, y + bh + 60);
   ctx.restore();
 }
 function shareRoundRect(ctx,x,y,w,h,r){
@@ -10121,7 +10126,7 @@ async function buildShareCanvasH2C(kind, item, opts){
       ${(opts && opts.dlBanner) ? `<div class="lc-congrats">🎉 مبارک ہو! ${kind==='doctor'?'یہ ریکارڈ':'یہ دکان'} اب <b>My City Shines</b> ایپ پر لائیو ہے۔<br>آپ بھی اپنے شہر کے اس آن لائن ڈیجیٹل سرکل کا حصہ بنیں اور ایپ ڈاؤن لوڈ کریں!</div>` : ''}
       <div class="lc-foot"><div class="lc-t">اپنے شہر کی مکمل ڈائریکٹری — ابھی ایپ حاصل کریں!</div>
         <canvas class="lc-gpc" width="300" height="64"></canvas>
-        <div class="lc-s">پلے اسٹور پر My City Shines لکھ کر سرچ کریں</div></div>`;
+        <div class="lc-s">گوگل پلے پر MyCityShines لکھ کر سرچ کریں</div></div>`;
     document.body.appendChild(box);
     /* Google Play کا بٹن خود کینوس پر — html2canvas کو SVG/چھوٹا متن صحیح نہیں آتا */
     { const gc = box.querySelector('.lc-gpc'), g = gc.getContext('2d');
@@ -10459,7 +10464,7 @@ function buildAppPromoCanvas(customText, opts){
 }
 const DEFAULT_PROMO_TEXT = 'یہ آپ کی اپنی ایپ ہے — اپنے علاقے کے دکاندار، بزنس اور ہنرمند خود فیڈ کریں۔ آپ کی ضرورتیں سہولت سے پوری ہوں گی اور گرد و نواح کے لوگوں کو بھی آسانی ہوگی۔ بالکل فری، بالکل لائیو!';
 /* MCS0511TH163 (مالک کا حکم): ایپ / کارڈ شیئر کا ایک ہی پیغام — ایڈمن کا نام / ذاتی نمبر / Gmail کبھی نہیں (رابطہ صرف Help Desk) */
-const MCS_SHARE_MSG = "🌟 My City Shines — مائی سٹی شائنز\nآپ کے شہر کی ڈیجیٹل بزنس ڈائریکٹری!\n\nاب اپنے شہر اور علاقے کے دکانداروں، کاروباری افراد، سروس پرووائیڈرز اور ہنرمندوں کو ایک ہی پلیٹ فارم پر تلاش کریں۔\n\n🏪 اپنا کاروبار یا پیشہ رجسٹر کریں اور پورے پاکستان سے نئے صارفین اور آرڈرز حاصل کرنے کے مواقع پیدا کریں۔\n\n🤝 اپنے شہر کو ڈیجیٹل بنائیں!\nآپ جتنے کاروبار، دکانوں اور ہنرمندوں کے ریکارڈ شامل کریں گے، اتنا ہی آپ اور آپ کے علاقے کے لوگوں کو فائدہ ہوگا۔\n\nاہم خصوصیات:\n✅ مکمل مفت ایپ\n✅ لائیو اپڈیٹس اور ڈیجیٹل بزنس ڈائریکٹری\n✅ کاروبار، دکانوں اور خدمات کی تلاش\n✅ آسان رابطہ اور معلومات تک رسائی\n✅ اپنے کاروبار اور پیشے کی تشہیر\n✅ پورے پاکستان میں صارفین تک رسائی کے مواقع\n\n📲 ابھی ایپ انسٹال کریں:\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines\n\n🔍 یا Google Play Store پر My City Shines سرچ کریں۔\n\n🌟 آئیے! مل کر اپنے شہروں کو روشن، ڈیجیٹل اور کاروباری مواقع سے بھرپور بنائیں۔\n\nMy City Shines — آپ کا شہر، آپ کا کاروبار، آپ کا ڈیجیٹل پلیٹ فارم!";
+const MCS_SHARE_MSG = "🌟 My City Shines — مائی سٹی شائنز\nآپ کے شہر کی ڈیجیٹل بزنس ڈائریکٹری!\n\nاب اپنے شہر اور علاقے کے دکانداروں، کاروباری افراد، سروس پرووائیڈرز اور ہنرمندوں کو ایک ہی پلیٹ فارم پر تلاش کریں۔\n\n🏪 اپنا کاروبار یا پیشہ رجسٹر کریں اور پورے پاکستان سے نئے صارفین اور آرڈرز حاصل کرنے کے مواقع پیدا کریں۔\n\n🤝 اپنے شہر کو ڈیجیٹل بنائیں!\nآپ جتنے کاروبار، دکانوں اور ہنرمندوں کے ریکارڈ شامل کریں گے، اتنا ہی آپ اور آپ کے علاقے کے لوگوں کو فائدہ ہوگا۔\n\nاہم خصوصیات:\n✅ مکمل مفت ایپ\n✅ لائیو اپڈیٹس اور ڈیجیٹل بزنس ڈائریکٹری\n✅ کاروبار، دکانوں اور خدمات کی تلاش\n✅ آسان رابطہ اور معلومات تک رسائی\n✅ اپنے کاروبار اور پیشے کی تشہیر\n✅ پورے پاکستان میں صارفین تک رسائی کے مواقع\n\n📲 ابھی ایپ انسٹال کریں:\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines\n\n🔍 یا Google Play Store پر MyCityShines (ایک لفظ) لکھ کر سرچ کریں۔\n\n🌟 آئیے! مل کر اپنے شہروں کو روشن، ڈیجیٹل اور کاروباری مواقع سے بھرپور بنائیں۔\n\nMy City Shines — آپ کا شہر، آپ کا کاروبار، آپ کا ڈیجیٹل پلیٹ فارم!";
 /* MCS1011TU287 (مالک کا حکم): ترغیب — «اب تک اتنے کاروبار اور اتنے پیشہ ور شامل ہو چکے ہیں، تعداد روز بڑھ رہی ہے، آپ بھی جلدی انٹری کریں» — شیئر متن، کارڈ بھیجنے والے پیغام اور پوسٹر (کیپسول) تینوں میں */
 function mcsJoinCounts(){
   /* MCS2311MO661 (مالک کا حکم): شیئر میں «کل ریکارڈ» اور اس میں سے «رجسٹرڈ» دونوں — پہلے ہر ریکارڈ کو رجسٹرڈ کہہ دیتے تھے */
