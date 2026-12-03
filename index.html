@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH750";
+const APP_VERSION = "MCS0312TH751";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH751":"🧾 بل میکر: تعداد کا خانہ ٹچ کریں تو + / − کے بٹن (اردو میں + دائیں، انگلش میں + بائیں) — ایک ٹچ سے تعداد بڑھائیں / گھٹائیں",
   "MCS0312TH750":"🧾 بل میکر: لائن ٹوٹل کا خانہ 7 ہندسوں جتنا، ریٹ / تعداد / یونٹ اور تنگ — آئٹم کے نام کا خانہ مزید لمبا (لمبے نام پورے)",
   "MCS0312TH749":"🧾 بل میکر پھر ایک لائن کا کیپسول (نمبر | چوڑا آئٹم نام | تعداد | یونٹ | ریٹ | رقم 8 ہندسے)، نیچے کل رقم 10 ہندسے، .00 نہیں • بجٹ / بل میکر کا پرانا ڈیٹا خود واپس (مٹا نہیں تھا، دکان کا کارڈ بدلنے سے چھپ گیا تھا) • ♻️ Restore: سرور کے سب MCS نمبر (سائن اپ والے بھی) فہرست میں، ہر ایک کا کارڈ واپس / موجود / «صرف سائن اپ»",
   "MCS0312TH748":"♻️ Admin 1: سبز «Restore all MCS businesses» (اور پرانا 746 بٹن بھی) اب صرف MCS نمبر / رجسٹرڈ کاروبار دکھاتا ہے — ہر ایک کے ساتھ «♻️ واپس آیا / ✅ پہلے سے موجود (سب فونز پر دوبارہ ظاہر)»؛ 3800 حذف شدہ کارڈ کی فہرست سامنے نہیں آتی",
@@ -33813,6 +33814,7 @@ html.sb-open #fzCtl{display:none!important}
     d.seq=Math.max(parseInt(d.seq,10)||0,0);d.shop=d.shop||'';d.adr=d.adr||'';
     D=d;
     var gl=localStorage.getItem(P+uidv+'_lang');lang=gl==='ur'?'ur':'en';
+    window.__sbLang=function(){return lang;};   /* MCS0312TH751: تعداد کے + / − کی ترتیب */
     padRows();pruneOld();
   }
   function persist(){
@@ -37132,6 +37134,43 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   window.mcsRestore747 = run;
   window.mcsRestoreSrv746 = run;   /* MCS0312TH748: پرانا 746 والا (3,800 کارڈوں کی فہرست) اب کبھی نہیں — وہی نیا پراگرس بار */
   window.__rs747 = ST;
+})();
+</script>
+<style id="mcsQty751css">
+#sbStep751{position:fixed;z-index:2147483000;display:none;align-items:center;gap:6px;padding:5px;border-radius:999px;background:#fff;border:1.5px solid #1d7a24;box-shadow:0 4px 14px rgba(0,0,0,.25);direction:ltr}
+#sbStep751.on{display:flex}
+#sbStep751 button{width:40px;height:40px;border-radius:50%;border:0;font:800 24px/40px Arial,sans-serif;padding:0;color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sbStep751 .p{background:linear-gradient(180deg,#2c9535,#17751e)}
+#sbStep751 .m{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+#sbStep751 b{min-width:44px;text-align:center;font:800 18px Arial,sans-serif;color:#13261a}
+</style>
+<script id="mcsQty751">
+/* MCS0312TH751 (مالک کا حکم): بل میکر میں تعداد کے + / − — خانہ ٹچ کریں تو اسی کے اوپر چھوٹی پٹی؛ اردو میں + دائیں، − بائیں؛ انگلش میں + بائیں، − دائیں.
+   کالم مستقل رہیں (آئٹم نام چوڑا) اس لیے بٹن ہر لائن میں مستقل نہیں۔ قدر وہی `input` واقعہ سے — حساب / محفوظ کا پرانا نظام۔ */
+(function(){
+  'use strict';
+  let bar = null, cur = null, hideT = 0;
+  const num = v => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+  function mk(){ if(bar) return bar; bar = document.createElement('div'); bar.id = 'sbStep751'; bar.setAttribute('data-noen', '1'); document.body.appendChild(bar);
+    bar.addEventListener('pointerdown', e => e.preventDefault());   /* خانے کا فوکس نہ جائے */
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !cur) return; step(b.classList.contains('p') ? 1 : -1); });
+    return bar; }
+  function val(){ if(!cur) return 0; return cur.value !== '' ? num(cur.value) : (cur._v751 !== '' && cur._v751 != null ? num(cur._v751) : 1); }
+  function step(d){ let v = Math.max(0, Math.round((val() + d) * 1000) / 1000); if(v === 0 && d < 0) v = 0;
+    cur.value = String(v); cur.dispatchEvent(new Event('input', { bubbles: true })); paint(); }
+  function paint(){ if(!cur || !bar) return; const ur = (window.__sbLang && window.__sbLang()) === 'ur';
+    const P = '<button type="button" class="p" aria-label="plus">+</button>', M = '<button type="button" class="m" aria-label="minus">−</button>', V = '<b>' + (cur.value !== '' ? cur.value : (cur._v751 || '1')) + '</b>';
+    bar.innerHTML = ur ? M + V + P : P + V + M;
+    const r = cur.getBoundingClientRect(), w = bar.offsetWidth || 150, h = bar.offsetHeight || 50;
+    let x = r.left + r.width / 2 - w / 2; x = Math.max(6, Math.min(innerWidth - w - 6, x));
+    let y = r.top - h - 6; if(y < 6) y = r.bottom + 6;
+    bar.style.left = x + 'px'; bar.style.top = y + 'px'; }
+  document.addEventListener('focusin', e => { const el = e.target;
+    if(el && el.matches && el.matches('#sbRows input.q')){ clearTimeout(hideT); el._v751 = el.value; cur = el; mk().classList.add('on'); requestAnimationFrame(paint); }
+  }, true);
+  document.addEventListener('focusout', e => { if(e.target === cur){ hideT = setTimeout(() => { if(document.activeElement !== cur){ cur = null; if(bar) bar.classList.remove('on'); } }, 120); } }, true);
+  document.addEventListener('input', e => { if(e.target === cur) paint(); }, true);
+  addEventListener('scroll', () => { if(cur) paint(); }, true);
 })();
 </script>
 </body>
