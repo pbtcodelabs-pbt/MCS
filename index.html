@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH744";
+const APP_VERSION = "MCS0312TH745";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH745":"♻️ حذف شدہ کارڈ واپس: Admin 1 ← Firebase میٹر ← «Restore deleted cards» (2 دسمبر کی بیک اپ فائل)؛ آئندہ صفائی کبھی رجسٹرڈ / MCS نمبر والا کارڈ نہیں ہٹائے گی",
   "MCS0312TH744":"⭐ «Rate My City Shines on Google Play» بٹن پر اب گوگل پلے کا آئیکن اور ہلکا سبز رنگ",
   "MCS0312TH743":"🏠 ہوم: «Explore Business Community» بٹن پر کاروباروں کی گنتی اب نہیں دکھتی",
   "MCS0312TH742":"📲 ہر پوسٹر / شیئر تصویر میں پلے اسٹور کا QR کوڈ اور «گوگل پلے پر یہ لکھ کر سرچ کریں: MyCityShines»",
@@ -28269,7 +28270,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
     const pub = parseInt(LS.get('mcsDirPub') || '0', 10), dn = parseInt(LS.get('mcsDirN') || '0', 10);
     const dirLine = `<div class="qm-f">🗂️ Cards without MCS number: <b>${dn ? N(dn) : '—'}</b> kept as a server copy (no Firebase reads) · ${pub ? 'published ' + new Date(pub).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' }) : 'not published yet'}
       <button type="button" id="qmPub" class="qm-btn" onclick="event.stopPropagation();mcsDirPublish()">🔄 Publish copy now</button>
-      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button></div>`;
+      <button type="button" class="qm-btn pr730" onclick="event.stopPropagation();window.mcsPrune730 && mcsPrune730()">🧹 Keep only MCS numbers — delete the rest</button><button type="button" class="qm-btn" style="background:#15803d;color:#fff" onclick="event.stopPropagation();window.mcsRestore745 && mcsRestore745()">♻️ Restore deleted cards (backup file)</button></div>`;
     if(!q) return '<div class="qm-l">⏳ Loading Firebase usage…</div>' + dirLine;
     const left = Math.max(0, q.resetAt - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left % 3600e3 / 60e3);
     const bar = (lb, n, max) => { const p = Math.min(100, Math.round(n / max * 100)), c = p >= 90 ? '#dc2626' : p >= 70 ? '#ea8a00' : '#16a34a';
@@ -35913,7 +35914,9 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   function hasMcs(x, kind){
     try{ const a = pfAct[pfKeyOf(x, kind)]; if(a && (a.subid || a.sid)) return true; }catch(e){}
     const m = (x && x.more) || {};
-    return !!(x && (x.mcsLive === true || m.subid || m.sid || /^MCS\d/.test(sidTxt(x.mcsId)) || /^MCS\d/.test(sidTxt(x.mcsSubId))));
+    /* MCS0312TH745: ایڈمن / رجسٹرڈ کارڈ کبھی نہیں — پہلی بار pbtcodelabs (MCS001M1) اور Admin 2 کا کارڈ اسی سے حذف ہوا تھا */
+    let js = ''; try{ js = JSON.stringify(x); }catch(e){}
+    return !!(x && (x.mcsLive === true || x.stage === 'registered' || m.subid || m.sid || /^MCS\d/.test(sidTxt(x.mcsId)) || /^MCS\d/.test(sidTxt(x.mcsSubId)) || /MCS[\s-]?\d{3}/i.test(js)));
   }
   let busy = false, box = null;
   function ui(lines, done){
@@ -36884,6 +36887,59 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
 /* MCS0312TH743 (مالک کا حکم): «Explore Business Community» پر کاروباروں کی گنتی (.hx-cnt) نہیں دکھانی — چھپا دی (دوبارہ نہ لگائیں) */
 #screen-home .hx-o .hx-cnt,html body .hx-cnt{display:none !important}
 </style>
+<style id="mcsRestore745css">
+#mcsRs745{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px;font-family:'Segoe UI',Arial,sans-serif}
+#mcsRs745 .c{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+#mcsRs745 .h{padding:12px 14px;background:#15803d;color:#fff;font-weight:800}
+#mcsRs745 .b{padding:10px 14px;overflow:auto;font-size:13.5px;line-height:1.45}
+#mcsRs745 label.r{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #e2e8f0}
+#mcsRs745 label.r small{display:block;color:#64748b}
+#mcsRs745 .f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #e2e8f0}
+#mcsRs745 .f button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800}
+</style>
+<script id="mcsRestore745">
+/* MCS0312TH745 (مالک کا حکم — «pbtcodelabs MCS001M1 اور Admin 2 کا بزنس نظر نہیں آ رہا»): 2 دسمبر کی «🧹 Keep only MCS numbers» نے ایڈمن کے اپنے رجسٹرڈ کارڈ
+   (MCS نمبر ایسے خانے میں جو hasMcs نہیں پڑھتا تھا) بھی حذف کر دیے تھے + حذف کی فہرست (/mcsdel) سے ہر فون کے «میرا کاروبار» / فیورٹس سے ہٹ گئے۔
+   واپسی: Admin 1 ← Firebase میٹر ← «♻️ Restore deleted cards» ← اسی دن ڈاؤن لوڈ ہوئی فائل MCS-deleted-cards-backup-*.json ← کارڈ چنیں (رجسٹرڈ / MCS نمبر والے پہلے سے ✓)
+   ← ایڈمن پاس ورڈ ← فائربیس میں اسی ID سے واپس (setDoc) + /mcsdel undo + سرور کی نقل دوبارہ (dirPublish)؛ «میرا کاروبار» لاگ اِن والے نمبر سے خود جڑ جاتا ہے (adopt)۔ */
+(function(){
+  'use strict';
+  const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const important = r => { let js = ''; try{ js = JSON.stringify(r); }catch(e){} return r.mcsLive === true || r.stage === 'registered' || /MCS[\s-]?\d{3}/i.test(js) || !!(r.more && (r.more.sid || r.more.subid)); };
+  function pick(){ return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => res(i.files && i.files[0]); i.click(); }); }
+  window.mcsRestore745 = async function(){
+    let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
+    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    const FB = window.MCSFirebase; if(!FB || !FB.setDoc){ alert('Firebase not ready — check internet and try again.'); return; }
+    alert('Choose the file MCS-deleted-cards-backup-….json (downloaded on 2 Dec when old cards were cleaned). It is usually in Downloads.');
+    const f = await pick(); if(!f) return;
+    let bak; try{ bak = JSON.parse(await f.text()); }catch(e){ alert('❌ This is not the backup file.'); return; }
+    const L = []; ['services', 'doctors'].forEach(col => (bak[col] || []).forEach(r => { if(r && r.fsId) L.push({ col, r, on: important(r) }); }));
+    if(!L.length){ alert('❌ No cards found in this file.'); return; }
+    L.sort((a, b) => (b.on - a.on));
+    const o = document.createElement('div'); o.id = 'mcsRs745';
+    o.innerHTML = '<div class="c"><div class="h">♻️ Restore deleted cards (' + L.length + ')</div><div class="b"><div style="margin-bottom:6px">✓ = registered / has MCS number (ticked already). Tick any other card you want back.</div>'
+      + L.map((x, i) => { const r = x.r; return '<label class="r"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span data-noen="1"><b>' + esc(r.nameEn || r.name || r.nameUr || '—') + '</b><small>' + esc([r.whatsapp, r.city, r.stage, r.mcsId].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('')
+      + '</div><div class="f"><button type="button" data-x="1" style="background:#e2e8f0">Cancel</button><button type="button" data-go="1" style="background:#15803d;color:#fff">♻️ Restore ticked</button></div></div>';
+    document.body.appendChild(o);
+    const close = () => o.remove();
+    o.querySelector('[data-x]').onclick = close;
+    o.querySelector('[data-go]').onclick = async () => {
+      const sel = Array.from(o.querySelectorAll('input[data-i]:checked')).map(c => L[+c.getAttribute('data-i')]); if(!sel.length){ alert('Tick at least one card.'); return; }
+      if(typeof askAdminPassword === 'function' && !(await askAdminPassword('♻️ Restore ' + sel.length + ' card(s) to Firebase and every phone?', '♻️ Yes, restore'))) return;
+      const btn = o.querySelector('[data-go]'); btn.disabled = true; let ok = 0, bad = 0; const ids = [];
+      for(const x of sel){ btn.textContent = '⏳ ' + (ok + bad + 1) + ' / ' + sel.length;
+        const d = Object.assign({}, x.r); const id = d.fsId; delete d.fsId; d.restoredAt = Date.now();
+        try{ await FB.setDoc(FB.doc(FB.db, x.col, id), d); ok++; ids.push(id); if(x.r.id) ids.push(x.r.id); }catch(e){ bad++; console.warn('restore', id, e); } }
+      try{ const h = await vfAdminHdr(); for(let i = 0; i < ids.length; i += 50){ await fetch(API + '/mcsdel', { method: 'POST', headers: h, body: JSON.stringify({ op: 'undo', ids: ids.slice(i, i + 50) }) }); } }catch(e){}
+      try{ if(typeof window.mcsDirPublish === 'function') await window.mcsDirPublish(); }catch(e){}
+      close(); alert('✅ Restored: ' + ok + (bad ? ' · ❌ failed: ' + bad : '') + '\n\nOther phones get them back on next open (or within 10 minutes). Owners see them again in My Portal after login.');
+      try{ location.reload(); }catch(e){}
+    };
+  };
+})();
+</script>
 </body>
 
 </html>
