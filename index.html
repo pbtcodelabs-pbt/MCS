@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH746";
+const APP_VERSION = "MCS0312TH747";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH747":"♻️ «Restore all MCS businesses» کا سبز بٹن خود پیش رفت کی پٹی: 0 سے 100٪، آخر میں ✓ کتنے کارڈ واپس آئے (یا ❌ وجہ)",
   "MCS0312TH746":"♻️ Admin 1: «Restore all MCS businesses» — سرور کی بیک اپ (صفائی سے پہلے والی) سے سب گمشدہ کارڈ خود ڈھونڈ کر، رجسٹرڈ / MCS نمبر والے پہلے سے ✓، ایک بٹن سے واپس",
   "MCS0312TH745":"♻️ حذف شدہ کارڈ واپس: Admin 1 ← Firebase میٹر ← «Restore deleted cards» (2 دسمبر کی بیک اپ فائل)؛ آئندہ صفائی کبھی رجسٹرڈ / MCS نمبر والا کارڈ نہیں ہٹائے گی",
   "MCS0312TH744":"⭐ «Rate My City Shines on Google Play» بٹن پر اب گوگل پلے کا آئیکن اور ہلکا سبز رنگ",
@@ -36889,7 +36890,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
 #screen-home .hx-o .hx-cnt,html body .hx-cnt{display:none !important}
 </style>
 <style id="mcsRestore745css">
-#mcsRs745{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px;font-family:'Segoe UI',Arial,sans-serif}
+#mcsRs745{position:fixed;inset:0;z-index:2147483646;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px;font-family:'Segoe UI',Arial,sans-serif}
 #mcsRs745 .c{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
 #mcsRs745 .h{padding:12px 14px;background:#15803d;color:#fff;font-weight:800}
 #mcsRs745 .b{padding:10px 14px;overflow:auto;font-size:13.5px;line-height:1.45}
@@ -36929,18 +36930,18 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
       + '</div><div class="f"><button type="button" data-x="1" style="background:#e2e8f0">Cancel</button><button type="button" data-go="1" style="background:#15803d;color:#fff">♻️ Restore ticked</button></div></div>';
     document.body.appendChild(o);
     const close = () => o.remove();
-    o.querySelector('[data-x]').onclick = close;
+    o.querySelector('[data-x]').onclick = () => { close(); bar(100, 'ℹ️ Cancelled — nothing changed'); };
     o.querySelector('[data-go]').onclick = async () => {
       const sel = Array.from(o.querySelectorAll('input[data-i]:checked')).map(c => L[+c.getAttribute('data-i')]); if(!sel.length){ alert('Tick at least one card.'); return; }
       if(typeof askAdminPassword === 'function' && !(await askAdminPassword('♻️ Restore ' + sel.length + ' card(s) to Firebase and every phone?', '♻️ Yes, restore'))) return;
       const btn = o.querySelector('[data-go]'); btn.disabled = true; let ok = 0, bad = 0; const ids = [];
-      for(const x of sel){ btn.textContent = '⏳ ' + (ok + bad + 1) + ' / ' + sel.length;
+      for(const x of sel){ btn.textContent = '⏳ ' + (ok + bad + 1) + ' / ' + sel.length; bar(Math.round(85 + 14 * (ok + bad) / sel.length), '⏳ ' + Math.round(85 + 14 * (ok + bad) / sel.length) + '% — restoring ' + (ok + bad + 1) + ' / ' + sel.length);
         const d = Object.assign({}, x.r); const id = d.fsId; delete d.fsId; d.restoredAt = Date.now();
         try{ await FB.setDoc(FB.doc(FB.db, x.col, id), d); ok++; ids.push(id); if(x.r.id) ids.push(x.r.id); }catch(e){ bad++; console.warn('restore', id, e); } }
       try{ const h = await vfAdminHdr(); for(let i = 0; i < ids.length; i += 50){ await fetch(API + '/mcsdel', { method: 'POST', headers: h, body: JSON.stringify({ op: 'undo', ids: ids.slice(i, i + 50) }) }); } }catch(e){}
       try{ if(typeof window.mcsDirPublish === 'function') await window.mcsDirPublish(); }catch(e){}
-      close(); alert('✅ Restored: ' + ok + (bad ? ' · ❌ failed: ' + bad : '') + '\n\nOther phones get them back on next open (or within 10 minutes). Owners see them again in My Portal after login.');
-      try{ location.reload(); }catch(e){}
+      close(); bar(100, (bad && !ok ? '❌ ' : '✅ 100% — ') + 'restored ' + ok + ' card(s)' + (bad ? ' · failed ' + bad : '') + ' · other phones within 10 min', bad && !ok ? 'bad' : '');
+      try{ showToast('✅ Restored ' + ok + ' card(s)', 6000); }catch(e){}
     };
   }
   window.mcsRestoreChooser = chooser;
@@ -36952,20 +36953,29 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   function docDec(d){ const o = {}; const f = (d && d.fields) || {}; for(const k in f) o[k] = fsDec(f[k]); o.fsId = String(d.name || '').split('/').pop(); return o; }
   async function gunzipB64(b){ const bin = atob(b), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
-  window.mcsRestoreSrv746 = async function(){
+  /* MCS0312TH747 (مالک کا حکم — «پتہ ہی نہیں چلتا ہوا یا نہیں»): سبز بٹن خود پیش رفت کی پٹی — خالی سے 100٪، پھر ✓ / ❌ اور گنتی */
+  function bar(p, t, kind){ const b = document.querySelector('button[onclick*="mcsRestoreSrv746"]'); if(!b) return; if(!b.__t) b.__t = b.textContent;
+    const col = kind === 'bad' ? '#b91c1c' : '#15803d', bg = kind === 'bad' ? '#7f1d1d' : '#14532d';
+    b.style.background = p == null ? '' : 'linear-gradient(90deg,' + col + ' ' + p + '%,' + bg + ' ' + p + '%)'; b.style.color = '#fff'; b.textContent = t; }
+  window.mcsRestoreBar = bar;
+  window.mcsRestoreSrv746 = async function(){ try{ return await srv(); }catch(e){ bar(100, '❌ Restore stopped: ' + ((e && e.message) || e), 'bad'); } };
+  async function srv(){
     let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
-    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
-    const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDocsFromServer){ alert('Firebase not ready — check internet and try again.'); return; }
-    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Admin 1 first.'); return; }
+    if(!isAdm){ bar(100, '🔒 Admin 1 only — sign in as Admin 1', 'bad'); return; }
+    const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDocsFromServer){ bar(100, '❌ Firebase not ready — check internet, try again', 'bad'); return; }
+    let h; try{ h = await vfAdminHdr(); }catch(e){ bar(100, '❌ Please sign in as Admin 1 first', 'bad'); return; }
+    bar(2, '⏳ 2% — starting…');
     const post = async b => (await fetch(API + '/mcsbackup', { method: 'POST', headers: h, body: JSON.stringify(b) })).json();
-    try{ showToast('⏳ Reading server backups…', 4000); }catch(e){}
+    bar(5, '⏳ 5% — reading server backup list…');
     const ls = await post({ op: 'list' }); const days = ((ls && ls.list) || []).filter(x => x && x.day);
-    if(!days.length){ alert('❌ No server backup found.'); return; }
+    if(!days.length){ bar(100, '❌ No server backup found' + (ls && ls.error ? ' (' + ls.error + ')' : ''), 'bad'); return; }
+    bar(10, '⏳ 10% — checking cards in Firebase…');
     /* موجودہ فائربیس کارڈ — جو پہلے سے ہیں وہ دوبارہ نہیں */
     const have = new Set(); for(const col of ['services', 'doctors']){ try{ (await FB.getDocsFromServer(FB.collection(FB.db, col))).forEach(d => have.add(col + '/' + d.id)); }catch(e){} }
     /* پچھلے 10 دن کی بیک اپس سے سب کارڈ اکٹھے (ہر کارڈ کا سب سے تازہ) */
     const best = {};
-    for(const dd of days.slice(0, 10)){
+    const DS = days.slice(0, 10); let di = 0;
+    for(const dd of DS){ di++; bar(Math.round(15 + 65 * di / DS.length), '⏳ ' + Math.round(15 + 65 * di / DS.length) + '% — backup ' + di + '/' + DS.length + ' (' + dd.day + ')');
       let j; try{ j = await post({ op: 'get', day: dd.day }); }catch(e){ continue; } if(!j || !j.ok || !j.data) continue;
       let B; try{ B = JSON.parse(await gunzipB64(j.data)); }catch(e){ continue; }
       const add = (col, r, src) => { if(!r || !r.fsId) return; const k = col + '/' + r.fsId; if(have.has(k)) return; if(!best[k]) best[k] = { col, r, src }; };
@@ -36973,10 +36983,11 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
       try{ if(B.dirGzipB64){ const D = JSON.parse(await gunzipB64(B.dirGzipB64)); ['services', 'doctors'].forEach(col => (D[col] || []).forEach(r => add(col, Object.assign({}, r, { fsId: r.fsId || String(r.id || '').replace(/^fs_/, '') }), dd.day + ' copy'))); } }catch(e){}
     }
     const L = Object.values(best).map(x => ({ col: x.col, r: x.r, on: important(x.r) }));
-    if(!L.length){ alert('✅ Nothing missing — every card in the server backups is already in Firebase.'); return; }
+    if(!L.length){ bar(100, '✅ 100% — nothing missing: all ' + have.size + ' cards are already in Firebase'); return; }
     L.sort((a, b) => (b.on - a.on));
+    bar(85, '⏳ 85% — found ' + L.length + ' missing (' + L.filter(x => x.on).length + ' with MCS number) — choose below');
     return chooser(L, 'From server backups (last ' + Math.min(10, days.length) + ' days). ');
-  };
+  }
 })();
 </script>
 </body>
