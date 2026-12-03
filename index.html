@@ -4895,10 +4895,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0312TH755";
+const APP_VERSION = "MCS0312TH756";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0312TH756":"🛡️ چالو ممبرشپ (MCS نمبر) کا کارڈ غائب ہو تو ایڈمن 1 کے فون پر خود دوبارہ بنتا ہے (PBT CodeLabs، Admin 2 محمد عمران، MCS015)؛ بڑے پیمانے پر حذف کا راستہ ہمیشہ کے لیے بند",
   "MCS0312TH755":"♻️ ایڈمن 1 کے فون پر خود (بغیر بٹن): سرور کی 30 دن کی بیک اپ سے MCS نمبر والے غائب کاروبار واپس؛ ڈائریکٹری میں ایڈمن کو کارڈ کے بغیر MCS نمبر بھی",
   "MCS0312TH754":"🧾 بل میکر: یونٹ نہ چنا ہو تو خانہ خالی — «—» کا نشان ختم؛ ٹچ کریں تو یونٹ کی فہرست ویسے ہی",
   "MCS0312TH753":"🧾 بل میکر: تعداد کے خانے کے اندر ہی انگلی اوپر / نیچے پھیریں تو 1 سے 100 تک تعداد بدلتی ہے — کوئی الگ پاپ اپ یا + / − نہیں، خانہ وہی؛ ٹچ کر کے خود 4 ہندسے (1115 تک) بھی لکھیں",
@@ -37094,7 +37095,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
         let j; try{ j = await post({ op: 'get', day: dd.day }); }catch(e){ continue; } if(!j || !j.ok || !j.data) continue;
         let B; try{ B = JSON.parse(await gunzipB64(j.data)); }catch(e){ continue; } read++;
         const add = (col, r) => { if(!r || !r.fsId) return; const k = col + '/' + r.fsId; const tgt = important(r) ? best : other; if(!best[k] && !tgt[k]) tgt[k] = { col, r }; };
-        try{ ['services', 'doctors'].forEach(col => (((B.firestore || {}).live || {})[col] || []).forEach(d => add(col, docDec(d)))); }catch(e){}
+        try{ ['services', 'doctors'].forEach(col => ((((B.firestore || {}).all || {})[col] || []).concat(((B.firestore || {}).live || {})[col] || [])).forEach(d => add(col, docDec(d)))); }catch(e){}   /* MCS0312TH756: سب کارڈ والی بیک اپ بھی */
         try{ if(B.dirGzipB64){ const D = JSON.parse(await gunzipB64(B.dirGzipB64)); ['services', 'doctors'].forEach(col => (D[col] || []).forEach(r => add(col, Object.assign({}, r, { fsId: r.fsId || String(r.id || '').replace(/^fs_/, '') })))); } }catch(e){}
       }
       if(!read) throw new Error('Could not read the server backups');
@@ -37216,7 +37217,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
         let j; try{ j = await post('/mcsbackup', { op: 'get', day }); }catch(e){ continue; } if(!j || !j.ok || !j.data) continue;
         let B; try{ B = JSON.parse(await gunzipB64(j.data)); }catch(e){ continue; }
         const add = (col, r) => { if(!r || !r.fsId || !imp(r)) return; const k = col + '/' + r.fsId, o = C[k]; const t = +(r.updatedAt || r.ts || r.at || 0) || 0; if(!o || t >= o.t) C[k] = { col, r, t }; };
-        try{ ['services', 'doctors'].forEach(col => (((B.firestore || {}).live || {})[col] || []).forEach(d => add(col, docDec(d)))); }catch(e){}
+        try{ ['services', 'doctors'].forEach(col => ((((B.firestore || {}).all || {})[col] || []).concat(((B.firestore || {}).live || {})[col] || [])).forEach(d => add(col, docDec(d)))); }catch(e){}   /* MCS0312TH756: سب کارڈ والی بیک اپ بھی */
         try{ if(B.dirGzipB64){ const D = JSON.parse(await gunzipB64(B.dirGzipB64)); ['services', 'doctors'].forEach(col => (D[col] || []).forEach(r => add(col, Object.assign({}, r, { fsId: r.fsId || String(r.id || '').replace(/^fs_/, '') })))); } }catch(e){}
         seen[day] = 1; B = null;
       }
@@ -37255,6 +37256,75 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   }catch(e){} }
   try{ const o = window.bdRender; if(typeof o === 'function') window.bdRender = function(){ const r = o.apply(this, arguments); bdExtra(); return r; }; }catch(e){}
   window.mcsHeal755 = heal;
+})();
+</script>
+<script id="mcsRebuild756">
+/* MCS0312TH756 (مالک کا حکم — «میرا اپنا کاروبار 00 ہو سکتا ہے تو کسی کا بھی؛ نظام سیدھا کرو، بٹن نہیں»):
+   (1) سرور پر ہر چالو ممبرشپ (/plist — MCS نمبر + میعاد باقی، مثلاً MCS001M1 = p3206793793_1fsxj74، 14 فروری 2027) کا اپنا کاروباری کارڈ
+       فائربیس میں ہونا لازمی — ایڈمن 1 کے فون پر خود دیکھا جاتا ہے (کھلنے کے 15 سیکنڈ بعد، ہر 6 گھنٹے)؛ کارڈ نہ ملے تو اسی ممبرشپ کی
+       چابی (موبائل + شعبہ) سے کارڈ دوبارہ بنتا ہے (imp_p0…، mcsLive، approved، registered) — نام / ضلع MCS اکاؤنٹ سے، MCS001 = «PBT CodeLabs»؛
+       اپنا ہو تو «My Portal» میں بھی جڑتا ہے۔ کوئی بٹن نہیں — صرف ایک پرچی۔
+   (2) «🧹 Keep only MCS numbers» (mcsPrune730، 1 دسمبر — اسی سے ہزاروں کارڈ اڑے) ہمیشہ کے لیے بند؛ سرور پر بھی /mcs_prune run بند۔ */
+(function(){
+  'use strict';
+  const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  const lsG = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, lsS = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+  window.mcsPrune730 = function(){ try{ showToast('🛡️ Mass delete is switched off for safety'); }catch(e){} };
+  const NAMES = { MCS001: 'PBT CodeLabs', MCS002: 'Muhammad Imran' };
+  function adm(){ try{ return !!isAdminSignedIn; }catch(e){ return false; } }
+  function tagOf(cat){ let h = 0; for(let i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0; return h.toString(36).slice(0, 7); }
+  let running = false;
+  async function run(){
+    if(running || !adm()) return; const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDocsFromServer) return;
+    running = true;
+    try{
+      const pl = await (await fetch(API + '/plist', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' })).json();
+      const now = Date.now();
+      const act = Object.keys(pl || {}).filter(r => { const x = pl[r]; return x && x.sid && (x.until || 0) > now && !x.pend && /^p3\d{9}_[0-9a-z]+$/.test(r); });
+      if(!act.length) return;
+      /* فائربیس کے سب کارڈوں کی چابیاں */
+      const have = new Set();
+      for(const col of ['services', 'doctors']){
+        const snap = await FB.getDocsFromServer(FB.collection(FB.db, col));
+        snap.forEach(d => { const x = d.data() || {}; try{ const k = pfKeyOf(x, col === 'doctors' ? 'doctor' : 'service'); if(k) have.add(k); }catch(e){} });
+      }
+      /* اکاؤنٹ کا نام / ضلع */
+      let acc = []; try{ const h = await vfAdminHdr(); const sc = await (await fetch(API + '/mcsprune', { method: 'POST', headers: h, body: JSON.stringify({ op: 'scan' }) })).json(); acc = (sc && sc.kept) || []; }catch(e){}
+      const accOf = m => acc.find(a => String(a.mob || '').replace(/\D/g, '').slice(-10) === m) || {};
+      /* Admin 1 / Admin 2 (MCS001 / MCS002) کا کاروبار ہمیشہ — سرور پر ممبرشپ کی قطار نہ بھی ہو (Admin 2 کی نہیں تھی) */
+      const haveMob = new Set(); have.forEach(k => haveMob.add(k.slice(1, 11)));
+      acc.forEach(a => { const sd = String(a.sid || '').replace(/[\s-]/g, '').toUpperCase(), m = String(a.mob || '').replace(/\D/g, '').slice(-10);
+        if((sd === 'MCS001' || sd === 'MCS002') && m.length === 10 && !haveMob.has(m) && !act.some(r => r.slice(1, 11) === m)){ const r = 'p' + m + '_' + tagOf('cat_unassigned'); act.push(r); pl[r] = { sid: sd, since: now, until: now + 3650 * 864e5 }; } });
+      const miss = act.filter(r => !have.has(r)); if(!miss.length){ lsS('mcsReb756at', String(now)); return; }
+      let ok = 0; const mine = [];
+      for(const rec of miss){
+        const m = rec.slice(1, 11), tag = rec.split('_')[1], sid = String(pl[rec].sid || '').replace(/[\s-]/g, '').toUpperCase();
+        let kind = 'service', cat = '';
+        if(tag === tagOf('doctor')) kind = 'doctor';
+        else { const known = ['cat_unassigned']; try{ (store.services || []).forEach(s => s && s.category && known.push(String(s.category))); }catch(e){} try{ Object.keys(window.CATEGORIES || {}).forEach(c => known.push(c)); }catch(e){}
+          cat = known.find(c => tagOf(c) === tag) || ''; if(!cat) continue; }
+        const a = accOf(m), wa = '0' + m.slice(0, 3) + '-' + m.slice(3);
+        const id = 'imp_p0' + m + (kind === 'doctor' ? '_dr' : (tag === tagOf('cat_unassigned') ? '' : '_' + tag));
+        const nm = NAMES[sid] || a.name || ('MCS ' + sid);
+        const d = { nameEn: nm, nameUr: /[؀-ۿ]/.test(nm) ? nm : '', whatsapp: wa, district: a.district || '', country: 'پاکستان', province: '', city: '', area: '', address: '',
+          intro: '', hide: [], stage: 'registered', mcsLive: true, approved: true, source: 'rebuild756', restoredAt: now, createdAt: new Date(pl[rec].since || now), more: { ref: sid === 'MCS001' ? 'ADMIN1' : 'PBT' } };
+        if(kind === 'service'){ d.category = cat; d.type = ''; } else { d.specialty = ''; }
+        try{ await FB.setDoc(FB.doc(FB.db, kind === 'doctor' ? 'doctors' : 'services', id), d); ok++;
+          try{ const L = kind === 'doctor' ? store.doctors : store.services; if(Array.isArray(L) && !L.some(x => (x.fsId || x.id) === id)) L.push(Object.assign({ id, fsId: id }, d, { createdAt: now })); }catch(e){}
+          if(sid === 'MCS001') mine.push({ kind, id, fsId: id, rk: rec, since: pl[rec].since, until: pl[rec].until });
+        }catch(e){ console.warn('reb756', rec, e); }
+      }
+      /* اپنا کاروبار «My Portal» میں (اسی فون کا اکاؤنٹ ہو تو) */
+      try{ if(mine.length){ const L = mpAll(); mine.forEach(p => { if(p.rk.indexOf('p3206793793_') === 0 && !L.some(x => x.id === p.id || x.fsId === p.id)) L.push(p); }); store.myProfiles = L; saveStore(); } }catch(e){}
+      if(ok){ try{ refreshVisibleLists(); }catch(e){} try{ if(typeof window.mcsDirPublish === 'function') await window.mcsDirPublish(); }catch(e){}
+        try{ showToast('♻️ ' + ok + ' business card(s) rebuilt from active memberships'); }catch(e){} }
+      lsS('mcsReb756at', String(now));
+    }catch(e){ console.warn('reb756', e); }
+    finally{ running = false; }
+  }
+  function tick(){ if(!adm()) return; if(Date.now() - +(lsG('mcsReb756at') || 0) > 6 * 3600e3) run(); }
+  setTimeout(tick, 15000); setInterval(tick, 10 * 60e3);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(tick, 3000); });
 })();
 </script>
 </body>
