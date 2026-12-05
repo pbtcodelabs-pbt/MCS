@@ -3483,6 +3483,15 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
     <!-- MCS0311TU126 (ڈیزائن 2): نماز کے اوقات کی الگ پٹی (ccNamazShow بھرتا ہے) -->
     <div class="d2-prays" id="d2Prays" onclick="ccNamazAll()"><div class="d2-pt"><span>🕌</span><b>اوقاتِ نماز</b><small>Prayer Times</small></div><div class="d2-pl" id="d2PrayList"></div></div>
     <!-- MCS0211MO113: میری ممبرشپ — جس نے اپنا ریکارڈ فیڈ کیا، اوپر اس کی دکان/پروفیشن؛ 7 دن مفت کی الٹی گنتی -->
+    <!-- MCS0612SU760 (ہیلپ ڈیسک #560): MCS کوئیک ایکشن بار — ہیڈر کے نیچے، بزنس کارڈ کے اوپر: لوگو | ⭐ Rate My City Shines | گوگل پلے | Add New (نیچے کی پٹی والا وہی d2AddOpen) -->
+    <section class="qab" id="mcsQab" dir="ltr" data-noen translate="no">
+      <img class="qab-logo" src="icons/icon-192.png" alt="MCS">
+      <i class="qab-sp" aria-hidden="true"></i>
+      <button type="button" class="qab-rate" onclick="mcsQabRate()" aria-label="Rate My City Shines"><span class="qab-star" aria-hidden="true">⭐</span><b>Rate My City Shines</b></button>
+      <button type="button" class="qab-play" onclick="mcsQabRate()" aria-label="Google Play"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg></button>
+      <i class="qab-sp" aria-hidden="true"></i>
+      <button type="button" class="qab-add" onclick="d2AddOpen()" aria-label="Add New"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Add New</b></button>
+    </section>
     <div class="mp-bar" id="mpBar"></div>
     <div id="pendingHomeBanner" style="display:none;" onclick="openControlPanel()"></div>
     <div id="pendingHomeList" style="display:none;"></div>
@@ -4895,10 +4904,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS0412FR759";
+const APP_VERSION = "MCS0612SU760";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS0612SU760":"🏠 ہوم پیج نیا: اوپر کوئیک بار (لوگو، Rate، گوگل پلے، Add New)، نیا بزنس پروفائل کارڈ اور ایک سبز «Complete your profile registration» بٹن؛ پانچ الگ بٹن اور «go LIVE» پٹی ہٹ گئی",
   "MCS0412FR759":"🔔 پیکج ختم ہونے کی یاد دہانی میں اب پیلا «Help Desk» بٹن بھی — مدد ایک ٹچ میں",
   "MCS0312TH758":"💾 بجٹ میکر اب سرور پر بھی خود محفوظ (لاگ اِن اکاؤنٹ)، فون سے مٹ جائے تو خود واپس؛ پرانے پتے سے ناکام منتقلی دوبارہ، اور خالی بجٹ والے اکاؤنٹ کا پرانا ڈیٹا ایک بار خود ملایا جاتا ہے",
   "MCS0312TH757":"🌐 نئے پتے پر کبھی کبھار «This site can't be reached / ERR_FAILED» آتا تھا — آف لائن حصہ اب صاف صفحہ دیتا ہے، ایپ سیدھی کھلتی ہے",
@@ -7294,7 +7304,7 @@ function mpRender(){
      ہر کارڈ: تصویر (ممبرشپ کی پہلی تصویر، ورنہ نشان)، نام، قسم، مقام، Active / Expired، Valid till؛ دبائیں تو تفصیل (pfOpen)؛ ایک سے زیادہ ہوں تو «View All» */
   const box = document.getElementById('mpBar'); if(!box) return;
   const list = mpList(); try{ if(list.length) sfCardSyncSoon(); }catch(e){}
-  if(!list.length){ box.innerHTML = `<div class="mpx mpx-empty"><div class="mpx-hd"><span class="mpx-hi">👤</span><b>My Business <span>(میرا کاروبار)</span></b><button type="button" class="mpx-add" onclick="mpWant = true; d2AddOpen()">➕ Add New</button></div></div>`; return; } /* MCS0811SU243 (#113): ڈیش والا بڑا ڈبہ ہٹایا — «➕ Add New» اوپر نام کے سامنے */
+if(!list.length){ box.innerHTML = ''; return; }   /* MCS0612SU760 (#560): کوئی کاروبار نہ ہو تو کارڈ نہیں — Add New اوپر کی کوئیک بار میں ہے */
   let remind = '';
   const fmtD = t => new Date(t).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
   /* MCS2311MO662 (ہیلپ ڈیسک #383، مالک کا حکم): پیکج ختم ہونے کی وارننگ — 15 دن سے کم پر ایک بار، 7 دن سے کم پر روز ایک بار (3 دن سے کم پر بھی دن میں ایک ہی بار)؛ ایک وقت میں ایک ہی ڈبہ */
@@ -7305,44 +7315,57 @@ function mpRender(){
     const r = p.kind==='doctor' ? fhDoc(rec) : fhSvc(rec), cm = ubCatMeta(p.kind==='doctor' ? 'doctor' : r.category);
     const left = mpLeftOf(p), live = pfActive(rec);
     if(left != null && left <= 0 && !remind && mpRemindDue(p.rk)) remind = left > 0 ? `⭐ «${r.nameUr||''}» کی ممبرشپ کے ${left} دن باقی — ابھی ایک سال کے لیے جاری کریں` : `⭐ «${r.nameUr||''}» کی ممبرشپ لوگوں سے چھپ گئی — جاری کریں، ہوتے ہی چالو`;
-    const st = p.pend ? ['none', '⏳ منظوری کا انتظار', 'Pending'] : left == null ? ['none', '⭕ تفصیل بھریں', 'Not started'] : left > 0 ? ['on', '✅ Active', 'فعال'] : ['off', '⛔ Expired', 'ختم'];
-    const pa = pfAct[p.rk];
-    const img = pa ? `<img data-mpimg="${escapeAttr(p.rk + '_0')}" data-ts="${escapeAttr(String(pa.ts||''))}" alt="" style="display:none">` : '';
-    /* MCS0811SU243 (ہیلپ ڈیسک #131، محمد عمران کا ڈیزائن): افقی بینر — دائیں تصویر + Active، درمیان نام / قسم / پتہ / مدت، بائیں واٹس ایپ + کال */
-    /* MCS1511SU426 (ہیلپ ڈیسک #236، محمد عمران کا ڈیزائن، مالک کی منظوری): بینر — بائیں گول مالک کی DP، درمیان انگلش نام (موٹا) + اردو نام (بہت بڑا، کشیدہ) + قسم + پتہ،
-       دائیں چوکور کاروبار کی تصویر + Active / Expired، نیچے کال / واٹس ایپ (بغیر ڈبے) اور «N Days Left | Expiry Date» درمیان میں */
-    const _wa = String(r.whatsapp||'').replace(/\D/g,''), _addr = mcsUniq([r.address, r.area, r.city, r.district]).filter(Boolean).filter((x, k, A) => A.indexOf(x) === k).join('، ');
-    const _type = [r.type, cm.ur].filter(Boolean)[0] || '';
-    const _dp = rec.more && rec.more.selfie ? `<img src="${escapeAttr(rec.more.selfie)}" alt="">` : `<span class="b236-ini">${escapeHtml(((r.nameEn || r.nameUr || r.name || '?').trim()[0] || '?').toUpperCase())}</span>`;
-    /* MCS1711TU505 (مالک کا حکم): لائیو کاروبار کا ہوم کارڈ بھی وہی نیلا ڈیزائن جو فہرست کے رجسٹرڈ کارڈ (rc) کا — سب کارڈ ایک جیسے */
-    if(live){ try{ const h = p.kind === 'doctor' ? (docCardHtml._rc ? docCardHtml(r, 'list') : '') : (svcCardHtml._rc ? svcCardHtml(r, CATEGORY_META[r.category]) : ''); if(h) return `<div class="mpx-rc">${h}</div>` + (p.taken ? '<div class="cp-hint" style="text-align:center">⚠️ یہ کاروبار کسی دوسرے فون سے جڑا ہے — ہم سے رابطہ کریں</div>' : ''); }catch(e){} }
-    return `<div class="mpx-card b236" onclick="pfOpen('${p.kind}','${escapeAttr(r.id)}')">
-        <div class="b236-row">
-          <div class="b236-dp">${_dp}</div>
-          <div class="b236-mid">
-            ${r.nameEn ? `<b class="b236-en" dir="ltr">${escapeHtml(r.nameEn)}</b>` : ''}
-            <b class="b236-ur" dir="rtl" data-noen>${escapeHtml(r.nameUr || r.name || '')}</b>
-            ${_type ? `<span class="b236-type">${cm.emoji} <span dir="auto">${escapeHtml(_type)}</span></span>` : ''}
-            ${_addr ? `<span class="b236-addr" dir="auto">📍 ${escapeHtml(_addr)}</span>` : ''}
+    /* MCS0612SU760 (ہیلپ ڈیسک #560، مالک کا حکم): نیا «Business Profile» کارڈ — بائیں گول DP + کال / واٹس ایپ، درمیان نام، دکان، قسم، علاقہ، پتہ، دائیں چوکور دکان کی تصویر؛
+       نیچے Complete / Incomplete اور ایک سبز بٹن (موجودہ Edit Profile)۔ پانچ الگ بٹن، «Fill details»، «go LIVE» پٹی اور + کے نشان ہٹا دیے؛ سب معلومات رجسٹرڈ ریکارڈ سے */
+    const pa = pfAct[p.rk], mo = rec.more || {}, isPro = mpGroupOf(p.kind) === 'prof';
+    const _wa = String(r.whatsapp||'').replace(/\D/g,'');
+    let _own = ''; try{ _own = p.kind === 'doctor' ? '' : splitOwnerIntro(r.intro).owner; }catch(e){}
+    if(!_own){ try{ if(pfAcctOwns(rec)){ const u = (uaMe() || {}).user || {}; _own = u.name || ''; } }catch(e){} }
+    _own = _own || r.nameEn || r.nameUr || r.name || '';
+    const _nEn = String(r.nameEn || '').trim(), _nUr = String(r.nameUr || r.name || '').trim();
+    const _type = p.kind === 'doctor' ? ([r.specialty, r.dept, r.type, cm.ur].filter(Boolean)[0] || '') : ([r.type, cm.ur].filter(Boolean)[0] || '');
+    const _loc = r.area || r.city || '';
+    const _addr = mcsUniq([r.address, r.area, r.city, r.district]).filter(Boolean).filter((x, k, A) => A.indexOf(x) === k).join('، ');
+    const _blank = v => (typeof isBlankVal === 'function' ? isBlankVal(v) : !v);
+    const _shop = mo.shop || '';
+    const _miss = [!mo.selfie, !(_shop || pa), p.kind !== 'doctor' && !_nEn, p.kind !== 'doctor' && _blank(r.type), !String(r.address || r.area || '').trim(), !mo.map].some(Boolean);
+    const _ok = !_miss;
+    const _dp = mo.selfie ? `<img src="${escapeAttr(mo.selfie)}" alt="">` : `<span class="pcx-ini">${escapeHtml(((_nEn || _nUr || _own || '?').trim()[0] || '?').toUpperCase())}</span>`;
+    const _ph = _shop ? `<img src="${escapeAttr(_shop)}" alt="">` : `<span class="pcx-em">${cm.emoji}</span>${pa ? `<img data-mpimg="${escapeAttr(p.rk + '_0')}" data-ts="${escapeAttr(String(pa.ts||''))}" alt="" style="display:none">` : ''}`;
+    const ICO = {
+      shop: '<svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5 12v8h14v-8"/></svg>',
+      type: '<svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/></svg>',
+      pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+      man: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
+    };
+    const ln = (ico, lab, val, cls) => `<div class="pcx-ln"><i class="pcx-ic">${ICO[ico]}</i><small>${lab}</small><b class="${cls || ''}" dir="auto">${val || '—'}</b></div>`;
+    const _shopVal = escapeHtml(_nEn || _nUr) + (_nEn && _nUr && _nUr !== _nEn ? `<em dir="rtl" data-noen>${escapeHtml(_nUr)}</em>` : '');
+    const _go = `event.stopPropagation();pcxEdit('${p.kind}','${escapeAttr(r.id)}')`;
+    return `<div class="pcx ${_ok ? 'ok' : 'inc'}" onclick="pfOpen('${p.kind}','${escapeAttr(r.id)}')">
+        <div class="pcx-top"><b class="pcx-nm" dir="auto">${escapeHtml(_own)}</b><span class="pcx-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5 12v8h14v-8"/></svg>${isPro ? 'Professional Profile' : 'Business Profile'}</span></div>
+        <div class="pcx-row">
+          <div class="pcx-l"><div class="pcx-dp">${_dp}</div>
+            ${_wa ? `<span class="pcx-ct" onclick="event.stopPropagation()"><a class="pcx-tel" href="tel:${_wa}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></a><a class="pcx-wa" href="https://wa.me/92${_wa.replace(/^0/,'').slice(-10)}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.8 0-3.6-.5-5.2-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4a10.4 10.4 0 0 1-1.6-5.4C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.2-.2-.5-.3z"/></svg></a></span>` : ''}
           </div>
-          <div class="b236-rt"><div class="b236-ph"><span class="mpx-em">${cm.emoji}</span>${img}</div><span class="mpx-st b236-st ${st[0]}">${st[1]}</span></div>
+          <div class="pcx-m">
+            ${ln('shop', isPro ? 'Profile Name :' : 'Shop Name :', _shopVal)}
+            ${ln('type', 'Profile SubType :', escapeHtml(_type), 'hl')}
+            ${ln('pin', 'Locality Area :', escapeHtml(_loc))}
+            ${ln('man', 'Address :', escapeHtml(_addr))}
+          </div>
+          <div class="pcx-r"><div class="pcx-ph">${_ph}</div></div>
         </div>
-        <div class="b236-bot">
-          ${_wa ? `<span class="b236-act" onclick="event.stopPropagation()"><a class="b236-tel" href="tel:${_wa}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></a><a class="b236-wa" href="https://wa.me/92${_wa.replace(/^0/,'').slice(-10)}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.8 0-3.6-.5-5.2-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4a10.4 10.4 0 0 1-1.6-5.4C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.2-.2-.5-.3z"/></svg></a></span>` : ''}
-          ${p.until && !p.pend ? `<span class="b236-val"><i>${left != null && left > 0 ? left + ' Days Left' : 'Expired'}</i><span class="b236-sep"></span><small>Expiry Date:</small> <b dir="ltr">${fmtD(p.until)}</b></span>` : ''}
-        </div></div>`
-      + (p.pend ? `<button type="button" class="pf-btn" onclick="pfOpen('${p.kind}','${escapeAttr(r.id)}');setTimeout(pfEditOpen,900)">✏️ پوری تفصیل بھریں / سنواریں</button>`
-        : left == null ? `<button type="button" class="pf-btn" data-noen onclick="event.stopPropagation();(typeof mcsWizOpen==='function')?mcsWizOpen(1):(pfOpen('${p.kind}','${escapeAttr(r.id)}'),setTimeout(pfEditOpen,900))">⭐ Register your business — go LIVE</button>`   /* MCS1611MO465: نیا صارف سیدھا رجسٹریشن کے مراحل (کارڈ → ممبرشپ) */
-        : (left <= 15 ? `<button type="button" class="mp-sub" onclick="mpSubscribe('${escapeAttr(p.rk)}')">⭐ ${left > 0 ? `${left} دن باقی` : 'ممبرشپ چھپی ہوئی ہے'} — ایک سال کے لیے جاری رکھیں${left > 0 ? `<small>باقی ${left} دن جمع ہو جائیں گے</small>` : ''}</button>`
-          : ''))
+        ${p.until && !p.pend ? `<div class="pcx-val"><i>${left != null && left > 0 ? left + ' Days Left' : 'Expired'}</i><span class="pcx-sep"></span><small>Expiry Date:</small> <b dir="ltr">${fmtD(p.until)}</b></div>` : ''}
+        <div class="pcx-bot">
+          <span class="pcx-st ${_ok ? 'ok' : 'inc'}"><i class="pcx-ex">${_ok ? '✓' : '!'}</i>${_ok ? 'Profile Complete' : 'Profile Incomplete'}</span>
+          <button type="button" class="pcx-go" onclick="${_go}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.8 2.9-6 6.5-6 1.4 0 2.6.3 3.6.9"/><path d="M14 20l.6-3 5.2-5.2a1.4 1.4 0 0 1 2 2L16.6 19z"/></svg><span>${_ok ? 'Edit your profile' : 'Complete your profile registration'}</span><b>›</b></button>
+        </div>
+      </div>`
+      + (!p.pend && left != null && left <= 15 ? `<button type="button" class="mp-sub" onclick="mpSubscribe('${escapeAttr(p.rk)}')">⭐ ${left > 0 ? `${left} دن باقی` : 'ممبرشپ چھپی ہوئی ہے'} — ایک سال کے لیے جاری رکھیں${left > 0 ? `<small>باقی ${left} دن جمع ہو جائیں گے</small>` : ''}</button>` : '')
       + (p.taken ? '<div class="cp-hint" style="text-align:center">⚠️ یہ کاروبار کسی دوسرے فون سے جڑا ہے — ہم سے رابطہ کریں</div>' : '');
   }).join('');
-  const hasB = list.some(x => mpGroupOf(x.p.kind) !== 'prof'), hasP = list.some(x => mpGroupOf(x.p.kind) === 'prof');
-  const ttl = hasB && hasP ? 'My Business & Profession <span>(میرا کاروبار / پروفیشن)</span>' : hasP ? 'My Profession <span>(میرا پروفیشن)</span>' : 'My Business <span>(میرا کاروبار)</span>';
-  box.innerHTML = `<div class="mpx b236-box"><div class="mpx-hd b236-hd"><img class="b236-logo" src="icons/icon-192.png" alt=""><b class="b236-brand"><span>My City</span> Shines</b><button type="button" class="mpx-add" onclick="mpNewMore()">➕ Add New</button>
-      ${list.length > 1 ? `<button type="button" class="mpx-all" onclick="mpAllToggle()">${mpShowAll ? 'Show less ‹' : `View All (${list.length}) ›`}</button>` : ''}</div>${cards}
-    ${mpShowAll || list.length === 1 ? `<div class="mpx-more"><button type="button" class="mp-more ag-mp" onclick="agEarnOpen()">🤝 MCS ایجنٹ بنیں</button><button type="button" class="mp-more" onclick="mpNewMore()">➕ ایک اور کاروبار / پروفیشن</button></div>` : ''}</div>`;
-  box.querySelectorAll('img[data-mpimg]').forEach(async im=>{ const isSh = showId(im.dataset.mpimg); const src = isSh ? SHOW_STRIP : await pfImg(im.dataset.mpimg, im.dataset.ts); if(isSh && im.parentNode) im.parentNode.classList.add('b236-strip'); if(src){ im.src = src; im.style.display = ''; const em = im.previousElementSibling; if(em) em.style.display = 'none'; } });
+  box.innerHTML = cards + (list.length > 1 ? `<div class="pcx-all"><button type="button" class="mpx-all" onclick="mpAllToggle()">${mpShowAll ? 'Show less ‹' : `View All (${list.length}) ›`}</button></div>` : '');
+  box.querySelectorAll('img[data-mpimg]').forEach(async im=>{ const isSh = showId(im.dataset.mpimg); const src = isSh ? SHOW_STRIP : await pfImg(im.dataset.mpimg, im.dataset.ts); if(isSh && im.parentNode) im.parentNode.classList.add('pcx-strip'); if(src){ im.src = src; im.style.display = ''; const em = im.previousElementSibling; if(em) em.style.display = 'none'; } });
   /* 10ویں، 13ویں اور 15ویں دن ایک بار یاد دہانی */
   try{ if(remind) setTimeout(()=>showToast(remind, 6500), 2500); }catch(e){}
 }
@@ -36906,7 +36929,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
    ✕ = 14 دن بعد دوبارہ، «Rate» دبانے کے بعد پٹی کبھی نہیں (چھوٹا بٹن رہتا ہے)۔ کوئی «پسند ہے؟» سوال / فلٹر نہیں، کوئی انعام نہیں، «5 ستارے» نہیں — سب کو ایک ہی بٹن سیدھا پلے اسٹور۔ */
 (function(){
   'use strict';
-  var C = { id:'mcsRate740', key:'mcsRate_v1', pkg:'com.pbtcodelabs.mycityshines', icon:'icons/icon-192.png', anchor:function(){ return document.querySelector('.hx-grid'); }, after:true, t1:'Your feedback ⭐', t2:'Share it on Google Play — it helps others find us', btn:'Rate', mini:'Rate My City Shines on Google Play' };
+  var C = { id:'mcsRate740', key:'mcsRate_v1', pkg:'com.pbtcodelabs.mycityshines', icon:'icons/icon-192.png', anchor:function(){ return null; }   /* MCS0612SU760 (#560): الگ Rate پٹی ہٹا دی — Rate اب اوپر کی کوئیک بار میں */, after:true, t1:'Your feedback ⭐', t2:'Share it on Google Play — it helps others find us', btn:'Rate', mini:'Rate My City Shines on Google Play' };
   var PURL = 'https://play.google.com/store/apps/details?id=' + C.pkg;
   var PLAY = '<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg>';
   function rd(){ try{ return JSON.parse(localStorage.getItem(C.key) || '{}') || {}; }catch(e){ return {}; } }
@@ -37381,6 +37404,88 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') push(); else setTimeout(pull, 1500); });
   window.addEventListener('online', function(){ setTimeout(push, 2000); });
 })();
+</script>
+<style id="mcsHome560css">
+/* MCS0612SU760 (ہیلپ ڈیسک #560): ہوم پیج نیا ڈیزائن — کوئیک بار + بزنس پروفائل کارڈ؛ ریسپانسیو (clamp)، افقی اوور فلو نہیں */
+html body #screen-home #mpBar{margin:0 8px 8px !important;min-width:0;max-width:100%}
+#mcsQab{display:flex;align-items:center;gap:6px;margin:8px 8px 8px;padding:6px 8px;background:linear-gradient(180deg,#fff,#eefaf6);border:1px solid #cfe7df;border-radius:18px;box-shadow:0 3px 10px rgba(15,118,110,.12);box-sizing:border-box;min-width:0;max-width:100%;font-family:'Segoe UI',Arial,sans-serif}
+#mcsQab .qab-logo{flex:none;width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#mcsQab .qab-sp{flex:none;width:1.5px;align-self:stretch;margin:4px 0;background:#0f766e;opacity:.55;border-radius:2px}
+#mcsQab .qab-rate{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;padding:4px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mcsQab .qab-star{flex:none;font-size:clamp(16px,4.8vw,22px);line-height:1}
+#mcsQab .qab-rate b{min-width:0;font:800 clamp(11px,3.3vw,15px)/1.2 'Segoe UI',Arial,sans-serif;color:#0f5f55;text-align:start;overflow-wrap:anywhere}
+#mcsQab .qab-play{flex:none;width:30px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer}
+#mcsQab .qab-play svg{width:24px;height:26px}
+#mcsQab .qab-add{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 clamp(9px,2.8vw,14px);border:0;border-radius:999px;background:linear-gradient(180deg,#16a34a,#0f6b3a);color:#fff;box-shadow:0 3px 0 #0b4a29,0 6px 10px rgba(15,107,58,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mcsQab .qab-add svg{width:clamp(13px,3.8vw,17px);height:clamp(13px,3.8vw,17px);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+#mcsQab .qab-add b{font:800 clamp(11.5px,3.4vw,15px)/1 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+#mcsQab .qab-add:active,#mpBar .pcx-go:active{transform:translateY(2px)}
+@media (max-width:340px){#mcsQab{gap:5px;padding:5px}#mcsQab .qab-sp{display:none}#mcsQab .qab-play{width:28px}}
+/* ---- بزنس پروفائل کارڈ ---- */
+#mpBar .pcx{position:relative;margin:0 0 8px;padding:10px;border-radius:20px;background:linear-gradient(160deg,#e9fbf4 0%,#dff5f1 55%,#e6f4fb 100%);border:1.5px solid #8fd3c4;box-shadow:0 4px 14px rgba(15,118,110,.14);box-sizing:border-box;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;color:#0b2f6b;cursor:pointer;overflow:hidden;min-width:0;max-width:100%}
+#mpBar .pcx-top{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;min-width:0}
+#mpBar .pcx-nm{min-width:0;font:800 clamp(15px,4.8vw,20px)/1.2 'Segoe UI',Arial,sans-serif;color:#0b2f6b;overflow-wrap:anywhere}
+#mpBar .pcx-lbl{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 7px;border-radius:999px;background:#e0f2fe;border:1px solid #93c5fd;color:#1d4ed8;font:700 clamp(10.5px,3vw,12.5px)/1.2 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+#mpBar .pcx-lbl svg{width:14px;height:14px;fill:none;stroke:#1d4ed8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mpBar .pcx-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+#mpBar .pcx-l{flex:none;width:clamp(54px,16vw,72px);display:flex;flex-direction:column;align-items:center;gap:7px}
+#mpBar .pcx-dp{width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #7dd3c0,0 3px 8px rgba(0,0,0,.18);background:#d1fae5;display:flex;align-items:center;justify-content:center}
+#mpBar .pcx-dp img,#mpBar .pcx-ph img{width:100%;height:100%;object-fit:cover;display:block}
+#mpBar .pcx-ini{font:800 clamp(22px,7vw,30px)/1 Arial,sans-serif;color:#0f766e}
+#mpBar .pcx-ct{display:flex;align-items:center;justify-content:center;gap:6px}
+#mpBar .pcx-ct a{width:clamp(30px,8.8vw,36px);height:clamp(30px,8.8vw,36px);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);text-decoration:none}
+#mpBar .pcx-tel{background:#1d6fe0}#mpBar .pcx-wa{background:#16a34a}
+#mpBar .pcx-ct svg{width:58%;height:58%;fill:#fff}
+#mpBar .pcx-m{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;border-left:1px solid #9bcfc4;padding-left:6px}
+#mpBar .pcx-ln{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:6px;align-items:center;min-width:0;background:rgba(255,255,255,.88);border:1px solid #d3ebe5;border-radius:12px;padding:3px 8px 3px 4px}
+#mpBar .pcx-ic{grid-row:1 / span 2;grid-column:1;width:24px;height:24px;border-radius:50%;background:#e6f3fb;display:flex;align-items:center;justify-content:center}
+#mpBar .pcx-ic svg{width:14px;height:14px;fill:none;stroke:#0b2f6b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mpBar .pcx-ln small{grid-column:2;grid-row:1;font:600 clamp(9.5px,2.8vw,11px)/1.2 'Segoe UI',Arial,sans-serif;color:#475569}
+#mpBar .pcx-ln b{grid-column:2;grid-row:2;min-width:0;font:800 clamp(11px,3.4vw,13.5px)/1.25 'Segoe UI',Arial,sans-serif;color:#0b2f6b;overflow-wrap:anywhere}
+#mpBar .pcx-ln b.hl{color:#e11d48}
+#mpBar .pcx-ln b em{display:block;font-style:normal;font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq Regular',serif;font-weight:400;font-size:clamp(12px,3.7vw,15px);line-height:1.6;color:#1e3a8a}
+#mpBar .pcx-r{flex:none;width:clamp(58px,17vw,80px);display:flex;align-items:center}
+#mpBar .pcx-ph{width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1.5px #7dd3c0,0 3px 8px rgba(0,0,0,.18);background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,9vw,36px)}
+#mpBar .pcx-val{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin-top:8px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.7);border:1px dashed #9bcfc4;font:700 clamp(10.5px,3.1vw,12.5px)/1.3 'Segoe UI',Arial,sans-serif;color:#0b2f6b}
+#mpBar .pcx-val i{font-style:normal;color:#0f766e;font-weight:800}
+#mpBar .pcx-sep{width:1px;height:12px;background:#0f766e;opacity:.5}
+#mpBar .pcx-val small{color:#475569}
+#mpBar .pcx-bot{display:flex;align-items:center;gap:8px;margin-top:10px;min-width:0}
+#mpBar .pcx-st{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 8px 5px 5px;border-radius:999px;font:800 clamp(10px,3vw,12.5px)/1.15 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+#mpBar .pcx-st.inc{background:#ffe4e6;border:1px solid #fda4af;color:#be123c}
+#mpBar .pcx-st.ok{background:#dcfce7;border:1px solid #86efac;color:#166534}
+#mpBar .pcx-ex{flex:none;width:18px;height:18px;border-radius:50%;background:#e11d48;color:#fff;font:900 12px/18px Arial,sans-serif;text-align:center;font-style:normal}
+#mpBar .pcx-st.ok .pcx-ex{background:#16a34a}
+#mpBar .pcx-go{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 8px;border:0;border-radius:14px;background:linear-gradient(180deg,#16803d,#0f5132);color:#fff;box-shadow:0 3px 0 #0b3d26,0 6px 12px rgba(15,81,50,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mpBar .pcx-go svg{flex:none;width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mpBar .pcx-go span{min-width:0;font:800 clamp(10.5px,3.2vw,13.5px)/1.2 'Segoe UI',Arial,sans-serif;text-align:center}
+#mpBar .pcx-go b{flex:none;font:800 18px/1 Arial,sans-serif}
+#mpBar .pcx-all{text-align:center;margin:0 0 6px}
+@media (max-width:340px){#mpBar .pcx-bot{flex-direction:column;align-items:stretch}#mpBar .pcx-st{justify-content:center}}
+/* اشتہار کا عنوان چھوٹی اسکرین پر کٹے نہیں (…) — دو لائن میں آ جائے */
+html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx{min-width:0}
+html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx b{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;font-size:clamp(13px,4vw,17px) !important;line-height:1.3 !important;max-width:none !important}
+html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;-webkit-line-clamp:unset !important;max-height:none !important;font-size:clamp(10.5px,3vw,13px) !important;line-height:1.35 !important}
+#mpBar .pcx-ln b{text-align:start;padding:0;margin:0}
+
+</style>
+<script id="mcsHome560">
+/* MCS0612SU760 (ہیلپ ڈیسک #560): ہوم کی نئی کوئیک بار اور پروفائل کارڈ کے بٹن */
+(function(){
+  'use strict';
+  var PURL = 'https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines';
+  /* ⭐ Rate / گوگل پلے — پہلے والی Rate پٹی جیسا ہی عمل: پلے اسٹور کھلے، اور «rated» نشان لگے (کوئی انعام / فلٹر نہیں) */
+  window.mcsQabRate = function(){
+    try{ var s = JSON.parse(localStorage.getItem('mcsRate_v1') || '{}') || {}; s.rated = Date.now(); localStorage.setItem('mcsRate_v1', JSON.stringify(s)); }catch(e){}
+    try{ var w = window.open(PURL, '_blank'); if(!w) location.href = PURL; }catch(e){ location.href = PURL; }
+  };
+  /* «Complete your profile registration» — موجودہ Edit Profile صفحہ (پہلے والے «پوری تفصیل بھریں» بٹن جیسا) */
+  window.pcxEdit = async function(kind, id){
+    try{ await pfOpen(kind, id); }catch(e){}
+    setTimeout(function(){ try{ pfEditOpen(); }catch(e){} }, 350);
+  };
+})();
+
 </script>
 </body>
 
