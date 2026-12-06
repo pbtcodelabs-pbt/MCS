@@ -9,7 +9,7 @@
 /* Same version string as index.html's APP_VERSION and the release zip
    filename (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS0311TU125) — keep these three in sync
    on every release so it's always clear which files go together. */
-const CACHE_NAME = 'mcs-cache-MCS#761';
+const CACHE_NAME = 'mcs-cache-MCS#762';
 /* 🌐 0312TH (مالک کا حکم — نئے پتے پر «This site can't be reached / ERR_FAILED»): Cloudflare Pages پر index.html → «/» موڑ (308)؛
    موڑا ہوا جواب صفحہ کھولنے (navigate) میں کروم رد کر دیتا ہے۔ یہاں ہر navigate جواب صاف (موڑ کے بغیر) اور خالی ہو تو سیدھا نیٹ — کبھی ERR_FAILED نہیں۔ */
 try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav) return;
@@ -53,7 +53,7 @@ async function freshIndex(cache) {
   for (let i = 0; i < 4; i++) {
     try {
       /* MCS0312TH757: نئے پتے (Cloudflare Pages) پر index.html → «/» موڑ (308) — موڑا ہوا جواب کروم کھولتا نہیں (ERR_FAILED)؛ اس لیے سیدھا «./» اور صاف نقل */
-      const r = await clean(await fetch('./?v=' + SW_VERSION + '&t=' + Date.now() + '_' + i, { cache: 'reload' }));
+      const r = await clean(await fetch('./?v=' + encodeURIComponent(SW_VERSION) + '&t=' + Date.now() + '_' + i, { cache: 'reload' }));
       if (!r.ok) throw new Error('index http ' + r.status);
       const txt = await r.clone().text();
       if (txt.indexOf(SW_VERSION) < 0) throw new Error('stale index');
