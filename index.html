@@ -4904,10 +4904,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#763";
+const APP_VERSION = "MCS#764";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#764":"🔑 ایڈمن ٹول «نمبروں کے بزنس» میں ہر سائن اپ اکاؤنٹ پر محفوظ پیدائش کا سال اور «نیا PIN لگائیں» — گاہک Forgot PIN میں پھنسا ہو تو ایڈمن خود نیا PIN دے",
   "MCS#763":"🔐 سائن اپ صفحے کے اوپر ہی بڑا «Already registered? Login» بٹن — رجسٹرڈ کاروبار والا نئے / صاف فون پر اپنی MCS ID / موبائل اور PIN سے سیدھا داخل",
   "MCS#762":"🔧 ورژن کے نئے انداز میں # والے لنک درست (اپڈیٹ / تصویر صحیح فائل اٹھاتے ہیں)",
   "MCS#761":"🔢 ورژن کا نیا انداز: MCS#761 (تاریخ / دن والا پرانا انداز ختم)",
@@ -27678,8 +27679,9 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     var mob = a.mobile ? '0' + String(a.mobile).slice(2) : '';
     return '<div class="pn-c"><b>' + E(a.name || '(بغیر نام)') + '</b> <small>🔐 سائن اپ اکاؤنٹ' + (a.soft ? ' · <span style="color:#b45309">(پہلے ڈیلیٹ نشان لگا تھا، چابی باقی)</span>' : '') + '</small><br>'
       + '<small dir="ltr">📱 ' + E(mob) + (a.sid ? ' · 🆔 ' + E(a.sid) : ' · 🆔 —') + '</small><br>'
-      + '<small dir="ltr">' + (a.gmail ? '✉️ ' + E(a.gmail) + ' · Google' : (a.email ? '✉️ ' + E(a.email) : '')) + (a.hasPw ? ' · 🔑 PIN ہے' : ' · 🔑 PIN نہیں') + '</small>'
-      + '<div class="r"><button type="button" class="d" onclick="pnAccDel(' + i + ')">🗑️ یہ اکاؤنٹ مکمل صاف کریں</button></div></div>';
+      + '<small dir="ltr">' + (a.gmail ? '✉️ ' + E(a.gmail) + ' · Google' : (a.email ? '✉️ ' + E(a.email) : '')) + (a.hasPw ? ' · 🔑 PIN ہے' : ' · 🔑 PIN نہیں') + '</small><br>'
+      + '<small>🎂 محفوظ پیدائش کا سال: <b dir="ltr">' + E(a.yob || '—') + '</b></small>'
+      + '<div class="r"><button type="button" style="background:#1d4ed8;color:#fff" onclick="pnAccPin(' + i + ')">🔑 نیا PIN لگائیں</button><button type="button" class="d" onclick="pnAccDel(' + i + ')">🗑️ یہ اکاؤنٹ مکمل صاف کریں</button></div></div>';
   }
   function accHtml(){
     var h = '<div class="pn-h" style="background:#7c3aed"><span>🔐 سرور کے سائن اپ اکاؤنٹ</span><b>' + (accs.length + accOrph.length) + '</b></div>';
@@ -27722,6 +27724,16 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     if(!okp) return;
     try{ var r = await accCall({op: 'acctadm', del: true, uid: a.uid, mob: a.mobile}); if(!r || !r.ok){ showToast('⚠️ صاف نہیں ہوا — ایڈمن لاگ اِن / انٹرنیٹ دیکھیں'); return; }
       accs.splice(i, 1); render(''); showToast('🗑️ اکاؤنٹ صاف' + (r.sidGone ? ' · ' + r.sidGone + ' آزاد' : '')); }catch(e){ showToast('⚠️ ' + (e.message || 'خرابی')); }
+  };
+  /* MCS#764 (مالک کا حکم — گاہک «Forgot PIN» میں سال / ہندسے نہیں ملا پا رہا): ایڈمن خود نیا PIN لگائے — ایڈمن پاس ورڈ کے بعد، صرف سرور (verifyFirebaseAdmin) */
+  window.pnAccPin = async function(i){
+    var a = accs[i]; if(!a) return; var mob = a.mobile ? '0' + String(a.mobile).slice(2) : '';
+    var np = ''; try{ np = String(prompt('🔑 «' + (a.name || '') + '» (' + mob + (a.sid ? ' · ' + a.sid : '') + ') کا نیا PIN لکھیں — 6 ہندسے') || '').replace(/[۰-۹]/g, function(c){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); }catch(e){}
+    if(!np) return; if(np.length < 6 || np.length > 12){ showToast('⚠️ PIN کم از کم 6 ہندسے'); return; }
+    var okp = false; try{ okp = await askAdminPassword('اکاؤنٹ «' + (a.name || '') + '» (⁦' + mob + '⁩) کا PIN بدل کر ⁦' + np + '⁩ ہو جائے گا — پرانا PIN اور لاگ اِن ختم۔'); }catch(e){}
+    if(!okp) return;
+    try{ var r = await accCall({op: 'acctadm', uid: a.uid, setpin: np, q: []}); if(!r || !r.ok){ showToast('⚠️ PIN نہیں بدلا — ' + ((r && r.reason) || 'ایڈمن لاگ اِن / انٹرنیٹ دیکھیں')); return; }
+      a.hasPw = true; render(''); try{ alert('✅ نیا PIN لگ گیا\n\nگاہک کو بتائیں: ' + (a.sid || mob) + ' اور PIN ' + np + ' سے لاگ اِن کریں (بعد میں My Account سے خود بدل سکتے ہیں)'); }catch(e){} }catch(e){ showToast('⚠️ ' + (e.message || 'خرابی')); }
   };
   window.pnOrphDel = async function(i){
     var o = accOrph[i]; if(!o) return;
