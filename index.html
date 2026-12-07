@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#772";
+const APP_VERSION = "MCS#773";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#773":"🔐 Change PIN اور Forgot PIN مالک کے سبز نمونے جیسے: بڑا تالے کا نشان، ہر خانہ الگ ڈبے میں، سبز UPDATE PIN / RESET PIN، «Back to Login»؛ پیدائش کا سال کہیں نہیں",
   "MCS#772":"🎨 Create Your Account بالکل مالک کے سبز نمونے جیسا: سبز صفحہ، ضروری / اضافی پٹیاں، ایک قطار والے خانے (آئیکن · نام · خانہ)، تصویر کا ڈبہ، سبز CREATE ACCOUNT، OR، Google، «Already have an account? Login» — فالتو ڈبے ہٹے؛ لوگو ہمارا",
   "MCS#771":"🆕 Create Your Account (نیا ڈیزائن — مرحلہ 1): ضروری صرف نام، موبائل، PIN، PIN دوبارہ؛ اضافی (اختیاری): واٹس ایپ، ای میل، ضلع / علاقہ، پروفائل تصویر؛ تاریخ پیدائش ختم؛ Continue with Google (Optional)",
   "MCS#770":"🔑 Accounts & PIN: جن رجسٹرڈ کاروباروں کا لاگ اِن اکاؤنٹ نہیں بنا تھا وہ بھی فہرست میں (⚠️) — «Create login + PIN» سے ایڈمن ایک ٹچ میں بنا دے؛ پرانا «نمبروں کے بزنس» خانہ ہٹا",
@@ -20035,16 +20036,64 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     setTimeout(() => { try{ uaPkView(r.user, 1); }catch(e){} }, 350);
   };
   /* ---------- Forgot PIN ---------- */
+  /* MCS#773 (مالک کا حکم — نمونے 01 / 06 جیسا سبز انداز): «PIN بھول گئے» — MCS ID + رجسٹرڈ موبائل کے آخری 3 ہندسے + نیا PIN (MCS#764 / 766 والا طریقہ؛ تاریخ / سال پیدائش کبھی نہیں) */
+  function pnCss(){ if(document.getElementById('pn773css')) return; const st = document.createElement('style'); st.id = 'pn773css'; st.textContent = `
+#uaOv:has(.pn773){background:linear-gradient(180deg,#e9f7e4 0%,#f3faef 40%,#e4f3dc 100%)!important}
+#uaOv:has(.pn773) .uaTag,#uaOv:has(.pn773) .uaTag *{color:#1b5e20!important}
+#uaOv .uaCard.pn773{background:#fff!important;border:0!important;border-radius:26px!important;box-shadow:0 6px 22px rgba(27,94,32,.16)!important;padding:16px 14px 18px!important;color:#15301a}
+#uaOv .pn773 .suVid,#uaOv .pn773 .lgx560{display:none!important}
+#uaOv .pn773 .h7{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 12px}
+#uaOv .pn773 .h7 .hi{width:70px;height:70px;flex:none}
+#uaOv .pn773 .h7 b{display:block;font-size:30px;font-weight:800;color:#1b5e20;line-height:1.1}
+#uaOv .pn773 .h7 small{display:block;font-size:14.5px;color:#14281a;line-height:1.3;margin-top:3px}
+#uaOv .pn773 .n7{display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:14px;line-height:1.35;color:#14281a}
+#uaOv .pn773 .n7.g{background:#e3f4dc}#uaOv .pn773 .n7.b{background:#e8f1fd}
+#uaOv .pn773 .n7 svg{width:26px;height:26px;flex:none}
+#uaOv .pn773 .n7.g svg{color:#1f8a3b}#uaOv .pn773 .n7.b svg{color:#1a56db}
+#uaOv .pn773 .r7{display:flex;align-items:center;gap:12px;border:1.5px solid #cfd8d2;border-radius:14px;padding:8px 10px 10px;margin:0 0 9px;background:#fff}
+#uaOv .pn773 .r7>.ic{color:#1f8a3b;width:30px;flex:none;display:grid;place-items:center}
+#uaOv .pn773 .r7>.ic svg{width:30px;height:30px}
+#uaOv .pn773 .r7 .bx{flex:1;min-width:0}
+#uaOv .pn773 .r7 .lb{display:block;font-size:15.5px;font-weight:800;color:#14281a;margin:0 0 5px}
+#uaOv .pn773 .r7 .lb em{color:#e11d2e;font-style:normal}
+#uaOv .pn773 .r7 .fl{display:flex;align-items:center;border:1.5px solid #c9d2cc;border-radius:9px;padding:0 6px 0 10px;background:#fff}
+#uaOv .pn773 .r7 .fl.ro{background:#f1f5f2}
+#uaOv .pn773 .r7 input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;color:#14281a;padding:9px 2px;font-family:inherit}
+#uaOv .pn773 .r7 input::placeholder{color:#4b5563}
+#uaOv .pn773 .r7 .ey{border:0;background:none;padding:3px;color:#26332a;display:grid;place-items:center}
+#uaOv .pn773 .r7 .ey svg{width:23px;height:23px}
+#uaOv .pn773 .r7 .ey.on svg path:last-child{display:none}
+#uaOv .pn773 .c7{width:100%;margin:8px 0 4px;border:0;border-radius:14px;background:linear-gradient(180deg,#249a42,#1a7a31);color:#fff;font-size:22px;font-weight:800;letter-spacing:.5px;padding:13px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 3px 8px rgba(27,94,32,.3);font-family:inherit}
+#uaOv .pn773 .c7 svg{width:30px;height:30px}
+#uaOv .pn773 .o7{display:flex;align-items:center;gap:12px;margin:12px 20px 10px;color:#14281a;font-size:14px}
+#uaOv .pn773 .o7:before,#uaOv .pn773 .o7:after{content:'';flex:1;height:1px;background:#c9d2cc}
+#uaOv .pn773 .k7{width:100%;border:1.5px solid #1f8a3b;border-radius:14px;background:#fff;color:#1b5e20;font-size:19px;font-weight:800;padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit}
+#uaOv .pn773 .k7 svg{width:24px;height:24px}`; document.head.appendChild(st); }
+  const PN = {
+    hdr: `<svg class="hi" viewBox="0 0 72 72"><path d="M58 22A26 26 0 0 0 13 26" fill="none" stroke="#2fa84f" stroke-width="5.5" stroke-linecap="round"/><path d="m60 10-1 14-13-4z" fill="#2fa84f"/><path d="M14 50a26 26 0 0 0 45-4" fill="none" stroke="#2fa84f" stroke-width="5.5" stroke-linecap="round"/><path d="m12 62 1-14 13 4z" fill="#2fa84f"/><path d="M27 33v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#f4b400" stroke-width="5"/><rect x="22" y="32" width="28" height="22" rx="4" fill="#fbc02d"/><circle cx="36" cy="41" r="3.2" fill="#fff"/><path d="M34.6 42h2.8l.8 6h-4.4z" fill="#fff"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/><path d="M12 16.5v2"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
+    phone: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`,
+    eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>`,
+    info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>`,
+    ok: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#1f8a3b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    key: `<svg viewBox="0 0 24 24"><path fill="#fff" d="M15.5 2a6.5 6.5 0 0 0-6.2 8.4L2 17.7V22h4.3v-2.2h2.2v-2.2h2.2l2.8-2.8A6.5 6.5 0 1 0 15.5 2zm1.8 6.5a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>`,
+    back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>`
+  };
+  const pnRow = (id, ic, lbl, ph, o) => { o = o || {}; const pw = o.type === 'password'; return `<div class="r7"><i class="ic">${PN[ic]}</i><div class="bx"><b class="lb">${lbl}</b><label class="fl${o.ro ? ' ro' : ''}"><input id="${id}" type="${pw ? 'password' : 'text'}" placeholder="${ph}" inputmode="${o.im || 'numeric'}"${o.v ? ` value="${esc(o.v)}"` : ''}${o.ro ? ' readonly' : ''} autocomplete="${o.ac || 'off'}">${pw ? `<button type="button" class="ey" onclick="suEye('${id}',this)" aria-label="Show">${PN.eye}</button>` : ''}</label></div></div>`; };
   window.uaForgot = function(){
-    lgCss(); const pk = uwMyPk();
-    show(`<button type="button" class="lgBack" onclick="uaLogin()" aria-label="Back">${LGI.back}</button>${lgHead()}<div class="uaCard">
-      <div class="uaHd"><i>${IC.lock}</i><h2 style="font-size:23px">Forgot PIN ?</h2></div><div class="uaSub">Verify your details and set a new PIN.</div>
-      ${pk ? `<div class="lgIdBox"><div class="lgChip sm" dir="ltr">${esc(lgSidFmt(pk.sid))}</div></div>` : lgLbl('MCS ID') + lgField('uaFId', 'user', 'e.g. MCS004 or MCS004M1', { ac:'username', v: (/^\s*mcs/i.test(($('uaId') || {}).value || '') ? $('uaId').value : '') })}
-      ${lgLbl('Last 3 Digits of Registered Mobile No.')}${lgField('uaL3', 'phone', 'e.g. 725', { im:'numeric', ac:'off' })}
-      ${lgLbl('New PIN <small>(Minimum 6 Digits)</small>')}<label class="uaF">${IC.lock}<input id="uaFNew" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password"><button type="button" class="uaEye" onclick="uaEye('uaFNew', this)">🙈</button></label>
-      ${lgLbl('Confirm PIN <small>(Minimum 6 Digits)</small>')}<label class="uaF">${IC.lock}<input id="uaFNew2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password"><button type="button" class="uaEye" onclick="uaEye('uaFNew2', this)">🙈</button></label>
+    lgCss(); pnCss(); const pk = uwMyPk(), idv = (/^\s*mcs/i.test(($('uaId') || {}).value || '') ? $('uaId').value : '');
+    show(`<button type="button" class="lgBack" onclick="uaLogin()" aria-label="Back">${LGI.back}</button>${lgHead()}<div class="uaCard pn773">
+      <div class="h7">${PN.hdr}<span><b>Forgot PIN?</b><small>Reset your PIN to regain access to your account.</small></span></div>
+      <div class="n7 g">${PN.info}<span>Enter your MCS ID and the last 3 digits of your registered mobile number, then set a new PIN.</span></div>
+      ${pk ? pnRow('uaFIdRo', 'user', 'MCS ID', '', { im:'text', v: lgSidFmt(pk.sid), ro:1 }) : pnRow('uaFId', 'user', 'MCS ID <em>*</em>', 'e.g. MCS004 or MCS004M1', { im:'text', ac:'username', v: idv })}
+      ${pnRow('uaL3', 'phone', 'Last 3 Digits of Mobile <em>*</em>', 'e.g. 725')}
+      ${pnRow('uaFNew', 'lock', 'Enter New PIN <em>*</em>', 'Enter your new PIN', { type:'password', ac:'new-password' })}
+      ${pnRow('uaFNew2', 'lock', 'Confirm New PIN <em>*</em>', 'Re-enter your new PIN', { type:'password', ac:'new-password' })}
       <div class="uaErr" id="uaErr"></div>
-      <div class="lgTwo"><button class="uaBtn bG" onclick="uaDoForgot()">${LGI.ok}SAVE</button><button class="uaBtn bX" onclick="uaLogin()">${LGI.x}CANCEL</button></div></div>`);
+      <button type="button" class="c7" onclick="uaDoForgot()">${PN.key}RESET PIN</button>
+      <div class="o7"><span>OR</span></div>
+      <button type="button" class="k7" onclick="uaLogin()">${PN.back}Back to Login</button></div>`);
     [['uaL3', 3], ['uaFNew', 6], ['uaFNew2', 6]].forEach(a => { const p = $(a[0]); if(p){ p.maxLength = a[1]; p.addEventListener('input', () => { const v = nd(p.value).slice(0, a[1]); if(p.value !== v) p.value = v; lgErr(''); }); } });
   };
   window.uaDoForgot = async function(){
@@ -20102,17 +20151,18 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     uaLogin();
   };
   /* ---------- Change PIN ---------- */
+  /* MCS#773 (مالک کا حکم — نمونہ 01): «Change PIN» سبز انداز؛ پیدائش کا سال کبھی نہیں */
   window.uaPwForm = function(){
-    lgCss(); const u = (uaMe() || {}).user || {};
-    show(`<button type="button" class="lgBack" onclick="uaAccount()" aria-label="Back">${LGI.back}</button>${lgHead()}<div class="uaCard">
-      <div class="uaHd"><i>${IC.lock}</i><h2 style="font-size:23px">${u.hasPw ? 'Change PIN' : 'Set PIN'}</h2></div><div class="uaSub">${u.hasPw ? 'Update your login PIN for your account.' : 'Create a 6-digit login PIN for your account.'}</div>
-      ${u.hasPw ? lgLbl('Current PIN') + `<label class="uaF">${IC.lock}<input id="uaOld" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password"><button type="button" class="uaEye" onclick="uaEye('uaOld', this)">🙈</button></label>` : ''}
-      ${lgLbl('New PIN')}<label class="uaF">${IC.lock}<input id="uaNew" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password"><button type="button" class="uaEye" onclick="uaEye('uaNew', this)">🙈</button></label>
-      ${lgLbl('Confirm PIN')}<label class="uaF">${IC.lock}<input id="uaNew2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password"><button type="button" class="uaEye" onclick="uaEye('uaNew2', this)">🙈</button></label>
-      ${u.hasYob ? '' : lgLbl('Birth Year <small>(needed once)</small>') + lgField('uaYob', 'cal', 'e.g. 1985', { im:'numeric', ac:'bday-year' })}
+    lgCss(); pnCss(); const u = (uaMe() || {}).user || {};
+    show(`<button type="button" class="lgBack" onclick="uaAccount()" aria-label="Back">${LGI.back}</button>${lgHead()}<div class="uaCard pn773">
+      <div class="h7">${PN.hdr}<span><b>${u.hasPw ? 'Change PIN' : 'Set PIN'}</b><small>${u.hasPw ? 'Update your account security PIN' : 'Create your account security PIN'}</small></span></div>
+      ${u.hasPw ? pnRow('uaOld', 'lock', 'Enter Current PIN <em>*</em>', 'Enter your current PIN', { type:'password', ac:'current-password' }) : ''}
+      ${pnRow('uaNew', 'lock', 'Enter New PIN <em>*</em>', 'Enter your new PIN', { type:'password', ac:'new-password' })}
+      ${pnRow('uaNew2', 'lock', 'Confirm New PIN <em>*</em>', 'Re-enter your new PIN', { type:'password', ac:'new-password' })}
+      <div class="n7 b">${PN.info}<span>Use a 6-digit PIN that you can easily remember.</span></div>
       <div class="uaErr" id="uaErr"></div>
-      <div class="lgTwo"><button class="uaBtn bG" onclick="uaDoPw()">${LGI.ok}SAVE</button><button class="uaBtn bX" onclick="uaAccount()">${LGI.x}CANCEL</button></div></div>`);
-    ['uaOld', 'uaNew', 'uaNew2', 'uaYob'].forEach(i => { const p = $(i); if(p){ const n = i === 'uaYob' ? 4 : 6; p.maxLength = n; p.addEventListener('input', () => { const v = nd(p.value).slice(0, n); if(p.value !== v) p.value = v; lgErr(''); }); } });
+      <button type="button" class="c7" onclick="uaDoPw()">${PN.ok}UPDATE PIN</button></div>`);
+    ['uaOld', 'uaNew', 'uaNew2'].forEach(i => { const p = $(i); if(p){ p.maxLength = 6; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 6); if(p.value !== v) p.value = v; lgErr(''); }); } });
   };
   window.uaDoPw = async function(){
     if(lgBusy) return;
@@ -20120,7 +20170,6 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     const old = $('uaOld') ? nd($('uaOld').value) : '', pw = nd($('uaNew').value), pw2 = nd($('uaNew2').value), yob = $('uaYob') ? uaYobVal($('uaYob')) : '';
     if(u0.hasPw && old.length < 5) return lgErr('Write your current PIN — موجودہ PIN لکھیں');
     if(!/^\d{6}$/.test(pw)) return lgErr('pw6'); if(pw !== pw2) return lgErr('pinMatch');
-    if(!u0.hasYob && !yob) return lgErr('yob');
     lgBusy = true; busy(1); let r = null;
     try{ r = await api({ op:'setpw', tok: a.tok, pw, old, yob }); }finally{ lgBusy = false; busy(0); }
     if(!r || !r.ok){ if(r && r.reason === 'session') return uaDrop(); return lgErr((r && r.reason) || 'net'); }
