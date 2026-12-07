@@ -4906,10 +4906,13 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#777";
+const APP_VERSION = "MCS#780";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#780":"💳 سبسکرپشن صفحہ نیا (نمونہ 04): شناختی کارڈ / ای میل نہیں، ریفرل = MCS نمبر",
+  "MCS#779":"🟢 Google سے سائن اپ کا نیا صفحہ + Account Created (نمونہ 07)",
+  "MCS#778":"✏️ اپنا کاروبار بدلنے کا صفحہ نئے ڈیزائن میں (Edit Business / Professional Profile)",
   "MCS#777":"🏪 نیا کاروبار بھرنے کا صفحہ نئے نمونے (03) جیسا — Add Your Business / Professional",
   "MCS#776":"💬 لاگ اِن صفحے سے «Ask us» بھی ہٹا دیا (مالک کا حکم)",
   "MCS#775":"🎬 لاگ اِن صفحے سے «Take a Tour» ہٹا دیا (مالک کا حکم)",
@@ -26940,6 +26943,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     const id = sidNow(); try{ navigator.clipboard.writeText(id).then(() => flash('📋 ' + id + ' کاپی ہو گیا', 1)); }catch(e){}
     if(S.step !== 1) wzGo(1); };
   function frame(inner){
+    try{ $('wzOv').classList.remove('s780'); }catch(e){}
     const ov = $('wzOv'), keepY = (ov && lastStep === S.step) ? ov.scrollTop : 0;
     const ae = document.activeElement, host = $('wzW');
     const aid = (ae && ae.id && host && host.contains(ae)) ? ae.id : '', sel = (aid && ae.selectionStart != null) ? [ae.selectionStart, ae.selectionEnd] : null;
@@ -27293,26 +27297,32 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     if(!rec || !(rec.more || {}).ptype){ S.step = 2; save(); return s2(); }
     if(!p.email) p.email = ((rec.more || {}).email) || (me() && me().user && me().user.email) || '';
     if(!p.ref){ const r0 = (rec.more || {}).ref || ''; p.ref = agvIsAg(r0) ? '' : r0; }   /* MCS1711TU487: پرانا ایجنٹ خود نہیں لگتا — ایجنٹ دوبارہ چنیں */
-    const newBan = S.cardNew ? `<div class="wzCard wzDone" style="margin-bottom:10px;text-align:center"><div class="wzOk" style="padding:4px"><div class="big" style="font-size:30px">✅</div><b>Your Business Card is Created!</b><div class="u">آپ کا بزنس کارڈ بن گیا!</div><div style="margin-top:6px"><span class="wzSt st-none">🔒 Private – Not Publicly Listed · <span class="u">فی الحال نجی — عوامی فہرست میں نہیں</span></span></div></div></div>` : '';
+    /* MCS#780 (مالک کا حکم — فری Claude MRD006 صفحہ 4، نمونہ 04): «Apply Business Subscription» — شناختی کارڈ / ای میل کی شرط ختم؛
+       ریفرل = کسی رجسٹرڈ کاروبار کا MCS نمبر (ایجنٹ AG کوڈ کی فہرست ختم)؛ قیمت صرف Google Play کی اپنی (plansLoad سے)؛ 🔔 / ⋮ نہیں */
     if(S.cardNew){ S.cardNew = 0; save(); }
-    frame(newBan + `<div class="wzCard"><div class="wzHd"><i>💳</i><b>Get Paid Subscription</b><span class="u">پیڈ سبسکرپشن حاصل کریں</span></div>
-      <div style="text-align:center">${stChip(st)}</div>
-      <div style="background:#e8f2ff;border-radius:12px;padding:8px 10px;margin-top:8px;text-align:center;font-weight:800;color:#0b2f8f">Make Your Business Public<div class="u" style="font-size:17px">اپنا کاروبار سب کے لیے ظاہر کریں</div></div>
-      <ul class="wzBen"><li>Public Business Listing <span class="u">/ عوامی کاروباری فہرست</span></li><li>Appear in Category &amp; Area Searches <span class="u">/ کیٹگری اور علاقے کی تلاش میں</span></li><li>Get More Customers <span class="u">/ مزید گاہک</span></li></ul>
-      <div style="display:grid;grid-template-columns:1.45fr 1fr;column-gap:8px;align-items:end">${LBL('CNIC Number', 'شناختی کارڈ نمبر', 1)}<label class="wzL" style="white-space:nowrap;font-size:12.5px"><span>Expiry <b dir="ltr" style="font-weight:700">DD/MM/YYYY</b> <em>*</em></span></label><input class="wzI" id="wzCnic" inputmode="numeric" dir="ltr" maxlength="15" placeholder="XXXXX-XXXXXXX-X" value="${esc(p.cnic)}" oninput="wzCnicF(this)" style="font-size:15px;padding-left:8px;padding-right:8px"><input class="wzI" id="wzExp" type="text" inputmode="numeric" dir="ltr" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY" value="${esc(p.expTxt || wzExpDisp(p.exp))}" oninput="wzExpF(this)" style="font-size:15px;padding-left:8px;padding-right:8px"></div>
-      ${LBL('Email Address', 'ای میل ایڈریس', 1)}<div class="wzRow"><input class="wzI" id="wzEm" type="email" dir="ltr" placeholder="Enter email" value="${esc(p.email)}" oninput="wzP()"><button type="button" class="wzBtn bW" style="margin:0;min-height:46px;flex:0 0 96px;font-size:13px" onclick="wzGoogle()">Google</button></div><div id="wzGBox"></div>
-      ${LBL('Referral Code', 'ریفرل کوڈ')}<select class="wzI" id="wzRef" onchange="wzP()"><option value="">Select Referral Code — فہرست سے ایجنٹ چنیں</option></select><div id="wzRefNm" class="u" style="font-size:14px;color:#047857;font-weight:700;margin:3px 2px"></div>
-      ${LBL('Payment Method', 'ادائیگی کا طریقہ', 1)}<div class="wzPlay"><span class="gp">${typeof MCS_GP_SVG === 'string' ? MCS_GP_SVG : '▶'}</span><span>Google Play Billing<small class="u" style="display:block;font-weight:400">گوگل پلے کے ذریعے ادائیگی</small></span></div>
-      ${st === 'none' ? `<div class="wzSec"><span>Choose Your Plan</span><span class="u">اپنا پلان منتخب کریں</span></div><div id="wzPlans"><div class="wzNote u">⏳ Google Play سے پلان آ رہے ہیں…</div></div>` : ''}
+    if(p.ref && !/^MCS\d{3,}$/i.test(String(p.ref).replace(/[\s-]/g, ''))){ p.ref = ''; save(); }
+    let bid = ''; try{ bid = shortRecordId('service', rec) || sidNow(); }catch(e){ bid = sidNow(); }
+    const m3 = rec.more || {}, ph = m3.selfie || m3.shop || '', bnm = rec.nameUr || rec.nameEn || rec.name || '';
+    const SVG = q => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${q}</svg>`;
+    const icS = SVG('<path d="M3 9 4.5 4h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/>');
+    frame(`<div class="s780"><div class="hd"><button type="button" class="bk" onclick="wzGo(2)" aria-label="Back">${SVG('<path d="M19 12H5M11 5l-7 7 7 7"/>')}</button>
+      <div class="lg"><img src="icons/icon-512.png" alt=""><span><b>My City Shines</b><small>— Business Subscription —</small></span></div><span class="sp"></span></div>
+      <div class="cd"><div class="tt"><i>${icS}</i><b>Apply Business Subscription</b></div>
+      <label class="lb">Select Business <em>*</em></label><div class="sel" dir="auto">${esc(bnm)} (<span dir="ltr">${esc(bid)}</span>)</div>
+      <div class="bz"><span class="ph">${ph ? `<img src="${esc(ph)}" alt="">` : icS}</span><span class="kv"><span><b>Business ID</b><em>:</em><span dir="ltr">${esc(bid)}</span></span><span><b>Business Name</b><em>:</em><span dir="auto">${esc(bnm)}</span></span></span></div>
+      <div class="sc"><span>Subscription Details</span></div>
+      <div class="yr"><i>${SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>')}</i><span class="y"><b>1 Year</b><small>ANNUAL</small></span><span class="pr" id="s780pr">Price from<br>Google Play</span></div>
+      ${st === 'none' ? `<label class="lb" for="wzRef">Referral ID <small>(MCS number — optional)</small></label><input class="rf" id="wzRef" dir="ltr" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="e.g. MCS001" value="${esc(p.ref || '')}" oninput="wzP()">` : ''}
       <div class="wzErr u" id="wzErr"></div>
       ${st === 'pend' ? `<div class="wzGreen" style="text-align:center"><div class="wzSpin"></div><b class="u" style="font-size:18px">تصدیق ہو رہی ہے</b><div id="wzPendT" dir="ltr" style="font:800 22px/1.4 Arial,sans-serif;color:#166534">0:00</div></div>` : ''}
-      ${st === 'act' ? `<div class="wzGreen"><b>🎉 Payment Successful! Your Business is Now Public!</b><div class="u">ادائیگی کامیاب! اب آپ کا کاروبار عوام کے لیے ظاہر ہے۔</div></div><button class="wzBtn bG" onclick="mcsWizClose()">Finish<small class="u">مکمل</small></button>` : ''}
-      ${(function(){ try{ return mcsGpaHeld(null, pfKeyOf(rec, 'service')) ? `<div class="wzGreen"><b>⏳ Payment done — finishing verification</b><div class="u">ادائیگی ہو گئی — تصدیق مکمل کریں۔</div></div><button class="wzBtn bB" onclick="mcsPlayBuy(pfKeyOf(myCard(), 'service'))">✅ Finish verification<small class="u">تصدیق مکمل کریں</small></button>` : ''; }catch(e){ return ''; } })()}
-      ${st !== 'act' ? `<label id="wzHelpL" style="display:flex;align-items:center;gap:8px;margin:10px 2px 2px;font-weight:700;cursor:pointer"><input type="checkbox" id="wzHelpC" style="width:20px;height:20px;flex:0 0 auto" onchange="wzHelpToggle(this)"><span>🙋 Need assistance <span class="u">رہنمائی درکار ہے</span></span></label><div id="wzHelpM" class="u" style="font-size:14px;font-weight:700;color:#047857;margin:2px 4px"></div>` : ''}
-      <div id="wzAlt"></div>
-      ${st !== 'act' ? `<button class="wzBtn bW" onclick="wzDel()" style="color:#b42318;border-color:#fda29b;margin-top:6px">🗑️ Delete this business card<small class="u">یہ بزنس کارڈ حذف کریں</small></button>` : ''}
-      <button class="wzBtn bW" onclick="wzGo(2)" style="margin-top:6px">← Back</button></div>`);
-    wzRefInit(); const n = $('wzRef'); if(n && p.ref) n.value = p.ref; wzRefNm(); if(st === 'none') plansLoad(); try{ wzHelpInit(); }catch(e){}
+      ${st === 'act' ? `<div class="wzGreen"><b>🎉 Payment Successful! Your Business is Now Public!</b></div><button class="wzBtn bG" onclick="mcsWizClose()">Finish</button>` : ''}
+      ${(function(){ try{ return mcsGpaHeld(null, pfKeyOf(rec, 'service')) ? `<div class="wzGreen"><b>⏳ Payment done — finishing verification</b></div><button class="wzBtn bB" onclick="mcsPlayBuy(pfKeyOf(myCard(), 'service'))">✅ Finish verification</button>` : ''; }catch(e){ return ''; } })()}
+      ${st === 'none' ? `<div class="bt"><button type="button" class="cn" onclick="mcsWizClose()">Cancel</button><button type="button" class="go" id="wzPay" onclick="wzDo3()"><i>${typeof MCS_GP_SVG === 'string' ? MCS_GP_SVG : '▶'}</i><span><b>Subscribe via Google Play</b><small>1 Year</small></span></button></div><div id="wzPlans" hidden></div>` : ''}
+      ${st !== 'act' ? `<label id="wzHelpL" class="hl"><input type="checkbox" id="wzHelpC" onchange="wzHelpToggle(this)"><span>🙋 Need assistance</span></label><div id="wzHelpM" class="u" style="font-size:14px;font-weight:700;color:#047857;margin:2px 4px"></div>` : ''}
+      <div id="wzAlt"></div></div></div>`);
+    try{ $('wzOv').classList.add('s780'); }catch(e){}
+    if(st === 'none'){ plansLoad(); let k = 0; const cp = () => { try{ const pr = document.querySelector('#wzPlans .wzPl .pr'), own = document.querySelector('#wzPlans .wzPl.ok'), o = $('s780pr'); if(o && pr && pr.textContent.trim()) o.textContent = pr.textContent.trim(); if(own){ const b0 = $('wzPay'); if(b0){ b0.disabled = true; b0.querySelector('b').textContent = '✓ Purchased'; } } if(!(pr || own) && ++k < 20) setTimeout(cp, 500); }catch(e){} }; setTimeout(cp, 300); }
+    try{ wzHelpInit(); }catch(e){}
     /* MCS1611MO478: زیرِ تصدیق — گھومتا نشان + گزرا وقت؛ ہر 20 سیکنڈ سرور سے دوبارہ جانچ، تصدیق ہوتے ہی صفحہ خود اگلا */
     if(st === 'pend'){ let at = Date.now(); try{ at = (JSON.parse(lsG('mcsPlayPending') || 'null') || {}).at || at; }catch(e){}
       clearInterval(window._wzPendT); let k = 0;
@@ -27364,11 +27374,11 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
   window.wzExpIso = function(t){ const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || ''); if(!m) return ''; const d = +m[1], mo = +m[2], y = +m[3]; const dt = new Date(y, mo - 1, d); if(y < 2000 || y > 2100 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return ''; return m[3] + '-' + m[2] + '-' + m[1]; };
   window.wzExpDisp = function(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   window.wzExpF = function(el){ let d = dg(el.value).replace(/\D/g, '').slice(0, 8), v = d; if(d.length > 4) v = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4); else if(d.length > 2) v = d.slice(0, 2) + '/' + d.slice(2); el.value = v; wzP(); };
-  window.wzP = function(){ const g = i => ($(i) || {}).value || ''; S.p.cnic = g('wzCnic'); S.p.expTxt = g('wzExp'); S.p.exp = wzExpIso(S.p.expTxt); S.p.email = g('wzEm'); S.p.ref = g('wzRef'); save(); wzRefNm(); };
+  window.wzP = function(){ const g = i => ($(i) || {}).value || ''; S.p.cnic = g('wzCnic'); S.p.expTxt = g('wzExp'); S.p.exp = wzExpIso(S.p.expTxt); S.p.email = g('wzEm'); S.p.ref = String(g('wzRef')).toUpperCase().replace(/[\s-]/g, ''); save(); try{ wzRefNm(); }catch(e){} };
   function wzRefInit(){   /* سب مجاز ایجنٹس کی فہرست — موجودہ ریفرل نظام (rpkFill) سے */
     try{ const sel = $('wzRef'); if(!sel) return; if(typeof rpkFill === 'function'){ const keep = sel.value; const tmp = document.createElement('select'); rpkFill(tmp); if(tmp.options.length > 1){ sel.innerHTML = tmp.innerHTML; return; } } }catch(e){}
     try{ const S2 = (typeof rpkSorted === 'function' ? rpkSorted() : null) || {}; const all = [].concat(S2.en || [], S2.ur || []).filter(x => x && x.c); const sel = $('wzRef'); all.forEach(x => sel.add(new Option(x.c + ' · ' + (x.n || ''), x.c))); }catch(e){} }
-  function wzRefNm(){ const el = $('wzRefNm'), s = $('wzRef'); if(!el || !s) return; const o = s.options[s.selectedIndex]; el.textContent = s.value ? ('✅ ' + ((o && o.dataset && o.dataset.n) || (typeof rpkNameOf === 'function' ? rpkNameOf(s.value) : '') || '') + ' — ' + s.value) : ''; }
+  function wzRefNm(){ const el = $('wzRefNm'), s = $('wzRef'); if(!el || !s || !s.options) return; const o = s.options[s.selectedIndex]; el.textContent = s.value ? ('✅ ' + ((o && o.dataset && o.dataset.n) || (typeof rpkNameOf === 'function' ? rpkNameOf(s.value) : '') || '') + ' — ' + s.value) : ''; }
   window.wzGoogle = async function(){   /* ای میل: ہاتھ سے یا Google اکاؤنٹ چن کر */
     const box = $('wzGBox'); if(!box) return; box.innerHTML = '<small>⏳ …</small>';
     try{ if(!window.google || !google.accounts){ await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -27376,16 +27386,19 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
       box.innerHTML = ''; google.accounts.id.renderButton(box, {theme:'outline', size:'large', text:'continue_with', width: 300});
     }catch(e){ box.innerHTML = '<small style="color:#64748b">Google ابھی نہیں کھل سکا — ای میل خود لکھیں</small>'; } };
   function chk3(){ const p = S.p, cn = dg(p.cnic).replace(/\D/g, '');
+    /* MCS#780 (مالک کا حکم): شناختی کارڈ / ای میل اب نہیں مانگے جاتے — صرف ریفرل (اگر لکھا) درست MCS نمبر ہو */
+    { const rf = String(p.ref || '').toUpperCase().replace(/[\s-]/g, ''); if(!rf) return ''; if(!/^MCS\d{3,}$/.test(rf)) return 'Referral ID must be an MCS number, e.g. MCS001 (or leave it empty)'; if(rf === String(sidNow()).toUpperCase().replace(/[\s-]/g, '')) return 'Your own MCS number cannot be your referral'; return ''; }
     if(cn.length !== 13) return 'شناختی کارڈ کے پورے ۱۳ ہندسے لکھیں';
     if(!p.exp) return 'شناختی کارڈ کی میعاد DD/MM/YYYY میں لکھیں (مثلاً 23/04/2031)'; if(new Date(p.exp + 'T23:59:59') < new Date()) return 'شناختی کارڈ کی میعاد ختم ہو چکی — نیا کارڈ ضروری ہے';
     if(!/^\S+@\S+\.\S+$/.test((p.email || '').trim())) return 'ای میل لازمی ہے — درست ای میل لکھیں'; return ''; }
   function saveP(rec){   /* نجی معلومات: شناختی کارڈ + میعاد + ای میل + ریفرل */
-    const p = S.p, cn = dg(p.cnic).replace(/\D/g, ''); rec.more = rec.more || {}; rec.more.email = p.email.trim();
+    const p = S.p, cn = dg(p.cnic).replace(/\D/g, ''); rec.more = rec.more || {}; if(String(p.email || '').trim()) rec.more.email = p.email.trim();
+    if(p.ref) p.ref = String(p.ref).toUpperCase().replace(/[\s-]/g, '');
     if(p.ref){ rec.more.ref = p.ref; try{ rec.more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(p.ref) : '') || ''; }catch(e){} }
     else if(agvIsAg(rec.more.ref) && statusOf(rec) !== 'act'){ rec.more.ref = ''; rec.more.refName = ''; }   /* MCS1711TU487: نئی سبسکرپشن میں پرانے ایجنٹ کا نمبر ختم */
-    try{ svcSaveCnic(rec, cn); }catch(e){}
+    if(cn.length === 13){ try{ svcSaveCnic(rec, cn); }catch(e){}
     try{ const m = JSON.parse(lsG('mcsRegCnicExp') || '{}'); m[rec.id] = p.exp; lsS('mcsRegCnicExp', JSON.stringify(m)); }catch(e){}
-    try{ const FB = window.MCSFirebase; if(FB) FB.setDoc(FB.doc(FB.db, 'regPrivate', rec.fsId || rec.id), {cnicExp: p.exp, email: p.email.trim(), ts: Date.now()}, {merge: true}).catch(() => {}); }catch(e){}
+    try{ const FB = window.MCSFirebase; if(FB) FB.setDoc(FB.doc(FB.db, 'regPrivate', rec.fsId || rec.id), {cnicExp: p.exp, email: String(p.email || '').trim(), ts: Date.now()}, {merge: true}).catch(() => {}); }catch(e){} }
     saveStore(); }
   window.wzDo3 = async function(){
     if(busy) return; wzP(); const m = chk3(); if(m){ wzBad(); return err(m); }
@@ -37739,6 +37752,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
 #bz777 .tt{text-align:center;margin:2px 0 10px}
 #bz777 .tt b{display:block;font-size:22px;font-weight:800;color:#1b6b2a;line-height:1.15}
 #bz777 .tt small{display:block;font-size:13.5px;color:#26332a;margin-top:2px}
+#bz777 .tt small.id{font-size:15px}#bz777 .tt small.id em{font-style:normal;font-weight:800;color:#1b6b2a}
 #bz777 .lb{display:block;font-size:14.5px;font-weight:700;color:#14281a;margin:0 0 4px;line-height:1.2}
 #bz777 .lb em{color:#e11d2e;font-style:normal}
 #bz777 .ty{display:flex;gap:10px;justify-content:center;margin:2px 0 12px}
@@ -37832,7 +37846,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     const fld = (ic, inner) => `<div class="rw"><span class="ic">${I[ic]}</span><div class="fl">${inner}</div></div>`;
     ov().innerHTML = `<div class="hd"><button type="button" class="bk" onclick="bzClose()" aria-label="Back">${I.back}</button>
       <div class="lg"><img src="icons/icon-512.png" alt=""><span><b>My City Shines</b><small>Your Local Business Community</small></span></div><span class="st">${I.store}</span></div>
-      <div class="cd"><div class="tt"><b>Add Your Business / Professional</b><small>Register your Business or Professional Profile</small></div>
+      <div class="cd"><div class="tt">${B.edit ? `<b>Edit Business / Professional Profile</b><small class="id">MCS ID: <em dir="ltr">${E(B.sid || '')}</em></small>` : `<b>Add Your Business / Professional</b><small>Register your Business or Professional Profile</small>`}</div>
       <span class="lb">Business Type <em>*</em></span>
       <div class="ty"><button type="button" class="${B.ptype === 'business' ? 'on' : ''}" onclick="bzType('business')"><span class="rd"></span>${I.store}Business</button><button type="button" class="${B.ptype === 'professional' ? 'on' : ''}" onclick="bzType('professional')"><span class="rd"></span>${I.brief}Professional</button></div>
       ${fld('store', `<label class="lb" for="bzNm">Business / Professional Name <em>*</em></label><input id="bzNm" maxlength="80" autocomplete="off" placeholder="Enter business or professional name" value="${E(r.nameUr || r.nameEn || '')}">`)}
@@ -37849,7 +37863,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
       <div class="bt"><div class="ph"><span class="lb">Business Logo / Profile Photo</span><label class="up${B.photo || m.selfie ? ' has' : ''}" id="bzUp"><input type="file" accept="image/*" hidden onchange="bzPhPick(this)">${I.up}<span class="pv" id="bzPv" style="${B.photo || m.selfie ? `background-image:url(${E(B.photo || m.selfie)})` : ''}"></span><b>Upload Photo</b><small>Camera or Gallery</small><button type="button" class="x" onclick="event.preventDefault();event.stopPropagation();bzPhClr()" aria-label="Remove">✕</button></label></div>
         <div class="wb"><span class="ic">${I.link}</span><div class="fl"><label class="lb" for="bzWb">Website / Social Media Link</label><input id="bzWb" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="https:// (optional)" value="${E(m.web || '')}"></div></div></div>
       <div class="er" id="bzEr"></div>
-      <button type="button" class="sv" id="bzSv" onclick="bzSave()">${I.ok}SAVE BUSINESS INFORMATION</button></div>`;
+      <button type="button" class="sv" id="bzSv" onclick="bzSave()">${I.ok}${B.edit ? 'SAVE CHANGES' : 'SAVE BUSINESS INFORMATION'}</button></div>`;
     const w = $('bzWa'); if(w) w.addEventListener('input', () => { const v = nd(w.value).slice(0, 11); if(w.value.replace(/\s/g, '') !== v) w.value = v; });
   }
   /* حالت کو محفوظ رکھ کر دوبارہ بنانا (قسم / کیٹیگری بدلنے پر) — لکھا ہوا نہ مٹے */
@@ -37906,6 +37920,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     try{ showToast('✅ Business information saved'); }catch(x){}
     try{ renderServiceList('list'); }catch(x){} try{ mpRender(); }catch(x){}
     if(from === 'wz'){ setTimeout(() => { try{ mcsWizOpen(); }catch(x){} }, 80); }
+    try{ if(typeof pfCur !== 'undefined' && pfCur && pfCur.rec && pfCur.rec.id === r.id) pfRender(); }catch(x){}
   };
   function close(){ const o = $('bz777'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } B = null; document.body.style.overflow = ''; }
   window.bzClose = function(){ const from = B && B.from; close(); if(from === 'wz'){ try{ mcsWizClose(); }catch(x){} } };
@@ -37914,12 +37929,151 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     let r = null; try{ r = (store.services || []).find(x => String(x.id) === String(id)); }catch(e){}
     if(!r) return false;
     const m = r.more || {}, pt = m.ptype === 'professional' ? 'professional' : 'business';
-    B = { rec: r, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '' };
+    let sid = ''; try{ sid = shortRecordId('service', r) || ''; }catch(e){} if(!sid){ try{ const u = (uaMe() || {}).user || {}; sid = mcsSidFmt(u.sid || u.id || ''); }catch(e){} }
+    B = { rec: r, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '', edit: !!m.ptype, sid: sid };
     draw(); const ov0 = ov(); ov0.classList.add('on'); ov0.scrollTop = 0; document.body.style.overflow = 'hidden'; return true; };
-  /* نیا (نامکمل) کارڈ = یہی صفحہ؛ مکمل کارڈ = پرانا Edit Profile */
-  const isNew = (kind, id) => { try{ if(kind !== 'service') return false; const r = (store.services || []).find(x => String(x.id) === String(id)); return !!(r && !(r.more || {}).ptype && pfOwnsStrict(r) && uaMe()); }catch(e){ return false; } };
+  /* MCS#778 (مالک کا حکم — فری Claude کا MRD006 صفحہ 1): اپنا کارڈ (نیا ہو یا مکمل) = یہی صفحہ (مکمل ہو تو «Edit Business / Professional Profile» + MCS ID + SAVE CHANGES)؛
+     ایڈمن کسی اور کا کارڈ کھولے / ڈاکٹر = پرانا Edit Profile (نقشہ، Lat / Long وغیرہ وہیں) */
+  const isNew = (kind, id) => { try{ if(kind !== 'service') return false; const r = (store.services || []).find(x => String(x.id) === String(id)); return !!(r && pfOwnsStrict(r) && uaMe()); }catch(e){ return false; } };
   const wrap = nm => { const f = window[nm]; if(typeof f !== 'function' || f.__bz) return; const g = function(kind, id, o){ if(isNew(kind, id) && window.bzOpen(id, {from: (o && o.from) || ''})) return; return f.apply(this, arguments); }; g.__bz = 1; window[nm] = g; };
   const hook = () => { wrap('epOpen'); wrap('epEdit'); };
+  hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
+})();
+</script>
+
+<style id="mcsS780css">
+/* MCS#780: سبسکرپشن صفحہ (نمونہ 04 / فری Claude MRD006) — ویزرڈ کا اوپر والا حصہ اس صفحے پر نہیں */
+#wzOv.s780{background:linear-gradient(180deg,#eaf6e6 0%,#f4faf1 45%,#dcefd6 100%)!important}
+#wzOv.s780 .wzW{max-width:none!important;padding:0 0 30px!important}
+#wzOv.s780 .wzIdBar,#wzOv.s780 .wzHero,#wzOv.s780 .wzTop,#wzOv.s780 .wzSteps{display:none!important}
+#wzOv .s780{font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;color:#14281a;direction:ltr}
+#wzOv .s780 *{box-sizing:border-box}
+#wzOv .s780 .hd{position:relative;background:linear-gradient(135deg,#0f6b2c 0%,#1e8a3e 55%,#14732f 100%);padding:12px 12px 34px;display:flex;align-items:center;gap:8px;color:#fff;overflow:hidden}
+#wzOv .s780 .hd:after{content:'';position:absolute;left:-10%;right:-10%;bottom:-18px;height:40px;background:#eaf6e6;border-radius:50%;border-top:3px solid #e2b93b}
+#wzOv .s780 .hd .bk{border:0;background:none;color:#fff;width:40px;height:40px;display:grid;place-items:center;flex:none;padding:0;position:relative;z-index:1}
+#wzOv .s780 .hd .bk svg{width:28px;height:28px}
+#wzOv .s780 .hd .sp{width:40px;flex:none}
+#wzOv .s780 .hd .lg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:1}
+#wzOv .s780 .hd .lg img{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
+#wzOv .s780 .hd .lg b{display:block;font-size:22px;font-weight:800;line-height:1.05;white-space:nowrap}
+#wzOv .s780 .hd .lg small{display:block;font-size:13.5px;white-space:nowrap;text-align:center}
+#wzOv .s780 .cd{background:#fff;border-radius:22px;margin:-8px 10px 18px;padding:14px 14px 16px;box-shadow:0 6px 22px rgba(27,94,32,.16);position:relative;z-index:2}
+#wzOv .s780 .tt{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+#wzOv .s780 .tt i{width:54px;height:54px;flex:none;color:#1f8a3b;display:grid;place-items:center}#wzOv .s780 .tt i svg{width:50px;height:50px}
+#wzOv .s780 .tt b{font-size:24px;font-weight:800;line-height:1.12}
+#wzOv .s780 .lb{display:block;font-size:15.5px;font-weight:700;color:#1b6b2a;margin:6px 0 5px}
+#wzOv .s780 .lb em{color:#e11d2e;font-style:normal}#wzOv .s780 .lb small{color:#4b5563;font-weight:500;font-size:13px}
+#wzOv .s780 .sel{border:1.5px solid #c7cfd0;border-radius:10px;padding:11px 12px;font-size:16px;background:#fff}
+#wzOv .s780 .bz{display:flex;align-items:center;gap:12px;background:#ecf6e8;border:1.5px solid #cfe6c6;border-radius:14px;padding:10px;margin:12px 0}
+#wzOv .s780 .bz .ph{width:72px;height:72px;flex:none;border-radius:12px;background:#fff;border:1px solid #dfe6e2;display:grid;place-items:center;color:#1f8a3b;overflow:hidden}
+#wzOv .s780 .bz .ph img{width:100%;height:100%;object-fit:cover}#wzOv .s780 .bz .ph svg{width:42px;height:42px}
+#wzOv .s780 .bz .kv{flex:1;min-width:0;border-left:1.5px solid #cfe6c6;padding-left:10px;display:flex;flex-direction:column;gap:3px;font-size:14.5px}
+#wzOv .s780 .bz .kv>span{display:flex;gap:4px}#wzOv .s780 .bz .kv b{color:#1b6b2a;white-space:nowrap}#wzOv .s780 .bz .kv em{font-style:normal;font-weight:700}#wzOv .s780 .bz .kv span span{font-weight:700;word-break:break-word}
+#wzOv .s780 .sc{display:flex;align-items:center;gap:8px;margin:14px 0 11px}
+#wzOv .s780 .sc:before,#wzOv .s780 .sc:after{content:'';flex:1;height:1px;background:#d3dbd6}
+#wzOv .s780 .sc span{background:#d8f0cf;color:#1b6b2a;font-weight:800;font-size:17px;border-radius:999px;padding:6px 16px;white-space:nowrap}
+#wzOv .s780 .yr{display:flex;align-items:center;gap:12px;border:2.5px solid #e2b93b;border-radius:14px;background:linear-gradient(180deg,#fff7e6,#fffdf7);padding:12px}
+#wzOv .s780 .yr i{color:#1f8a3b;display:grid;place-items:center}#wzOv .s780 .yr i svg{width:46px;height:46px}
+#wzOv .s780 .yr .y{flex:1}#wzOv .s780 .yr .y b{display:block;font-size:28px;font-weight:800;line-height:1}#wzOv .s780 .yr .y small{font-size:14px;color:#4b5563;font-weight:600}
+#wzOv .s780 .yr .pr{border-left:1.5px solid #e2b93b;padding-left:12px;text-align:center;font-weight:700;color:#4b5563;font-size:14.5px;line-height:1.3}
+#wzOv .s780 .rf{width:100%;border:1.5px solid #c7cfd0;border-radius:10px;padding:10px 12px;font-size:15.5px;font-family:inherit;outline:0}
+#wzOv .s780 .rf:focus{border-color:#1f8a3b}
+#wzOv .s780 .bt{display:flex;gap:10px;margin-top:14px}
+#wzOv .s780 .bt .cn{flex:0 0 34%;border:1.5px solid #c7cfd0;border-radius:14px;background:#f3f6f4;font-family:inherit;font-size:17px;font-weight:700;color:#14281a}
+#wzOv .s780 .bt .go{flex:1;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:linear-gradient(180deg,#1f8a3b,#13652a);color:#fff;font-family:inherit;padding:11px 10px;text-align:left;box-shadow:0 3px 9px rgba(27,94,32,.35)}
+#wzOv .s780 .bt .go i{width:30px;height:30px;flex:none;display:grid;place-items:center}#wzOv .s780 .bt .go i svg{width:28px;height:28px}
+#wzOv .s780 .bt .go b{display:block;font-size:16.5px;line-height:1.15}#wzOv .s780 .bt .go small{font-size:13px}
+#wzOv .s780 .bt .go[disabled]{opacity:.65}
+#wzOv .s780 .hl{display:flex;align-items:center;gap:8px;margin:12px 2px 2px;font-weight:700;font-size:14px;cursor:pointer}#wzOv .s780 .hl input{width:19px;height:19px}
+@media (min-width:700px){#wzOv .s780 .cd{max-width:640px;margin-left:auto;margin-right:auto}}
+</style>
+<style id="mcsG779css">
+/* MCS#779 (مالک کا حکم — فری Claude MRD006 صفحہ 2، نمونہ 07): Google سے سائن اپ — قدم 2 (Google Account Selected) + قدم 3 (Account Created) */
+#uaOv .uaCard.g779{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 6px 22px rgba(27,94,32,.14)!important;padding:12px 16px 18px!important;color:#14281a;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr;text-align:left}
+#uaOv:has(.g779){background:#fff!important}
+#uaOv .g779 .suVid,#uaOv .g779 .lgx560,#uaOv .g779 .uaHave763{display:none!important}
+#uaOv .g779 .bkb{border:0;background:none;color:#14281a;padding:0;width:34px;height:34px;display:grid;place-items:center}
+#uaOv .g779 .bkb svg{width:26px;height:26px}
+#uaOv .g779 .gsel{display:flex;gap:10px;align-items:center;background:#d8f0cf;border-radius:12px;padding:8px 12px;margin:4px 0 12px}
+#uaOv .g779 .gsel .gi{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+#uaOv .g779 .gsel b{display:block;font-size:15.5px}#uaOv .g779 .gsel small{font-size:12.5px;line-height:1.25;display:block}
+#uaOv .g779 .pp{width:92px;height:92px;margin:4px auto 10px;position:relative;display:block;cursor:pointer}
+#uaOv .g779 #suPv{width:92px!important;height:92px!important;border-radius:50%;background:#2c6e91 center/cover no-repeat;color:#fff;display:grid;place-items:center;font-weight:700;font-size:36px}
+#uaOv .g779 .pp i{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:#14281a;color:#fff;display:grid;place-items:center;border:2px solid #fff}
+#uaOv .g779 .pp i svg{width:16px;height:16px}
+#uaOv .g779 .lbl{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:10px 0 4px}
+#uaOv .g779 .lbl svg{width:20px;height:20px;color:#1f8a3b}#uaOv .g779 .lbl em{color:#e11d2e;font-style:normal}
+#uaOv .g779 input{width:100%;border:1.5px solid #c7cfd0;border-radius:9px;background:#fff;font-family:inherit;font-size:15px;color:#14281a;padding:10px 12px;min-height:42px;outline:0;box-sizing:border-box}
+#uaOv .g779 input[readonly]{background:#e9eeee;border-color:#e0e6e6}
+#uaOv .g779 input:focus{border-color:#1f8a3b}
+#uaOv .g779 .pw{position:relative}#uaOv .g779 .pw input{padding-right:42px}
+#uaOv .g779 .pw button{position:absolute;right:4px;top:3px;width:36px;height:36px;border:0;background:none;color:#14281a;padding:0;display:grid;place-items:center}
+#uaOv .g779 .pw button svg{width:22px;height:22px}#uaOv .g779 .pw button.on svg path:last-child{display:none}
+#uaOv .g779 .uaErr{color:#c0182a;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0}
+#uaOv .g779 .sv{width:100%;border:0;border-radius:12px;background:linear-gradient(180deg,#1f8a3b,#13652a);color:#fff;font-family:inherit;font-size:17px;font-weight:800;padding:14px 8px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 9px rgba(27,94,32,.3);margin-top:14px}
+#uaOv .g779 .sv svg{width:24px;height:24px}
+#g779ok{position:fixed;inset:0;z-index:2147483646;overflow:auto;background:linear-gradient(180deg,#d9f1cf 0%,#f1faed 45%,#fff 100%);font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;color:#14281a;direction:ltr}
+#g779ok .w{max-width:420px;margin:0 auto;padding:22px 18px 28px;text-align:center;position:relative}
+#g779ok .lgo img{width:104px;height:104px;border-radius:50%;background:#fff;object-fit:contain}
+#g779ok .lgo small{display:block;font-size:14.5px;line-height:1.3;margin-top:6px}
+#g779ok .ok{width:88px;height:88px;border-radius:50%;background:#1f8a3b;color:#fff;display:grid;place-items:center;margin:24px auto 8px}
+#g779ok .ok svg{width:52px;height:52px}
+#g779ok h2{margin:6px 0;font-size:29px;color:#1b6b2a;line-height:1.15}#g779ok p{margin:8px 0;font-size:16px}
+#g779ok .idb{display:flex;align-items:center;gap:12px;background:#e3f4dc;border:1.5px solid #bfe0b3;border-radius:14px;padding:10px 14px;margin:16px 0;text-align:left}
+#g779ok .idb .av{width:54px;height:54px;border-radius:50%;background:#fff;color:#1f8a3b;display:grid;place-items:center;flex:none}#g779ok .idb .av svg{width:30px;height:30px}
+#g779ok .idb small{font-size:16px;font-weight:700;display:block}#g779ok .idb b{font-size:27px;color:#1b6b2a;letter-spacing:.5px}
+#g779ok .sv{width:100%;border:0;border-radius:12px;background:linear-gradient(180deg,#1f8a3b,#13652a);color:#fff;font-family:inherit;font-size:17px;font-weight:800;padding:14px 8px;box-shadow:0 3px 9px rgba(27,94,32,.3);margin-top:10px}
+#g779ok .cf{position:absolute;width:12px;height:5px;border-radius:2px}
+</style>
+<script id="mcsG779">
+/* MCS#779 (مالک کا حکم): Google والا سائن اپ (uaSignup میں pre.gtoken) — فری Claude کے صفحے جیسا؛ قدم 1 (اکاؤنٹ چننا) Google کا اپنا ہے۔
+   خانوں کی ids وہی (uaName / uaEm / uaMob / uaPw2 / uaPw3 / suPhIn / suPv / uaErr) — محفوظ کرنا پرانا `uaDoSignup` ہی؛ PIN 6 ہندسے؛ تاریخ پیدائش نہیں۔
+   سائن اپ کامیاب ہو تو «Account Created Successfully!» + Account ID (`#g779ok`) */
+(function(){
+  const $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const GI = '<svg viewBox="0 0 48 48" width="30" height="30"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+  const I = { user: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'), mail: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    phone: SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+    lock: SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), eye: SV('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'),
+    cam: SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'), back: SV('<path d="M19 12H5M11 5l-7 7 7 7"/>'), add: SV('<circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0M19 8v6M16 11h6"/>'),
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' };
+  const jwt = t => { try{ return JSON.parse(decodeURIComponent(escape(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))) || {}; }catch(e){ return {}; } };
+  let gOn = false;
+  function render(pre){
+    const card = document.querySelector('#uaOv .uaCard.su771'); if(!card) return;
+    const j = jwt(pre.gtoken), nm = pre.name || j.name || '', em = pre.gmail || j.email || '', pic = j.picture || '';
+    card.classList.add('g779');
+    card.innerHTML = `<button type="button" class="bkb" onclick="uaLogin()" aria-label="Back">${I.back}</button>
+      <div class="gsel"><span class="gi">${GI}</span><span><b>Google Account Selected</b><small>Name, Email and Photo are added from your Google Account.</small></span></div>
+      <label class="pp"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span id="suPv" style="${pic ? `background-image:url('${E(pic)}')` : ''}">${pic ? '' : E((nm || em || 'G').trim()[0].toUpperCase())}</span><i>${I.cam}</i></label>
+      <label class="lbl" for="uaName">${I.user}Full Name <em>*</em></label><input id="uaName" readonly dir="auto" value="${E(nm)}">
+      <label class="lbl" for="uaEm">${I.mail}Email Address <em>*</em></label><input id="uaEm" readonly dir="ltr" value="${E(em)}">
+      <label class="lbl" for="uaMob">${I.phone}Contact Number <em>*</em></label><input id="uaMob" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="03XX XXXXXXX">
+      <label class="lbl" for="uaPw2">${I.lock}Create PIN <em>*</em></label><div class="pw"><input id="uaPw2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Enter your PIN"><button type="button" onclick="suEye('uaPw2',this)" aria-label="Show">${I.eye}</button></div>
+      <label class="lbl" for="uaPw3">${I.lock}Confirm PIN <em>*</em></label><div class="pw"><input id="uaPw3" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm your PIN"><button type="button" onclick="suEye('uaPw3',this)" aria-label="Show">${I.eye}</button></div>
+      <div class="uaErr" id="uaErr"></div>
+      <button type="button" class="sv" onclick="uaDoSignup()">${I.add}CREATE ACCOUNT</button>`;
+    ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p) p.addEventListener('input', () => { const v = String(p.value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '').slice(0, 6); if(p.value !== v) p.value = v; }); });
+    const p3 = $('uaPw3'); if(p3) p3.addEventListener('keydown', e => { if(e.key === 'Enter') uaDoSignup(); });
+  }
+  function okShow(){
+    let id = ''; try{ const u = (uaMe() || {}).user || {}; id = mcsSidFmt(u.sid || u.id || ''); }catch(e){} if(!id) return;
+    const cf = [[8,200,'#ff7a00',-40],[18,236,'#f5c400',20],[30,176,'#ff7a00',-60],[66,176,'#f5c400',30],[78,206,'#ff7a00',-20],[88,240,'#f5c400',50]].map(c => `<i class="cf" style="left:${c[0]}%;top:${c[1]}px;background:${c[2]};transform:rotate(${c[3]}deg)"></i>`).join('');
+    let o = $('g779ok'); if(!o){ o = document.createElement('div'); o.id = 'g779ok'; o.setAttribute('data-noen', '1'); document.body.appendChild(o); }
+    o.innerHTML = `<div class="w">${cf}<div class="lgo"><img src="icons/icon-512.png" alt=""><small>Your City, Your Community,<br>Your Opportunities</small></div>
+      <div class="ok">${I.ok}</div><h2>Account Created<br>Successfully!</h2><p>Welcome to<br><b style="font-size:20px">My City Shines</b></p>
+      <div class="idb"><span class="av">${I.user}</span><span><small>Your Account ID</small><b dir="ltr">${E(id)}</b></span></div>
+      <p style="color:#26332a">You can now login and explore the My City Shines community.</p>
+      <button type="button" class="sv" onclick="g779Close()">CONTINUE TO LOGIN &rarr;</button></div>`;
+  }
+  window.g779Close = function(){ const o = $('g779ok'); if(o) o.remove(); };
+  const hook = () => {
+    const f = window.uaSignup; if(typeof f === 'function' && !f.__g779){ const g = function(pre){ const r = f.apply(this, arguments); gOn = !!(pre && pre.gtoken); if(gOn){ try{ render(pre); }catch(e){} } return r; }; g.__g779 = 1; window.uaSignup = g; }
+    const d = window.uaDoSignup; if(typeof d === 'function' && !d.__g779){ const h = async function(){ const was = gOn && !!document.querySelector('#uaOv .uaCard.g779'), before = (function(){ try{ return !!uaMe(); }catch(e){ return false; } })();
+      const r = await d.apply(this, arguments); try{ if(was && !before && uaMe()){ gOn = false; okShow(); } }catch(e){} return r; }; h.__g779 = 1; window.uaDoSignup = h; }
+  };
   hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
 })();
 </script>
