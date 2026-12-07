@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#770";
+const APP_VERSION = "MCS#771";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#771":"🆕 Create Your Account (نیا ڈیزائن — مرحلہ 1): ضروری صرف نام، موبائل، PIN، PIN دوبارہ؛ اضافی (اختیاری): واٹس ایپ، ای میل، ضلع / علاقہ، پروفائل تصویر؛ تاریخ پیدائش ختم؛ Continue with Google (Optional)",
   "MCS#770":"🔑 Accounts & PIN: جن رجسٹرڈ کاروباروں کا لاگ اِن اکاؤنٹ نہیں بنا تھا وہ بھی فہرست میں (⚠️) — «Create login + PIN» سے ایڈمن ایک ٹچ میں بنا دے؛ پرانا «نمبروں کے بزنس» خانہ ہٹا",
   "MCS#769":"🔑 «Accounts & PIN» اب الگ صاف صفحہ: ایک تلاش کا خانہ (MCS ID / نام / موبائل) اور نیچے سب اکاؤنٹس کی فہرست — ٹچ کریں، «New PIN»، بس",
   "MCS#768":"🔑 Admin 2 کو بھی «Accounts & PIN» (My Account ← Admin 2 tools اور پورٹل) — گاہک کا اکاؤنٹ ڈھونڈیں اور نیا PIN لگائیں؛ اکاؤنٹ مکمل صاف کرنا صرف Admin 1",
@@ -19922,51 +19923,83 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     try{ const k = JSON.parse(ls.get('mcsAuth') || 'null'); if(k){ k.user = Object.assign({}, k.user, r.user || { dob: d.iso, hasYob: true }); ls.set('mcsAuth', JSON.stringify(k)); } }catch(e){}
     try{ showToast('✅ Date of birth saved'); }catch(e){} uaAccBack();
   };
-  window.uaSignup = function(){
-    lgCss(); const cy = new Date().getFullYear();
-    show(`${lgHead()}<div class="uaCard">
-      <div class="uaHd"><i>${IC.add}</i><h2>Sign Up</h2></div><div class="uaSub">Enter your details</div>
+  /* MCS#771 (مالک کا حکم — نیا ڈیزائن مرحلہ 1، docs/redesign-0712 نمونہ 08): سائن اپ دو حصوں میں —
+     ضروری: نام، موبائل، PIN، PIN دوبارہ؛ اضافی (اختیاری): واٹس ایپ، ای میل، ضلع / علاقہ، پروفائل تصویر؛ «Continue with Google (Optional)»۔
+     🟥 تاریخ پیدائش / پیدائش کا سال کہیں نہیں (مالک کا حکم)؛ OTP نہیں۔ Google سے آئے (pre.gtoken) تو نام + Gmail خود */
+  let suPh = '';
+  window.uaSignup = function(pre){
+    lgCss(); suCss(); const G = !!(pre && pre.gtoken); suPh = '';
+    show(`${lgHead()}<div class="uaCard su771">
+      <div class="uaHd"><i>${IC.add}</i><h2>Create Your Account</h2></div><div class="uaSub">Join the My City Shines community</div>
       <button type="button" class="uaHave763" onclick="${lgRole() === 'new' ? 'lgUseOther()' : 'uaLogin()'}">🔐 Already registered? <b>Login</b> with MCS ID / Mobile</button>
-      ${lgLbl('Full Name')}${lgField('uaName', 'user', 'Enter your full name', { ac:'name' })}
-      ${lgLbl('Mobile Number')}${lgField('uaMob', 'phone', '03XXXXXXXXX', { im:'tel', ac:'tel' })}
-      ${lgLbl('Select District')}<label class="uaF" data-noen>${IC.pin}<select id="uaDist" class="lgSel" onchange="lgDistChg(this)">${distOpts('').replace('ضلع منتخب کریں — Select District', 'Select District')}</select></label>
-      ${lgLbl('Select Locality Area')}<label class="uaF dis" id="uaLocW" data-noen>${IC.pin}<select id="uaCity" class="lgSel" disabled onchange="lgLocChg(this)"><option value="">Select City / Town / Village</option></select></label>
-      ${lgLbl('Date of Birth')}<label class="uaF" style="position:relative">${IC.cal}<input id="uaDob" inputmode="numeric" placeholder="DD / MM / YYYY" maxlength="14" autocomplete="bday" oninput="lgDobIn(this)"><button type="button" class="lgCalB" onclick="lgDobPick()" aria-label="Pick date">${IC.cal}</button><input id="uaDobP" type="date" min="1920-01-01" max="${cy - 8}-12-31" onchange="lgDobSet(this)" tabindex="-1" aria-hidden="true" style="position:absolute;right:10px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></label>
-      ${lgLbl('Create 6-digit PIN')}${lgField('uaPw2', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
-      ${lgLbl('Confirm 6-digit PIN')}${lgField('uaPw3', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
+      ${G ? `<div class="uaInfo" dir="ltr" style="margin:6px 0">🟢 Google: <b>${esc(pre.gmail || '')}</b></div>` : ''}
+      <div class="suSec">Essential Information</div>
+      ${lgLbl('Full Name <b class="rq">*</b>')}${lgField('uaName', 'user', 'Enter your full name', { ac:'name', v: pre && pre.name })}
+      ${lgLbl('Mobile Number <b class="rq">*</b>')}${lgField('uaMob', 'phone', '03XXXXXXXXX', { im:'tel', ac:'tel' })}
+      ${lgLbl('Create 6-digit PIN <b class="rq">*</b>')}${lgField('uaPw2', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
+      ${lgLbl('Confirm PIN <b class="rq">*</b>')}${lgField('uaPw3', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
+      <div class="suSec">Additional Information <small>(Optional)</small></div>
+      ${lgLbl('WhatsApp Number <small>(Optional)</small>')}${lgField('uaWa', 'phone', '03XXXXXXXXX', { im:'tel', ac:'tel' })}
+      ${lgLbl('Email Address <small>(Optional)</small>')}${lgField('uaEm', 'mail', 'Enter email address', { im:'email', ac:'email', v: G ? '' : '' })}
+      ${lgLbl('Select District <small>(Optional)</small>')}<label class="uaF" data-noen>${IC.pin}<select id="uaDist" class="lgSel" onchange="lgDistChg(this)">${distOpts('').replace('ضلع منتخب کریں — Select District', 'Select District')}</select></label>
+      ${lgLbl('Select Locality Area <small>(Optional)</small>')}<label class="uaF dis" id="uaLocW" data-noen>${IC.pin}<select id="uaCity" class="lgSel" disabled onchange="lgLocChg(this)"><option value="">Select City / Town / Village</option></select></label>
+      ${lgLbl('Profile Photo <small>(Optional)</small>')}<div class="suPh"><span class="pv" id="suPv">👤</span><label class="pb">📷 Upload Photo<small>Camera / Gallery</small><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"></label><button type="button" class="px" id="suPhX" onclick="suPhClr()" hidden>✕</button></div>
       <label class="uaChk"><input type="checkbox" id="uaAgree"><span>I agree to the <a href="privacy.html#terms" target="_blank">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
       <div class="uaErr" id="uaErr"></div>
-      <button class="uaBtn bG" onclick="uaDoSignup()">${IC.add}SIGN UP</button>
+      <button class="uaBtn bG" onclick="uaDoSignup()">${IC.add}CREATE ACCOUNT</button>
+      ${G ? '' : '<div class="suOr"><span>OR</span></div><div id="uaGBoxS" class="suG"></div><div class="uaSub" style="font-size:12px;margin:2px 0 6px">Continue with Google (Optional)</div>'}
       <button type="button" class="uaBtn bX" onclick="uaGuest()">${IC.user}Continue as Guest</button>
       <div class="uaSub" style="font-size:12.5px;margin:2px 0 6px" data-noen>بغیر اکاؤنٹ کے ایپ دیکھیں اور کال کریں</div>
       ${lgRole() === 'new' ? '<div class="uaFoot" style="font-size:12px;opacity:.75"><a onclick="lgUseOther()" style="text-decoration:underline">MCS ID سے داخل ہوں</a></div>' : '<div class="uaFoot">Already have an account? &nbsp;<a onclick="uaLogin()" style="text-decoration:underline">Log in</a></div>'}</div></div>`);
     ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p){ p.maxLength = 6; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 6); if(p.value !== v) p.value = v; lgErr(''); }); } });
     const p3 = $('uaPw3'); if(p3) p3.addEventListener('keydown', e => { if(e.key === 'Enter') uaDoSignup(); });
-    gPend = null;
+    gPend = G ? pre : null;
+    if(!G){ try{ if(typeof gBtn === 'function') gBtn('uaGBoxS', 'signup_with'); }catch(e){} }
   };
+  function suCss(){ if(document.getElementById('su771css')) return; const st = document.createElement('style'); st.id = 'su771css'; st.textContent = `
+#uaOv .su771 .suSec{margin:12px 0 4px;padding:6px 12px;border-radius:10px;background:#dcfce7;color:#14532d;font-weight:800;font-size:15px}
+#uaOv .su771 .suSec small{font-weight:600;color:#166534}
+#uaOv .su771 .lgLbl small{font-weight:500;color:#64748b}
+#uaOv .su771 .rq{color:#dc2626}
+#uaOv .su771 .suPh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+#uaOv .su771 .suPh .pv{width:56px;height:56px;border-radius:50%;background:#eef2f7 center/cover no-repeat;display:grid;place-items:center;font-size:26px;flex:none;border:2px solid #cbd5e1}
+#uaOv .su771 .suPh .pb{flex:1;border:1.5px dashed #94a3b8;border-radius:12px;padding:8px 10px;text-align:center;font-weight:700;color:#0f1f45;cursor:pointer;background:#f8fafc}
+#uaOv .su771 .suPh .pb small{display:block;font-weight:500;color:#64748b;font-size:12px}
+#uaOv .su771 .suPh .px{border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:30px;height:30px;font-weight:800}
+#uaOv .su771 .suOr{display:flex;align-items:center;gap:10px;margin:10px 0 6px;color:#64748b;font-size:13px}
+#uaOv .su771 .suOr:before,#uaOv .su771 .suOr:after{content:'';flex:1;height:1px;background:#cbd5e1}
+#uaOv .su771 .suG{display:flex;justify-content:center;min-height:44px}`; document.head.appendChild(st); }
+  window.suPhPick = function(inp){ const f = inp.files && inp.files[0]; inp.value = ''; if(!f) return; const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { const S = 256, c = document.createElement('canvas'), k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k; c.width = S; c.height = S;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h); let q = .82, d = c.toDataURL('image/jpeg', q); while(d.length > 58000 && q > .4){ q -= .1; d = c.toDataURL('image/jpeg', q); }
+      suPh = d; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = 'url(' + d + ')'; pv.textContent = ''; } const xb = $('suPhX'); if(xb) xb.hidden = false; };
+      im.src = fr.result; }; fr.readAsDataURL(f); };
+  window.suPhClr = function(){ suPh = ''; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = ''; pv.textContent = '👤'; } const xb = $('suPhX'); if(xb) xb.hidden = true; };
   window.uaDoSignup = async function(){
     if(lgBusy) return;
     const name = ($('uaName').value || '').trim(), mobile = ($('uaMob').value || '').trim(), pw = nd($('uaPw2').value), pw2 = nd($('uaPw3').value);
-    const dist = (($('uaDist') || {}).value || '').trim(), loc = (($('uaCity') || {}).value || '').trim(), dob = lgDobParse($('uaDob'));
+    const wa = (($('uaWa') || {}).value || '').trim(), email = (($('uaEm') || {}).value || '').trim();
+    const dist = (($('uaDist') || {}).value || '').trim(), loc0 = (($('uaCity') || {}).value || '').trim(), loc = loc0 === '__other' ? '' : loc0;
     if(name.length < 2) return lgErr('name');
     if(nd(mobile).length < 10) return lgErr('mobile');
-    if(!dist) return lgErr('city');
-    if(!loc || loc === '__other') return lgErr('locality');
-    if(!dob) return lgErr('dob');
     if(!/^\d{6}$/.test(pw)) return lgErr('pw6');
     if(pw !== pw2) return lgErr('pinMatch');
+    if(wa && nd(wa).length < 10) return lgErr('WhatsApp number is not complete — واٹس ایپ نمبر پورا لکھیں (یا خالی چھوڑ دیں)');
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return lgErr('Email address is not correct — ای میل درست لکھیں (یا خالی چھوڑ دیں)');
     if(!$('uaAgree').checked) return lgErr('Please tick Terms & Conditions and Privacy Policy — شرائط اور پرائیویسی پالیسی پر ٹک لگائیں');
     lgBusy = true; busy(1); lgErr('');
-    let r = null; try{ r = await api({ op:'signup', name, mobile, email:'', pw, city: loc, district: dist, locality: loc, dob: dob.iso, yob: dob.yob }); }finally{ lgBusy = false; busy(0); }
+    const body = { op:'signup', name, mobile, email, pw, city: loc, district: dist, locality: loc, wa, photo: suPh };
+    if(gPend && gPend.gtoken) body.gtoken = gPend.gtoken;
+    let r = null; try{ r = await api(body); }finally{ lgBusy = false; busy(0); }
     /* MCS#764 (مالک کا حکم — «رجسٹرڈ بندے کو سائن اپ کیوں»): یہ نمبر پہلے سے رجسٹرڈ ہو تو خود لاگ اِن صفحہ، اسی نمبر کے ساتھ */
     if(r && !r.ok && r.reason === 'mobile_taken'){ try{ lgOther = true; uaLogin(); setTimeout(() => { const i = $('uaId'); if(i){ i.value = mobile; } lgErr('This number is already registered. Enter your PIN, or tap «Forgot PIN ?»'); const p = $('uaPw'); if(p) p.focus(); }, 60); }catch(e){} return; }
     if(!r || !r.ok) return lgErr((r && r.reason) || 'net');
-    try{ localStorage.setItem('mcsHomeCity', dist); localStorage.removeItem('mcsCityPick'); }catch(e){}
+    if(dist){ try{ localStorage.setItem('mcsHomeCity', dist); localStorage.removeItem('mcsCityPick'); }catch(e){} }
     try{ r.user.locality = loc; }catch(e){}
-    lgOther = false;
+    lgOther = false; gPend = null;
     done(r, '✅ Account created — your Account ID: ' + mcsSidFmt(r.user.sid || r.user.id));
     try{ uaAutoCard(r.user); }catch(e){}
-    try{ ccApplyCity(true); }catch(e){}
+    if(dist){ try{ ccApplyCity(true); }catch(e){} }
     setTimeout(() => { try{ uaPkView(r.user, 1); }catch(e){} }, 350);
   };
   /* ---------- Forgot PIN ---------- */
@@ -28909,7 +28942,8 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
   const oS = window.uaDoSignup;
   if(typeof oS === 'function') window.uaDoSignup = async function(){
     const cs = document.getElementById('uaCity'), ds = document.getElementById('uaDist'), city = cs ? String(cs.value || '').trim() : '';
-    if(cs && (!city || city === '__other')){ const er = document.getElementById('uaErr'); if(er) er.textContent = '🏙️ Please choose your local city / town'; try{ cs.focus(); }catch(e){} return; }
+    /* MCS#771: نئے سائن اپ (.su771) میں ضلع / علاقہ اختیاری */
+    if(cs && !document.querySelector('#uaOv .su771') && (!city || city === '__other')){ const er = document.getElementById('uaErr'); if(er) er.textContent = '🏙️ Please choose your local city / town'; try{ cs.focus(); }catch(e){} return; }
     const r = await oS.apply(this, arguments);
     try{ if(typeof uaMe === 'function' && uaMe() && city){ LS.s('mcsMyCity', city); LS.s('mcsMyDist', ds ? ds.value : ''); LS.s('mcsHomeCity', city); try{ ccApplyCity(true); }catch(e){} } }catch(e){}
     return r;
