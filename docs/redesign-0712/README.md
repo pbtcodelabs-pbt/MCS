@@ -43,3 +43,6 @@
 - **⚠️ ٹکراؤ موجودہ اصول سے:** «ایک بندہ ایک کاروبار» بمقابلہ پرامپٹ کا ایجنٹ کئی کاروبار + Claim نظام — مالک سے پوچھنا۔
 - **سب سے بڑے / خطرناک حصے:** Claims + ownership history، Chats، Notifications (push کے لیے FCM — نیا)، Audit Logs، Privacy / Terms (قانونی — مالک کی جانچ)۔
 - **ترتیب (مالک: آہستہ، ایک طرف سے):** ① لاگ اِن / سائن اپ / PIN (بدلیں + بھول گئے) + Google → ② شعبے / ذیلی شعبے / ضلع → تحصیل → ③ کاروبار کا فارم → ④ Public Places (بغیر ملکیت) → ⑤ سبسکرپشن صفحہ → ⑥ Claims / Duplicate review → ⑦ Notifications / Chats / Audit → ⑧ پالیسی کے صفحات۔ ہر قدم: نیا ورژن + Playwright جانچ + Admin 1 کو دکھانا۔
+
+## پیش رفت
+- ✅ MCS#771 (7 دسمبر 2026): مرحلہ 1 کا پہلا حصہ — نیا «Create Your Account» (نمونہ 08 بغیر تاریخ پیدائش)؛ سرور: `wa` + `photo` (`/mcsauth signup`)۔ اگلا: Change PIN / Forgot PIN (نمونے 01 / 06، بغیر تاریخ پیدائش) + لاگ اِن صفحہ۔
