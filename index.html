@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#771";
+const APP_VERSION = "MCS#772";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#772":"🎨 Create Your Account بالکل مالک کے سبز نمونے جیسا: سبز صفحہ، ضروری / اضافی پٹیاں، ایک قطار والے خانے (آئیکن · نام · خانہ)، تصویر کا ڈبہ، سبز CREATE ACCOUNT، OR، Google، «Already have an account? Login» — فالتو ڈبے ہٹے؛ لوگو ہمارا",
   "MCS#771":"🆕 Create Your Account (نیا ڈیزائن — مرحلہ 1): ضروری صرف نام، موبائل، PIN، PIN دوبارہ؛ اضافی (اختیاری): واٹس ایپ، ای میل، ضلع / علاقہ، پروفائل تصویر؛ تاریخ پیدائش ختم؛ Continue with Google (Optional)",
   "MCS#770":"🔑 Accounts & PIN: جن رجسٹرڈ کاروباروں کا لاگ اِن اکاؤنٹ نہیں بنا تھا وہ بھی فہرست میں (⚠️) — «Create login + PIN» سے ایڈمن ایک ٹچ میں بنا دے؛ پرانا «نمبروں کے بزنس» خانہ ہٹا",
   "MCS#769":"🔑 «Accounts & PIN» اب الگ صاف صفحہ: ایک تلاش کا خانہ (MCS ID / نام / موبائل) اور نیچے سب اکاؤنٹس کی فہرست — ٹچ کریں، «New PIN»، بس",
@@ -19928,53 +19929,84 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
      🟥 تاریخ پیدائش / پیدائش کا سال کہیں نہیں (مالک کا حکم)؛ OTP نہیں۔ Google سے آئے (pre.gtoken) تو نام + Gmail خود */
   let suPh = '';
   window.uaSignup = function(pre){
+    /* MCS#772 (مالک کا حکم — «رنگ، ڈیزائن، لکیریں، ڈبے 100% نمونے جیسے؛ لوگو ہمارا؛ جو نمونے میں نہیں وہ نہیں»): docs/redesign-0712/08.jpg
+       صرف: ضروری (نام، موبائل، PIN، PIN دوبارہ) + اضافی (ای میل، پروفائل تصویر) + CREATE ACCOUNT + OR + Google + «Already have an account? Login»۔
+       تاریخ پیدائش نمونے میں ہے مگر مالک کے حکم سے نہیں۔ واٹس ایپ / ضلع / Guest / شرائط کا ✓ / Tour / Ask us اس صفحے پر نہیں */
     lgCss(); suCss(); const G = !!(pre && pre.gtoken); suPh = '';
+    const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const I = { user: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'), phone: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`,
+      lock: SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/>'), mail: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+      img: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>'), cam: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg>`,
+      eye: SV('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'),
+      add: `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor"/><path fill="currentColor" d="M1.5 20c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5z"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>` };
+    const row = (id, ic, lbl, ph, o) => { o = o || {}; return `<label class="r8"><i class="ic">${I[ic]}</i><b class="lb"><span>${lbl}</span></b><span class="in"><input id="${id}" type="${o.type || 'text'}" placeholder="${ph}"${o.im ? ` inputmode="${o.im}"` : ''}${o.ac ? ` autocomplete="${o.ac}"` : ''}${o.v ? ` value="${esc(o.v)}"` : ''}>${o.type === 'password' ? `<button type="button" class="ey" onclick="suEye('${id}',this)" aria-label="Show">${I.eye}</button>` : ''}</span></label>`; };
     show(`${lgHead()}<div class="uaCard su771">
-      <div class="uaHd"><i>${IC.add}</i><h2>Create Your Account</h2></div><div class="uaSub">Join the My City Shines community</div>
-      <button type="button" class="uaHave763" onclick="${lgRole() === 'new' ? 'lgUseOther()' : 'uaLogin()'}">🔐 Already registered? <b>Login</b> with MCS ID / Mobile</button>
-      ${G ? `<div class="uaInfo" dir="ltr" style="margin:6px 0">🟢 Google: <b>${esc(pre.gmail || '')}</b></div>` : ''}
-      <div class="suSec">Essential Information</div>
-      ${lgLbl('Full Name <b class="rq">*</b>')}${lgField('uaName', 'user', 'Enter your full name', { ac:'name', v: pre && pre.name })}
-      ${lgLbl('Mobile Number <b class="rq">*</b>')}${lgField('uaMob', 'phone', '03XXXXXXXXX', { im:'tel', ac:'tel' })}
-      ${lgLbl('Create 6-digit PIN <b class="rq">*</b>')}${lgField('uaPw2', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
-      ${lgLbl('Confirm PIN <b class="rq">*</b>')}${lgField('uaPw3', 'lock', '••••••', { type:'password', im:'numeric', ac:'new-password' })}
-      <div class="suSec">Additional Information <small>(Optional)</small></div>
-      ${lgLbl('WhatsApp Number <small>(Optional)</small>')}${lgField('uaWa', 'phone', '03XXXXXXXXX', { im:'tel', ac:'tel' })}
-      ${lgLbl('Email Address <small>(Optional)</small>')}${lgField('uaEm', 'mail', 'Enter email address', { im:'email', ac:'email', v: G ? '' : '' })}
-      ${lgLbl('Select District <small>(Optional)</small>')}<label class="uaF" data-noen>${IC.pin}<select id="uaDist" class="lgSel" onchange="lgDistChg(this)">${distOpts('').replace('ضلع منتخب کریں — Select District', 'Select District')}</select></label>
-      ${lgLbl('Select Locality Area <small>(Optional)</small>')}<label class="uaF dis" id="uaLocW" data-noen>${IC.pin}<select id="uaCity" class="lgSel" disabled onchange="lgLocChg(this)"><option value="">Select City / Town / Village</option></select></label>
-      ${lgLbl('Profile Photo <small>(Optional)</small>')}<div class="suPh"><span class="pv" id="suPv">👤</span><label class="pb">📷 Upload Photo<small>Camera / Gallery</small><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"></label><button type="button" class="px" id="suPhX" onclick="suPhClr()" hidden>✕</button></div>
-      <label class="uaChk"><input type="checkbox" id="uaAgree"><span>I agree to the <a href="privacy.html#terms" target="_blank">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
+      <div class="h8"><span class="hi">${I.add}</span><span class="ht"><b>Create Your Account</b><small>Join the My City Shines community</small></span></div>
+      ${G ? `<div class="g8" dir="ltr">🟢 Google: <b>${esc(pre.gmail || '')}</b></div>` : ''}
+      <div class="s8">Essential Information</div>
+      ${row('uaName', 'user', 'Full Name <em>*</em>', 'Enter your full name', { ac:'name', v: pre && pre.name })}
+      ${row('uaMob', 'phone', 'Contact Number <em>*</em>', '03XX XXXXXXX', { im:'tel', ac:'tel' })}
+      ${row('uaPw2', 'lock', 'Create PIN <em>*</em>', 'Enter your PIN', { type:'password', im:'numeric', ac:'new-password' })}
+      ${row('uaPw3', 'lock', 'Confirm PIN <em>*</em>', 'Confirm your PIN', { type:'password', im:'numeric', ac:'new-password' })}
+      <div class="s8">Additional Information</div>
+      ${row('uaEm', 'mail', 'Email Address <small>(Optional)</small>', 'Enter email address', { im:'email', ac:'email' })}
+      <div class="r8 p8"><i class="ic">${I.img}</i><b class="lb"><span>Profile Photo <small>(Optional)</small></span></b><label class="up"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span class="pv" id="suPv"><i>${I.cam}</i></span><b>Upload Photo</b><small>Camera / Gallery</small></label><button type="button" class="px" id="suPhX" onclick="suPhClr()" hidden>✕</button></div>
       <div class="uaErr" id="uaErr"></div>
-      <button class="uaBtn bG" onclick="uaDoSignup()">${IC.add}CREATE ACCOUNT</button>
-      ${G ? '' : '<div class="suOr"><span>OR</span></div><div id="uaGBoxS" class="suG"></div><div class="uaSub" style="font-size:12px;margin:2px 0 6px">Continue with Google (Optional)</div>'}
-      <button type="button" class="uaBtn bX" onclick="uaGuest()">${IC.user}Continue as Guest</button>
-      <div class="uaSub" style="font-size:12.5px;margin:2px 0 6px" data-noen>بغیر اکاؤنٹ کے ایپ دیکھیں اور کال کریں</div>
-      ${lgRole() === 'new' ? '<div class="uaFoot" style="font-size:12px;opacity:.75"><a onclick="lgUseOther()" style="text-decoration:underline">MCS ID سے داخل ہوں</a></div>' : '<div class="uaFoot">Already have an account? &nbsp;<a onclick="uaLogin()" style="text-decoration:underline">Log in</a></div>'}</div></div>`);
+      <button type="button" class="c8" onclick="uaDoSignup()">${I.add}CREATE ACCOUNT</button>
+      ${G ? '' : '<div class="o8"><span>OR</span></div><div id="uaGBoxS" class="gb8"></div>'}
+      <div class="f8">Already have an account? <a onclick="${lgRole() === 'new' ? 'lgUseOther()' : 'uaLogin()'}">Login</a></div></div>`);
     ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p){ p.maxLength = 6; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 6); if(p.value !== v) p.value = v; lgErr(''); }); } });
     const p3 = $('uaPw3'); if(p3) p3.addEventListener('keydown', e => { if(e.key === 'Enter') uaDoSignup(); });
     gPend = G ? pre : null;
-    if(!G){ try{ if(typeof gBtn === 'function') gBtn('uaGBoxS', 'signup_with'); }catch(e){} }
+    if(!G){ try{ if(typeof gBtn === 'function') gBtn('uaGBoxS', 'continue_with'); }catch(e){} }
   };
-  function suCss(){ if(document.getElementById('su771css')) return; const st = document.createElement('style'); st.id = 'su771css'; st.textContent = `
-#uaOv .su771 .suSec{margin:12px 0 4px;padding:6px 12px;border-radius:10px;background:#dcfce7;color:#14532d;font-weight:800;font-size:15px}
-#uaOv .su771 .suSec small{font-weight:600;color:#166534}
-#uaOv .su771 .lgLbl small{font-weight:500;color:#64748b}
-#uaOv .su771 .rq{color:#dc2626}
-#uaOv .su771 .suPh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
-#uaOv .su771 .suPh .pv{width:56px;height:56px;border-radius:50%;background:#eef2f7 center/cover no-repeat;display:grid;place-items:center;font-size:26px;flex:none;border:2px solid #cbd5e1}
-#uaOv .su771 .suPh .pb{flex:1;border:1.5px dashed #94a3b8;border-radius:12px;padding:8px 10px;text-align:center;font-weight:700;color:#0f1f45;cursor:pointer;background:#f8fafc}
-#uaOv .su771 .suPh .pb small{display:block;font-weight:500;color:#64748b;font-size:12px}
-#uaOv .su771 .suPh .px{border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:30px;height:30px;font-weight:800}
-#uaOv .su771 .suOr{display:flex;align-items:center;gap:10px;margin:10px 0 6px;color:#64748b;font-size:13px}
-#uaOv .su771 .suOr:before,#uaOv .su771 .suOr:after{content:'';flex:1;height:1px;background:#cbd5e1}
-#uaOv .su771 .suG{display:flex;justify-content:center;min-height:44px}`; document.head.appendChild(st); }
+  window.suEye = function(id, b){ const i = $(id); if(!i) return; const sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.classList.toggle('on', sh); };
+  function suCss(){ if(document.getElementById('su772css')) return; const st = document.createElement('style'); st.id = 'su772css'; st.textContent = `
+#uaOv:has(.su771){background:linear-gradient(180deg,#e9f7e4 0%,#f3faef 40%,#e4f3dc 100%)!important}
+#uaOv:has(.su771) .uaTag{color:#1b5e20}
+#uaOv .uaCard.su771{background:#fff!important;border:0!important;border-radius:26px!important;box-shadow:0 6px 22px rgba(27,94,32,.16)!important;padding:16px 14px 18px!important;color:#15301a}
+#uaOv .su771 .suVid,#uaOv .su771 .lgx560,#uaOv .su771 .uaHave763{display:none!important}
+#uaOv .su771 .h8{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 12px}
+#uaOv .su771 .h8 .hi{width:50px;height:50px;border-radius:50%;background:#1f8a3b;color:#fff;display:grid;place-items:center;flex:none}
+#uaOv .su771 .h8 .hi svg{width:28px;height:28px}
+#uaOv .su771 .h8 .ht b{display:block;font-size:23px;font-weight:800;color:#1b5e20;line-height:1.15}
+#uaOv .su771 .h8 .ht small{display:block;font-size:13.5px;color:#26332a}
+#uaOv .su771 .g8{background:#e8f5e9;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:13px}
+#uaOv .su771 .s8{background:#d8f0cf;color:#173d1c;font-weight:800;font-size:16px;border-radius:10px;padding:7px 12px;margin:10px 0 8px}
+#uaOv .su771 .r8{display:flex;align-items:center;min-height:48px;border:1.5px solid #cfd8d2;border-radius:12px;background:#fff;margin:0 0 8px;padding:0 8px 0 10px;gap:8px}
+#uaOv .su771 .r8 .ic{color:#1f8a3b;width:24px;height:24px;flex:none;display:grid;place-items:center}
+#uaOv .su771 .r8 .ic svg{width:23px;height:23px}
+#uaOv .su771 .r8 .lb{width:128px;flex:none;font-size:13.5px;font-weight:700;color:#14281a;line-height:1.25;padding-right:8px;border-right:1.5px solid #e2e8e4;align-self:stretch;display:flex;align-items:center}
+#uaOv .su771 .r8 .lb small{display:inline}
+#uaOv:has(.su771) .uaTag,#uaOv:has(.su771) .uaTag *{color:#1b5e20!important}
+#uaOv .su771 .r8 .lb em{color:#e11d2e;font-style:normal}
+#uaOv .su771 .r8 .lb small{font-weight:500;color:#26332a;font-size:12px}
+#uaOv .su771 .r8 .in{flex:1;min-width:0;display:flex;align-items:center}
+#uaOv .su771 .r8 input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:#14281a;padding:10px 4px;font-family:inherit}
+#uaOv .su771 .r8 input::placeholder{color:#5b6660}
+#uaOv .su771 .r8 .ey{border:0;background:none;padding:4px;color:#26332a;flex:none;display:grid;place-items:center}
+#uaOv .su771 .r8 .ey svg{width:22px;height:22px}
+#uaOv .su771 .r8 .ey.on svg path:last-child{display:none}
+#uaOv .su771 .p8{min-height:74px;padding:8px}
+#uaOv .su771 .p8 .lb{border-right:0}
+#uaOv .su771 .p8 .up{flex:1;min-width:0;border:1.5px dashed #9aa8a0;border-radius:10px;background:#f3f6fb;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 4px;cursor:pointer;text-align:center}
+#uaOv .su771 .p8 .up b{font-size:13px;color:#14281a}#uaOv .su771 .p8 .up small{font-size:11px;color:#4b5563}
+#uaOv .su771 .p8 .pv{width:30px;height:30px;border-radius:50%;background:center/cover no-repeat;display:grid;place-items:center;color:#2f3b33}
+#uaOv .su771 .p8 .pv svg{width:24px;height:24px}
+#uaOv .su771 .p8 .px{border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:26px;height:26px;font-weight:800;flex:none}
+#uaOv .su771 .c8{width:100%;margin:6px 0 4px;border:0;border-radius:12px;background:linear-gradient(180deg,#249a42,#1a7a31);color:#fff;font-size:19px;font-weight:800;letter-spacing:.5px;padding:13px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 8px rgba(27,94,32,.3);font-family:inherit}
+#uaOv .su771 .c8 svg{width:26px;height:26px}
+#uaOv .su771 .o8{display:flex;align-items:center;gap:12px;margin:12px 6px 10px;color:#26332a;font-size:14px}
+#uaOv .su771 .o8:before,#uaOv .su771 .o8:after{content:'';flex:1;height:1px;background:#c9d2cc}
+#uaOv .su771 .gb8{display:flex;justify-content:center;min-height:44px}
+#uaOv .su771 .f8{text-align:center;margin-top:12px;font-size:15.5px;color:#14281a}
+#uaOv .su771 .f8 a{color:#1f8a3b;font-weight:800;cursor:pointer}`; document.head.appendChild(st); }
   window.suPhPick = function(inp){ const f = inp.files && inp.files[0]; inp.value = ''; if(!f) return; const fr = new FileReader();
     fr.onload = () => { const im = new Image(); im.onload = () => { const S = 256, c = document.createElement('canvas'), k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k; c.width = S; c.height = S;
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h); let q = .82, d = c.toDataURL('image/jpeg', q); while(d.length > 58000 && q > .4){ q -= .1; d = c.toDataURL('image/jpeg', q); }
-      suPh = d; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = 'url(' + d + ')'; pv.textContent = ''; } const xb = $('suPhX'); if(xb) xb.hidden = false; };
+      suPh = d; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = 'url(' + d + ')'; pv.innerHTML = ''; pv.style.width = pv.style.height = '44px'; } const xb = $('suPhX'); if(xb) xb.hidden = false; };
       im.src = fr.result; }; fr.readAsDataURL(f); };
-  window.suPhClr = function(){ suPh = ''; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = ''; pv.textContent = '👤'; } const xb = $('suPhX'); if(xb) xb.hidden = true; };
+  window.suPhClr = function(){ suPh = ''; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = ''; pv.style.width = pv.style.height = ''; pv.innerHTML = '📷'; } const xb = $('suPhX'); if(xb) xb.hidden = true; };
   window.uaDoSignup = async function(){
     if(lgBusy) return;
     const name = ($('uaName').value || '').trim(), mobile = ($('uaMob').value || '').trim(), pw = nd($('uaPw2').value), pw2 = nd($('uaPw3').value);
@@ -19986,7 +20018,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     if(pw !== pw2) return lgErr('pinMatch');
     if(wa && nd(wa).length < 10) return lgErr('WhatsApp number is not complete — واٹس ایپ نمبر پورا لکھیں (یا خالی چھوڑ دیں)');
     if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return lgErr('Email address is not correct — ای میل درست لکھیں (یا خالی چھوڑ دیں)');
-    if(!$('uaAgree').checked) return lgErr('Please tick Terms & Conditions and Privacy Policy — شرائط اور پرائیویسی پالیسی پر ٹک لگائیں');
+    if($('uaAgree') && !$('uaAgree').checked) return lgErr('Please tick Terms & Conditions and Privacy Policy — شرائط اور پرائیویسی پالیسی پر ٹک لگائیں');
     lgBusy = true; busy(1); lgErr('');
     const body = { op:'signup', name, mobile, email, pw, city: loc, district: dist, locality: loc, wa, photo: suPh };
     if(gPend && gPend.gtoken) body.gtoken = gPend.gtoken;
