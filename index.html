@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#785";
+const APP_VERSION = "MCS#786";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#786":"⚡ Admin 2 / ایجنٹ / مالک کی تبدیلی اسی وقت سب فونز پر — Admin 1 کی ایپ کھلنے کا انتظار نہیں",
   "MCS#785":"☁️ Admin 2 / ایجنٹ کی تبدیلی پر upd_403 ختم — سرور کی قطار میں، Admin 1 کی ایپ خود لگا دیتی ہے",
   "MCS#784":"🔐 پورا اختیار صرف Admin 1 / Admin 2؛ ایجنٹ صرف نیا ریکارڈ — دو تصدیقیں، محفوظ ہونے کے بعد نہ ایڈٹ نہ حذف",
   "MCS#783":"🛡️ Admin 2 اور ایجنٹ = Admin 1 کے برابر (کوئی بھی کارڈ بدلیں / بنائیں / حذف — سرور سے، permission-denied نہیں)؛ نیا PIN 4 ہندسے",
@@ -12457,10 +12458,30 @@ function mcsPrivRole(){ try{ if(isAdminSignedIn) return 'dev'; if(typeof codevMe
 async function mcsSrvEdit(op, col, id, fields){
   let tok = ''; try{ const a = typeof uaMe === 'function' ? uaMe() : null; tok = (a && a.tok) || ''; }catch(e){}
   if(!tok) return {ok: false, reason: 'session'};
-  try{ const r = await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({op, col, id: id || '', tok, fields: fields || {}})}); return await r.json(); }catch(e){ return {ok: false, reason: 'net'}; }
+  try{ const r = await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({op, col, id: id || '', tok, fields: fields || {}})}); const j = await r.json(); if(j && j.ok) setTimeout(() => { try{ mcsQOverlay(); }catch(e){} }, 400); return j; }catch(e){ return {ok: false, reason: 'net'}; }
 }
 /* MCS#785: سرور کی چابی Firestore میں نہیں لکھ سکتی (upd_403) — Admin 2 / ایجنٹ / مالک کی تبدیلی سرور کی قطار میں؛
    ایڈمن 1 کی ایپ (فائربیس ایڈمن لاگ اِن) کھلتے ہی، ہر 3 منٹ اور سامنے آنے پر قطار پڑھ کر خود Firestore میں لکھتی ہے (حذف سے پہلے نقل `mcsDeleted`) */
+/* MCS#786 (مالک کا حکم — «ایڈمن ٹو کا کام فوراً سب کو، ایڈمن 1 کی ایپ کا انتظار نہیں»): ہر فون سرور کی قطار (`/mcsedit qpub`) سے
+   زیرِ قطار تبدیلیاں (ترمیم / نیا / حذف) کھلتے ہی، ہر منٹ اور سامنے آنے پر اپنے پاس لگاتا ہے — Firestore میں پکی لکھائی ایڈمن 1 کی ایپ بعد میں خود کرتی رہتی ہے */
+async function mcsQOverlay(){
+  if(mcsQOverlay.busy) return; mcsQOverlay.busy = true;
+  try{
+    const j = await (await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({op: 'qpub'})})).json();
+    const L = (j && j.ok && j.list) || []; if(!L.length) return; let ch = 0;
+    for(const x of L){
+      const k = x.col === 'doctors' ? 'doctors' : x.col === 'services' ? 'services' : ''; if(!k || !x.id || !Array.isArray(store[k])) continue;
+      const arr = store[k], i = arr.findIndex(r => r && (r.fsId === x.id || r.id === x.id)), f = x.fields || {};
+      if(x.op === 'del'){ if(i >= 0){ arr.splice(i, 1); ch++; } continue; }
+      if(i < 0){ if(x.op === 'create'){ arr.push(Object.assign({id: x.id, fsId: x.id, synced: true}, f)); ch++; } continue; }
+      const r = arr[i]; let d = 0;
+      Object.keys(f).forEach(kk => { const v = kk === 'more' ? Object.assign({}, r.more || {}, f.more || {}) : f[kk]; if(JSON.stringify(r[kk]) !== JSON.stringify(v)){ r[kk] = v; d = 1; } });
+      if(d) ch++;
+    }
+    if(ch){ try{ saveStore(); }catch(e){} try{ renderServiceList('list'); }catch(e){} try{ mpRender(); }catch(e){} try{ if(typeof hlRenderSoon === 'function') hlRenderSoon(); }catch(e){} }
+  }catch(e){} finally{ mcsQOverlay.busy = false; }
+}
+setTimeout(mcsQOverlay, 3000); setInterval(mcsQOverlay, 60000); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(mcsQOverlay, 800); });
 async function mcsQApply(){
   if(mcsQApply.busy || !isAdminSignedIn) return; const FB = window.MCSFirebase; if(!FB || !FB.doc) return;
   mcsQApply.busy = true;
