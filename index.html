@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#781";
+const APP_VERSION = "MCS#782";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#782":"🩺 Admin 1: My Account ← Admin 1 tools میں «Old Records Check» — سب پرانے کاروبار کی فہرست، جو چیز نئے نظام سے نہیں ملتی (Business Type، 12 والا شعبہ، ذیلی، نمبر، پتہ، ضلع، شہر، تصویر) سخت سرخ؛ «Fix» سے نئے فارم میں مکمل کریں",
   "MCS#781":"➕ Add New Record (نمونہ 11): Admin 1 / Admin 2 — My Account ← tools میں «Add New Record»؛ نیا کاروبار یہیں سے (Place ابھی Coming soon)۔ 🗂️ نئے کاروبار کے فارم میں اب نمونہ 09 والے 12 شعبے؛ پرانے کاروبار ویسے",
   "MCS#780":"💳 سبسکرپشن صفحہ نیا (نمونہ 04): شناختی کارڈ / ای میل نہیں، ریفرل = MCS نمبر",
   "MCS#779":"🟢 Google سے سائن اپ کا نیا صفحہ + Account Created (نمونہ 07)",
@@ -23703,6 +23704,7 @@ html.zoom-up body .doc-card,html body.zoom-up .doc-card,body.zoom-up .doc-card{h
         + row('🔤', 'Card text editor', ID, 'cuOpen', 'c1', 'ہر کارڈ پر 🔤 — صرف وہی کارڈ')
         + row('🏪', 'Edit any business', ID, 'abeOpen', 'c1', 'کسی بھی کاروبار کی پوری پروفائل ایڈٹ کریں')
         + row('➕', 'Add New Record', ID, 'anrOpen', 'c1', 'نیا کاروبار درج کریں (نمونہ 11)')   /* MCS#781 */
+        + row('🩺', 'Old Records Check', ID, 'orcOpen', 'c1', 'پرانے ریکارڈ — جو کمی ہے سرخ میں، Fix سے مکمل کریں')   /* MCS#782 */
         + row('🔑', 'Accounts & PIN', ID, 'apOpen', 'c2', 'گاہک کا اکاؤنٹ ڈھونڈیں — نیا PIN لگائیں')   /* MCS#767 (مالک کا حکم): «نیا PIN» کا آلہ سامنے */
         + row('🧪', 'Test mode', ID, 'mxTestGo', 'c2', 'نئے گاہک کی طرح پورا عمل آزمائیں')
         + row('⚙️', 'Admin panel', ID, 'openDevPanel', 'c3', 'ایڈمن کے باقی سب کام')
@@ -37857,7 +37859,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
       ${fld('grid', `<div class="two"><div><label class="lb" for="bzCat">Category <em>*</em></label><select id="bzCat" onchange="bzCat(this.value)">${catOpts()}</select></div><div><label class="lb" for="bzSub">Subcategory</label><select id="bzSub" onchange="bzSub(this.value)">${subOpts()}</select></div></div>`)}
       ${fld('note', `<label class="lb" for="bzDs">Short Description</label><div class="ta"><textarea id="bzDs" maxlength="200" placeholder="Briefly describe your business or services" oninput="bzCnt()">${E(desc)}</textarea><i id="bzDsN">${desc.length} / 200</i></div>`)}
       <div class="sc"><span>Contact Information</span></div>
-      <div class="two"><div>${fld('phone', `<label class="lb" for="bzPh">Contact Number <em>*</em></label><input id="bzPh" readonly dir="ltr" value="${E(loc(acctMob() || nd(r.whatsapp)))}" placeholder="03XX XXXXXXX">`)}</div>
+      <div class="two"><div>${fld('phone', `<label class="lb" for="bzPh">Contact Number <em>*</em></label><input id="bzPh" readonly dir="ltr" value="${E(loc((B.adm ? '' : acctMob()) || nd(r.whatsapp)))}" placeholder="03XX XXXXXXX">`)}</div>
         <div>${fld('wa', `<label class="lb" for="bzWa">WhatsApp Number</label><input id="bzWa" inputmode="tel" dir="ltr" maxlength="16" autocomplete="off" placeholder="03XX XXXXXXX" value="${E(m.wa2 ? loc(nd(m.wa2)) : '')}">`)}</div></div>
       ${fld('mail', `<label class="lb" for="bzEm">Email Address</label><input id="bzEm" type="email" inputmode="email" dir="ltr" maxlength="80" autocomplete="email" placeholder="Enter email address (optional)" value="${E(m.email || '')}">`)}
       <div class="sc"><span>Business Location</span></div>
@@ -37894,6 +37896,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     if(!B.ptype) return bad('bzNm', 'Select Business Type — Business or Professional');
     if(nm.length < 2) return bad('bzNm', 'Enter business or professional name');
     if(!B.mcat) return bad('bzCat', 'Select a category');
+    if(B.adm && !B.sub) return bad('bzSub', 'Select a subcategory');   /* MCS#782 */
     if(wa && wa.length < 10) return bad('bzWa', 'WhatsApp number is not complete (or leave it empty)');
     if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return bad('bzEm', 'Email address is not correct (or leave it empty)');
     if(ad.length < 3) return bad('bzAd', 'Enter address — shop number, street, area');
@@ -37914,20 +37917,21 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
       if(em) m.email = em; else delete m.email;
       if(wb) m.web = /^https?:\/\//i.test(wb) ? wb : 'https://' + wb; else delete m.web;
       if(B.photo){ try{ m.selfie = await pfSquare(B.photo, 120, .7); }catch(x){} } else if(B.phClr) delete m.selfie;
-      r.updatedAt = Date.now(); r.stage = r.stage || 'basic';
+      r.updatedAt = Date.now(); if(!B.adm) r.stage = r.stage || 'basic';   /* MCS#782: ایڈمن کی درستی سے کارڈ کا مرحلہ نہیں بدلتا */
       try{ if((store.cities || []).indexOf(ci) < 0) store.cities.push(ci); }catch(x){}
       saveStore();
-      try{ svcMyBasicAdd(r.id); }catch(x){} try{ mpAdd('service', r, true); }catch(x){}
+      if(!B.adm){ try{ svcMyBasicAdd(r.id); }catch(x){} try{ mpAdd('service', r, true); }catch(x){} }   /* MCS#782: ایڈمن کسی اور کا کارڈ درست کرے تو اپنی فہرست / ممبرشپ میں نہیں */
       try{ syncServiceUpdateToFirebase(r); }catch(x){} try{ if(r.fsId && (B.photo || B.phClr)) pushMoreToFirebase('services', r.fsId, r.more); }catch(x){}
     }catch(err){ B.busy = false; if(sv) sv.disabled = false; return bad('bzSv', 'Not saved — please try again'); }
     const from = B.from; close();
     try{ showToast('✅ Business information saved'); }catch(x){}
     try{ renderServiceList('list'); }catch(x){} try{ mpRender(); }catch(x){}
     if(from === 'wz'){ setTimeout(() => { try{ mcsWizOpen(); }catch(x){} }, 80); }
+    if(from === 'orc'){ setTimeout(() => { try{ orcOpen(); }catch(x){} }, 80); }
     try{ if(typeof pfCur !== 'undefined' && pfCur && pfCur.rec && pfCur.rec.id === r.id) pfRender(); }catch(x){}
   };
   function close(){ const o = $('bz777'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } B = null; document.body.style.overflow = ''; }
-  window.bzClose = function(){ const from = B && B.from; close(); if(from === 'wz'){ try{ mcsWizClose(); }catch(x){} } };
+  window.bzClose = function(){ const from = B && B.from; close(); if(from === 'wz'){ try{ mcsWizClose(); }catch(x){} } if(from === 'orc'){ try{ orcOpen(); }catch(x){} } };
   /* کھولنا: id = کارڈ؛ from = 'wz' (رجسٹریشن ویزرڈ) */
   window.bzOpen = function(id, o){ o = o || {};
     let r = null; try{ r = (store.services || []).find(x => String(x.id) === String(id)); }catch(e){}
@@ -37935,6 +37939,10 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     const m = r.more || {}, pt = m.ptype === 'professional' ? 'professional' : 'business';
     let sid = ''; try{ sid = shortRecordId('service', r) || ''; }catch(e){} if(!sid){ try{ const u = (uaMe() || {}).user || {}; sid = mcsSidFmt(u.sid || u.id || ''); }catch(e){} }
     B = { rec: r, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '', edit: !!m.ptype, sid: sid };
+    if(o.adm){ /* MCS#782 (مالک کا حکم — پرانے ریکارڈ نئے نظام میں): ایڈمن 1 کسی کا بھی کارڈ؛ صرف 12 والا شعبہ / اسی کا ذیلی پہلے سے چنا */
+      let sd = ''; try{ sd = shortRecordId('service', r) || ''; }catch(e){}
+      const c = cats(pt).find(x => x.en === m.mcat), okSub = c && c.titles.some(t => t.en === ((m.subs || [])[0] || ''));
+      B.adm = true; B.edit = true; B.sid = sd; B.ptype = m.ptype ? pt : ''; B.mcat = c ? c.en : ''; B.sub = okSub ? m.subs[0] : ''; }
     draw(); const ov0 = ov(); ov0.classList.add('on'); ov0.scrollTop = 0; document.body.style.overflow = 'hidden'; return true; };
   /* MCS#778 (مالک کا حکم — فری Claude کا MRD006 صفحہ 1): اپنا کارڈ (نیا ہو یا مکمل) = یہی صفحہ (مکمل ہو تو «Edit Business / Professional Profile» + MCS ID + SAVE CHANGES)؛
      ایڈمن کسی اور کا کارڈ کھولے / ڈاکٹر = پرانا Edit Profile (نقشہ، Lat / Long وغیرہ وہیں) */
@@ -38274,6 +38282,94 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     }catch(x){ er('nb', '', 'Not saved — please try again'); }
     busy = false;
   });
+})();
+</script>
+
+<style id="mcsOrc782css">
+/* MCS#782 (مالک کا حکم، 8 دسمبر 2026): «Old Records Check» — پرانے ریکارڈ نئے نظام (نمونہ 03 / 09 / 11) سے ملانا؛ جو کمی ہے سخت سرخ */
+#orc782{position:fixed;inset:0;z-index:2147483500;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#eaf6e6 0%,#f4faf1 45%,#dcefd6 100%);font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;color:#14281a;direction:ltr;display:none}
+#orc782.on{display:block}
+#orc782 *{box-sizing:border-box}
+#orc782 .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(135deg,#0f6b2c 0%,#1e8a3e 55%,#14732f 100%);color:#fff;position:sticky;top:0;z-index:2}
+#orc782 .hd button{border:0;background:none;color:#fff;width:40px;height:40px;display:grid;place-items:center;padding:0;flex:none}
+#orc782 .hd svg{width:26px;height:26px}
+#orc782 .hd b{font-size:20px;font-weight:800;flex:1;min-width:0}
+#orc782 .wr{max-width:760px;margin:0 auto;padding:12px 10px 30px}
+#orc782 .sm{display:flex;gap:10px;margin-bottom:10px}
+#orc782 .sm button{flex:1;border:2px solid #c7cfd0;background:#fff;border-radius:14px;padding:10px 6px;font-family:inherit;text-align:center;color:#14281a}
+#orc782 .sm button b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+#orc782 .sm button span{font-size:13.5px;font-weight:700}
+#orc782 .sm .bad b{color:#c00012}#orc782 .sm .ok b{color:#1f8a3b}
+#orc782 .sm .bad.on{border-color:#c00012;background:#fde8ea}#orc782 .sm .ok.on{border-color:#1f8a3b;background:#e9f6e6}
+#orc782 .q{width:100%;border:1.5px solid #c7cfd0;border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;margin-bottom:10px;background:#fff}
+#orc782 .cd{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(27,94,32,.12);border-left:6px solid #1f8a3b}
+#orc782 .cd.bd{border-left-color:#c00012}
+#orc782 .t{display:flex;align-items:flex-start;gap:10px}
+#orc782 .t img,#orc782 .t .np{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:#eef2ee}
+#orc782 .t .np{display:grid;place-items:center;font-size:22px}
+#orc782 .t .nm{flex:1;min-width:0}
+#orc782 .t .nm b{display:block;font-size:16.5px;font-weight:800;word-break:break-word}
+#orc782 .t .nm small{display:block;font-size:13px;color:#4b5a50}
+#orc782 .fx{border:0;border-radius:10px;background:linear-gradient(180deg,#1f8a3b,#13652a);color:#fff;font-weight:800;font-size:15px;padding:9px 16px;font-family:inherit;flex:none}
+#orc782 .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#orc782 .ch span{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;line-height:1.25}
+#orc782 .ch .g{background:#e9f6e6;color:#13652a;border:1px solid #b9dfb3}
+#orc782 .ch .r{background:#c00012;color:#fff;border:1px solid #8f000d}
+#orc782 .ch .r em{font-style:normal;font-weight:600;opacity:.9}
+#orc782 .em{text-align:center;padding:30px 10px;color:#4b5a50;font-weight:700}
+</style>
+<script id="mcsOrc782">
+/* MCS#782 (مالک کا حکم، 8 دسمبر 2026 — «پرانے ریکارڈ ایسے نہیں چھوڑنے، نئے نظام میں لانے ہیں»):
+   Admin 1 ← My Account ← Admin 1 tools ← «🩺 Old Records Check» (orcOpen)۔ اس فون پر موجود سب کاروبار / پروفیشنل کارڈ (store.services؛
+   ایمرجنسی نمبر، سرکاری دفاتر اور ایجنٹ کارڈ نہیں — وہ Public Place / ایجنٹ ہیں) نئے نظام کی شرطوں پر جانچے جاتے ہیں:
+   Business Type (more.ptype)، 12 والا شعبہ (MCS_CATS)، اسی کا ذیلی، نام، نمبر، پتہ، ضلع، شہر، تصویر (more.selfie)۔ کمی = سخت سرخ۔
+   «Fix» = نیا فارم #bz777 ایڈمن موڈ (bzOpen(id, {adm:1, from:'orc'}))، محفوظ کر کے یہی فہرست واپس۔ کوئی ریکارڈ خود نہیں بدلتا۔ */
+(function(){
+  const $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SKIP = {emergencyNumbers: 1, govOffices: 1, mcsAgent: 1};
+  let tab = 'bad', q = '';
+  const en = x => { try{ return (typeof LOCATION_EN !== 'undefined' && LOCATION_EN[x]) || x; }catch(e){ return x; } };
+  function check(r){
+    const m = r.more || {}, L = [], C = (window.MCS_CATS || []).find(c => c.en === m.mcat), sub = (m.subs || [])[0] || '';
+    const add = (ok, lb, old) => L.push({ok: !!ok, lb, old: ok ? '' : (old || '')});
+    add((r.nameUr || r.nameEn || '').trim().length >= 2, 'Name');
+    add(m.ptype === 'business' || m.ptype === 'professional', 'Business Type');
+    add(!!C, 'Category (12)', m.mcat || r.type || '');
+    add(C && C.subs.some(s => s.en === sub), 'Sub Category', sub);
+    add(/^03\d{2}-?\d{7}$/.test(String(r.whatsapp || '').replace(/\s/g, '')), 'Contact Number', r.whatsapp || '');
+    add(String(r.address || '').trim().length >= 3, 'Address');
+    add(!!r.district, 'District');
+    add(String(r.city || '').trim().length >= 2, 'City / Town / Village');
+    add(!!m.selfie, 'Photo / Logo');
+    return L;
+  }
+  function list(){ let a = []; try{ a = (store.services || []).filter(r => r && !SKIP[r.category]); }catch(e){} return a.map(r => ({r, L: check(r)})).map(x => (x.bad = x.L.filter(i => !i.ok).length, x)); }
+  function draw(){
+    const o = $('orc782'); if(!o) return; const A = list(), nb = A.filter(x => x.bad).length, ng = A.length - nb;
+    const ql = q.trim().toLowerCase();
+    const S = A.filter(x => (tab === 'bad' ? x.bad : !x.bad)).filter(x => { if(!ql) return true; let sid = ''; try{ sid = shortRecordId('service', x.r) || ''; }catch(e){}
+      return [x.r.nameUr, x.r.nameEn, x.r.whatsapp, sid, x.r.city].join(' ').toLowerCase().includes(ql); })
+      .sort((a, b) => b.bad - a.bad || String(a.r.nameUr || '').localeCompare(String(b.r.nameUr || '')));
+    const card = x => { const r = x.r, m = r.more || {}; let sid = ''; try{ sid = shortRecordId('service', r) || ''; }catch(e){}
+      return `<div class="cd${x.bad ? ' bd' : ''}"><div class="t">${m.selfie ? `<img src="${E(m.selfie)}" alt="">` : '<span class="np">🏪</span>'}
+        <div class="nm"><b data-noen="1">${E(r.nameUr || r.nameEn || '(no name)')}</b><small dir="ltr">${E(sid)}${sid && r.whatsapp ? ' · ' : ''}${E(r.whatsapp || '')}${r.city ? ' · ' + E(en(r.city)) : ''}</small></div>
+        <button type="button" class="fx" data-id="${E(r.id)}" onclick="orcFix(this.dataset.id)">${x.bad ? 'Fix' : 'Edit'}</button></div>
+        <div class="ch">${x.L.map(i => i.ok ? `<span class="g">✓ ${E(i.lb)}</span>` : `<span class="r">✗ ${E(i.lb)}${i.old ? ` <em data-noen="1">(old: ${E(i.old)})</em>` : ' missing'}</span>`).join('')}</div></div>`; };
+    o.innerHTML = `<div class="hd"><button type="button" onclick="orcClose()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><b>Old Records Check</b></div>
+      <div class="wr"><div class="sm"><button type="button" class="bad${tab === 'bad' ? ' on' : ''}" onclick="orcTab('bad')"><b>${nb}</b><span>Needs fixing</span></button><button type="button" class="ok${tab === 'ok' ? ' on' : ''}" onclick="orcTab('ok')"><b>${ng}</b><span>Complete</span></button></div>
+      <input class="q" id="orcQ" placeholder="Search name, number, MCS ID, city" value="${E(q)}" oninput="orcQ(this.value)">
+      <div id="orcL">${S.map(card).join('') || `<div class="em">${tab === 'bad' ? '✅ All records match the new system' : 'No complete records yet'}</div>`}</div></div>`;
+  }
+  function ov(){ let o = $('orc782'); if(!o){ o = document.createElement('div'); o.id = 'orc782'; o.setAttribute('data-noen', '1'); document.body.appendChild(o);
+    ['touchstart','touchmove','pointerdown','pointermove','pointerup'].forEach(ev => o.addEventListener(ev, e => e.stopPropagation(), {passive: true})); } return o; }
+  window.orcOpen = function(){ if(typeof isAdminSignedIn === 'undefined' || !isAdminSignedIn){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    const o = ov(); const y = o.classList.contains('on') ? o.scrollTop : (window.__orcY || 0); draw(); o.classList.add('on'); o.scrollTop = y; document.body.style.overflow = 'hidden'; };
+  window.orcClose = function(){ const o = $('orc782'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } window.__orcY = 0; document.body.style.overflow = ''; };
+  window.orcTab = function(t){ tab = t; draw(); };
+  window.orcQ = function(v){ q = v; const o = $('orc782'), tmp = document.createElement('div'); draw(); const i = $('orcQ'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(e){} } };
+  window.orcFix = function(id){ const o = $('orc782'); window.__orcY = o ? o.scrollTop : 0; if(o){ o.classList.remove('on'); }
+    try{ if(window.bzOpen && bzOpen(id, {adm: 1, from: 'orc'})) return; }catch(e){} if(o) o.classList.add('on'); try{ showToast('Record not found'); }catch(e){} };
 })();
 </script>
 </body>
