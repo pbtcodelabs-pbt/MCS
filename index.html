@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#782";
+const APP_VERSION = "MCS#783";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#783":"🛡️ Admin 2 اور ایجنٹ = Admin 1 کے برابر (کوئی بھی کارڈ بدلیں / بنائیں / حذف — سرور سے، permission-denied نہیں)؛ نیا PIN 4 ہندسے",
   "MCS#782":"🩺 Admin 1: My Account ← Admin 1 tools میں «Old Records Check» — سب پرانے کاروبار کی فہرست، جو چیز نئے نظام سے نہیں ملتی (Business Type، 12 والا شعبہ، ذیلی، نمبر، پتہ، ضلع، شہر، تصویر) سخت سرخ؛ «Fix» سے نئے فارم میں مکمل کریں",
   "MCS#781":"➕ Add New Record (نمونہ 11): Admin 1 / Admin 2 — My Account ← tools میں «Add New Record»؛ نیا کاروبار یہیں سے (Place ابھی Coming soon)۔ 🗂️ نئے کاروبار کے فارم میں اب نمونہ 09 والے 12 شعبے؛ پرانے کاروبار ویسے",
   "MCS#780":"💳 سبسکرپشن صفحہ نیا (نمونہ 04): شناختی کارڈ / ای میل نہیں، ریفرل = MCS نمبر",
@@ -6601,7 +6602,7 @@ async function pfEditAuth(){
     } else if(pfIsOwner(c.rec)){   /* MCS1211TH363: مالک — اپنا MCS لاگ اِن PIN */
       if(!(typeof uaMe === 'function' && uaMe())){ showToast('🔒 پہلے اپنے MCS اکاؤنٹ سے لاگ اِن کریں، پھر ایڈٹ کھلے گا', 4500); }
       else {
-        const pin = await pfAskPin((nm ? '«' + nm + '» — ' : '') + 'ایڈٹ کھولنے کے لیے اپنے موبائل کا 6 ہندسوں والا MCS لاگ اِن PIN لکھیں۔');
+        const pin = await pfAskPin((nm ? '«' + nm + '» — ' : '') + 'ایڈٹ کھولنے کے لیے اپنے موبائل کا MCS لاگ اِن PIN لکھیں۔');
         if(pin === null) return false;
         const r = await uaCheckPin(pin);
         ok = !!(r && r.ok);
@@ -6613,8 +6614,9 @@ async function pfEditAuth(){
   return ok;
 }
 /* MCS0112TU728 (#497 + مالک کا حکم): بزنس پروفائل کا نیا ڈیزائن — سب کے لیے ایک ہی صفحہ؛ دیکھنے والے کو صرف پڑھنا، مالک / ایڈمن 1 / ایڈمن 2 کو ایڈٹ کا بٹن */
-function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }
-function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn()); }catch(e){ return false; } }
+function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || mcsAgentOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }
+function mcsAgentOn(){ try{ const g = typeof agMe === 'function' ? agMe() : null; return !!(g && (g.code || g.pin) && !isAdminSignedIn); }catch(e){ return false; } }   /* MCS#783: منظور ایجنٹ = ایڈمن 1 کے برابر (کوئی بھی کارڈ بدلے / حذف کرے) */
+function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn() || mcsAgentOn()); }catch(e){ return false; } }
 function bpIsReg(rec){ try{ return !!(rec && (rec.stage === 'registered' || pfActive(rec) || (pfActEntry(rec) || {}).until)); }catch(e){ return false; } }
 function bpvHtml(c, x, map){
   const E = escapeHtml, A = escapeAttr, {r, cm, d, more, own, phones, loc, shopImg, owner, adm, st, left} = x, rec = c.rec;
@@ -6727,7 +6729,7 @@ async function cardEdit(kind, id){
   }
   if(!pfOwnsStrict(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک یا ایڈمن کے لیے ہے', 4000); return; }
   if(!(typeof uaMe === 'function' && uaMe())){ showToast('🔒 پہلے اپنے MCS اکاؤنٹ سے لاگ اِن کریں، پھر ایڈٹ کھلے گا', 4500); return; }
-  const pin = await pfAskPin('«' + nm + '» — ایڈٹ کھولنے کے لیے اپنے موبائل کا 6 ہندسوں والا MCS لاگ اِن PIN لکھیں۔');
+  const pin = await pfAskPin('«' + nm + '» — ایڈٹ کھولنے کے لیے اپنے موبائل کا MCS لاگ اِن PIN لکھیں۔');
   if(pin === null) return;
   const r = await uaCheckPin(pin);
   if(!(r && r.ok)){ showToast(r && r.reason === 'wait' ? '⏳ کئی بار غلط PIN — 15 منٹ بعد کوشش کریں' : r && r.reason === 'net' ? '📡 انٹرنیٹ نہیں — دوبارہ کوشش کریں' : '❌ PIN غلط ہے — کچھ نہیں کھلا', 4000); return; }
@@ -9419,7 +9421,8 @@ function deleteFromFirebase(col, item){
   const FB = window.MCSFirebase;
   if(!item) return Promise.resolve(true);
   if(!FB){ alert('انٹرنیٹ یا سرور دستیاب نہیں — حذف نہیں ہوا۔'); return Promise.resolve(false); }
-  if(!isAdminSignedIn){ alert('حذف کے لیے ایڈمن لاگ اِن ضروری ہے۔'); return Promise.resolve(false); }
+  const viaSrv = !isAdminSignedIn && !!mcsPrivRole();   /* MCS#783: ایڈمن 2 / ایجنٹ بھی حذف کر سکیں — سرور سے (پہلے نقل محفوظ) */
+  if(!isAdminSignedIn && !viaSrv){ alert('حذف کے لیے ایڈمن لاگ اِن ضروری ہے۔'); return Promise.resolve(false); }
   const ids = new Set();
   if(item.fsId) ids.add(item.fsId);
   const findDupes = (item.whatsapp && FB.getDocs)
@@ -9429,6 +9432,7 @@ function deleteFromFirebase(col, item){
     : Promise.resolve();
   return findDupes.then(()=>{
     if(ids.size===0) return true;                         // صرف موبائل پر تھا
+    if(viaSrv) return Promise.all([...ids].map(id=>mcsSrvEdit('del', col, id))).then(rs=>{ const bad = rs.find(r=>!(r && r.ok)); if(bad) throw {code: 'server / ' + (bad.reason || '')}; return true; });
     return Promise.all([...ids].map(id=>FB.deleteDoc(FB.doc(FB.db, col, id)))).then(()=>true);
   }).catch(err=>{
     alert('سرور سے حذف نہیں ہوا۔\nوجہ: ' + ((err && (err.code||err.message)) || 'نامعلوم') + '\n\nیہ پیغام کا اسکرین شاٹ بھیج دیں۔');
@@ -11622,7 +11626,7 @@ function svcMoreValid(m){
 function pushMoreToFirebase(col, fsId, more){
   if(more && more.ref && col === 'services'){ const r0 = (store.services||[]).find(x=>x.fsId === fsId || x.id === fsId); if(r0) agRefPost(r0); }
   const FB = window.MCSFirebase; if(!FB || !fsId) return;
-  try{ FB.updateDoc(FB.doc(FB.db, col, fsId), {more: more || {}}).catch(e=>console.warn('more', e && e.code)); }catch(e){}
+  try{ FB.updateDoc(FB.doc(FB.db, col, fsId), {more: more || {}}).catch(e=>{ if(e && e.code === 'permission-denied') mcsSrvEdit('upd', col, fsId, {more: more || {}}); else console.warn('more', e && e.code); }); }catch(e){}   /* MCS#783 */
 }
 function svcMoreHtml(m){
   if(!m) return '';
@@ -12285,6 +12289,7 @@ function askAdminPassword(msg, okText, force){
     const FB = window.MCSFirebase, u = FB && FB.auth && FB.auth.currentUser;
     /* MCS1411SA414: ایڈمن کی ڈیوائس پر لاگ اِن گرا ہوا ہو تب بھی پاس ورڈ کا ڈبہ کھلے — درست پاس ورڈ سے خود لاگ اِن بحال */
     let em = (u && u.email) || ''; try{ if(!em) em = localStorage.getItem(ADMIN_EMAIL_KEY) || ''; }catch(e){}
+    if(!isAdminSignedIn && !isDevDevice() && typeof mcsPrivRole === 'function' && mcsPrivRole()){ res(confirm(String(msg || 'یقین ہے؟') + '\n\nOK = ہاں')); return; }   /* MCS#783: ایڈمن 2 / ایجنٹ — ایڈمن 1 کا پاس ورڈ نہیں، صرف تصدیق */
     if(!FB || !(force || (isAdminSignedIn && u && u.email) || isDevDevice())){ showToast('پہلے ایڈمن لاگ ان کریں'); res(false); return; }
     const needEm = !em;
     let ov = document.getElementById('admPwModal');
@@ -12412,6 +12417,12 @@ function syncServiceCreateToFirebase(local){
   };
   /* MCS29SEPTU0344AM: local id ہی فائربیس کی id ہے (دیکھیں syncDoctorCreateToFirebase) */
   if(!local.fsId){ local.fsId = local.id; saveStore(); }
+  if(!isAdminSignedIn && mcsPrivRole()){   /* MCS#783: ایڈمن 2 / ایجنٹ کا نیا اندراج سیدھا منظور — سرور سے */
+    const p2 = Object.assign({}, payload, {approved: true, createdAt: Date.now()}); if(local.more && Object.keys(local.more).length) p2.more = local.more;
+    Object.keys(p2).forEach(k => { if(p2[k] === undefined) delete p2[k]; });
+    mcsSrvEdit('create', 'services', local.fsId, p2).then(r => { if(r && r.ok){ local.synced = true; local.approved = true; saveStore(); } else showToast('سرور نے اندراج قبول نہیں کیا — ' + ((r && r.reason) || '')); });
+    return;
+  }
   if(local.more && Object.keys(local.more).length) setTimeout(()=>pushMoreToFirebase('services', local.fsId, local.more), 2500);   /* MCS0311TU119 */
   FB.setDoc(FB.doc(FB.db,'services', local.fsId), payload)
     .then(()=>{ local.synced = true; saveStore(); if(local.hide && local.hide.length) pushHideToFirebase('services', local.fsId, local.hide); })   /* سرور نے وصول کر لیا — اب صرف ایڈمن کی منظوری باقی */
@@ -12430,6 +12441,15 @@ function cleanFsPayload(obj){
   Object.keys(obj).forEach(k=>{ const v = obj[k]; if(v !== undefined) out[k] = (v === null ? '' : v); });
   return out;
 }
+/* MCS#783 (مالک کا حکم، 8 دسمبر 2026): ایڈمن 2 (codev) اور منظور ایجنٹ = ایڈمن 1 کے برابر — کوئی بھی کارڈ بنائیں / بدلیں / حذف، منظوری کے بغیر؛
+   Firestore کے قواعد صرف ایڈمن 1 کو لکھنے دیتے ہیں — اس لیے باقی سب کی تبدیلی AIO worker `/mcsedit` سے (سرور پہچان کر کے لکھتا ہے؛ حذف سے پہلے نقل `mcsDeleted`)۔
+   عام صارف: صرف اپنا کارڈ (سرور جانچتا ہے)۔ «permission-denied» والا پیغام اب نہیں آتا جب سرور سے کام ہو جائے */
+function mcsPrivRole(){ try{ if(isAdminSignedIn) return 'dev'; if(typeof codevMe === 'function' && codevMe()) return 'codev'; const g = typeof agMe === 'function' ? agMe() : null; if(g && (g.code || g.pin)) return 'agent'; }catch(e){} return ''; }
+async function mcsSrvEdit(op, col, id, fields){
+  let tok = ''; try{ const a = typeof uaMe === 'function' ? uaMe() : null; tok = (a && a.tok) || ''; }catch(e){}
+  if(!tok) return {ok: false, reason: 'session'};
+  try{ const r = await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({op, col, id: id || '', tok, fields: fields || {}})}); return await r.json(); }catch(e){ return {ok: false, reason: 'net'}; }
+}
 function pushEditToFirebase(col, fsId, payload){
   const FB = window.MCSFirebase;
   if(!FB || !fsId) return Promise.resolve(false);
@@ -12438,7 +12458,8 @@ function pushEditToFirebase(col, fsId, payload){
   return FB.updateDoc(ref, data)
     .catch(e=>{ if(e && e.code==='not-found') return FB.setDoc(ref, data, {merge:true}); throw e; })
     .then(()=>true)
-    .catch(e=>{
+    .catch(async e=>{
+      if(e && e.code === 'permission-denied'){ const r = await mcsSrvEdit('upd', col, fsId, data); if(r && r.ok) return true; if(r && r.reason) e = {code: 'permission-denied / ' + r.reason}; }   /* MCS#783 */
       alert('تبدیلی سرور پر محفوظ نہیں ہوئی۔\nوجہ: ' + ((e && (e.code||e.message)) || 'نامعلوم') +
         (isAdminSignedIn ? '' : '\n(ایڈمن لاگ اِن ضروری ہے)') + '\n\nیہ پیغام کا اسکرین شاٹ بھیج دیں۔');
       return false;
@@ -18808,7 +18829,7 @@ body.d2 #homeAds .ad-ribbon{display:none}
   function portalIn(){ try{ return ptRole() !== 'user'; }catch(e){ return false; } }
   window.uaOk = function(){ return !!uaMe() || staff() || agentOn() || portalIn(); };
   const ERR = {
-    name:'پورا نام لکھیں', city:'اپنا ضلع فہرست سے منتخب کریں', pw6:'PIN must be exactly 6 digits', mobile:'درست موبائل نمبر لکھیں (03XXXXXXXXX)', email:'ای میل درست نہیں', pw:'PIN must be at least 5 digits',
+    name:'پورا نام لکھیں', city:'اپنا ضلع فہرست سے منتخب کریں', pw6:'PIN must be exactly 4 digits — PIN پورے 4 ہندسوں کا ہو', mobile:'درست موبائل نمبر لکھیں (03XXXXXXXXX)', email:'ای میل درست نہیں', pw:'PIN must be at least 5 digits',
     mobile_taken:'اس موبائل نمبر سے پہلے ہی اکاؤنٹ بنا ہوا ہے — LOGIN کریں', email_taken:'اس ای میل سے پہلے ہی اکاؤنٹ ہے — LOGIN کریں', gmail_taken:'اس Gmail سے پہلے ہی اکاؤنٹ ہے — Continue with Google دبائیں',
     login:'Account ID / موبائل / ای میل یا پاس ورڈ غلط ہے', wait:'کئی بار غلط پاس ورڈ — 15 منٹ بعد دوبارہ کوشش کریں', no_pw:'No PIN on this account yet — tap «Continue with Google» below once, then set your 6-digit PIN',
     google:'Google سے تصدیق نہیں ہو سکی — دوبارہ کوشش کریں', session:'دوبارہ لاگ اِن کریں', old:'موجودہ پاس ورڈ غلط ہے', net:'انٹرنیٹ نہیں — انٹرنیٹ چلا کر دوبارہ کوشش کریں'
@@ -19108,7 +19129,7 @@ html body #uaOv .uwCard u,html body #uaOv .uwLinks span{font-family:'Jameel Noor
     const dist = (($('uaDist') || {}).value || '').trim();
     if(!dist) return setErr('city');
     const GT = gPend && gPend.gtoken ? gPend.gtoken : '';   /* MCS1511SU445: Google سے ہو تو PIN اختیاری */
-    if(!/^\d{6}$/.test(pw.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))) return setErr('pw6');
+    if(!/^\d{4}$/.test(pw.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))) return setErr('pw6');
     const yob = uaYobVal($('uaYob')); if(!yob) return setErr('yob');   /* MCS1711TU505: پیدائش کا سال — PIN بھولنے پر خود نیا */
     if(!$('uaAgree').checked){ $('uaErr').textContent = 'Please tick Terms & Conditions and Privacy Policy'; return; }
     busy(1); setErr(''); const r = await api({ op:'signup', name, mobile, email:'', gtoken: GT || undefined, pw: pw.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)), city: dist, district: dist, yob }); busy(0);
@@ -19218,7 +19239,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
   };
   window.uaDoForgot = async function(){   /* MCS1711TU505: موبائل + پیدائش کا سال → نیا PIN اور سیدھا اندر */
     const mob = ($('uaFMob').value || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim(), pw = ($('uaFNew').value || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)), yob = uaYobVal($('uaYob'));
-    if(mob.replace(/\D/g, '').length < 10) return setErr('mobile'); if(!yob) return setErr('yob'); if(!/^\d{6}$/.test(pw)) return setErr('pw6');
+    if(mob.replace(/\D/g, '').length < 10) return setErr('mobile'); if(!yob) return setErr('yob'); if(!/^\d{4}$/.test(pw)) return setErr('pw6');
     busy(1); setErr(''); const r = await api({ op:'forgot', mobile: mob, yob, pw }); busy(0);
     if(!r.ok) return setErr(r.reason);
     uaClearOthers('user'); done(r, '✅ New PIN saved — welcome back');
@@ -19280,7 +19301,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       <button class="uaBtn bB" onclick="uaDoPw()">✅ Save</button><button class="uaBtn bO" onclick="uaAccount()">← Back</button></div>`);
   };
   window.uaDoPw = async function(){
-    const a = uaMe(); const pw = ($('uaNew').value || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); if(!/^\d{6}$/.test(pw)) return setErr('pw6');
+    const a = uaMe(); const pw = ($('uaNew').value || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); if(!/^\d{4}$/.test(pw)) return setErr('pw6');
     const yob = uaYobVal($('uaYob')), u0 = (a && a.user) || {}; if(!u0.hasYob && !yob) return setErr('yob');
     busy(1); const r = await api({ op:'setpw', tok: a.tok, pw, old: $('uaOld') ? $('uaOld').value : '', yob }); busy(0);
     if(!r.ok){ if(r.reason === 'session') return uaDrop(); return setErr(r.reason); }
@@ -19677,7 +19698,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
   Object.assign(ERR, {
     adm: 'Wrong admin Gmail or password — ایڈمن جی میل یا پاس ورڈ غلط ہے',
     login: 'Wrong ID / mobile or PIN — آئی ڈی، موبائل یا PIN غلط ہے',
-    pw6: 'PIN must be exactly 6 digits — PIN پورے 6 ہندسوں کا ہو',
+    pw6: 'PIN must be exactly 4 digits — PIN پورے 4 ہندسوں کا ہو',   /* MCS#783 (مالک کا حکم): نیا PIN 4 ہندسے؛ پرانا 6 والا لاگ اِن میں چلتا رہے */
     pinMatch: 'New PIN and Confirm PIN do not match — دونوں PIN ایک جیسے نہیں',
     who: 'Write your mobile number or MCS ID — موبائل نمبر یا MCS نمبر لکھیں',
     locality: 'Select your City / Town / Village — اپنا شہر / قصبہ / گاؤں چنیں',
@@ -19910,7 +19931,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       /* Registered User */
       const pk = lgPk(), who = pk ? pk.sid : idv;
       if(!who){ lgErr('who'); return; }
-      if(pin.length < 5){ lgErr('pw6'); return; }
+      if(pin.length < 4){ lgErr('pw6'); return; }
       const r = await api({ op:'login', id: (typeof mcsSidSrv === 'function' ? mcsSidSrv(who) : who), pw: pin });
       if(!r || !r.ok){
         if(r && r.reason === 'login'){
@@ -19990,7 +20011,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       <button type="button" class="c8" onclick="uaDoSignup()">${I.add}CREATE ACCOUNT</button>
       ${G ? '' : '<div class="o8"><span>OR</span></div><div id="uaGBoxS" class="gb8"></div>'}
       <div class="f8">Already have an account? <a onclick="${lgRole() === 'new' ? 'lgUseOther()' : 'uaLogin()'}">Login</a></div></div>`);
-    ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p){ p.maxLength = 6; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 6); if(p.value !== v) p.value = v; lgErr(''); }); } });
+    ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p){ p.maxLength = 4; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 4); if(p.value !== v) p.value = v; lgErr(''); }); } });
     const p3 = $('uaPw3'); if(p3) p3.addEventListener('keydown', e => { if(e.key === 'Enter') uaDoSignup(); });
     gPend = G ? pre : null;
     if(!G){ try{ if(typeof gBtn === 'function') gBtn('uaGBoxS', 'continue_with'); }catch(e){} }
@@ -20049,7 +20070,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     const dist = (($('uaDist') || {}).value || '').trim(), loc0 = (($('uaCity') || {}).value || '').trim(), loc = loc0 === '__other' ? '' : loc0;
     if(name.length < 2) return lgErr('name');
     if(nd(mobile).length < 10) return lgErr('mobile');
-    if(!/^\d{6}$/.test(pw)) return lgErr('pw6');
+    if(!/^\d{4}$/.test(pw)) return lgErr('pw6');
     if(pw !== pw2) return lgErr('pinMatch');
     if(wa && nd(wa).length < 10) return lgErr('WhatsApp number is not complete — واٹس ایپ نمبر پورا لکھیں (یا خالی چھوڑ دیں)');
     if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return lgErr('Email address is not correct — ای میل درست لکھیں (یا خالی چھوڑ دیں)');
@@ -20128,14 +20149,14 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       <button type="button" class="c7" onclick="uaDoForgot()">${PN.key}RESET PIN</button>
       <div class="o7"><span>OR</span></div>
       <button type="button" class="k7" onclick="uaLogin()">${PN.back}Back to Login</button></div>`);
-    [['uaL3', 3], ['uaFNew', 6], ['uaFNew2', 6]].forEach(a => { const p = $(a[0]); if(p){ p.maxLength = a[1]; p.addEventListener('input', () => { const v = nd(p.value).slice(0, a[1]); if(p.value !== v) p.value = v; lgErr(''); }); } });
+    [['uaL3', 3], ['uaFNew', 4], ['uaFNew2', 4]].forEach(a => { const p = $(a[0]); if(p){ p.maxLength = a[1]; p.addEventListener('input', () => { const v = nd(p.value).slice(0, a[1]); if(p.value !== v) p.value = v; lgErr(''); }); } });
   };
   window.uaDoForgot = async function(){
     if(lgBusy) return;
     const pk = uwMyPk(), who = pk ? pk.sid : String((($('uaFId') || {}).value) || '').trim();
     const l3 = nd($('uaL3').value), pw = nd($('uaFNew').value), pw2 = nd($('uaFNew2').value);
     if(!who) return lgErr('who'); if(!pk && !/^mcs[\s\-_]*\d{1,6}(?:[\s\-_]*m0?[1-5])?$/i.test(who)) return lgErr('Write your MCS ID (e.g. MCS004 or MCS004M1) — mobile number is not accepted here'); if(l3.length !== 3) return lgErr('last3');
-    if(!/^\d{6}$/.test(pw)) return lgErr('pw6'); if(pw !== pw2) return lgErr('pinMatch');
+    if(!/^\d{4}$/.test(pw)) return lgErr('pw6'); if(pw !== pw2) return lgErr('pinMatch');
     lgBusy = true; busy(1); lgErr('');
     let r = null; try{ r = await api({ op:'forgot', id: (typeof mcsSidSrv === 'function' ? mcsSidSrv(who) : who), last3: l3, pw });   /* MCS#764 (مالک کا پکا حکم): پیدائش کا سال ختم — ID / موبائل + آخری 3 ہندسے */ }finally{ lgBusy = false; busy(0); }
     if(!r || !r.ok) return lgErr((r && r.reason) || 'net');
@@ -20193,17 +20214,17 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       ${u.hasPw ? pnRow('uaOld', 'lock', 'Enter Current PIN <em>*</em>', 'Enter your current PIN', { type:'password', ac:'current-password' }) : ''}
       ${pnRow('uaNew', 'lock', 'Enter New PIN <em>*</em>', 'Enter your new PIN', { type:'password', ac:'new-password' })}
       ${pnRow('uaNew2', 'lock', 'Confirm New PIN <em>*</em>', 'Re-enter your new PIN', { type:'password', ac:'new-password' })}
-      <div class="n7 b">${PN.info}<span>Use a 6-digit PIN that you can easily remember.</span></div>
+      <div class="n7 b">${PN.info}<span>Use a 4-digit PIN that you can easily remember.</span></div>
       <div class="uaErr" id="uaErr"></div>
       <button type="button" class="c7" onclick="uaDoPw()">${PN.ok}UPDATE PIN</button></div>`);
-    ['uaOld', 'uaNew', 'uaNew2'].forEach(i => { const p = $(i); if(p){ p.maxLength = 6; p.addEventListener('input', () => { const v = nd(p.value).slice(0, 6); if(p.value !== v) p.value = v; lgErr(''); }); } });
+    ['uaOld', 'uaNew', 'uaNew2'].forEach(i => { const p = $(i); if(p){ const L = i === 'uaOld' ? 6 : 4; p.maxLength = L; p.addEventListener('input', () => { const v = nd(p.value).slice(0, L); if(p.value !== v) p.value = v; lgErr(''); }); } });
   };
   window.uaDoPw = async function(){
     if(lgBusy) return;
     const a = uaMe(); if(!a) return uaLogin(); const u0 = a.user || {};
     const old = $('uaOld') ? nd($('uaOld').value) : '', pw = nd($('uaNew').value), pw2 = nd($('uaNew2').value), yob = $('uaYob') ? uaYobVal($('uaYob')) : '';
     if(u0.hasPw && old.length < 5) return lgErr('Write your current PIN — موجودہ PIN لکھیں');
-    if(!/^\d{6}$/.test(pw)) return lgErr('pw6'); if(pw !== pw2) return lgErr('pinMatch');
+    if(!/^\d{4}$/.test(pw)) return lgErr('pw6'); if(pw !== pw2) return lgErr('pinMatch');
     lgBusy = true; busy(1); let r = null;
     try{ r = await api({ op:'setpw', tok: a.tok, pw, old, yob }); }finally{ lgBusy = false; busy(0); }
     if(!r || !r.ok){ if(r && r.reason === 'session') return uaDrop(); return lgErr((r && r.reason) || 'net'); }
@@ -36691,7 +36712,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var rec = pfRecById(kind, id); if(!rec) return;
     var adm = false; try{ adm = !!admUi(); }catch(e){}
     if(!adm){
-      var cd = false; try{ cd = !!codevOn(); }catch(e){}
+      var cd = false; try{ cd = !!codevOn() || !!mcsAgentOn(); }catch(e){}   /* MCS#783: ایجنٹ بھی */
       if(!cd){
         var strict = false; try{ strict = !!pfOwnsStrict(rec); }catch(e){}
         var logged = false; try{ logged = typeof uaMe === 'function' && !!uaMe(); }catch(e){}
@@ -38063,11 +38084,11 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
       <label class="lbl" for="uaName">${I.user}Full Name <em>*</em></label><input id="uaName" readonly dir="auto" value="${E(nm)}">
       <label class="lbl" for="uaEm">${I.mail}Email Address <em>*</em></label><input id="uaEm" readonly dir="ltr" value="${E(em)}">
       <label class="lbl" for="uaMob">${I.phone}Contact Number <em>*</em></label><input id="uaMob" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="03XX XXXXXXX">
-      <label class="lbl" for="uaPw2">${I.lock}Create PIN <em>*</em></label><div class="pw"><input id="uaPw2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Enter your PIN"><button type="button" onclick="suEye('uaPw2',this)" aria-label="Show">${I.eye}</button></div>
-      <label class="lbl" for="uaPw3">${I.lock}Confirm PIN <em>*</em></label><div class="pw"><input id="uaPw3" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm your PIN"><button type="button" onclick="suEye('uaPw3',this)" aria-label="Show">${I.eye}</button></div>
+      <label class="lbl" for="uaPw2">${I.lock}Create PIN <em>*</em></label><div class="pw"><input id="uaPw2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Enter your PIN"><button type="button" onclick="suEye('uaPw2',this)" aria-label="Show">${I.eye}</button></div>
+      <label class="lbl" for="uaPw3">${I.lock}Confirm PIN <em>*</em></label><div class="pw"><input id="uaPw3" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Confirm your PIN"><button type="button" onclick="suEye('uaPw3',this)" aria-label="Show">${I.eye}</button></div>
       <div class="uaErr" id="uaErr"></div>
       <button type="button" class="sv" onclick="uaDoSignup()">${I.add}CREATE ACCOUNT</button>`;
-    ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p) p.addEventListener('input', () => { const v = String(p.value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '').slice(0, 6); if(p.value !== v) p.value = v; }); });
+    ['uaPw2', 'uaPw3'].forEach(i => { const p = $(i); if(p) p.addEventListener('input', () => { const v = String(p.value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '').slice(0, 4); if(p.value !== v) p.value = v; }); });
     const p3 = $('uaPw3'); if(p3) p3.addEventListener('keydown', e => { if(e.key === 'Enter') uaDoSignup(); });
   }
   function okShow(){
