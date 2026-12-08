@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#783";
+const APP_VERSION = "MCS#784";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#784":"🔐 پورا اختیار صرف Admin 1 / Admin 2؛ ایجنٹ صرف نیا ریکارڈ — دو تصدیقیں، محفوظ ہونے کے بعد نہ ایڈٹ نہ حذف",
   "MCS#783":"🛡️ Admin 2 اور ایجنٹ = Admin 1 کے برابر (کوئی بھی کارڈ بدلیں / بنائیں / حذف — سرور سے، permission-denied نہیں)؛ نیا PIN 4 ہندسے",
   "MCS#782":"🩺 Admin 1: My Account ← Admin 1 tools میں «Old Records Check» — سب پرانے کاروبار کی فہرست، جو چیز نئے نظام سے نہیں ملتی (Business Type، 12 والا شعبہ، ذیلی، نمبر، پتہ، ضلع، شہر، تصویر) سخت سرخ؛ «Fix» سے نئے فارم میں مکمل کریں",
   "MCS#781":"➕ Add New Record (نمونہ 11): Admin 1 / Admin 2 — My Account ← tools میں «Add New Record»؛ نیا کاروبار یہیں سے (Place ابھی Coming soon)۔ 🗂️ نئے کاروبار کے فارم میں اب نمونہ 09 والے 12 شعبے؛ پرانے کاروبار ویسے",
@@ -6614,9 +6615,15 @@ async function pfEditAuth(){
   return ok;
 }
 /* MCS0112TU728 (#497 + مالک کا حکم): بزنس پروفائل کا نیا ڈیزائن — سب کے لیے ایک ہی صفحہ؛ دیکھنے والے کو صرف پڑھنا، مالک / ایڈمن 1 / ایڈمن 2 کو ایڈٹ کا بٹن */
-function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || mcsAgentOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }
-function mcsAgentOn(){ try{ const g = typeof agMe === 'function' ? agMe() : null; return !!(g && (g.code || g.pin) && !isAdminSignedIn); }catch(e){ return false; } }   /* MCS#783: منظور ایجنٹ = ایڈمن 1 کے برابر (کوئی بھی کارڈ بدلے / حذف کرے) */
-function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn() || mcsAgentOn()); }catch(e){ return false; } }
+function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }   /* MCS#784: ایجنٹ کسی اور کا کارڈ نہیں بدل سکتا */
+function mcsAgentConfirm(){   /* MCS#784 (مالک کا حکم): ایجنٹ کا نیا ریکارڈ — دو بار تصدیق، پھر محفوظ (اس کے بعد ایجنٹ نہ بدل سکے نہ حذف) */
+  try{ if(isAdminSignedIn || codevOn() || !mcsAgentOn()) return true; }catch(e){ return true; }
+  if(!confirm('✅ Please check the whole record carefully — there must be no mistake.\n\nپورا ریکارڈ ایک بار غور سے چیک کر لیں — اس میں کوئی غلطی نہ ہو۔\n\nOK = I have checked')) return false;
+  return confirm('⚠️ Once saved, this record enters the system and you will NOT be able to edit or delete it.\n\nمحفوظ ہوتے ہی یہ ریکارڈ سسٹم میں چلا جائے گا — پھر آپ اسے نہ بدل سکیں گے نہ حذف کر سکیں گے۔\n\nOK = Save now');
+}
+window.addEventListener('mcs:save-business', function(e){ if(!mcsAgentConfirm()) e.stopImmediatePropagation(); }, true);   /* Add New Record (MCS#781) — document کے ہینڈلر سے پہلے */
+function mcsAgentOn(){ try{ const g = typeof agMe === 'function' ? agMe() : null; return !!(g && (g.code || g.pin) && !isAdminSignedIn); }catch(e){ return false; } }   /* MCS#784 (مالک کا حکم): ایجنٹ (Admin 1 / Admin 2 کے سوا) صرف نیا ریکارڈ ڈالے — دو تصدیقوں کے بعد؛ پھر نہ بدلے نہ حذف */
+function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn()); }catch(e){ return false; } }
 function bpIsReg(rec){ try{ return !!(rec && (rec.stage === 'registered' || pfActive(rec) || (pfActEntry(rec) || {}).until)); }catch(e){ return false; } }
 function bpvHtml(c, x, map){
   const E = escapeHtml, A = escapeAttr, {r, cm, d, more, own, phones, loc, shopImg, owner, adm, st, left} = x, rec = c.rec;
@@ -9421,7 +9428,7 @@ function deleteFromFirebase(col, item){
   const FB = window.MCSFirebase;
   if(!item) return Promise.resolve(true);
   if(!FB){ alert('انٹرنیٹ یا سرور دستیاب نہیں — حذف نہیں ہوا۔'); return Promise.resolve(false); }
-  const viaSrv = !isAdminSignedIn && !!mcsPrivRole();   /* MCS#783: ایڈمن 2 / ایجنٹ بھی حذف کر سکیں — سرور سے (پہلے نقل محفوظ) */
+  const viaSrv = !isAdminSignedIn && mcsPrivRole() === 'codev';   /* MCS#783 / #784: ایڈمن 2 بھی حذف کر سکے — سرور سے (پہلے نقل محفوظ)؛ ایجنٹ نہیں */
   if(!isAdminSignedIn && !viaSrv){ alert('حذف کے لیے ایڈمن لاگ اِن ضروری ہے۔'); return Promise.resolve(false); }
   const ids = new Set();
   if(item.fsId) ids.add(item.fsId);
@@ -12237,6 +12244,7 @@ function saveService(approve){
   const _selfFsS = editingServiceId ? ((store.services.find(x=>x.id===editingServiceId)||{}).fsId || null) : null;   /* MCS2411TU667: اپنا ہی ریکارڈ (سرور کی زیر منظوری فہرست میں اسی کی کاپی) ڈپلیکیٹ نہ سمجھا جائے */
   const dup = findDupPhone('services', data.category, whatsapp, editingServiceId, _selfFsS);
   if(dup){ dupBlock('svcWhatsapp', dup); return; }
+  if(!editingServiceId && !mcsAgentConfirm()) return;   /* MCS#784 */
   rememberArea(loc.area);
   if(!editingServiceId) setLastLocation(loc);   /* MCS1310TU004: ترمیم سے پچھلا مقام نہیں بدلتا */
   if(editingServiceId){
@@ -12289,7 +12297,7 @@ function askAdminPassword(msg, okText, force){
     const FB = window.MCSFirebase, u = FB && FB.auth && FB.auth.currentUser;
     /* MCS1411SA414: ایڈمن کی ڈیوائس پر لاگ اِن گرا ہوا ہو تب بھی پاس ورڈ کا ڈبہ کھلے — درست پاس ورڈ سے خود لاگ اِن بحال */
     let em = (u && u.email) || ''; try{ if(!em) em = localStorage.getItem(ADMIN_EMAIL_KEY) || ''; }catch(e){}
-    if(!isAdminSignedIn && !isDevDevice() && typeof mcsPrivRole === 'function' && mcsPrivRole()){ res(confirm(String(msg || 'یقین ہے؟') + '\n\nOK = ہاں')); return; }   /* MCS#783: ایڈمن 2 / ایجنٹ — ایڈمن 1 کا پاس ورڈ نہیں، صرف تصدیق */
+    if(!isAdminSignedIn && !isDevDevice() && typeof mcsPrivRole === 'function' && mcsPrivRole() === 'codev'){ res(confirm(String(msg || 'یقین ہے؟') + '\n\nOK = ہاں')); return; }   /* MCS#783: ایڈمن 2 / ایجنٹ — ایڈمن 1 کا پاس ورڈ نہیں، صرف تصدیق */
     if(!FB || !(force || (isAdminSignedIn && u && u.email) || isDevDevice())){ showToast('پہلے ایڈمن لاگ ان کریں'); res(false); return; }
     const needEm = !em;
     let ov = document.getElementById('admPwModal');
@@ -36712,7 +36720,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var rec = pfRecById(kind, id); if(!rec) return;
     var adm = false; try{ adm = !!admUi(); }catch(e){}
     if(!adm){
-      var cd = false; try{ cd = !!codevOn() || !!mcsAgentOn(); }catch(e){}   /* MCS#783: ایجنٹ بھی */
+      var cd = false; try{ cd = !!codevOn(); }catch(e){}
       if(!cd){
         var strict = false; try{ strict = !!pfOwnsStrict(rec); }catch(e){}
         var logged = false; try{ logged = typeof uaMe === 'function' && !!uaMe(); }catch(e){}
