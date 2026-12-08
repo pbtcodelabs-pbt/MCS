@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#784";
+const APP_VERSION = "MCS#785";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#785":"☁️ Admin 2 / ایجنٹ کی تبدیلی پر upd_403 ختم — سرور کی قطار میں، Admin 1 کی ایپ خود لگا دیتی ہے",
   "MCS#784":"🔐 پورا اختیار صرف Admin 1 / Admin 2؛ ایجنٹ صرف نیا ریکارڈ — دو تصدیقیں، محفوظ ہونے کے بعد نہ ایڈٹ نہ حذف",
   "MCS#783":"🛡️ Admin 2 اور ایجنٹ = Admin 1 کے برابر (کوئی بھی کارڈ بدلیں / بنائیں / حذف — سرور سے، permission-denied نہیں)؛ نیا PIN 4 ہندسے",
   "MCS#782":"🩺 Admin 1: My Account ← Admin 1 tools میں «Old Records Check» — سب پرانے کاروبار کی فہرست، جو چیز نئے نظام سے نہیں ملتی (Business Type، 12 والا شعبہ، ذیلی، نمبر، پتہ، ضلع، شہر، تصویر) سخت سرخ؛ «Fix» سے نئے فارم میں مکمل کریں",
@@ -12458,6 +12459,30 @@ async function mcsSrvEdit(op, col, id, fields){
   if(!tok) return {ok: false, reason: 'session'};
   try{ const r = await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({op, col, id: id || '', tok, fields: fields || {}})}); return await r.json(); }catch(e){ return {ok: false, reason: 'net'}; }
 }
+/* MCS#785: سرور کی چابی Firestore میں نہیں لکھ سکتی (upd_403) — Admin 2 / ایجنٹ / مالک کی تبدیلی سرور کی قطار میں؛
+   ایڈمن 1 کی ایپ (فائربیس ایڈمن لاگ اِن) کھلتے ہی، ہر 3 منٹ اور سامنے آنے پر قطار پڑھ کر خود Firestore میں لکھتی ہے (حذف سے پہلے نقل `mcsDeleted`) */
+async function mcsQApply(){
+  if(mcsQApply.busy || !isAdminSignedIn) return; const FB = window.MCSFirebase; if(!FB || !FB.doc) return;
+  mcsQApply.busy = true;
+  try{
+    const H = await vfAdminHdr(); const url = 'https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit';
+    const j = await (await fetch(url, {method: 'POST', headers: H, body: JSON.stringify({op: 'q'})})).json();
+    const L = (j && j.ok && j.list) || []; if(!L.length) return;
+    const done = [];
+    for(const x of L){
+      try{
+        if(!x || !/^(services|doctors)$/.test(x.col) || !x.id) { if(x && x.qid) done.push(x.qid); continue; }
+        const ref = FB.doc(FB.db, x.col, x.id), f = x.fields || {};
+        if(x.op === 'upd') await FB.updateDoc(ref, f).catch(e => { if(e && e.code === 'not-found') return FB.setDoc(ref, f, {merge: true}); throw e; });
+        else if(x.op === 'create') await FB.setDoc(ref, f, {merge: true});
+        else if(x.op === 'del'){ try{ const g = FB.getDoc ? await FB.getDoc(ref) : null; if(g && g.exists && g.exists()) await FB.setDoc(FB.doc(FB.db, 'mcsDeleted', x.col + '_' + x.id), Object.assign({}, g.data(), {_col: x.col, _id: x.id, _by: x.by || {}})); }catch(e){} await FB.deleteDoc(ref); }
+        done.push(x.qid);
+      }catch(e){ console.warn('mcsQ', x && x.qid, e && e.code); }
+    }
+    if(done.length){ await fetch(url, {method: 'POST', headers: H, body: JSON.stringify({op: 'qdone', ids: done})}); try{ showToast('☁️ ' + done.length + ' تبدیلیاں (Admin 2 / ایجنٹ / گاہک) سرور پر لگ گئیں'); }catch(e){} }
+  }catch(e){} finally{ mcsQApply.busy = false; }
+}
+setTimeout(mcsQApply, 7000); setInterval(mcsQApply, 180000); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(mcsQApply, 1500); });
 function pushEditToFirebase(col, fsId, payload){
   const FB = window.MCSFirebase;
   if(!FB || !fsId) return Promise.resolve(false);
