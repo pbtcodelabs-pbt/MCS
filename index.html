@@ -4906,10 +4906,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#786";
+const APP_VERSION = "MCS#787";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#787":"📸 سائن اپ کی تصویر: گیلری کے ساتھ فرنٹ / بیک کیمرہ، گول فریم میں زوم، گھمانا، سیدھا کرنا اور روشنی / صفائی",
   "MCS#786":"⚡ Admin 2 / ایجنٹ / مالک کی تبدیلی اسی وقت سب فونز پر — Admin 1 کی ایپ کھلنے کا انتظار نہیں",
   "MCS#785":"☁️ Admin 2 / ایجنٹ کی تبدیلی پر upd_403 ختم — سرور کی قطار میں، Admin 1 کی ایپ خود لگا دیتی ہے",
   "MCS#784":"🔐 پورا اختیار صرف Admin 1 / Admin 2؛ ایجنٹ صرف نیا ریکارڈ — دو تصدیقیں، محفوظ ہونے کے بعد نہ ایڈٹ نہ حذف",
@@ -6418,10 +6419,11 @@ function phFromFile(f, mode){
   im.src = url;
 }
 function phOpen(c, mode){
-  Object.assign(PH, {img:c, mode, q:0, fine:0, zoom:1, ox:0, oy:0, br:100, enh: mode === 'shop', ptr:{}, pd:0, ar:4/3, round:false, frame:''});
+  Object.assign(PH, {img:c, mode, q:0, fine:0, zoom:1, ox:0, oy:0, br:100, enh: mode === 'shop', ptr:{}, pd:0, ar:4/3, round:false, frame:'', su:false});
   const sf = mode === 'selfie';
   let m = document.getElementById('phCropModal');
   if(!m){ m = document.createElement('div'); m.className = 'modal-overlay'; m.id = 'phCropModal'; m.style.zIndex = '2147482000'; document.body.appendChild(m); }
+  m.style.bottom = ''; m.style.zIndex = '2147482000';   /* MCS#787: سائن اپ سے کھلے تو اوپر اٹھایا جاتا ہے، ہر بار واپس معمول پر */
   m.innerHTML = `<div class="modal-box agc-box"><div class="ag-hd">✂️ ${sf ? 'اپنی سیلفی' : 'دکان کی تصویر'} — کاٹیں اور سنواریں <small>${sf ? 'چہرہ گول فریم کے بیچ میں رکھیں' : 'دکان چوکور چوکھٹے میں رکھیں'} — انگلی سے کھسکائیں، دو انگلیوں سے بڑا / چھوٹا</small></div>
     <canvas id="phCv" class="agc-cv${sf ? ' ph-round' : ''}" width="480" height="480" style="width:min(100%,340px);aspect-ratio:1;${sf ? 'border-radius:50%' : ''}"></canvas>
     <div class="agc-row"><button type="button" onclick="phZoomStep(-25)" aria-label="چھوٹا">➖</button><span>🔍 زوم</span><input type="range" id="phZ" min="25" max="400" value="100" style="flex:1"><button type="button" onclick="phZoomStep(25)" aria-label="بڑا">➕</button></div>
@@ -6491,6 +6493,8 @@ async function phDone(){
   if(PH.enh){ try{ agcEnhance(out); }catch(e){} }
   phShape(out);
   const pre = pfPickPre; closeModal('phCropModal');
+  if(sf && PH.su){ PH.su = false; const sm = document.createElement('canvas'); sm.width = sm.height = 256; sm.getContext('2d').drawImage(out, 0, 0, 256, 256); let q = .85, d = sm.toDataURL('image/jpeg', q); while(d.length > 58000 && q > .4){ q -= .1; d = sm.toDataURL('image/jpeg', q); }
+    try{ suPhSet(d); }catch(e){} try{ document.getElementById('phCropModal').innerHTML = ''; PH.img = null; }catch(e){} showToast('✅ تصویر لگ گئی'); return; }
   if(sf && window._ptSR){ const sm = document.createElement('canvas'); sm.width = sm.height = 360; sm.getContext('2d').drawImage(out, 0, 0, 360, 360); ptSelfieSaved(sm.toDataURL('image/jpeg', .85)); return; }
   if(sf && window._phAg){ window._phAg = false; agImgs.selfie = out.toDataURL('image/jpeg', .85); agShowPic('selfie'); agImgSave('selfie'); selfieSaveLocal(agImgs.selfie); try{ document.getElementById('phCropModal').innerHTML = ''; PH.img = null; }catch(e){} showToast('✅ سیلفی لگ گئی'); return; }
   try{
@@ -20060,7 +20064,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       ${row('uaPw3', 'lock', 'Confirm PIN <em>*</em>', 'Confirm your PIN', { type:'password', im:'numeric', ac:'new-password' })}
       <div class="s8">Additional Information</div>
       ${row('uaEm', 'mail', 'Email Address <small>(Optional)</small>', 'Enter email address', { im:'email', ac:'email' })}
-      <div class="r8 p8"><i class="ic">${I.img}</i><b class="lb"><span>Profile Photo <small>(Optional)</small></span></b><label class="up"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span class="pv" id="suPv"><i>${I.cam}</i></span><b>Upload Photo</b><small>Camera / Gallery</small></label><button type="button" class="px" id="suPhX" onclick="suPhClr()" hidden>✕</button></div>
+      <div class="r8 p8"><i class="ic">${I.img}</i><b class="lb"><span>Profile Photo <small>(Optional)</small></span></b><label class="up" onclick="suPhAsk(event)"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span class="pv" id="suPv"><i>${I.cam}</i></span><b>Upload Photo</b><small>Camera / Gallery</small></label><button type="button" class="px" id="suPhX" onclick="suPhClr()" hidden>✕</button></div>
       <div class="uaErr" id="uaErr"></div>
       <button type="button" class="c8" onclick="uaDoSignup()">${I.add}CREATE ACCOUNT</button>
       ${G ? '' : '<div class="o8"><span>OR</span></div><div id="uaGBoxS" class="gb8"></div>'}
@@ -20116,6 +20120,28 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h); let q = .82, d = c.toDataURL('image/jpeg', q); while(d.length > 58000 && q > .4){ q -= .1; d = c.toDataURL('image/jpeg', q); }
       suPh = d; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = 'url(' + d + ')'; pv.innerHTML = ''; pv.style.width = pv.style.height = '44px'; } const xb = $('suPhX'); if(xb) xb.hidden = false; };
       im.src = fr.result; }; fr.readAsDataURL(f); };
+  /* MCS#787 (#638، مالک کا حکم): سائن اپ کی پروفائل تصویر — صرف گیلری نہیں؛ اگلا (سیلفی) / پچھلا کیمرہ بھی، پھر وہی کاٹنے والا ایڈیٹر (گول فریم، زوم ان / آؤٹ، گھمانا، سیدھا، روشنی، صاف ستھرا) */
+  window.suPhSet = function(d){ suPh = d; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = 'url(' + d + ')'; pv.innerHTML = ''; if(!pv.closest('.g779')) pv.style.width = pv.style.height = '44px'; } const xb = $('suPhX'); if(xb) xb.hidden = false; };
+  window.suPhAsk = function(e){ if(e){ e.preventDefault(); e.stopPropagation(); }
+    let m = document.getElementById('suPhChoose');
+    if(!m){ m = document.createElement('div'); m.className = 'modal-overlay'; m.id = 'suPhChoose'; m.style.zIndex = '2147483200'; document.body.appendChild(m); }
+    m.innerHTML = '<div class="modal-box" style="max-width:340px;text-align:center"><div class="ag-hd" style="margin-bottom:8px">📸 تصویر کہاں سے لگائیں؟</div>'
+      + '<button type="button" class="btn block" onclick="suPhGo(\'front\')">🤳 اگلا (فرنٹ) کیمرہ</button>'
+      + '<button type="button" class="btn block secondary" style="margin-top:6px" onclick="suPhGo(\'back\')">📷 پچھلا (بیک) کیمرہ</button>'
+      + '<button type="button" class="btn block secondary" style="margin-top:6px" onclick="suPhGo(\'gal\')">🖼️ گیلری سے چنیں</button>'
+      + '<button type="button" class="btn block secondary" style="margin-top:6px" onclick="closeModal(\'suPhChoose\')">✖ رہنے دیں</button></div>';
+    openModal('suPhChoose'); m.style.zIndex = '2147483200'; m.style.bottom = '0'; return false; };
+  window.suPhGo = function(how){
+    closeModal('suPhChoose');
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; if(how === 'front') f.setAttribute('capture', 'user'); else if(how === 'back') f.setAttribute('capture', 'environment');
+    f.style.display = 'none'; document.body.appendChild(f);
+    f.onchange = () => { const file = f.files && f.files[0]; setTimeout(() => f.remove(), 0); if(!file) return;
+      const im = new Image(), url = URL.createObjectURL(file);
+      im.onload = () => { const sc = Math.min(1, 2000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        if(typeof phOpen === 'function'){ phOpen(c, 'selfie'); PH.su = true; const pm = document.getElementById('phCropModal'); if(pm){ pm.style.zIndex = '2147483300'; pm.style.bottom = '0'; } } else { const q = Math.min(1, 256 / Math.min(c.width, c.height)); const o = document.createElement('canvas'); o.width = o.height = 256; const k = Math.max(256 / c.width, 256 / c.height); o.getContext('2d').drawImage(c, (256 - c.width * k) / 2, (256 - c.height * k) / 2, c.width * k, c.height * k); suPhSet(o.toDataURL('image/jpeg', .8)); } };
+      im.onerror = () => { URL.revokeObjectURL(url); if(typeof showToast === 'function') showToast('تصویر نہیں کھلی — دوبارہ کوشش کریں'); };
+      im.src = url; };
+    f.click(); };
   window.suPhClr = function(){ suPh = ''; const pv = $('suPv'); if(pv){ pv.style.backgroundImage = ''; pv.style.width = pv.style.height = ''; pv.innerHTML = '📷'; } const xb = $('suPhX'); if(xb) xb.hidden = true; };
   window.uaDoSignup = async function(){
     if(lgBusy) return;
@@ -38134,7 +38160,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
     card.classList.add('g779');
     card.innerHTML = `<button type="button" class="bkb" onclick="uaLogin()" aria-label="Back">${I.back}</button>
       <div class="gsel"><span class="gi">${GI}</span><span><b>Google Account Selected</b><small>Name, Email and Photo are added from your Google Account.</small></span></div>
-      <label class="pp"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span id="suPv" style="${pic ? `background-image:url('${E(pic)}')` : ''}">${pic ? '' : E((nm || em || 'G').trim()[0].toUpperCase())}</span><i>${I.cam}</i></label>
+      <label class="pp" onclick="suPhAsk(event)"><input type="file" accept="image/*" id="suPhIn" hidden onchange="suPhPick(this)"><span id="suPv" style="${pic ? `background-image:url('${E(pic)}')` : ''}">${pic ? '' : E((nm || em || 'G').trim()[0].toUpperCase())}</span><i>${I.cam}</i></label>
       <label class="lbl" for="uaName">${I.user}Full Name <em>*</em></label><input id="uaName" readonly dir="auto" value="${E(nm)}">
       <label class="lbl" for="uaEm">${I.mail}Email Address <em>*</em></label><input id="uaEm" readonly dir="ltr" value="${E(em)}">
       <label class="lbl" for="uaMob">${I.phone}Contact Number <em>*</em></label><input id="uaMob" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="03XX XXXXXXX">
