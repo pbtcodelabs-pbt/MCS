@@ -1,0 +1,66 @@
+ORIGINAL PROMPT FROM ADMIN 2 (for reference only — the owner split it; your scope is ONLY "PART 1" in issues.txt. Where this prompt conflicts with issues.txt or MCS787/CLAUDE.md, issues.txt and CLAUDE.md win. Owner's decisions: no price inside the app; Super Admin = Admin 1 only (later); the app stays the existing web app wrapped for Play Store.)
+
+My City Shines (MCS) — Mobile App Restructuring & UI/UX Development Master Prompt
+
+Act as a Senior Mobile Application Architect, Database Designer, UI/UX Designer, and Security Engineer.
+Restructure and improve the existing My City Shines Android mobile application, using the attached screenshots as the visual reference for the four main pages: 1. My Portal 2. My Account 3. Settings 4. Add New
+
+1. First: Inspect the Existing Project
+- Examine the complete existing project, technology stack, architecture, database, backend APIs, authentication, navigation, and existing functionality.
+- Review the attached screenshots and understand their intended layouts.
+- Identify existing features, database relationships, duplicated information, inconsistencies, and security gaps.
+- Compare the current implementation with the requirements below.
+- Prepare a concise technical audit, proposed architecture, database changes, and migration plan.
+- Preserve existing working functionality.
+- Do not create a new project, website, PWA, or web application.
+- Retain the existing mobile technology stack unless a migration is justified and approved.
+
+2. Main Navigation
+Implement exactly three persistent bottom navigation buttons: My Portal, My Account, Settings.
+Add New is a contextual action inside My Portal, not a fourth bottom navigation destination.
+Use one shared navigation architecture. Each destination must have a clear and separate responsibility.
+
+3. My Portal — Role-Based Dashboard
+My Portal must automatically display the dashboard according to the authenticated account's active roles and backend permissions.
+- Member → Member Dashboard; Approved Agent → Agent Dashboard; Admin → Admin Dashboard; Super Admin → Super Admin Dashboard; Multiple roles → Combined authorized features in one dashboard without duplicated modules.
+Member Dashboard: Profile summary and View Profile; My Businesses; My Professional Profiles; My Places; My Favorites; Business Claims; Subscription information for owned businesses; Add New actions permitted by Member policy.
+Agent Dashboard: Agent profile and approval status; Records Entered by Me: Businesses, Professionals and Places; My Referrals / Referral Businesses; Add New; My Businesses and Professional Profiles; My Places; Business Claims and claim status; Business Subscription information; Agent Statistics; Activity Log; Agent Information.
+Do not display commission amounts, commission percentages, or earnings in My City Shines. These belong to the separate MCS-Agent application.
+Admin / Super Admin Dashboard: Directory Overview and Reports; Business Management; Professional Management; Public Place Management; Business Claims and Ownership Approvals; Subscription Management; Agent Management; Account Management; Statistics and Reports; Audit / Activity Logs; App Configuration; Data and System Tools.
+Apply different administrative permissions to Admin and Super Admin where required.
+
+4. My Account — Personal Identity & Security
+Keep this page exclusively for personal account information. Include: Profile Photo; Full Name; AccountID (MCS001-style, permanent and read-only); Contact Number and verification status; WhatsApp Number and verification status; Email Address and verification status; Date of Birth; Account Status; Current Roles; Linked Google Account; Personal Information editing; Change PIN and PIN Recovery; Supported biometric login and account-device management; Account Deletion Request.
+Do not duplicate business lists, operational tools, Agent management, or Admin functions here.
+Google must be shown as a linked authentication method, not as a duplicate contact field. Never collect or store a Google password.
+
+5. Settings — App Preferences & Support
+App Preferences: Notifications and Reminders; Language: English / Urdu; Theme: Light / Dark / System; Text Size.
+Privacy & Security: Privacy and Data; PIN and Login Options (link to the authoritative security page in My Account); Account Devices (link to the authoritative device-management page in My Account).
+Support & Information: Help Desk and FAQs; Help and Support / Ask Us; Take a Tour; About My City Shines; Terms & Conditions; Privacy Policy; Subscription Policy; Rate Us on Google Play; Logout.
+Avoid duplicate security controls. Settings may provide navigation links to My Account rather than separate implementations.
+
+6. Add New — Record Registration
+Provide three actions: 1. Add Business 2. Add Professional 3. Add Public Place.
+Business and Professional: Both options must open the same registration form and use the same underlying Business table and workflow. Automatically set: Add Business → BusinessType = Business; Add Professional → BusinessType = Professional.
+Public Place: Open a separate Public Place registration form. Public Place records must remain independent of Business ownership and subscription workflows.
+Add New Access and Permissions: Members can add their own Business and Professional records, but cannot register records on behalf of other people. Approved Agents can add their own or other people's Business and Professional records. Admin and Super Admin can add records for themselves or others. Members, approved Agents, Admins and Super Admins can all add Public Places. The Add New page and its actions must reflect the authenticated user's permissions.
+
+7. Mandatory Business & Professional Ownership Policy  [PART 2 — NOT YOUR SCOPE]
+Maintain three separate fields: CreatedByAccountID; OwnerAccountID; ReferralID (optional). Creation does not establish ownership. When a Member or Agent registers a record belonging to another person: OwnerAccountID = NULL; OwnershipStatus = Unclaimed; allow the actual owner to submit a claim; match account Mobile/WhatsApp against business Contact/WhatsApp — a number match only identifies a possible match; require an explicit claim request and independent verification; claim approval by the original creator or an authorized Admin, with Admin override; record approval/rejection history and notify relevant parties.
+
+8. Record Editing and Deletion Permissions  [PART 2 — NOT YOUR SCOPE]
+Business and Professional — Member: add own records only; edit/delete only their own. Approved Agent: add own or others' records; edit/delete only records they created and are authorized to manage. Admin / Super Admin: add, edit, delete any. A record creator must not automatically become its owner.
+Public Places — Member and Agent: add any Place; edit/delete only Places they created. Admin / Super Admin: add, edit, delete any Place. Public Places have no OwnerAccountID, claims or ownership transfer.
+
+9. Database and Information Governance  [PART 2 — NOT YOUR SCOPE]
+Single source of truth; no duplicate records/forms/fields/workflows; foreign keys; separate AccountID, CreatedByAccountID, OwnerAccountID, ReferralID; lookup tables; record history and audit; soft deletion with recovery; avoid duplicate storage of personal details; no unapproved unique constraints; ERD.
+
+10. Security and Subscription Rules  [PART 2 — NOT YOUR SCOPE]
+Backend-enforced permissions; secure PIN hashing; record-level authorization; protected Agent documents; subscriptions separate from Business records; annual subscription via Google Play Billing with backend purchase verification (NO price text inside the app — owner's Play Store rule); only active paid businesses in the Business Directory; Public Places independent of subscriptions; in-app / push / email notifications.
+
+11. UI/UX Design Standards  [YOUR SCOPE]
+Use the attached screenshots as design references, not as fixed code or permission logic. Modern, clean and professional mobile design. Consistent My City Shines branding, typography, icons, colours and spacing. Simple pages with clear headings and intuitive actions. Three persistent bottom navigation buttons only. Responsive layouts for different Android screen sizes. English and Urdu support, including correct Urdu right-to-left layout. Clear loading, empty, validation, success and error states. Accessible touch targets and readable text. Avoid unnecessary cards, repeated information, excessive decoration and overcrowded dashboards. Every page should display only information relevant to its purpose and the user's permissions.
+
+12. Development and Delivery Process
+Work in controlled stages; present architectural changes and unresolved conflicts for approval; test all role combinations; preserve existing working functionality. Final instruction: Prioritize correctness, security, simplicity, maintainability, and preservation of existing working functionality. Do not guess when requirements conflict.
