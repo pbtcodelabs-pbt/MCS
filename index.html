@@ -213,6 +213,11 @@
     if(path === '/mcsbuy') return J(200, buy(b));
     if(/^\/p(claim|get|save|status|code)$|^\/preq$|^\/adreq$/.test(path)){ var x = prof(path, b); return J(x[0], x[1]); }
     if(path === '/agstatus') return J(200, { ok: false, status: 'none' });
+    if(path === '/mcsclaim'){ S.clm = S.clm || []; var cn = Date.now();   /* MCS#790: ٹیسٹ موڈ کا نقلی کلیم — اصل سرور تک نہیں */
+      if(b.act === 'req'){ var c0 = { id: 'tc' + cn.toString(36), rec: b.rec, col: b.col, fid: b.fid, name: b.name || '', st: 'pending', match: false, note: b.note || '', dnote: '', ts: cn, dts: 0, hist: [{ st: 'pending', at: cn, by: 'test' }], cname: 'Test', mob: '', csid: '' }; S.clm.unshift(c0); save(); return J(200, { ok: true, claim: c0 }); }
+      if(b.act === 'mine' || b.act === 'list') return J(200, { ok: true, list: S.clm });
+      if(b.act === 'decide'){ var c1 = S.clm.find(function(x){ return x.id === b.id; }); if(!c1) return J(200, { ok: false, reason: 'none' }); c1.st = b.ok ? 'approved' : 'rejected'; c1.dts = cn; c1.dnote = b.note || ''; c1.hist.push({ st: c1.st, at: cn, by: 'Admin 1' }); save(); return J(200, { ok: true, claim: c1 }); }
+      return J(200, { ok: true }); }
     return J(200, { ok: true, test: 1 });   /* باقی ہر لکھنے والی درخواست — اصل سرور تک نہیں */
   };
   try{ var rBeacon = navigator.sendBeacon && navigator.sendBeacon.bind(navigator); if(rBeacon) navigator.sendBeacon = function(url){ return String(url).indexOf(W) >= 0 ? true : rBeacon.apply(null, arguments); }; }catch(e){}
@@ -4906,10 +4911,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#789";
+const APP_VERSION = "MCS#790";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#790":"🔐 ملکیت کا کلیم (ایڈمن 2 کا حصہ 2): کسی اور کے نمبر والے کاروبار پر «یہ میرا کاروبار ہے» اب فوراً اپنا نہیں بناتا — درخواست Admin 1 کو جاتی ہے، تصدیق کے بعد منظوری سے ملکیت ملتی ہے (پرانے فون کی ختم)؛ My Portal ← Business Claims میں سب درخواستیں / اپنی درخواستیں، منظور / رد اور تاریخ۔ اپنا نمبر، Admin 1 / Admin 2 اور ایجنٹ کا راستہ ویسا۔ سرور ہر نئے ریکارڈ پر بنانے والے کی ID (CreatedBy) خود لکھتا ہے۔",
   "MCS#789":"🛰️ AWACS نگرانی: ایپ کی ہر خرابی کی خبر خاموشی سے ہیلپ ڈیسک کو — گاہک کے بتانے سے پہلے؛ اسکرین پر کچھ نہیں بدلا",
   "MCS#788":"🧭 New look: three bottom buttons — My Portal, My Account, Settings — with new dashboard, account, settings and Add New pages",
   "MCS#787":"📸 سائن اپ کی تصویر: گیلری کے ساتھ فرنٹ / بیک کیمرہ، گول فریم میں زوم، گھمانا، سیدھا کرنا اور روشنی / صفائی",
@@ -38697,7 +38703,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
         + tile('store', 'blue', 'Business Management', 'View, edit or delete records', a1 ? 'abe' : 'bizcats')
         + tile('person', 'violet', 'Professional Management', 'Professional records', 'profcats')
         + tile('pin', 'green', 'Place Management', 'Government offices & places', 'places')
-        + tile('shake', 'blue', 'Business Claims', 'Ownership claims', '')
+        + tile('shake', 'blue', 'Business Claims', 'Ownership claims' + (window.mcsClaimsPending ? ' • ' + window.mcsClaimsPending + ' waiting' : ''), 'claims')
         + tile('bill', 'violet', 'Subscription Management', 'Subscriptions and records', '')
         + tile('people', 'amber', 'Agent Management', 'List of agents', 'agents')
         + tile('key', 'blue', 'Accounts Management', 'Find an account, new PIN', 'accounts') + '</div>';
@@ -38725,7 +38731,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
         + tile('store', 'blue', 'My Businesses', mb + ' of my own', 'mybiz')
         + tile('person', 'violet', 'My Professional Profiles', mpf + ' of my own', 'mybiz')
         + tile('pin', 'green', 'My Places', 'My public places', '')
-        + tile('shake', 'blue', 'Business Claims', 'Claim requests and status', '')
+        + tile('shake', 'blue', 'Business Claims', 'Claim requests and status', 'claims')
         + tile('bill', 'violet', 'Subscription', 'Business subscription status', 'sub')
         + tile('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav')
         + tile('clip', 'green', 'Records Entered by Me', 'Invite messages and status', 'entries') + '</div>';
@@ -38742,7 +38748,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
         + tile('person', 'violet', 'My Professional Profiles', 'View or edit my profile', 'mybiz')
         + tile('pin', 'green', 'My Places', 'My public places', '')
         + tile('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav')
-        + tile('shake', 'blue', 'Business Claims', 'My claim requests', '')
+        + tile('shake', 'blue', 'Business Claims', 'My claim requests', 'claims')
         + tile('bill', 'violet', 'Subscription', 'Status of my business', 'sub') + '</div>';
       if(w.L.length) h += '<button type="button" class="n788-note" data-a="add"><i>' + I.info + '</i><span class="n788-tx"><b>Add New</b><small>One business per account. Tap here to invite others or see the Add New options.</small></span></button>';
     }
@@ -38892,6 +38898,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     home: () => goHome(),
     portal: () => open('portal'), account: () => open('account'), add: () => open('add'),
     soon: () => toast('Coming soon'),
+    claims: () => { if(typeof window.mcsClaimsOpen === 'function') window.mcsClaimsOpen(); else toast('Please wait a moment and try again'); },   /* MCS#790 */
     notif: () => { call('mstNotif')(); setTimeout(() => { if(isOpen()) render(); }, 1500); },
     lang: () => toast('The app is in English — Urdu is coming soon'),
     theme: () => toast('The app uses the light theme'),
@@ -38963,6 +38970,174 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   }, 1000);
 })();
 </script>
+<style id="mcsClaim790css">
+#clm790{position:fixed;inset:0;z-index:2147483500;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+#clm790 .cb{background:#f8fafc;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a}
+#clm790 .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}#clm790 .ch h2{flex:1;margin:0;font-size:19px}
+#clm790 .ch button{border:0;background:#e2e8f0;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+#clm790 .cs{font-size:13px;color:#475569;margin:0 0 10px;line-height:1.5}
+#clm790 .ct{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}#clm790 .ct button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer}
+#clm790 .ct button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#clm790 .ci{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+#clm790 .ci b.n{font-size:16px}#clm790 .ci .m{font-size:12.5px;color:#475569;margin-top:3px;line-height:1.55;word-break:break-word}
+#clm790 .st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
+#clm790 .st.pending{background:#fef3c7;color:#92400e}#clm790 .st.approved{background:#dcfce7;color:#166534}#clm790 .st.rejected{background:#fee2e2;color:#991b1b}
+#clm790 .hint{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#e0f2fe;color:#075985}
+#clm790 .hint.no{background:#f1f5f9;color:#475569}
+#clm790 .hs{margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:5px;font-size:12px;color:#64748b}
+#clm790 .bt{display:flex;gap:8px;margin-top:9px}#clm790 .bt button{flex:1;border:0;border-radius:11px;padding:10px;font:700 14px inherit;color:#fff;cursor:pointer}
+#clm790 .bt .ok{background:#16a34a}#clm790 .bt .no{background:#dc2626}
+#clm790 .em{text-align:center;color:#64748b;padding:26px 8px;font-size:14px}
+</style>
+<script id="mcsClaim790">
+/* MCS#790 (ایڈمن 2 کا حصہ 2 §7 — مالک کا حکم، 13 دسمبر 2026): «This is my business» —
+   کسی اور کے نمبر والا کارڈ اب فوراً اپنا نہیں بنتا: کلیم کی درخواست سرور (`/mcsclaim`) پر → Admin 1 تصدیق کر کے منظور / رد → منظوری پر ملکیت صرف
+   کلیم کرنے والے کو (اس کی ایپ خود جوڑ لیتی ہے، پرانے فون کی چابی ختم)؛ ہر قدم کی تاریخ۔ اپنا نمبر (اکاؤنٹ = کارڈ کا نمبر)، Admin 1 / Admin 2 اور ایجنٹ = پرانا راستہ ویسا۔
+   My Portal کی «Business Claims» ٹائل: Admin 1 / Admin 2 = سب درخواستیں (فیصلہ صرف Admin 1)، باقی = اپنی درخواستیں۔ */
+(function(){
+  'use strict';
+  var API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/mcsclaim', SEEN = 'mcsClmSeen790';
+  function sf(f, d){ try{ var v = f(); return v === undefined ? d : v; }catch(e){ return d; } }
+  function tok(){ return sf(function(){ var a = uaMe(); return (a && a.tok) || ''; }, ''); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function role(){ return sf(function(){ return mcsPrivRole(); }, ''); }
+  function isA1(){ return sf(function(){ return !!isAdminSignedIn; }, false); }
+  function isAdm(){ var r = role(); return r === 'dev' || r === 'codev'; }
+  function toast(m, t){ sf(function(){ showToast(m, t || 3500); }); }
+  async function post(o, admHdr){
+    var h = {'Content-Type': 'text/plain'};
+    if(admHdr){ try{ h = await vfAdminHdr(); }catch(e){} }
+    var r = await fetch(API, {method: 'POST', headers: h, body: JSON.stringify(Object.assign({tok: tok()}, o))});
+    return r.json();
+  }
+  function colOf(kind){ return kind === 'doctor' ? 'doctors' : 'services'; }
+  function fidOf(rec){ return String((rec && (rec.fsId || rec.id)) || ''); }
+  /* کسی اور کا نمبر؟ (ایڈمن / Admin 2 / ایجنٹ کا پرانا راستہ ویسا) */
+  function needReq(rec){ if(!rec || role()) return false; return !sf(function(){ return pfAcctOwns(rec); }, false); }
+
+  async function claimReq(kind, rec){
+    if(!tok()){ toast('Please log in first — then tap "This is my business" again', 5000); return; }
+    var nm = rec.nameEn || rec.name || rec.nameUr || '';
+    if(!confirm('This business is registered with a different mobile number.\n\nSend an ownership claim for "' + nm + '"?\nAdmin will verify it — after approval it will be added to your account.')) return;
+    var note = prompt('How can Admin verify that it is yours? (optional)\nFor example: the number on the shop board, owner name, or another contact number.', '') || '';
+    try{
+      var j = await post({act: 'req', rec: pfKeyOf(rec, kind), col: colOf(kind), fid: fidOf(rec), name: nm, note: note, wa2: (rec.more && rec.more.wa2) || ''});
+      if(j && j.reason === 'own_number') return 'own';
+      if(j && j.ok){ alert(j.already ? '⏳ Your claim for this business is already waiting for Admin approval.' : '✅ Claim sent.\nAdmin will verify it. You will see the result in My Portal → Business Claims.'); return 'sent'; }
+      alert(j && j.reason === 'too_many' ? '⚠️ You already have 5 claims waiting. Please wait for Admin to decide.' : j && j.reason === 'session' ? 'Please log in again, then try once more.' : '⚠️ Could not send the claim — please try again.');
+    }catch(e){ alert('⚠️ Internet is needed to send the claim.'); }
+    return 'fail';
+  }
+  /* پرانے دو راستے لپیٹیں: پروفائل کا «یہ میرا کاروبار ہے» اور سادہ کارڈ کا «رجسٹریشن مکمل کریں» */
+  function wrap(){
+    var o1 = window.pfClaimMine;
+    if(typeof o1 === 'function' && !o1._c790){
+      window.pfClaimMine = async function(){ var c = sf(function(){ return pfCur; }, null);
+        if(c && needReq(c.rec)){ var r = await claimReq(c.kind, c.rec); if(r !== 'own') return; }
+        return o1.apply(this, arguments); };
+      window.pfClaimMine._c790 = 1;
+    }
+    var o2 = window.svcRegClaim;
+    if(typeof o2 === 'function' && !o2._c790){
+      window.svcRegClaim = async function(id){ var rec = sf(function(){ return store.services.find(function(x){ return x.id === id; }); }, null);
+        if(rec && needReq(rec)){ var r = await claimReq('service', rec); if(r !== 'own') return; }
+        return o2.apply(this, arguments); };
+      window.svcRegClaim._c790 = 1;
+    }
+  }
+  wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 6000);
+
+  /* منظور شدہ کلیم: اسی فون پر ملکیت خود جوڑیں؛ رد ہو تو ایک بار بتائیں */
+  function seen(){ try{ return JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; }catch(e){ return {}; } }
+  function findRec(c){ var L = sf(function(){ return c.col === 'doctors' ? store.doctors : store.services; }, []) || [];
+    return L.find(function(x){ return x && (x.fsId === c.fid || x.id === c.fid); }) || null; }
+  var MINE = null;
+  async function poll(){
+    if(!tok() || role()) return;
+    var j; try{ j = await post({act: 'mine'}); }catch(e){ return; }
+    if(!j || !j.ok) return; MINE = j.list || [];
+    var S = seen(), ch = false;
+    for(var i = 0; i < MINE.length; i++){
+      var c = MINE[i];
+      if(c.st === 'approved' && c.key){
+        var rec = findRec(c), kind = c.col === 'doctors' ? 'doctor' : 'service';
+        if(!rec) continue;
+        try{
+          if(!sf(function(){ return mpEntry(rec); }, null)) mpAdd(kind, rec, true);
+          var e = mpEntry(rec); if(!e) continue;
+          e.rk = c.rec; e.key = c.key; e.taken = false; saveStore();
+          sf(function(){ mpRender(); }); sf(function(){ hlRenderSoon(); });
+          await post({act: 'ack', id: c.id});
+          alert('✅ Your ownership claim was approved!\n"' + c.name + '" is now your business — see My Portal → My Businesses.');
+        }catch(x){}
+      } else if(c.st === 'rejected' && !S[c.id]){ S[c.id] = 1; ch = true; toast('❌ Your ownership claim for "' + c.name + '" was not approved' + (c.dnote ? ' — ' + c.dnote : ''), 7000); }
+    }
+    if(ch) try{ localStorage.setItem(SEEN, JSON.stringify(S)); }catch(e){}
+  }
+  setTimeout(poll, 9000); setInterval(function(){ if(!document.hidden) poll(); }, 10 * 60e3);
+
+  /* ---------- Business Claims صفحہ ---------- */
+  var LIST = [], TAB = 'pending', ADM = false;
+  function when(t){ return t ? new Date(t).toLocaleString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : ''; }
+  function idFmt(s){ return String(s || '').replace(/-/g, ''); }
+  function item(c){
+    var h = '<div class="ci"><b class="n" data-noen="1">' + esc(c.name || '—') + '</b><span class="st ' + c.st + '">' + (c.st === 'pending' ? 'Waiting' : c.st === 'approved' ? 'Approved' : 'Not approved') + '</span>'
+      + '<div class="m">Sent: ' + when(c.ts) + (c.dts ? ' • Decided: ' + when(c.dts) : '') + '</div>';
+    if(ADM) h += '<div class="m" data-noen="1">Claimed by: <b>' + esc(idFmt(c.csid) || '—') + '</b> · ' + esc(c.cname || '') + ' · ' + esc(String(c.mob || '').replace(/^92/, '0')) + '</div>'
+      + '<div class="m">Card number: <span data-noen="1">' + esc('0' + String(c.rec || '').slice(1, 11)) + '</span>' + (c.owned ? ' • already linked to a phone' : ' • not linked yet') + '</div>'
+      + '<span class="hint' + (c.match ? '' : ' no') + '">' + (c.match ? '✓ Claimant number matches the card WhatsApp — possible match only' : 'Number does not match the card — verify carefully') + '</span>';
+    if(c.note) h += '<div class="m">Note: <span data-noen="1">' + esc(c.note) + '</span></div>';
+    if(c.dnote) h += '<div class="m">Admin note: <span data-noen="1">' + esc(c.dnote) + '</span></div>';
+    if(c.hist && c.hist.length) h += '<div class="hs">' + c.hist.map(function(x){ return (x.st === 'pending' ? 'Claim sent' : x.st === 'approved' ? 'Approved' : 'Not approved') + ' — ' + when(x.at) + (x.by ? ' (' + esc(idFmt(x.by)) + ')' : ''); }).join('<br>') + '</div>';
+    if(ADM && isA1() && c.st === 'pending') h += '<div class="bt"><button class="ok" data-ca="ok" data-id="' + esc(c.id) + '">✓ Approve</button><button class="no" data-ca="no" data-id="' + esc(c.id) + '">✕ Reject</button></div>';
+    return h + '</div>';
+  }
+  function paint(){
+    var m = document.getElementById('clm790'); if(!m) return;
+    var L = ADM ? LIST.filter(function(c){ return TAB === 'all' || c.st === TAB; }) : LIST;
+    var np = LIST.filter(function(c){ return c.st === 'pending'; }).length;
+    m.querySelector('.cl').innerHTML = (ADM ? '<div class="ct">' + [['pending', 'Waiting (' + np + ')'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['all', 'All']].map(function(t){ return '<button data-ct="' + t[0] + '" class="' + (TAB === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' : '')
+      + (L.length ? L.map(item).join('') : '<div class="em">' + (ADM ? 'No claims here.' : 'You have not sent any ownership claim.<br>Open a business card and tap "This is my business" if it belongs to you.') + '</div>');
+  }
+  async function load(){
+    var m = document.getElementById('clm790'); if(!m) return;
+    m.querySelector('.cl').innerHTML = '<div class="em">Loading…</div>';
+    try{
+      var j = ADM ? await post({act: 'list'}, isA1()) : await post({act: 'mine'});
+      if(!j || !j.ok){ m.querySelector('.cl').innerHTML = '<div class="em">' + (j && j.reason === 'session' ? 'Please log in to see your claims.' : 'Could not load — please try again.') + '</div>'; return; }
+      LIST = j.list || []; window.mcsClaimsPending = LIST.filter(function(c){ return c.st === 'pending'; }).length; paint();
+    }catch(e){ m.querySelector('.cl').innerHTML = '<div class="em">Internet is needed.</div>'; }
+  }
+  async function decide(id, ok){
+    var c = LIST.find(function(x){ return x.id === id; }); if(!c) return;
+    if(!isA1()){ toast('Only Admin 1 can approve or reject a claim'); return; }
+    var note = '';
+    if(ok){ if(!confirm('Approve this claim?\n\n"' + c.name + '" will belong to ' + (idFmt(c.csid) || c.cname || 'the claimant') + '.\nAny phone linked to it before will lose ownership.')) return; }
+    else { note = prompt('Reason (the claimant will see it):', 'Could not verify ownership'); if(note === null) return; }
+    var m0 = document.getElementById('clm790'); if(m0) m0.style.display = 'none';
+    var pw = true; try{ if(typeof askAdminPassword === 'function') pw = await askAdminPassword('🔐 Ownership decision — enter your admin password.', ok ? '✓ Approve' : '✕ Reject'); }catch(e){ pw = false; }
+    if(m0) m0.style.display = ''; if(!pw) return;
+    try{ var j = await post({act: 'decide', id: id, ok: ok, note: note}, true);
+      if(j && j.ok){ toast(ok ? '✅ Approved — the owner gets it on their phone' : 'Claim rejected'); load(); }
+      else alert('⚠️ ' + ((j && j.reason) || 'Could not save'));
+    }catch(e){ alert('⚠️ Internet is needed.'); }
+  }
+  window.mcsClaimsOpen = function(){
+    ADM = isAdm(); TAB = 'pending';
+    var m = document.getElementById('clm790'); if(m) m.remove();
+    m = document.createElement('div'); m.id = 'clm790';
+    m.innerHTML = '<div class="cb"><div class="ch"><h2>Business Claims</h2><button type="button" data-cx="1" aria-label="Close">✕</button></div>'
+      + '<p class="cs">' + (ADM ? 'Ownership claims from members. A matching number is only a hint — verify the owner before approving. Only Admin 1 can decide.' : 'Your ownership claims. A business becomes yours only after Admin verifies and approves it.') + '</p><div class="cl"></div></div>';
+    m.addEventListener('click', function(e){
+      if(e.target === m || e.target.closest('[data-cx]')){ m.remove(); return; }
+      var t = e.target.closest('[data-ct]'); if(t){ TAB = t.dataset.ct; paint(); return; }
+      var a = e.target.closest('[data-ca]'); if(a) decide(a.dataset.id, a.dataset.ca === 'ok');
+    });
+    document.body.appendChild(m); load();
+  };
+})();
+</script>
+
 <script id="mcsAwacs789">
 /* 🛰️ MCS#789 (مالک کا حکم، 13 دسمبر 2026 — AWACS): پہلے ہیلپ ڈیسک کا widget.js صرف بٹن دبانے پر لوڈ ہوتا تھا — اس لیے کریش / خرابی کی خبر کبھی نہیں جاتی تھی۔
    اب ایپ کھلنے کے 6 سیکنڈ بعد خاموشی سے لوڈ (کوئی نیا بٹن / شکل نہیں — data-float نہیں)؛ پھر ہر کریش، خرابی والا پیغام اور console.error ہیلپ ڈیسک «🛰️ AWACS» میں۔ */
