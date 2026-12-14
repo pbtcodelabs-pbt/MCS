@@ -4911,10 +4911,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#790";
+const APP_VERSION = "MCS#791";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#791":"📍 Public Places: اب کوئی بھی لاگ اِن ممبر، ایجنٹ یا ایڈمن ہسپتال، اسکول، مسجد، سرکاری دفتر، پارک وغیرہ ڈال سکتا ہے (Add New ← Add Public Place)؛ ممبر کی جگہ ایڈمن کی منظوری کے بعد سب کو؛ پورٹل میں «My Places» (میری ڈالی جگہیں + نئی جگہ + سب جگہیں)؛ جگہ کا کوئی مالک / کلیم نہیں؛ بدلنا / حذف صرف Admin 1 / Admin 2۔",
   "MCS#790":"🔐 ملکیت کا کلیم (ایڈمن 2 کا حصہ 2): کسی اور کے نمبر والے کاروبار پر «یہ میرا کاروبار ہے» اب فوراً اپنا نہیں بناتا — درخواست Admin 1 کو جاتی ہے، تصدیق کے بعد منظوری سے ملکیت ملتی ہے (پرانے فون کی ختم)؛ My Portal ← Business Claims میں سب درخواستیں / اپنی درخواستیں، منظور / رد اور تاریخ۔ اپنا نمبر، Admin 1 / Admin 2 اور ایجنٹ کا راستہ ویسا۔ سرور ہر نئے ریکارڈ پر بنانے والے کی ID (CreatedBy) خود لکھتا ہے۔",
   "MCS#789":"🛰️ AWACS نگرانی: ایپ کی ہر خرابی کی خبر خاموشی سے ہیلپ ڈیسک کو — گاہک کے بتانے سے پہلے؛ اسکرین پر کچھ نہیں بدلا",
   "MCS#788":"🧭 New look: three bottom buttons — My Portal, My Account, Settings — with new dashboard, account, settings and Add New pages",
@@ -6635,7 +6636,8 @@ function mcsAgentConfirm(){   /* MCS#784 (مالک کا حکم): ایجنٹ کا
   if(!confirm('✅ Please check the whole record carefully — there must be no mistake.\n\nپورا ریکارڈ ایک بار غور سے چیک کر لیں — اس میں کوئی غلطی نہ ہو۔\n\nOK = I have checked')) return false;
   return confirm('⚠️ Once saved, this record enters the system and you will NOT be able to edit or delete it.\n\nمحفوظ ہوتے ہی یہ ریکارڈ سسٹم میں چلا جائے گا — پھر آپ اسے نہ بدل سکیں گے نہ حذف کر سکیں گے۔\n\nOK = Save now');
 }
-window.addEventListener('mcs:save-business', function(e){ if(!mcsAgentConfirm()) e.stopImmediatePropagation(); }, true);   /* Add New Record (MCS#781) — document کے ہینڈلر سے پہلے */
+window.addEventListener('mcs:save-business', function(e){ if(!mcsAgentConfirm()) e.stopImmediatePropagation(); }, true);
+window.addEventListener('mcs:save-place', function(e){ if(!mcsAgentConfirm()) e.stopImmediatePropagation(); }, true);   /* MCS#791: جگہ بھی — ایجنٹ کی دو تصدیقیں */   /* Add New Record (MCS#781) — document کے ہینڈلر سے پہلے */
 function mcsAgentOn(){ try{ const g = typeof agMe === 'function' ? agMe() : null; return !!(g && (g.code || g.pin) && !isAdminSignedIn); }catch(e){ return false; } }   /* MCS#784 (مالک کا حکم): ایجنٹ (Admin 1 / Admin 2 کے سوا) صرف نیا ریکارڈ ڈالے — دو تصدیقوں کے بعد؛ پھر نہ بدلے نہ حذف */
 function bpPriv(){ try{ return !!(isAdminSignedIn || admUi() || codevOn()); }catch(e){ return false; } }
 function bpIsReg(rec){ try{ return !!(rec && (rec.stage === 'registered' || pfActive(rec) || (pfActEntry(rec) || {}).until)); }catch(e){ return false; } }
@@ -38202,6 +38204,7 @@ html body #screen-home #homeAds .ad-card:not(.ad-rate) .ad-tx span{white-space:n
 
 <style id="mcsAnr781css">
 /* MCS#781 (مالک کا حکم — فری Claude کا MRD009 صفحہ «Add New Record»، نمونہ 11) */
+#anr781.plonly #nrBizPn{display:none}#anr781.plonly #pg-addrec .wrap{grid-template-columns:1fr;max-width:760px}
 #anr781{position:fixed;inset:0;z-index:2147483600;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#eaf6e6;display:none}
 #anr781.on{display:block}
 #anr781 #pg-addrec{min-height:100%}
@@ -38351,9 +38354,12 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   let ready = false, busy = false;
   function ov(){ let o = $('anr781'); if(!o){ o = document.createElement('div'); o.id = 'anr781'; o.setAttribute('data-noen', '1'); document.body.appendChild(o);
     ['touchstart','touchmove','pointerdown','pointermove','pointerup'].forEach(ev => o.addEventListener(ev, e => e.stopPropagation(), {passive: true})); } return o; }
-  window.anrOpen = function(){
-    let ok = false; try{ ok = bpPriv(); }catch(e){} if(!ok){ try{ showToast('🔒 Admin only'); }catch(e){} return; }
+  window.anrOpen = function(mode){
+    let ok = false; try{ ok = bpPriv(); }catch(e){} const pl = mode === 'place';   /* MCS#791: Public Place — ممبر / ایجنٹ بھی (صرف جگہ والا حصہ) */
+    if(!ok && !pl){ try{ showToast('🔒 Admin only'); }catch(e){} return; }
+    if(!ok && !window.mcsPlCan791()){ try{ showToast('Please log in first to add a place', 3000); }catch(e){} try{ uaLogin(); }catch(e){} return; }
     const o = ov(); if(!ready){ o.innerHTML = MARKUP; pgInit(); ready = true; }
+    o.classList.toggle('plonly', !ok); if(pl){ try{ nrOpen('pl'); }catch(e){} }
     o.classList.add('on'); o.scrollTop = 0; document.body.style.overflow = 'hidden'; };
   window.anrClose = function(){ const o = $('anr781'); if(o) o.classList.remove('on'); document.body.style.overflow = ''; };
   const provOf = d => { try{ return Object.keys(DISTRICTS).find(p => (DISTRICTS[p] || []).includes(d)) || ''; }catch(e){ return ''; } };
@@ -38361,7 +38367,40 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   const readPhoto = f => new Promise(res => { if(!f) return res(''); const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const S = 600, c = document.createElement('canvas'), k = Math.min(1, S / Math.max(im.width, im.height));
     c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .85)); };
     im.onerror = () => res(''); im.src = fr.result; }; fr.onerror = () => res(''); fr.readAsDataURL(f); });
-  document.addEventListener('mcs:save-place', () => er('np', '', 'Saving Public Places is coming soon.'));
+  /* MCS#791 (مالک کا حکم، 14 دسمبر 2026 — حصہ دوم): Public Place محفوظ — category `govOffices` (Place Management والی فہرست)؛ کوئی مالک / کلیم / سبسکرپشن نہیں (more.ptype='place')؛
+     ممبر کی جگہ ایڈمن کی منظوری کے بعد سب کو، ایجنٹ / ایڈمن 2 کی سرور سے؛ بنانے والا more.plBy + اس فون کی فہرست `mcsMyPl791`؛ حذف صرف Admin 1 / Admin 2 (پہلے والے راستے) */
+  document.addEventListener('mcs:save-place', async e => {
+    if(busy) return; const d = e.detail || {}, dg = x => String(x || '').replace(/\D/g, '');
+    const pd = dg(d.npPhone); if(pd.length < 7 || pd.length > 13) return er('np', 'npPhone', 'Contact Number is not correct');
+    const ph = /^03\d{9}$/.test(pd) ? normalizePkNumber(pd) : String(d.npPhone).trim();
+    const wa = d.npWa ? normalizePkNumber(d.npWa) : ''; if(wa && !/^03\d{2}-\d{7}$/.test(wa)) return er('np', 'npWa', 'WhatsApp number is not complete (or leave it empty)');
+    const ld = dg(d.npLand); if(d.npLand && (ld.length < 6 || ld.length > 13)) return er('np', 'npLand', 'Landline number is not correct (or leave it empty)');
+    if(d.npEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.npEmail)) return er('np', 'npEmail', 'Email address is not correct (or leave it empty)');
+    const rf = String(d.npRef || '').toUpperCase().replace(/[\s-]/g, ''); if(rf && !/^MCS\d{3,}$/.test(rf)) return er('np', 'npRef', 'Referral ID must be an MCS number, e.g. MCS001 (or leave it empty)');
+    const nm = String(d.npName || '').trim(), nl = nm.toLowerCase();
+    const dup = (store.services || []).find(r => r && r.category === 'govOffices' && dg(r.whatsapp).slice(-10) === pd.slice(-10) && String(r.nameUr || r.nameEn || '').trim().toLowerCase() === nl);
+    if(dup) return er('np', 'npName', 'This place is already in the list with the same name and number — not saved');
+    busy = true;
+    try{
+      let me = {}; try{ me = (typeof uaMe === 'function' && uaMe()) || {}; }catch(x){} const mu = me.user || {};
+      const role = (typeof mcsPrivRole === 'function' && mcsPrivRole()) || 'member', now = Date.now();
+      const more = {ptype: 'place', pltype: d.npType, plsub: d.npSub, plBy: {role, sid: mu.sid || '', mob: dg(mu.mobile || mu.phone).slice(-10), at: now}};
+      if(ld) more.land = d.npLand.trim(); if(wa) more.wa2 = wa; if(d.npEmail) more.email = d.npEmail;
+      const f = ($('npPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
+      if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
+      const data = { id: 'svc_' + now + '_' + Math.floor(Math.random() * 1000), category: 'govOffices', nameUr: nm, nameEn: '', address: d.npAddr, intro: d.npDesc || '', whatsapp: ph,
+        type: d.npSub || d.npType, country: 'پاکستان', province: provOf(d.npDist), district: d.npDist, city: d.npCity, area: '', hide: [], more, createdAt: now, updatedAt: now, approved: !!isAdminSignedIn };
+      if(codevOn()){ const cd = codevMe() || {}; data.more.cdBy = (cd.name || '') + ' 0' + String(cd.phone || '').slice(2); }
+      try{ if((store.cities || []).indexOf(d.npCity) < 0) store.cities.push(d.npCity); }catch(x){}
+      store.services.push(data); saveStore(); syncServiceCreateToFirebase(data);
+      try{ const L = JSON.parse(localStorage.getItem('mcsMyPl791') || '[]'); L.push(data.id); localStorage.setItem('mcsMyPl791', JSON.stringify(L.slice(-500))); }catch(x){}
+      try{ if(currentServiceCategory === 'govOffices') renderServiceList('list'); }catch(x){}
+      try{ nrReset('np'); }catch(x){} anrClose();
+      const wait = role === 'member' && !isAdminSignedIn;
+      try{ showToast('✅ Place saved — ' + nm + (wait ? ' • it will show to everyone after Admin approval' : ''), 3500); }catch(x){}
+    }catch(x){ er('np', '', 'Not saved — please try again'); }
+    busy = false;
+  });
   document.addEventListener('mcs:save-business', async e => {
     if(busy) return; const d = e.detail || {};
     const ph = normalizePkNumber(d.nbPhone || ''); if(!/^03\d{2}-\d{7}$/.test(ph)) return er('nb', 'nbPhone', 'Contact Number must be 11 digits starting with 03');
@@ -38724,13 +38763,13 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       const ent = sf(() => (store.fed || []).length, 0);
       const mb = w.L.filter(x => !isProf(x.p.kind, x.rec)).length, mpf = w.L.length - mb;
       h += head('My Records <small style="font-weight:600;font-size:13px">(Entered by Me)</small>', 'entries') + '<div class="n788-counts">'
-        + count('store', 'blue', 'Entered Records', ent) + count('person', 'violet', 'My Own Profiles', w.L.length) + count('pin', 'green', 'Places', null) + '</div>';
+        + count('store', 'blue', 'Entered Records', ent) + count('person', 'violet', 'My Own Profiles', w.L.length) + count('pin', 'green', 'Places', sf(() => mcsMyPlaces791().length, 0)) + '</div>';
       h += head('My Referrals', 'refs') + '<div class="n788-card n788-list amber"><button type="button" class="n788-row" data-a="refs"><span class="n788-ic">' + I.people + '</span><span class="n788-tx"><b>Referral Businesses</b><small>Records registered through my Referral ID</small></span><span class="n788-val" style="font-size:18px" data-noen="1">' + referrals(w) + '</span><span class="n788-ch">›</span></button></div>';
       h += head('Manage & Actions') + '<div class="n788-tiles">'
         + tile('plus', 'amber', 'Add New', 'Business, Professional or Place', 'add')
         + tile('store', 'blue', 'My Businesses', mb + ' of my own', 'mybiz')
         + tile('person', 'violet', 'My Professional Profiles', mpf + ' of my own', 'mybiz')
-        + tile('pin', 'green', 'My Places', 'My public places', '')
+        + tile('pin', 'green', 'My Places', 'Add and see my public places', 'myplaces')
         + tile('shake', 'blue', 'Business Claims', 'Claim requests and status', 'claims')
         + tile('bill', 'violet', 'Subscription', 'Business subscription status', 'sub')
         + tile('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav')
@@ -38741,12 +38780,12 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
         + tile('card', 'blue', 'Agent Information', 'My agent portal', 'agent') + '</div>';
     } else {
       const mb = w.L.filter(x => !isProf(x.p.kind, x.rec)).length, mpf = w.L.length - mb;
-      h += head('My Records') + '<div class="n788-counts">' + count('store', 'blue', 'My Businesses', mb) + count('person', 'violet', 'My Professional Profiles', mpf) + count('pin', 'green', 'My Places', null) + '</div>';
+      h += head('My Records') + '<div class="n788-counts">' + count('store', 'blue', 'My Businesses', mb) + count('person', 'violet', 'My Professional Profiles', mpf) + count('pin', 'green', 'My Places', sf(() => mcsMyPlaces791().length, 0)) + '</div>';
       h += head('Manage & Actions') + '<div class="n788-tiles">'
         + (w.L.length ? '' : tile('plus', 'amber', 'Add New', 'Register your business or profile', 'add'))
         + tile('store', 'blue', 'My Businesses', 'View or edit my business', 'mybiz')
         + tile('person', 'violet', 'My Professional Profiles', 'View or edit my profile', 'mybiz')
-        + tile('pin', 'green', 'My Places', 'My public places', '')
+        + tile('pin', 'green', 'My Places', 'Add and see my public places', 'myplaces')
         + tile('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav')
         + tile('shake', 'blue', 'Business Claims', 'My claim requests', 'claims')
         + tile('bill', 'violet', 'Subscription', 'Status of my business', 'sub') + '</div>';
@@ -38815,9 +38854,9 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     return header('Add New', 'Register a new record', '', true) + '<div class="n788-in">'
       + card('business', 'store', 'blue', 'Add Business', 'Register a business, shop, company or service provider')
       + card('professional', 'person', 'violet', 'Add Professional', 'Register a doctor, engineer, lawyer, teacher, etc.')
-      + card('place', 'pin', 'green', 'Add Public Place', 'Hospital, school, mosque, government office, park, etc.', true)
+      + card('place', 'pin', 'green', 'Add Public Place', 'Hospital, school, mosque, government office, park, etc.')
       + '<div class="n788-card n788-types"><h3>Select Record Type</h3><div>' + ty('business', 'store', '#1479e0', 'Business') + ty('professional', 'person', '#6d38d6', 'Professional') + ty('place', 'pin', '#15944a', 'Public Place') + '</div></div>'
-      + '<div class="n788-note"><i>' + I.info + '</i><span class="n788-tx"><b>Note</b><small>• Add your own business or professional record.<br>• Admins and approved agents can also add records for other people.<br>• Public Place registration is coming soon.</small></span></div>'
+      + '<div class="n788-note"><i>' + I.info + '</i><span class="n788-tx"><b>Note</b><small>• Add your own business or professional record.<br>• Admins and approved agents can also add records for other people.<br>• Anyone logged in can add a Public Place — only Admin can edit or delete it.</small></span></div>'
       + '<button type="button" class="n788-go" data-a="continue">Continue ›</button></div>';
   }
 
@@ -38859,7 +38898,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 
   /* Add New: وہی پرانا رجسٹریشن فارم؛ Business / Professional کی قسم پہلے سے چنی ہوئی */
   function addRecord(type){
-    if(type === 'place'){ toast('Public Place registration is coming soon'); return; }
+    if(type === 'place'){ go(() => window.anrOpen('place')); return; }   /* MCS#791: Public Place کا فارم */
     window.__n788Type = {t: type, at: Date.now()};
     go(() => {
       if(sf(() => bpPriv(), false) && typeof window.anrOpen === 'function'){
@@ -38931,6 +38970,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     bizcats: () => go(() => goScreen('business-categories')),
     profcats: () => go(() => goScreen('specialist-categories')),
     places: () => go(() => openServiceCategory('govOffices')),
+    myplaces: () => { if(typeof window.mcsMyPlacesOpen === 'function') window.mcsMyPlacesOpen(); else toast('Please wait a moment and try again'); },   /* MCS#791 */
     config: () => go(call('openControlPanel')),
     devpanel: () => go(call('openDevPanel')),
     admportal: () => go(call('mxAgentOld')),
@@ -39013,6 +39053,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function colOf(kind){ return kind === 'doctor' ? 'doctors' : 'services'; }
   function fidOf(rec){ return String((rec && (rec.fsId || rec.id)) || ''); }
   /* کسی اور کا نمبر؟ (ایڈمن / Admin 2 / ایجنٹ کا پرانا راستہ ویسا) */
+  function plc(rec){ return !!(rec && (rec.category === 'govOffices' || rec.category === 'emergencyNumbers' || (rec.more && rec.more.ptype === 'place'))); }
   function needReq(rec){ if(!rec || role()) return false; return !sf(function(){ return pfAcctOwns(rec); }, false); }
 
   async function claimReq(kind, rec){
@@ -39033,6 +39074,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     var o1 = window.pfClaimMine;
     if(typeof o1 === 'function' && !o1._c790){
       window.pfClaimMine = async function(){ var c = sf(function(){ return pfCur; }, null);
+        if(c && plc(c.rec)){ toast('Public places have no owner — they cannot be claimed', 4000); return; }   /* MCS#791 */
         if(c && needReq(c.rec)){ var r = await claimReq(c.kind, c.rec); if(r !== 'own') return; }
         return o1.apply(this, arguments); };
       window.pfClaimMine._c790 = 1;
@@ -39040,6 +39082,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     var o2 = window.svcRegClaim;
     if(typeof o2 === 'function' && !o2._c790){
       window.svcRegClaim = async function(id){ var rec = sf(function(){ return store.services.find(function(x){ return x.id === id; }); }, null);
+        if(rec && plc(rec)){ toast('Public places have no owner — they cannot be claimed', 4000); return; }   /* MCS#791 */
         if(rec && needReq(rec)){ var r = await claimReq('service', rec); if(r !== 'own') return; }
         return o2.apply(this, arguments); };
       window.svcRegClaim._c790 = 1;
@@ -39138,6 +39181,61 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 })();
 </script>
 
+<style id="mcsPlace791css">
+/* MCS#791: «My Places» شیٹ */
+#mpl791{position:fixed;inset:0;z-index:2147483500;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+#mpl791 .cb{background:#f8fafc;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a;direction:ltr;box-sizing:border-box}
+#mpl791 .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}#mpl791 .hd b{flex:1;font-size:21px;font-weight:800}
+#mpl791 .x{border:0;background:#e2e8f0;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer}
+#mpl791 p.s{margin:0 0 10px;font-size:14px;color:#475569}
+#mpl791 .bt{display:flex;gap:8px;margin-bottom:12px}
+#mpl791 .bt button{flex:1;border:0;border-radius:12px;padding:11px 8px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(180deg,#1f8a3b,#13652a)}
+#mpl791 .bt button.al{background:#fff;color:#13652a;border:2px solid #1f8a3b}
+#mpl791 .it{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;width:100%;border:0;text-align:left;font-family:inherit;color:inherit}
+#mpl791 .it img,#mpl791 .it .np{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:#e9f6e6;display:grid;place-items:center;font-size:22px}
+#mpl791 .it .t{flex:1;min-width:0}#mpl791 .it .t b{display:block;font-size:16px;word-break:break-word}#mpl791 .it .t small{display:block;font-size:13px;color:#475569}
+#mpl791 .st{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;flex:none}#mpl791 .st.g{background:#dcfce7;color:#166534}#mpl791 .st.w{background:#fef3c7;color:#92400e}
+#mpl791 .em{text-align:center;color:#64748b;font-weight:700;padding:22px 8px}
+</style>
+<script id="mcsPlace791">
+/* MCS#791 (مالک کا حکم، 14 دسمبر 2026 — حصہ دوم: «Places ایڈ کرنے والا نظام مکمل کرو»):
+   Public Place = category `govOffices` (more.ptype='place')؛ کوئی مالک / کلیم / سبسکرپشن نہیں۔
+   کون ڈالے: Admin 1 / Admin 2 / منظور ایجنٹ / لاگ اِن ممبر (ممبر کی جگہ ایڈمن کی منظوری کے بعد سب کو)۔
+   بدلنا / حذف: صرف Admin 1 / Admin 2 (مالک کا حکم — ایجنٹ / ممبر کبھی نہیں؛ deleteFromFirebase اور سرور `/mcsedit` پہلے سے یہی)۔
+   «My Places» = اس فون سے / اسی اکاؤنٹ کی ڈالی ہوئی جگہیں + نئی جگہ + سب جگہیں۔ */
+(function(){
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dg = x => String(x || '').replace(/\D/g, '');
+  const me = () => { try{ return (typeof uaMe === 'function' && uaMe()) || null; }catch(e){ return null; } };
+  window.mcsPlCan791 = function(){ try{ if(mcsPrivRole()) return true; }catch(e){} const m = me(); return !!(m && m.tok); };
+  window.mcsMyPlaces791 = function(){
+    let ids = []; try{ ids = JSON.parse(localStorage.getItem('mcsMyPl791') || '[]'); }catch(e){}
+    const m = me(), u = (m && m.user) || {}, mob = dg(u.mobile || u.phone).slice(-10), sid = u.sid || '';
+    return (store.services || []).filter(r => r && r.category === 'govOffices' && (ids.indexOf(r.id) >= 0 || ids.indexOf(r.fsId) >= 0
+      || (r.more && r.more.plBy && ((mob && r.more.plBy.mob === mob) || (sid && r.more.plBy.sid === sid))) || (sid && r.cbyAid === sid)));
+  };
+  function close(){ const o = document.getElementById('mpl791'); if(o) o.remove(); }
+  function d2Close(){ try{ const m = document.querySelector('.modal-overlay.n788.active'); if(m) m.classList.remove('active'); }catch(e){} }
+  function showAll(q){ close(); d2Close(); try{ openServiceCategory('govOffices'); }catch(e){}
+    if(q) setTimeout(() => { const b = document.getElementById('serviceSearchBox'); if(b){ b.value = q; try{ renderServiceList('list'); }catch(e){} } }, 350); }
+  window.mcsMyPlacesOpen = function(){
+    close(); const L = window.mcsMyPlaces791().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const o = document.createElement('div'); o.id = 'mpl791'; o.setAttribute('data-noen', '1');
+    o.innerHTML = '<div class="cb"><div class="hd"><b>My Places</b><button type="button" class="x" data-m="x" aria-label="Close">×</button></div>'
+      + '<p class="s">Public places you added — hospitals, schools, mosques, offices, parks and more. Only Admin can edit or delete a place.</p>'
+      + '<div class="bt"><button type="button" data-m="add">＋ Add a Place</button><button type="button" class="al" data-m="all">All Places</button></div>'
+      + (L.length ? L.map(r => { const m = r.more || {}, wait = r.approved === false;
+          return '<button type="button" class="it" data-m="one" data-q="' + E(r.nameUr || r.nameEn || '') + '">' + (m.selfie ? '<img src="' + E(m.selfie) + '" alt="">' : '<span class="np">📍</span>')
+            + '<span class="t"><b>' + E(r.nameUr || r.nameEn || '') + '</b><small>' + E([m.plsub || r.type || '', r.city || ''].filter(Boolean).join(' • ')) + '</small></span>'
+            + '<span class="st ' + (wait ? 'w">Waiting approval' : 'g">Live') + '</span></button>'; }).join('')
+        : '<div class="em">You have not added any place yet.</div>') + '</div>';
+    o.addEventListener('click', e => { if(e.target === o){ close(); return; } const b = e.target.closest('[data-m]'); if(!b) return; const a = b.dataset.m;
+      if(a === 'x') close(); else if(a === 'all') showAll(''); else if(a === 'one') showAll(b.dataset.q);
+      else if(a === 'add'){ close(); d2Close(); window.anrOpen && window.anrOpen('place'); } });
+    document.body.appendChild(o);
+  };
+})();
+</script>
 <script id="mcsAwacs789">
 /* 🛰️ MCS#789 (مالک کا حکم، 13 دسمبر 2026 — AWACS): پہلے ہیلپ ڈیسک کا widget.js صرف بٹن دبانے پر لوڈ ہوتا تھا — اس لیے کریش / خرابی کی خبر کبھی نہیں جاتی تھی۔
    اب ایپ کھلنے کے 6 سیکنڈ بعد خاموشی سے لوڈ (کوئی نیا بٹن / شکل نہیں — data-float نہیں)؛ پھر ہر کریش، خرابی والا پیغام اور console.error ہیلپ ڈیسک «🛰️ AWACS» میں۔ */
