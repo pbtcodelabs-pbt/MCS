@@ -216,7 +216,7 @@
     if(path === '/mcsclaim'){ S.clm = S.clm || []; var cn = Date.now();   /* MCS#790: ٹیسٹ موڈ کا نقلی کلیم — اصل سرور تک نہیں */
       if(b.act === 'req'){ var c0 = { id: 'tc' + cn.toString(36), rec: b.rec, col: b.col, fid: b.fid, name: b.name || '', st: 'pending', match: false, note: b.note || '', dnote: '', ts: cn, dts: 0, hist: [{ st: 'pending', at: cn, by: 'test' }], cname: 'Test', mob: '', csid: '' }; S.clm.unshift(c0); save(); return J(200, { ok: true, claim: c0 }); }
       if(b.act === 'mine' || b.act === 'list') return J(200, { ok: true, list: S.clm });
-      if(b.act === 'decide'){ var c1 = S.clm.find(function(x){ return x.id === b.id; }); if(!c1) return J(200, { ok: false, reason: 'none' }); c1.st = b.ok ? 'approved' : 'rejected'; c1.dts = cn; c1.dnote = b.note || ''; c1.hist.push({ st: c1.st, at: cn, by: 'Admin 1' }); save(); return J(200, { ok: true, claim: c1 }); }
+      if(b.act === 'decide'){ var c1 = S.clm.find(function(x){ return x.id === b.id; }); if(!c1) return J(200, { ok: false, reason: 'none' }); c1.st = b.ok ? 'approved' : 'rejected'; c1.dts = cn; c1.dnote = b.note || ''; c1.hist.push({ st: c1.st, at: cn, by: 'Super Admin' }); save(); return J(200, { ok: true, claim: c1 }); }
       return J(200, { ok: true }); }
     return J(200, { ok: true, test: 1 });   /* باقی ہر لکھنے والی درخواست — اصل سرور تک نہیں */
   };
@@ -4911,10 +4911,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#791";
+const APP_VERSION = "MCS#792";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#792":"👑 نام کی تبدیلی (مالک کا حکم): «Admin 1» اب «Super Admin» (صرف مالک) اور «Admin 2» اب «Admin» — ایک سے زیادہ ایڈمن ہو سکتے ہیں، سب کے اختیار ایک جیسے؛ اندر کی منطق اور اختیارات وہی، صرف نظر آنے والا نام بدلا۔",
   "MCS#791":"📍 Public Places: اب کوئی بھی لاگ اِن ممبر، ایجنٹ یا ایڈمن ہسپتال، اسکول، مسجد، سرکاری دفتر، پارک وغیرہ ڈال سکتا ہے (Add New ← Add Public Place)؛ ممبر کی جگہ ایڈمن کی منظوری کے بعد سب کو؛ پورٹل میں «My Places» (میری ڈالی جگہیں + نئی جگہ + سب جگہیں)؛ جگہ کا کوئی مالک / کلیم نہیں؛ بدلنا / حذف صرف Admin 1 / Admin 2۔",
   "MCS#790":"🔐 ملکیت کا کلیم (ایڈمن 2 کا حصہ 2): کسی اور کے نمبر والے کاروبار پر «یہ میرا کاروبار ہے» اب فوراً اپنا نہیں بناتا — درخواست Admin 1 کو جاتی ہے، تصدیق کے بعد منظوری سے ملکیت ملتی ہے (پرانے فون کی ختم)؛ My Portal ← Business Claims میں سب درخواستیں / اپنی درخواستیں، منظور / رد اور تاریخ۔ اپنا نمبر، Admin 1 / Admin 2 اور ایجنٹ کا راستہ ویسا۔ سرور ہر نئے ریکارڈ پر بنانے والے کی ID (CreatedBy) خود لکھتا ہے۔",
   "MCS#789":"🛰️ AWACS نگرانی: ایپ کی ہر خرابی کی خبر خاموشی سے ہیلپ ڈیسک کو — گاہک کے بتانے سے پہلے؛ اسکرین پر کچھ نہیں بدلا",
@@ -6683,7 +6684,7 @@ function bpvHtml(c, x, map){
 /* ایڈٹ: ایڈمن 1 (پاس ورڈ) / ایڈمن 2 (PIN) / خود مالک (اپنا MCS PIN) — کوئی چوتھا نہیں */
 async function bpEdit(kind, id){
   const rec = pfRecById(kind, id); if(!rec) return;
-  if(!bpCanEdit(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک، ایڈمن 1 اور ایڈمن 2 کے لیے ہے', 4500); return; }
+  if(!bpCanEdit(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک، سپر ایڈمن اور ایڈمن کے لیے ہے', 4500); return; }
   if(!pfCur || !pfCur.rec || pfCur.rec.id !== id){ try{ await pfOpen(kind, id); }catch(e){} }
   if(!(await pfEditAuth())) return;
   bpOpenForm(kind, id);
@@ -9384,7 +9385,7 @@ function openDoctorForm(id, pendingRec){
 }
 function saveDoctor(approve){
   if(codevOn() && editingDoctorId){ if(codevBlock()) return; }   /* MCS0112TU728 */
-  if(editingDoctorId && !pendingFormCtx){ const _g = store.doctors.find(x=>x.id===editingDoctorId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ پروفائل آپ کی نہیں — ایڈٹ صرف مالک، ایڈمن 1 اور ایڈمن 2 کر سکتے ہیں', 4500); return; } }
+  if(editingDoctorId && !pendingFormCtx){ const _g = store.doctors.find(x=>x.id===editingDoctorId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ پروفائل آپ کی نہیں — ایڈٹ صرف مالک، سپر ایڈمن اور ایڈمن کر سکتے ہیں', 4500); return; } }
   if(pendingFormCtx && pendingFormCtx.col==='doctors') return savePendingFromForm('doctors', !!approve);
   const nameUr = document.getElementById('docNameUr').value.trim();
   const nameEn = document.getElementById('docNameEn').value.trim();
@@ -12211,7 +12212,7 @@ function svcCategoryChanged(){
 }
 function saveService(approve){
   if(codevOn() && editingServiceId){ if(codevBlock()) return; }   /* MCS0112TU728: ایڈمن 2 اب ایڈٹ محفوظ کر سکتا ہے (پہلے خاموشی سے رک جاتا تھا) */
-  if(editingServiceId && !pendingFormCtx){ const _g = store.services.find(x=>x.id===editingServiceId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، ایڈمن 1 اور ایڈمن 2 کر سکتے ہیں', 4500); return; } }
+  if(editingServiceId && !pendingFormCtx){ const _g = store.services.find(x=>x.id===editingServiceId); if(_g && !bpPriv() && bpIsReg(_g) && !pfOwnsStrict(_g)){ showToast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، سپر ایڈمن اور ایڈمن کر سکتے ہیں', 4500); return; } }
   if(pendingFormCtx && pendingFormCtx.col==='services') return savePendingFromForm('services', !!approve);
   const nameUr = document.getElementById('svcNameUr').value.trim();
   const nameEn = document.getElementById('svcNameEn').value.trim();
@@ -12514,7 +12515,7 @@ async function mcsQApply(){
         done.push(x.qid);
       }catch(e){ console.warn('mcsQ', x && x.qid, e && e.code); }
     }
-    if(done.length){ await fetch(url, {method: 'POST', headers: H, body: JSON.stringify({op: 'qdone', ids: done})}); try{ showToast('☁️ ' + done.length + ' تبدیلیاں (Admin 2 / ایجنٹ / گاہک) سرور پر لگ گئیں'); }catch(e){} }
+    if(done.length){ await fetch(url, {method: 'POST', headers: H, body: JSON.stringify({op: 'qdone', ids: done})}); try{ showToast('☁️ ' + done.length + ' تبدیلیاں (Admin / ایجنٹ / گاہک) سرور پر لگ گئیں'); }catch(e){} }
   }catch(e){} finally{ mcsQApply.busy = false; }
 }
 setTimeout(mcsQApply, 7000); setInterval(mcsQApply, 180000); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(mcsQApply, 1500); });
@@ -14917,7 +14918,7 @@ function ptOpen(editProf, prev){
       + `<div class="pt-grid">${G[tab].map(t=>ptT(t[0],t[1],t[2],t[3],t[4],t[5])).join('')}</div>`
       + (tab === 'cod' ? `` : '')
       + (tab === 'more' ? `<details class="pt-card pt-f" ${(p.name && !editProf) ? '' : 'open'}><summary>🪪 میرا پروفائل ${p.name ? '' : '<small style="color:#dc2626">— پہلی بار بھر دیں</small>'}</summary><input id="ptN" placeholder="نام" value="${escapeAttr(p.name||'')}"><input id="ptP" dir="ltr" inputmode="tel" placeholder="موبائل نمبر" value="${escapeAttr(p.phone||'')}"><input id="ptC" placeholder="شہر" value="${escapeAttr(p.city||'')}"><div class="r"><button type="button" class="p" onclick="ptDevSave()">✅ محفوظ</button></div></details>` : '');
-  } else if(rl === 'codev'){ nm = cd.name || 'Admin 2'; sub = cd.phone ? '0' + String(cd.phone).slice(2) : '';
+  } else if(rl === 'codev'){ nm = cd.name || 'Admin'; sub = cd.phone ? '0' + String(cd.phone).slice(2) : '';
     body = `<div class="pt-grid">${ptT('🏪','کاروبار','نیا · پہلے سے درج · ایجنٹ','bzHubOpen')}${ptT('🔑','Accounts & PIN','نیا PIN لگائیں','apOpen')}${ptT('🏆','کارکردگی رپورٹ','پراگریس بار','pbOpen')}${ptT('📩','اطلاع','دکانداروں کو','ntOpen')}${ptT('📨','دعوتی پیغام','Invitation','invOpen618')}${ptT('📈','ایجنٹ کارکردگی','سست / ایکٹو','agPerfOpen')}${ptT('🤝','رجسٹرڈ ایجنٹس','فہرست','devAgentsOpen')}${ptT('📊','کالوں کی رپورٹ','','stOpenAdmin')}${ptT('📢','اشتہار اور آمدنی','','adOpenAdmin')}${ptT('👀','وزیٹرز','کون کتنی بار','vlOpen')}${ptT('❓','Help Desk','مسئلہ / تجویز','cdReport')}${ptT('🏠','ہوم','','ptHome')}${ptT('⚙️','سیٹنگز','','openControlPanel')}${ptT('✖','جانچ موڈ بند','','cdLogout','', 'red')}</div>`;
   } else if(rl === 'agent'){ nm = me.name || 'ایجنٹ'; sub = me.phone ? '0' + String(me.phone).slice(2) : ''; { const am = (ptPrev && ptPrev.a) ? {name: ptPrev.a.name, phone: ptPrev.a.phone, code: ptPrev.a.code} : me; nm = am.name || 'ایجنٹ'; sub = am.phone ? '0' + String(am.phone).slice(2) : ''; body = apBody(am, !!pv); }
   } else {
@@ -15112,7 +15113,7 @@ async function agxSidLoad(staff){
     /* MCS2211SU622 (مالک کا حکم): Admin 2 — سرور اپنے موبائل + PIN سے فہرست دیتا ہے (cdAuth، اجازت biz) */
     const cm = (!isAdminSignedIn && typeof codevMe === 'function') ? codevMe() : null;
     const hdr = cm ? {'Content-Type': 'text/plain'} : await vfAdminHdr(), r = await (await fetch(AG_API + '/mcsauth', {method:'POST', headers: hdr, body: JSON.stringify(cm ? {op:'reglist', phone: cm.phone, pin: cm.pin} : {op:'reglist'})})).json();
-    if(r && !r.ok && cm){ try{ showToast('⚠️ Admin 2: MCS ID list not allowed — Admin 1 should tick «Businesses» permission for you', 6000); }catch(e){} }
+    if(r && !r.ok && cm){ try{ showToast('⚠️ Admin: MCS ID list not allowed — Super Admin should tick «Businesses» permission for you', 6000); }catch(e){} }
     if(r && r.ok && Array.isArray(r.list)){ try{ localStorage.setItem('mcsRegList', JSON.stringify(r.list.slice(0, 5000))); }catch(e){} r.list.forEach(add); draw(); }
   }catch(e){}
 }
@@ -15743,7 +15744,7 @@ function cdBar(){
   if(!codevOn()){ if(b) b.remove(); document.body.classList.remove('cdOn'); return; }
   if(!b){ b = document.createElement('div'); b.id = 'cdBar'; document.body.appendChild(b); }
   document.body.classList.add('cdOn');
-  b.innerHTML = `<span>👥 Admin 2 — <b data-noen="1">${escapeHtml(m.name||'')}</b></span>`
+  b.innerHTML = `<span>👥 Admin — <b data-noen="1">${escapeHtml(m.name||'')}</b></span>`
     + (cdCan('biz') ? `<button type="button" onclick="d2AddOpen()">➕ Add business</button>` : '')
     + (cdCan('agents') ? `<button type="button" onclick="agEarnOpen()">🤝 Agents</button>` : '')
     + (cdCan('chat') ? `<button type="button" onclick="mcOpen()">💬 Chats</button>` : '')
@@ -15757,11 +15758,11 @@ function cdReport(){
   if(typeof openHelpDesk === 'function') openHelpDesk();
 }
 function cdLoginOpen(){
-  agModal(`<div class="ag-hd">👥 Admin 2 Login</div>
+  agModal(`<div class="ag-hd">👥 Admin Login</div>
     
     <div class="ag-f"><label>📱 موبائل نمبر</label><input id="cdPh" inputmode="tel" dir="ltr" placeholder="03xx xxxxxxx"><label>🔑 PIN</label><input id="cdPin" inputmode="numeric" dir="ltr" maxlength="6"></div>
     <div id="cdMsg" class="cp-hint" style="text-align:center"></div>
-    <button type="button" class="btn block" onclick="cdLogin()">✅ Log in as Admin 2</button>`);
+    <button type="button" class="btn block" onclick="cdLogin()">✅ Log in as Admin</button>`);
 }
 async function cdLogin(){
   const ph = document.getElementById('cdPh').value.replace(/\D/g,''), pin = document.getElementById('cdPin').value.replace(/\D/g,''), msg = document.getElementById('cdMsg');
@@ -15770,10 +15771,10 @@ async function cdLogin(){
   try{ const j = await (await fetch(AG_API + '/codev', {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({phone: ph, pin})})).json();
     if(!j || !j.ok){ msg.textContent = '❌ نمبر یا PIN درست نہیں'; return; }
     localStorage.setItem('mcsCodev', JSON.stringify({phone: '92' + ph.slice(-10), pin, name: j.name, perms: j.perms || null, at: Date.now()}));
-    closeModal('agModal'); closeModal('controlPanelModal'); cdBar(); mpRender(); hlRenderSoon(); try{ mrqLoad(true); }catch(e){} showToast('👥 Welcome ' + j.name + ' — Admin 2', 4000);
+    closeModal('agModal'); closeModal('controlPanelModal'); cdBar(); mpRender(); hlRenderSoon(); try{ mrqLoad(true); }catch(e){} showToast('👥 Welcome ' + j.name + ' — Admin', 4000);
   }catch(e){ msg.textContent = '📶 انٹرنیٹ نہیں — دوبارہ کوشش کریں'; }
 }
-function cdLogout(){ if(!confirm('Log out of Admin 2?')) return; localStorage.removeItem('mcsCodev'); try{ MRQ = []; _mrqAt = 0; pendingHomeListRender(); }catch(e){} cdBar(); mpRender(); hlRenderSoon(); }
+function cdLogout(){ if(!confirm('Log out of Admin?')) return; localStorage.removeItem('mcsCodev'); try{ MRQ = []; _mrqAt = 0; pendingHomeListRender(); }catch(e){} cdBar(); mpRender(); hlRenderSoon(); }
 /* ہر 12 گھنٹے میں ایک بار: مالک نے ہٹا دیا ہو تو جانچ موڈ خود بند */
 async function cdRecheck(){
   const m = codevMe(); if(!m || !m.phone || (m.perms && Date.now() - (m.at||0) < 12*36e5)) return;
@@ -19852,7 +19853,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
     const isAg = role === 'agent' || (!!lastAg && (!mob || lastAg === mob));
     let isReg = false; try{ isReg = mpListReal().length > 0; }catch(e){}
     let k = 'user', label = 'User';
-    if(isAdm){ k = 'admin'; label = mob === '3138469706' ? 'Admin 2' : 'Admin 1'; }   /* MCS2011FR578 */ else if(isAg){ k = 'agent'; label = 'Agent'; } else if(isReg){ k = 'reg'; label = 'Registered User'; }
+    if(isAdm){ k = 'admin'; label = mob === '3138469706' ? 'Admin' : 'Super Admin'; }   /* MCS2011FR578 */ else if(isAg){ k = 'agent'; label = 'Agent'; } else if(isReg){ k = 'reg'; label = 'Registered User'; }
     let photo = ''; try{ photo = ptSelfieGet(k === 'admin' ? 'dev' : (k === 'agent' ? 'agent' : 'user')) || ptSelfieGet('user') || ''; }catch(e){}
     return { id, name, role: label, k, photo, sm: role === 'admin' };
   }
@@ -21560,9 +21561,9 @@ function mstOpen(){
       w.ua ? A('linear-gradient(135deg,#5fd48a,#1f9d55)', '🛡️', 'Security & Password', 'Create / change password', 'uaPwForm') : '',
       (rlN === 'dev' || rlN === 'codev') ? A('linear-gradient(135deg,#a78bfa,#6d4bd8)', '🛠️', 'Admin Portal', 'ایڈمن پورٹل — ٹولز، روزانہ، بزنس / ایجنٹ', 'mxAgentOld') : '',
       me.code ? A('linear-gradient(135deg,#a78bfa,#6d4bd8)', '🤝', 'Referral & Agent', 'Referral code: ' + me.code, 'agOpen') : '',
-      isA1 ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admin 2 — PIN', 'عمران بھائی کا PIN بنائیں / بھیجیں', 'cdAdminOpen')
-           : isA2 ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admin 2 — Log out', 'ایڈمن 2 سے باہر', 'cdLogout')
-           : (/3138469706$/.test(String((w.u && w.u.mobile) || '').replace(/\D/g, '')) ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admin 2 Login', 'ایڈمن 2 — موبائل + PIN', 'cdLoginOpen') : ''),
+      isA1 ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admins — PIN', 'ایڈمن کا PIN بنائیں / بھیجیں', 'cdAdminOpen')
+           : isA2 ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admin — Log out', 'ایڈمن سے باہر', 'cdLogout')
+           : (/3138469706$/.test(String((w.u && w.u.mobile) || '').replace(/\D/g, '')) ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '👥', 'Admin Login', 'ایڈمن — موبائل + PIN', 'cdLoginOpen') : ''),
       A('linear-gradient(135deg,#5fd48a,#1f9d55)', '📤', 'Share this app', 'Send My City Shines to friends', 'openPromoText'),
       w.ua ? A('linear-gradient(135deg,#7db8ff,#3d7fe6)', '📨', 'My Entries', 'Entered by me', 'fedListOpen') : '',
       w.ua ? A('linear-gradient(135deg,#ffd76a,#f0a81c)', '📥', 'Paste Invite', 'Paste invite message', 'uaInvAsk') : ''
@@ -23230,7 +23231,7 @@ function rpkPeople(){
 }
 function rpkNameOf(code){
   code = refN(code); if(!code) return '';
-  if(code === 'ADMIN1') return 'Admin 1'; if(code === 'ADMIN2') return 'Admin 2'; if(code === 'PBT') return '';
+  if(code === 'ADMIN1') return 'Super Admin'; if(code === 'ADMIN2') return 'Admin'; if(code === 'PBT') return '';
   const p = rpkPeople().find(x=>x.c === code); return p ? p.n : '';
 }
 function rpkSorted(){
@@ -23249,7 +23250,7 @@ function rpkFill(sel){   /* MCS1111WE329 (مالک کا حکم): اوپر ADMIN1
   all.sort((x, y) => { const ax = /^AG-?\d/i.test(x.c) ? 0 : 1, ay = /^AG-?\d/i.test(y.c) ? 0 : 1; return (ax - ay) || String(x.c).replace(/\d+$/, '').localeCompare(String(y.c).replace(/\d+$/, ''), 'en') || (num(x.c) - num(y.c)); });
   const opt = p => `<option value="${escapeAttr(p.c)}" data-n="${escapeAttr(p.n)}" data-noen="1">${escapeHtml(pad(p.c))} · ${escapeHtml(p.n || '—')}</option>`;
   let h = '<option value="">— فہرست سے چنیں —</option><optgroup label="Admin">';
-  h += `<option value="ADMIN1" data-n="Admin 1" data-noen="1">${pad('MCS001')} · Admin 1</option><option value="ADMIN2" data-n="Admin 2" data-noen="1">${pad('MCS002')} · Admin 2</option></optgroup>`;   /* MCS1711TU492: دہرا optgroup — PBT اور سب ایجنٹ غائب تھے */
+  h += `<option value="ADMIN1" data-n="Super Admin" data-noen="1">${pad('MCS001')} · Super Admin</option><option value="ADMIN2" data-n="Admin" data-noen="1">${pad('MCS002')} · Admin</option></optgroup>`;   /* MCS1711TU492: دہرا optgroup — PBT اور سب ایجنٹ غائب تھے */
   h += '<optgroup label="Company">';
   h += `<option value="PBT">${pad('PBT')} · Company — Piary Bhai Traders</option></optgroup>`;
   if(all.length) h += '<optgroup label="Agents">' + all.map(opt).join('') + '</optgroup>';
@@ -23690,7 +23691,7 @@ html.zoom-up body .doc-card,html body.zoom-up .doc-card,body.zoom-up .doc-card{h
     /* MCS1911TH551 (مالک کا حکم — تصویر والا ڈیزائن «بالکل ایسا»): اوپر تصویر + درجہ، Account ID / Full Name / Agent ID؛
        پھر «Personal Registered Business List» اور «Referral Registered Business List» (Subscription ID + نام)، نیچے Invite / View My Referrals */
     var rlNow = sf(ptRole, rl) || rl, agc = me && (me.pin || me.code), rT, rC;
-    if(rlNow === 'dev'){ rT = '⚙ Admin 1'; rC = 'a1'; } else if(rlNow === 'codev'){ rT = '⚙ Admin 2'; rC = 'a2'; }
+    if(rlNow === 'dev'){ rT = '⚙ Super Admin'; rC = 'a1'; } else if(rlNow === 'codev'){ rT = '⚙ Admin'; rC = 'a2'; }
     else if(agc || L.some(function(x){ return sf(function(){ return agIsRec(x.p.kind, x.rec); }, false); })){ rT = '🤝 MCS Agent'; rC = 'ag'; }
     else if(active || L.some(function(x){ return sf(function(){ return pfActive(x.rec); }, false); })){ rT = '✅ Member'; rC = 'rm'; }
     else { rT = '👤 User'; rC = 'us'; }
@@ -23805,13 +23806,13 @@ html.zoom-up body .doc-card,html body.zoom-up .doc-card,body.zoom-up .doc-card{h
         + '</div></div>';
     }
     if(sf(ptRole, rl) === 'codev'){   /* MCS#768 (مالک کا حکم): Admin 2 کو بھی «Accounts & PIN» — اکاؤنٹ ڈھونڈیں، نیا PIN (صاف کرنا صرف Admin 1) */
-      h += '<div class="mx-sec pl">🛠️ Admin 2 tools</div><div class="mx-card mx-list">'
+      h += '<div class="mx-sec pl">🛠️ Admin tools</div><div class="mx-card mx-list">'
         + row('🔑', 'Accounts & PIN', ID, 'apOpen', 'c2', 'گاہک کا اکاؤنٹ ڈھونڈیں — نیا PIN لگائیں')
         + row('➕', 'Add New Record', ID, 'anrOpen', 'c1', 'نیا کاروبار درج کریں (نمونہ 11)')   /* MCS#781 */
         + '</div>';
     }
     if(sf(ptRole, rl) === 'dev' && typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn){   /* MCS1811WE526 (مالک کا حکم): Admin 1 کے اوزار یہیں — 7 ٹیپ / پاس ورڈ نہیں */
-      h += '<div class="mx-sec pl">🛠️ Admin 1 tools</div><div class="mx-card mx-list">'
+      h += '<div class="mx-sec pl">🛠️ Super Admin tools</div><div class="mx-card mx-list">'
         + row('🔤', 'Card text editor', ID, 'cuOpen', 'c1', 'ہر کارڈ پر 🔤 — صرف وہی کارڈ')
         + row('🏪', 'Edit any business', ID, 'abeOpen', 'c1', 'کسی بھی کاروبار کی پوری پروفائل ایڈٹ کریں')
         + row('➕', 'Add New Record', ID, 'anrOpen', 'c1', 'نیا کاروبار درج کریں (نمونہ 11)')   /* MCS#781 */
@@ -28019,7 +28020,7 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     var np = ''; try{ np = String(prompt('🔑 «' + (a.name || '') + '» (' + mob + (a.sid ? ' · ' + a.sid : '') + ') کا نیا PIN لکھیں — 6 ہندسے') || '').replace(/[۰-۹]/g, function(c){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); }catch(e){}
     if(!np) return; if(np.length < 6 || np.length > 12){ showToast('⚠️ PIN کم از کم 6 ہندسے'); return; }
     var okp = false, cm = cdNow();
-    if(cm){ try{ var mp = String(prompt('🔐 Admin 2 — تصدیق کے لیے اپنا PIN لکھیں\n«' + (a.name || '') + '» کا PIN بدل کر ' + np + ' ہو جائے گا') || '').replace(/\D/g, ''); okp = !!mp && mp === String(cm.pin); if(mp && !okp) showToast('⚠️ آپ کا PIN درست نہیں'); }catch(e){} }   /* MCS#768: Admin 2 اپنے PIN سے */
+    if(cm){ try{ var mp = String(prompt('🔐 Admin — تصدیق کے لیے اپنا PIN لکھیں\n«' + (a.name || '') + '» کا PIN بدل کر ' + np + ' ہو جائے گا') || '').replace(/\D/g, ''); okp = !!mp && mp === String(cm.pin); if(mp && !okp) showToast('⚠️ آپ کا PIN درست نہیں'); }catch(e){} }   /* MCS#768: Admin 2 اپنے PIN سے */
     else { try{ okp = await askAdminPassword('اکاؤنٹ «' + (a.name || '') + '» (⁦' + mob + '⁩) کا PIN بدل کر ⁦' + np + '⁩ ہو جائے گا — پرانا PIN اور لاگ اِن ختم۔'); }catch(e){} }
     if(!okp) return;
     try{ var r = await accCall({op: 'acctadm', uid: a.uid, setpin: np, q: []}); if(!r || !r.ok){ showToast('⚠️ PIN نہیں بدلا — ' + ((r && r.reason) || 'ایڈمن لاگ اِن / انٹرنیٹ دیکھیں')); return; }
@@ -28071,7 +28072,7 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     var np = ''; try{ np = String(prompt((a.noAcc ? '🆕 لاگ اِن اکاؤنٹ بنے گا\n' : '') + '🔑 ' + (apSid(a) || apMob(a)) + ' · ' + (a.name || '') + '\nنیا PIN لکھیں — 6 ہندسے') || '').replace(/[۰-۹]/g, function(c){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); }catch(e){}
     if(!np) return; if(np.length < 6 || np.length > 12){ showToast('⚠️ PIN کم از کم 6 ہندسے'); return; }
     var okp = false, cm = cdNow();
-    if(cm){ try{ var mp = String(prompt('🔐 Admin 2 — تصدیق کے لیے اپنا PIN لکھیں') || '').replace(/\D/g, ''); okp = !!mp && mp === String(cm.pin); if(mp && !okp) showToast('⚠️ آپ کا PIN درست نہیں'); }catch(e){} }
+    if(cm){ try{ var mp = String(prompt('🔐 Admin — تصدیق کے لیے اپنا PIN لکھیں') || '').replace(/\D/g, ''); okp = !!mp && mp === String(cm.pin); if(mp && !okp) showToast('⚠️ آپ کا PIN درست نہیں'); }catch(e){} }
     else { try{ okp = await askAdminPassword('«' + (a.name || '') + '» (' + (apSid(a) || apMob(a)) + ') کا PIN بدل کر ' + np + ' ہو جائے گا'); }catch(e){} }
     if(!okp) return;
     try{ var r = await accCall(a.noAcc ? {op: 'acctadm', mkmob: apMob(a), mkname: a.name || '', setpin: np, q: []} : {op: 'acctadm', uid: a.uid, setpin: np, q: []}); if(!r || !r.ok){ showToast('⚠️ PIN نہیں بدلا — ' + ((r && r.reason) || 'انٹرنیٹ دیکھیں')); return; }
@@ -28527,7 +28528,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
   };
   window.mcsPortalOpenOld = function(go){
     let hash = '', t = '📊 Accounts Portal';
-    try{ if(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn){ hash = '#admin'; t = '📊 Admin 1 — Accounts Portal'; if(typeof go === 'string' && /^(admins|rates|pend|reports)$/.test(go)){ hash += '?go=' + go; t = ({admins: '👥 Admins & Permissions', rates: '⚖️ Share Rates', pend: '🛡️ Approvals', reports: '📊 Reports'})[go]; } } else if(typeof codevOn === 'function' && codevOn()){ hash = '#codev'; t = '📊 Admin 2 — My Portal'; } else { const a = typeof agMe === 'function' && agMe(); if(a && (a.code || a.pin)){ hash = '#agent'; t = '📊 Agent — My Portal'; } } }catch(e){}
+    try{ if(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn){ hash = '#admin'; t = '📊 Super Admin — Accounts Portal'; if(typeof go === 'string' && /^(admins|rates|pend|reports)$/.test(go)){ hash += '?go=' + go; t = ({admins: '👥 Admins & Permissions', rates: '⚖️ Share Rates', pend: '🛡️ Approvals', reports: '📊 Reports'})[go]; } } else if(typeof codevOn === 'function' && codevOn()){ hash = '#codev'; t = '📊 Admin — My Portal'; } else { const a = typeof agMe === 'function' && agMe(); if(a && (a.code || a.pin)){ hash = '#agent'; t = '📊 Agent — My Portal'; } } }catch(e){}
     if(!hash){ try{ showToast('This portal is only for admins and agents'); }catch(e){} return; }
     const o = document.getElementById('mcsPortalOv'), f = document.getElementById('mcsPortalFr');
     document.getElementById('mcsPortalT').textContent = t;
@@ -29019,7 +29020,7 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = c => { const m = /^AG-?0*(\d+)$/i.exec(String(c || '').trim()); return m ? +m[1] : 0; };
   const agc = n => 'AG' + String(n).padStart(3, '0');
-  const ADM = [{ v: 'ADMIN1', c: 'AG001', n: 'Admin 1', p: '3206793793' }, { v: 'ADMIN2', c: 'AG002', n: 'Admin 2', p: '3138469706' }];
+  const ADM = [{ v: 'ADMIN1', c: 'AG001', n: 'Super Admin', p: '3206793793' }, { v: 'ADMIN2', c: 'AG002', n: 'Admin', p: '3138469706' }];
   const VLBL = 'Vacant — خالی، الاٹمنٹ کے لیے دستیاب';
   const last10 = s => String(s || '').replace(/\D/g, '').slice(-10);
   /* تصویر: اسی بندے کے اپنے کاروبار کارڈ کی سیلفی (فون میں پہلے سے — سرور پر کوئی بوجھ نہیں) */
@@ -29193,7 +29194,7 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
   /* MCS1811WE533 (مالک کا حکم): ایک جگہ سے «میں کون ہوں» — تصویر، نام، MCS نمبر، AG نمبر؛ ایڈمن کا اپنا نمبر (MCS001 / MCS002)، پرانا ٹیسٹ اکاؤنٹ نہیں */
   window.mcsMyShow = function(a){
     const l10 = x => String(x || '').replace(/\D/g, '').slice(-10);
-    const ADMN = { '3206793793': ['MCS001', 'AG001', 'Admin 1'], '3138469706': ['MCS002', 'AG002', 'Admin 2'] };
+    const ADMN = { '3206793793': ['MCS001', 'AG001', 'Super Admin'], '3138469706': ['MCS002', 'AG002', 'Admin'] };
     let au = null; try{ au = (typeof uaMe === 'function' && uaMe()) || null; }catch(e){}
     const u = (au && au.user) || {}; a = a || (typeof agMe === 'function' ? agMe() : null) || {};
     let adminOn = false; try{ adminOn = !!(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn); }catch(e){}
@@ -29463,7 +29464,7 @@ html body .ag-pic:not(.has) span::before{content:'＋';display:block;font:900 28
     const r = (typeof bzRole === 'function') ? bzRole() : '';
     if(!r) return {ref: 'PBT', refName: 'Company (self)', by: 'shop'};
     const ref = bzRef() || 'PBT';
-    const nm = r === 'dev' ? 'Admin 1' : r === 'codev' ? 'Admin 2' : ((agMe() || {}).name || 'Agent');
+    const nm = r === 'dev' ? 'Super Admin' : r === 'codev' ? 'Admin' : ((agMe() || {}).name || 'Agent');
     return {ref, refName: nm, by: r};
   }
   window.adRequestOpen = function(){
@@ -29591,7 +29592,7 @@ html body .ag-pic:not(.has) span::before{content:'＋';display:block;font:900 28
       : '<b>🧪 Test mode</b><div style="font-size:13px;margin:4px 0">Try sign-up, the business form, Google Play (test) and an activation key exactly like a new customer — only on this phone. Your real account, business and subscription stay safe; nothing reaches the live app.</div><button type="button" class="btn block" style="background:#ca8a04" onclick="mcsTestStart()">🧪 Start test mode</button>';
     body.insertBefore(c, body.firstChild); }
   window.mcsTestStart = function(){
-    if(typeof isAdminSignedIn === 'undefined' || !isAdminSignedIn){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(typeof isAdminSignedIn === 'undefined' || !isAdminSignedIn){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     askAdminPassword('🧪 Test mode — admin password', '🧪 Start', true).then(ok => { if(!ok) return;
       if(confirm('🧪 Start test mode?\n\nThe app will open like a brand-new phone (not logged in). Your real login, business and Google Play subscription are kept aside and come back when you tap «End test».')) mcsTestEnter(); });
   };
@@ -29725,7 +29726,7 @@ body.adx-on::before{content:'';position:fixed;inset:0;background:rgba(15,23,42,.
   window.adxSet = function(k, v, unit){ if(!D) return; D.sx[k] = v; const l = document.getElementById('axv_' + k); if(l) l.textContent = v + (unit || ''); apply(); };
   window.adxTxt = function(){ if(!D) return; D.title = (document.getElementById('axTitle') || {}).value || D.title; D.line = (document.getElementById('axLine') || {}).value || ''; apply(); };
   window.adxOpen = function(id){
-    if(!adm()){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!adm()){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     const a = (adList || []).find(x => x && x.id === id); if(!a) return;
     D = { id, sx: Object.assign({}, DEF, a.sx || {}), title: a.title || '', line: a.line || '' }; TAB = 'text';
     try{ adHold = Date.now() + 1e9; }catch(e){} document.body.classList.add('adx-on');
@@ -29845,7 +29846,7 @@ ${S} .rc-ad{${ff}${x.ad ? `font-size:${f(x.ad)} !important;line-height:1.7 !impo
   window.cuSet = function(k, v){ if(!D) return; D.v[k] = v; const l = document.getElementById('cuv_' + k); if(l) l.textContent = v + 'px'; build(); };
   window.cuFont = function(v){ if(!D) return; D.v.fo = v; document.querySelectorAll('#cuSheet .cu-fo button').forEach(b => b.classList.toggle('on', b.dataset.fo === v)); build(); };
   window.cuOpen = function(kind, id){
-    if(!adm()){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!adm()){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     if(!id){ try{ abeOpen(); showToast('🔤 کاروبار چنیں، پھر اس کے کارڈ پر 🔤 دبائیں', 4000); }catch(e){} return; }
     const rec = kind === 'doctor' ? (store.doctors || []).find(x => x.id === id) : (store.services || []).find(x => x.id === id); if(!rec) return;
     D = { kind, rec, rk: pfKeyOf(rec, kind), v: Object.assign({}, DEF, (rec.more && rec.more.cs) || {}), g: Object.assign({}, G) };
@@ -29906,7 +29907,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     L.sort((a, b) => (live(b[0], b[1]) ? 1 : 0) - (live(a[0], a[1]) ? 1 : 0)); L = L.slice(0, 40);
     const box = document.getElementById('abeL'); if(!box) return;
     box.innerHTML = L.length ? L.map(([k, r]) => `<div class="abe-it"><div class="abe-tx"><b data-noen>${E(r.nameUr || r.name || r.nameEn || '')}</b><small dir="ltr">${E(sid(k, r) || '')} ${E(r.whatsapp || '')}${live(k, r) ? ' · ✅' : ''}</small></div><button type="button" onclick="abeGo('${k}','${String(r.id).replace(/'/g, '')}')">✏️ Edit</button></div>`).join('') : '<div class="abe-no">کوئی کاروبار نہیں ملا</div>'; };
-  window.abeOpen = function(){ if(!adm()){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+  window.abeOpen = function(){ if(!adm()){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     let o = document.getElementById('abeSheet'); if(o) o.remove(); o = document.createElement('div'); o.id = 'abeSheet';
     o.innerHTML = `<div class="abe-box"><div class="abe-hd"><b>🏪 Edit any business</b><button type="button" onclick="document.getElementById('abeSheet').remove()">✖</button></div>
       <input id="abeQ" type="search" placeholder="Name / mobile / MCS ID" oninput="abeFind()" autocomplete="off"><div id="abeL" class="abe-l"></div></div>`;
@@ -30035,8 +30036,8 @@ html body #screen-home #hdr2.h229 .xr{overflow:visible !important}
 </style>
 <script id="mcsHdr530">
 (function(){
-  function role(){ try{ const r = typeof ptRole === 'function' ? ptRole() : ''; if(r === 'dev') return 'Admin 1';
-      if(r === 'codev'){ /* MCS1811WE532 (مالک کا حکم): عمران = Admin 2، اگلا ایڈمن = Admin 3 */ let m = null; try{ m = codevMe(); }catch(e){} if(m && m.no) return 'Admin ' + m.no; return String((m && m.phone) || '').replace(/\D/g, '').slice(-10) === '3138469706' || !m ? 'Admin 2' : 'Admin 3'; }
+  function role(){ try{ const r = typeof ptRole === 'function' ? ptRole() : ''; if(r === 'dev') return 'Super Admin';
+      if(r === 'codev'){ /* MCS1811WE532 (مالک کا حکم): عمران = Admin 2، اگلا ایڈمن = Admin 3 */ let m = null; try{ m = codevMe(); }catch(e){} return 'Admin'; }   /* MCS#792 (مالک کا حکم، 14 دسمبر 2026): سپر ایڈمن صرف مالک، باقی سب «Admin» */
       const a = typeof agMe === 'function' ? agMe() : null; if(a && (a.pin || a.code)) return 'Agent';
       const L = typeof mpListReal === 'function' ? mpListReal() : []; if(L.some(x => { try{ return pfActive(x.rec) || (x.p.until || 0) > Date.now(); }catch(e){ return false; } })) return 'Business Member';
       return typeof uaMe === 'function' && uaMe() ? 'User' : ''; }catch(e){ return ''; } }
@@ -30584,7 +30585,7 @@ body #adm648 .p653.on{max-height:205px;overflow-y:auto}
   var TXC = ['#0f172a', '#ffffff', '#b91c1c', '#15803d', '#1d4ed8', '#7c3aed', '#c2410c', '#a16207', '#0f766e', '#db2777'];
   var BGC = ['#f1f5f9', '#ffffff', '#fef9c3', '#dcfce7', '#dbeafe', '#fce7f3', '#ede9fe', '#0f766e', '#1e293b', '#000000'];
   function who(){ try{ if(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) return 'a1'; }catch(e){} try{ if(typeof codevOn === 'function' && codevOn()) return 'a2'; }catch(e){} return ''; }
-  function nmOf(f){ return f === 'a1' ? 'ایڈمن 1' : 'ایڈمن 2'; }
+  function nmOf(f){ return f === 'a1' ? 'سپر ایڈمن' : 'ایڈمن'; }
   function other(){ return ME === 'a2' ? '3206793793' : '3138469706'; }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
   function hm(t){ var d = new Date(t), now = new Date(), s = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === now.toDateString() ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + s; }
@@ -30806,7 +30807,7 @@ body #adm648 .p653.on{max-height:205px;overflow-y:auto}
     var vis = MSGS.filter(function(m){ return m.t > clrT; }), files = [], n = 0;
     var lines = vis.map(function(m){ var x = nmOf(m.from) + ' (' + hm(m.t) + '): ' + (m.text || '');
       if(m.img){ n++; try{ var f = fileOf(m.img); files.push(new File([f], 'screenshot-' + n + '.jpg', { type: 'image/jpeg' })); }catch(e){} x += ' [📷 اسکرین شاٹ ' + n + ']'; } return x; });
-    var txt = 'My City Shines (MCS) ایپ — ایڈمن 1 اور ایڈمن 2 کی گفتگو' + (n ? ' (' + n + ' اسکرین شاٹ ساتھ ہیں)' : '') + ':\n\n' + lines.join('\n');
+    var txt = 'My City Shines (MCS) ایپ — سپر ایڈمن اور ایڈمن کی گفتگو' + (n ? ' (' + n + ' اسکرین شاٹ ساتھ ہیں)' : '') + ':\n\n' + lines.join('\n');
     var shared = false;
     try{ var data = files.length ? { text: txt, files: files } : { text: txt }; if(navigator.share && (!files.length || (navigator.canShare && navigator.canShare(data)))){ navigator.share(data).catch(function(){}); shared = true; } }catch(e){}
     clip(txt).then(function(){ toast(shared ? '🤖 فہرست میں Claude چنیں — تحریر' + (n ? ' اور ' + n + ' اسکرین شاٹ' : '') + ' ساتھ جائیں گے (تحریر کاپی بھی ہو گئی)' : '📋 تحریر کاپی ہو گئی — Claude کھل رہا ہے'); });
@@ -36379,7 +36380,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
 
   window.mcsPrune730 = async function(){
     let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
-    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!isAdm){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     if(busy) return; const FB = window.MCSFirebase; if(!FB || !FB.getDocsFromServer || !FB.deleteDoc){ alert('Firebase not ready — check internet and try again.'); return; }
     if(!(await askAdminPassword('🧹 Keep ONLY accounts and cards that have an MCS number. Everything else is deleted from Firebase, the server copy, every phone, and login accounts without an MCS number. A full backup is made first.', '🧹 Yes, delete all without MCS number'))) return;
     busy = true; const L = [], step = t => { L.push(t); ui(L); };
@@ -37048,7 +37049,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     if(!EP || EP.busy) return;
     var rec = EP.rec;
     try{ if(codevOn() && typeof codevBlock === 'function' && codevBlock()) return; }catch(e){}
-    try{ if(!bpPriv() && bpIsReg(rec) && !pfOwnsStrict(rec)){ toast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، ایڈمن 1 اور ایڈمن 2 کر سکتے ہیں', 4500); return; } }catch(e){}
+    try{ if(!bpPriv() && bpIsReg(rec) && !pfOwnsStrict(rec)){ toast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، سپر ایڈمن اور ایڈمن کر سکتے ہیں', 4500); return; } }catch(e){}
     if(!validate()) return;
     EP.busy = true; var btn = $('epSaveBtn'); if(btn){ btn.disabled = true; btn.textContent = '⏳ Saving…'; }
     var e = EP;
@@ -37363,7 +37364,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   function pick(){ return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => res(i.files && i.files[0]); i.click(); }); }
   window.mcsRestore745 = async function(){
     let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
-    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!isAdm){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     const FB = window.MCSFirebase; if(!FB || !FB.setDoc){ alert('Firebase not ready — check internet and try again.'); return; }
     alert('Choose the file MCS-deleted-cards-backup-….json (downloaded on 2 Dec when old cards were cleaned). It is usually in Downloads.');
     const f = await pick(); if(!f) return;
@@ -37406,9 +37407,9 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
     return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
   window.mcsRestoreSrv746 = async function(){
     let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
-    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!isAdm){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDocsFromServer){ alert('Firebase not ready — check internet and try again.'); return; }
-    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Admin 1 first.'); return; }
+    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Super Admin first.'); return; }
     const post = async b => (await fetch(API + '/mcsbackup', { method: 'POST', headers: h, body: JSON.stringify(b) })).json();
     try{ showToast('⏳ Reading server backups…', 4000); }catch(e){}
     const ls = await post({ op: 'list' }); const days = ((ls && ls.list) || []).filter(x => x && x.day);
@@ -37477,11 +37478,11 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
     document.body.appendChild(o); o.querySelector('[data-x]').onclick = () => o.remove(); return o; }
   async function run(){
     let isAdm = false; try{ isAdm = !!isAdminSignedIn; }catch(e){}
-    if(!isAdm){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+    if(!isAdm){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     if(ST.on) return;
     const FB = window.MCSFirebase; if(!FB || !FB.setDoc || !FB.getDoc){ alert('Firebase not ready — check internet and try again.'); return; }
     if(typeof askAdminPassword === 'function' && !(await askAdminPassword('♻️ Find every registered / MCS-number business in the server backups and put back the missing ones?', '♻️ Yes, start'))) return;
-    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Admin 1 first.'); return; }
+    let h; try{ h = await vfAdminHdr(); }catch(e){ alert('Please sign in as Super Admin first.'); return; }
     const post = async b => { const r = await fetch(API + '/mcsbackup', { method: 'POST', headers: h, body: JSON.stringify(b) }); if(!r.ok) throw new Error('server ' + r.status); return r.json(); };
     Object.assign(ST, { on: true, p: 0, t: 'Starting…', done: '' }); tk = setInterval(paint, 400); paint();
     try{
@@ -38511,7 +38512,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   }
   function ov(){ let o = $('orc782'); if(!o){ o = document.createElement('div'); o.id = 'orc782'; o.setAttribute('data-noen', '1'); document.body.appendChild(o);
     ['touchstart','touchmove','pointerdown','pointermove','pointerup'].forEach(ev => o.addEventListener(ev, e => e.stopPropagation(), {passive: true})); } return o; }
-  window.orcOpen = function(){ if(typeof isAdminSignedIn === 'undefined' || !isAdminSignedIn){ try{ showToast('🔒 Admin 1 only'); }catch(e){} return; }
+  window.orcOpen = function(){ if(typeof isAdminSignedIn === 'undefined' || !isAdminSignedIn){ try{ showToast('🔒 Super Admin only'); }catch(e){} return; }
     const o = ov(); const y = o.classList.contains('on') ? o.scrollTop : (window.__orcY || 0); draw(); o.classList.add('on'); o.scrollTop = y; document.body.style.overflow = 'hidden'; };
   window.orcClose = function(){ const o = $('orc782'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } window.__orcY = 0; document.body.style.overflow = ''; };
   window.orcTab = function(t){ tab = t; draw(); };
@@ -38681,10 +38682,10 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const L = sf(() => mpListReal(), []);
     const local = x => { const d = String(x || '').replace(/\D/g, ''); return d.length >= 10 ? '0' + d.slice(-10) : ''; };
     const guest = !(ua || adm || agent);
-    const name = u.name || cd.name || dp.name || ag.name || (L[0] && (L[0].rec.nameUr || L[0].rec.name)) || (rl === 'dev' ? 'Admin 1' : rl === 'codev' ? 'Admin 2' : 'Guest');
+    const name = u.name || cd.name || dp.name || ag.name || (L[0] && (L[0].rec.nameUr || L[0].rec.name)) || (rl === 'dev' ? 'Super Admin' : rl === 'codev' ? 'Admin' : 'Guest');
     let id = sf(() => mcsSidFmt(u.sid || u.id || ''), '');
     if(!id && adm) id = rl === 'dev' ? 'MCS001' : 'MCS002';
-    const role = rl === 'dev' ? 'Admin 1' : rl === 'codev' ? 'Admin 2' : agent ? 'Agent' : guest ? 'Guest' : 'Member';
+    const role = rl === 'dev' ? 'Super Admin' : rl === 'codev' ? 'Admin' : agent ? 'Agent' : guest ? 'Guest' : 'Member';
     const photo = sf(() => ptSelfieGet(rl) || (agent ? '' : ptSelfieGet('user')), '') || '';
     const agCode = rl === 'dev' ? 'AG001' : rl === 'codev' ? 'AG002' : (ag.code ? sf(() => agNormCode(ag.code), ag.code) : '');
     return {rl, ua, u, ag, adm, agent, guest, L, name, id, role, photo, agCode,
@@ -38755,7 +38756,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
         + row('shield', 'violet', 'Admin Portal', 'Daily tools, business and agents', 'admportal')
         + (a1 ? row('text', 'blue', 'Card Text Editor', 'Edit the text on any card', 'cardtext')
               + row('clip', 'red', 'Old Records Check', 'Find and complete old records', 'oldrec')
-              + row('people', 'amber', 'Admin 2 — PIN', 'Create or send the PIN', 'cdadmin')
+              + row('people', 'amber', 'Admins — PIN', 'Create or send an Admin PIN', 'cdadmin')
               + row('tour', 'green', 'Test Mode', 'Try the app like a new customer', 'test') : '')
         + row('store', 'blue', 'My Businesses', 'My own business profiles', 'mybiz')
         + row('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav') + '</div>';
@@ -39131,7 +39132,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + '<span class="hint' + (c.match ? '' : ' no') + '">' + (c.match ? '✓ Claimant number matches the card WhatsApp — possible match only' : 'Number does not match the card — verify carefully') + '</span>';
     if(c.note) h += '<div class="m">Note: <span data-noen="1">' + esc(c.note) + '</span></div>';
     if(c.dnote) h += '<div class="m">Admin note: <span data-noen="1">' + esc(c.dnote) + '</span></div>';
-    if(c.hist && c.hist.length) h += '<div class="hs">' + c.hist.map(function(x){ return (x.st === 'pending' ? 'Claim sent' : x.st === 'approved' ? 'Approved' : 'Not approved') + ' — ' + when(x.at) + (x.by ? ' (' + esc(idFmt(x.by)) + ')' : ''); }).join('<br>') + '</div>';
+    if(c.hist && c.hist.length) h += '<div class="hs">' + c.hist.map(function(x){ return (x.st === 'pending' ? 'Claim sent' : x.st === 'approved' ? 'Approved' : 'Not approved') + ' — ' + when(x.at) + (x.by ? ' (' + esc(x.by === 'Super Admin' ? 'Super Admin' : idFmt(x.by)) + ')' : ''); }).join('<br>') + '</div>';
     if(ADM && isA1() && c.st === 'pending') h += '<div class="bt"><button class="ok" data-ca="ok" data-id="' + esc(c.id) + '">✓ Approve</button><button class="no" data-ca="no" data-id="' + esc(c.id) + '">✕ Reject</button></div>';
     return h + '</div>';
   }
@@ -39153,7 +39154,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   }
   async function decide(id, ok){
     var c = LIST.find(function(x){ return x.id === id; }); if(!c) return;
-    if(!isA1()){ toast('Only Admin 1 can approve or reject a claim'); return; }
+    if(!isA1()){ toast('Only Super Admin can approve or reject a claim'); return; }
     var note = '';
     if(ok){ if(!confirm('Approve this claim?\n\n"' + c.name + '" will belong to ' + (idFmt(c.csid) || c.cname || 'the claimant') + '.\nAny phone linked to it before will lose ownership.')) return; }
     else { note = prompt('Reason (the claimant will see it):', 'Could not verify ownership'); if(note === null) return; }
@@ -39170,7 +39171,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     var m = document.getElementById('clm790'); if(m) m.remove();
     m = document.createElement('div'); m.id = 'clm790';
     m.innerHTML = '<div class="cb"><div class="ch"><h2>Business Claims</h2><button type="button" data-cx="1" aria-label="Close">✕</button></div>'
-      + '<p class="cs">' + (ADM ? 'Ownership claims from members. A matching number is only a hint — verify the owner before approving. Only Admin 1 can decide.' : 'Your ownership claims. A business becomes yours only after Admin verifies and approves it.') + '</p><div class="cl"></div></div>';
+      + '<p class="cs">' + (ADM ? 'Ownership claims from members. A matching number is only a hint — verify the owner before approving. Only Super Admin can decide.' : 'Your ownership claims. A business becomes yours only after Admin verifies and approves it.') + '</p><div class="cl"></div></div>';
     m.addEventListener('click', function(e){
       if(e.target === m || e.target.closest('[data-cx]')){ m.remove(); return; }
       var t = e.target.closest('[data-ct]'); if(t){ TAB = t.dataset.ct; paint(); return; }
