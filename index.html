@@ -3594,7 +3594,7 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
         <span id="customCatTilesBusiness" style="display:contents;"></span>
       </div>
     </div>
-    <div style="text-align:center;margin:6px 10px 96px"><button type="button" class="btn secondary" onclick="mcsAskLogout()">⎋ Exit — لاگ آؤٹ</button></div>
+    <div style="margin:6px 10px 96px"></div>   <!-- MCS#795 (#688): لاگ آؤٹ صرف ہوم پر -->
   </div>
 
   <!-- ===================== DOCTOR LIST ===================== -->
@@ -4912,10 +4912,12 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#794";
+const APP_VERSION = "MCS#796";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#796":"↩️ Back مزید پکا: My Places سے «All Places» کھول کر Back کریں تو واپس My Places؛ رجسٹریشن ویزرڈ کے اندر Back ایک قدم پیچھے (پورا ویزرڈ بند نہیں ہوتا)؛ Add/Edit Business اور Old Records Check میں گہرائی پر بھی Back اور لکھا ہوا ڈیٹا ٹھیک (ہیلپ ڈیسک #688 کا باقی کام)",
+  "MCS#795":"↩️ ایک مرکزی Back نظام (ہیلپ ڈیسک #688): ایپ کا ◀، فون کا Back اور جیسچر سب ایک جیسے — ہر صفحہ / فارم / اوورلے (Add New Record، Public Places، My Places، Claims…) سے ایک قدم پیچھے، ہوم پر جمپ نہیں؛ لکھا ہوا ڈیٹا، فلٹر اور اسکرول برقرار؛ نیچے کی پٹی کی اپنی ہسٹری؛ لاگ آؤٹ صرف ہوم پر (تصدیق کے ساتھ)",
   "MCS#794":"📍 Add Place: Contact Number اور Place Photo اب اختیاری (Optional) — بغیر نمبر / تصویر کے بھی جگہ محفوظ ہوتی ہے؛ باقی لازمی خانے ویسے (ہیلپ ڈیسک #682)",
   "MCS#793":"📍 Public Places مکمل: ہوم پر «Public Places» پٹی → سب جگہوں کا صفحہ (تلاش، ہسپتال / اسکول / مسجد وغیرہ کے فلٹر، اپنا ضلع اوپر، کال / واٹس ایپ)؛ جگہ کھولیں تو پوری تفصیل + 🗺️ نقشہ؛ Super Admin / Admin کے لیے ✏️ Edit (نیا فارم پہلے سے بھرا) اور 🗑️ Delete؛ جگہ پر «یہ میرا کاروبار ہے» نہیں آتا۔",
   "MCS#792":"👑 نام کی تبدیلی (مالک کا حکم): «Admin 1» اب «Super Admin» (صرف مالک) اور «Admin 2» اب «Admin» — ایک سے زیادہ ایڈمن ہو سکتے ہیں، سب کے اختیار ایک جیسے؛ اندر کی منطق اور اختیارات وہی، صرف نظر آنے والا نام بدلا۔",
@@ -6034,22 +6036,25 @@ let fwdStack = [];
 let _fwdNav = false;
 let currentScreen = 'home';
 function goScreen(name, fromHistory){ setTimeout(()=>{ try{ d2NavMark(); }catch(e){} }, 60);
+  if(name!==currentScreen){ try{ mcsScrollSave(currentScreen); }catch(e){} }   /* MCS#795: صفحہ چھوڑتے وقت اسکرول یاد */
   if(!fromHistory && name!==currentScreen){
     if(!_fwdNav) fwdStack = [];
     if(name==='home'){ navStack.length=0; navStack.push('home'); }
     else { navStack.push(name); try{ history.pushState({s:name},''); }catch(e){} }
   }
-  if((name==='doctor-list' || name==='service-list') && currentScreen!==name){ try{ listFilter = 'all'; }catch(e){} }   /* MCS0911MO279: نئی فہرست کھلے تو ٹیب «سب» */
-  if(name==='business-categories' || name==='specialist-categories'){ try{ catTab.business = 'all'; catTab.professional = 'all'; catTabRender('business'); catTabRender('professional'); }catch(e){} try{ setTimeout(waitBtnSync, 80); }catch(e){} }
+  if((name==='doctor-list' || name==='service-list') && currentScreen!==name && !fromHistory){ try{ listFilter = 'all'; }catch(e){} }   /* MCS#795: Back پر فلٹر برقرار */   /* MCS0911MO279: نئی فہرست کھلے تو ٹیب «سب» */
+  if((name==='business-categories' || name==='specialist-categories') && !(fromHistory && currentScreen===name)){ try{ catTab.business = 'all'; catTab.professional = 'all'; catTabRender('business'); catTabRender('professional'); }catch(e){} try{ setTimeout(waitBtnSync, 80); }catch(e){} }
+  const _prevScr = currentScreen;
   currentScreen = name;
   window.scrollTo(0,0);
+  if(fromHistory && name!==_prevScr){ try{ mcsScrollRestore(name); }catch(e){} }   /* MCS#795: واپسی پر پرانی اسکرول */
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   if(name==='home'){ try{ mpRender(); hlRenderSoon(); }catch(e){} }
   document.getElementById('screen-'+name).classList.add('active');
   if(typeof syncTickerVisibility==='function') syncTickerVisibility();
   if(name==='doctor-list') renderDoctorList('list');
   if(name==='user-browse') renderUserSearch();
-  if(name==='favorites'){ const fb = document.getElementById('favSearchBox'); if(fb) fb.value = ''; renderFavorites(); renderFavSearch(); }   /* MCS2610MO066: صفحہ کھلتے ہی پرانی تلاش صاف */
+  if(name==='favorites'){ const fb = document.getElementById('favSearchBox'); if(fb && !fromHistory) fb.value = ''; renderFavorites(); renderFavSearch(); }   /* MCS2610MO066: صفحہ کھلتے ہی پرانی تلاش صاف */
   if(name==='service-list' && currentServiceCategory) renderServiceList('list');
 }
 
@@ -8671,19 +8676,11 @@ async function pickFromContacts(numId, nameId, ev){
 }
 
 function goBack(){
-  /* MCS510MO008: کوئی فارم/پاپ اپ کھلا ہو تو پیچھے کا بٹن پہلے اسے بند کرے، صفحہ نہیں بدلے */
-  const open = topModal();
-  if(open){
-    if((open.id==='doctorFormModal' || open.id==='serviceFormModal') && formHasTyping(open) &&
-       !confirm('لکھی ہوئی معلومات محفوظ نہیں ہوئیں۔ کیا بغیر محفوظ کیے واپس جائیں؟')) return;
-    if(typeof flowCancel==='function') flowCancel();
-    if(open.id==='sheetEditModal' && typeof closeSheetEditor==='function'){ closeSheetEditor(); return; }
-    closeModal(open.id);
-    return;
-  }
+  /* MCS#795 (#688): ایپ کا ◀، فون کا Back اور جیسچر — سب ایک ہی راستہ (mcsNavPop): اوپر والی چیز بند، ورنہ ایک صفحہ پیچھے، ہوم پر «Exit?» */
+  if(window.mcsNavPop && window.mcsNavPop('ui')) return;
   if(navStack.length>1){ try{ history.back(); return; }catch(e){} }
   if(currentScreen === 'home'){ mcsAskExit(); return; }   /* MCS2611TH683 (#429): ہوم پر ایپ کا ◀ بھی «Exit?» — لاگ آؤٹ نہیں */
-  goHome();
+  goScreen(navStack[navStack.length-2] || 'home', true);
 }
 function formHasTyping(ov){
   return ['docNameUr','svcNameUr','docArea','svcArea','docWhatsapp','svcWhatsapp']
@@ -8718,12 +8715,9 @@ function mcsRootBack(ev){
   const st = ev && ev.state; if(!(st && st.root)) return false;
   if(_mcsExiting) return true;
   try{ history.pushState({guard:1},''); }catch(e){}
-  try{ const ea = document.getElementById('mcsExitAsk'); if(ea){ ea.remove(); return true; } }catch(e){}
-  const open = topModal();
-  if(open){ if((open.id==='doctorFormModal' || open.id==='serviceFormModal') && formHasTyping(open) && !confirm('لکھی ہوئی معلومات محفوظ نہیں ہوئیں۔ کیا بغیر محفوظ کیے واپس جائیں؟')) return true; if(typeof flowCancel==='function') flowCancel(); closeModal(open.id); return true; }
-  const ov = document.getElementById('uaOv');
-  if(ov && ov.classList.contains('on')){ try{ showToast('ایپ بند کرنے کے لیے «EXIT» کا بٹن دبائیں'); }catch(e){} return true; }
-  if(navStack.length>1){ fwdStack = []; navStack.length=0; navStack.push('home'); goScreen('home', true); return true; }
+  if(window.mcsNavPop && window.mcsNavPop('root')) return true;   /* MCS#795: اوپر والی چیز / Exit سوال */
+  /* MCS#795: پہلے یہاں سیدھا ہوم پر چھلانگ تھی — اب ایک ہی صفحہ پیچھے */
+  if(navStack.length>1){ fwdStack.push(navStack.pop()); const _p = fwdStack[fwdStack.length-1]; goScreen(navStack[navStack.length-1], true); try{ window.mcsNavPostBack(_p); }catch(e){} return true; }
   if(currentScreen !== 'home'){ goScreen('home', true); return true; }
   mcsAskExit(); return true;
 }
@@ -8742,21 +8736,19 @@ function mcsAskExit(){
   o.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-x]');
     if(e.target === o || (b && b.dataset.x === 'c')){ o.remove(); return; }
-    if(b && b.dataset.x === 'o'){ o.remove(); _mcsExiting = true; try{ history.go(-2); }catch(x){} setTimeout(() => { try{ window.close(); }catch(x){} }, 400); }
+    if(b && b.dataset.x === 'o'){ o.remove(); _mcsExiting = true; try{ window.mcsNavClearState && window.mcsNavClearState(); }catch(x){} try{ history.go(-2); }catch(x){} setTimeout(() => { try{ window.close(); }catch(x){} }, 400); }
   });
   document.body.appendChild(o);
 }
 window.mcsAskExit = mcsAskExit;
 window.addEventListener('popstate', (ev)=>{
   if(mcsRootBack(ev)) return;
-  const open = topModal();
-  if(open){
-    open.classList.remove('active');
-    /* MCS510MO008: فون کا بیک بٹن بھی صرف پاپ اپ بند کرے، نیچے والا صفحہ وہی رہے */
+  /* MCS#795: فون کا Back / جیسچر — پہلے اوپر والا پاپ اپ / اوورلے (سب کے سب، صرف .modal-overlay نہیں)، نیچے والا صفحہ وہی رہے */
+  if(window.mcsNavPop && window.mcsNavPop('pop')){
     if(currentScreen!=='home'){ try{ history.pushState({s:currentScreen},''); }catch(e){} }
     return;
   }
-  if(navStack.length>1){ fwdStack.push(navStack.pop()); goScreen(navStack[navStack.length-1], true); }
+  if(navStack.length>1){ const _p = navStack.pop(); fwdStack.push(_p); goScreen(navStack[navStack.length-1], true); try{ window.mcsNavPostBack(_p); }catch(e){} }
 });
 
 /* ---------- Dropdown populate ---------- */
@@ -27149,6 +27141,9 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     if(n > 3){ mcsWizClose(); try{ agEarnOpen(); }catch(e){} return; }   /* MCS1511SU427: ایجنٹ کا فارم الگ — سیدھا MCS Agent فارم */
     if(n !== 2 && S.edit2){ S.edit2 = 0; save(); }
     S.step = n; save(); draw(); };
+  /* MCS#796: ویزرڈ کے اندر Back = ایک قدم پیچھے؛ پہلے قدم پر False (تب ویزرڈ بند) */
+  window.mcsWizBack = function(){ try{ if(S.edit2){ S.edit2 = 0; save(); draw(); return true; } const b = S.step, mn = me() ? 2 : 1;   /* لاگ اِن ہو تو پہلا قدم «مرحلہ 2» (اکاؤنٹ والا صفحہ دوبارہ نہیں کھلتا) */
+    if(b > mn && b <= 3){ window.wzGo(b - 1); return S.step !== b; } }catch(e){} return false; };
 
   /* ================= مرحلہ ۱: اکاؤنٹ ================= */
   function s1(){
@@ -28409,8 +28404,10 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
 
   /* (4) نیچے کی پٹی: پہلے سب کھلا بند */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.bnav button, [id^="d2n"]'); if(!b) return;
+    if(b.id === 'bnBack' || b.id === 'bnFwd') return;   /* MCS#795 (#688): ◀ / ▶ سب بند نہ کریں — ◀ بھی فون کے Back کی طرح صرف ایک قدم (goBack → mcsNavPop) */
+    const _keep = /^d2n(Portal|Acc|Set)$/.test(b.id) ? 'n788Pg' : '';   /* MCS#795: نیچے کی پٹی کے تین صفحے اپنی ہسٹری رکھیں (بند ہو کر دوبارہ نہ کھلیں) */
     try{ if(typeof mcsWizClose === 'function') mcsWizClose(); }catch(_){}
-    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.modal-overlay.active').forEach(m => { if(m.id !== _keep) m.classList.remove('active'); });
     try{ document.body.style.overflow = ''; }catch(_){} }, true);
 
   /* (5) لاک ڈبے کا خانہ دبائیں = ڈبہ کھلے */
@@ -33228,7 +33225,7 @@ html body.d2 #bnav .d2n svg{width:clamp(19px,5.6vw,25px) !important;height:clamp
       inn.innerHTML = '<div class="fh"><button type="button" class="bk" aria-label="Back">‹</button><span class="lg"><img src="icons/icon-192.png" alt=""><span>My City<br><em>Shines</em></span></span><i class="sp"></i><span class="tt"><i>★</i> My Favorites</span><button type="button" class="if" aria-label="Info">i</button></div>'
         + '<div class="fl"><span class="ic">👤</span><small>Search your Profile Type (Business / Professionals / etc)</small><select id="fv675t"><option value="">All Profiles</option><option value="business">Business</option><option value="professional">Professionals</option></select></div>'
         + '<div id="fv675b"></div>';
-      inn.querySelector('.bk').onclick = () => { try{ goScreen('home'); }catch(e){ history.back(); } };
+      inn.querySelector('.bk').onclick = () => { try{ navPress(goBack); }catch(e){ history.back(); } };   /* MCS#795 (#688): پسندیدہ کا ‹ اب ہوم پر کودتا نہیں — ایک قدم پیچھے (مرکزی Back) */
       inn.querySelector('.if').onclick = () => toast('Tap ☆ in Business Phone Directory to save a number, or ☆ Favorite on a profile in Explore Business Community. Your favorites appear here.');
       inn.querySelector('#fv675t').onchange = e => { flt = e.target.value; draw(); };
     }
@@ -38858,7 +38855,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + row('share', 'green', 'Share this App', 'Send My City Shines to friends', 'share')
       + row('gear', 'violet', 'More Settings', 'All other account options', 'oldset'));
     h += w.guest ? '<button type="button" class="n788-out" style="background:#e3f0fd;border-color:#cde1f7;color:#0b4f8a" data-a="login">' + I.login + 'Log In / Sign Up<span class="n788-ch">›</span></button>'
-                 : '<button type="button" class="n788-out" data-a="logout">' + I.out + 'Logout<span class="n788-ch">›</span></button>';
+                 : '';   /* MCS#795 (#688): لاگ آؤٹ صرف ہوم اسکرین پر (لال پاور بٹن) — اندر کے صفحات پر نہیں */
     return h + '</div>';
   }
 
@@ -38889,7 +38886,12 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const on = isOpen() ? {portal: 'd2nPortal', add: 'd2nPortal', account: 'd2nAcc', settings: 'd2nSet'}[page] : '';
     ['d2nPortal', 'd2nAcc', 'd2nSet'].forEach(i => { const b = document.getElementById(i); if(b) b.classList.toggle('n788on', i === on); });
   }
+  /* MCS#795: نیچے کی پٹی کے صفحوں کی اپنی ہسٹری (دہرے صفحے نہیں) */
+  let tabs = [];
+  window.n788Back = function(){ if(tabs.length > 1){ tabs.pop(); page = tabs[tabs.length - 1]; render(); mark(); return true; } return false; };
   function open(p){
+    if(!isOpen()) tabs = [p];
+    else if(tabs[tabs.length - 1] !== p){ if(tabs.length > 1 && tabs[tabs.length - 2] === p) tabs.pop(); else tabs.push(p); }
     /* جو صفحے modal نہیں (فارم / ویزرڈ) وہ کھلے ہوں تو پہلے بند — نیا صفحہ ان کے نیچے نہ چھپے */
     ['anrClose', 'd2AddClose'].forEach(f => { try{ window[f] && window[f](); }catch(e){} });
     try{ const b = document.getElementById('bz777'); if(b && b.classList.contains('on')) bzClose(); }catch(e){}
@@ -38902,9 +38904,11 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 
   /* موجودہ اسکرین کھولو: وہ popup ہو تو ہمارا صفحہ نیچے رہے (واپسی یہیں)، ورنہ ہمارا صفحہ بند */
   function go(fn){
-    const m = box(), before = new Set(document.querySelectorAll('.modal-overlay.active'));
-    try{ fn(); }catch(e){ try{ showToast('⚠️ This option is not available right now'); }catch(x){} console.warn(e); return; }
+    const m = box(), before = new Set(document.querySelectorAll('.modal-overlay.active')), pg = page;
+    const rt = window.mcsNavRetBegin ? window.mcsNavRetBegin(() => open(pg)) : null;   /* MCS#795: بند ہونے پر اسی پورٹل صفحے پر واپسی */
+    try{ fn(); }catch(e){ if(rt) window.mcsNavRetCancel(rt); try{ showToast('⚠️ This option is not available right now'); }catch(x){} console.warn(e); return; }
     const stacked = () => [...document.querySelectorAll('.modal-overlay.active')].some(x => x !== m && !before.has(x));
+    if(stacked() && rt) window.mcsNavRetCancel(rt);
     if(!stacked() && m) m.classList.remove('active');
     mark();
   }
@@ -39030,6 +39034,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #clm790 .cb{background:#f8fafc;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a}
 #clm790 .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}#clm790 .ch h2{flex:1;margin:0;font-size:19px}
 #clm790 .ch button{border:0;background:#e2e8f0;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+#clm790 .ch button.bk{width:auto;padding:0 12px;font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap}
 #clm790 .cs{font-size:13px;color:#475569;margin:0 0 10px;line-height:1.5}
 #clm790 .ct{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}#clm790 .ct button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer}
 #clm790 .ct button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
@@ -39184,7 +39189,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     ADM = isAdm(); TAB = 'pending';
     var m = document.getElementById('clm790'); if(m) m.remove();
     m = document.createElement('div'); m.id = 'clm790';
-    m.innerHTML = '<div class="cb"><div class="ch"><h2>Business Claims</h2><button type="button" data-cx="1" aria-label="Close">✕</button></div>'
+    m.innerHTML = '<div class="cb"><div class="ch"><button type="button" class="bk" data-cx="1" aria-label="Back">‹ Back</button><h2>Business Claims</h2></div>'
       + '<p class="cs">' + (ADM ? 'Ownership claims from members. A matching number is only a hint — verify the owner before approving. Only Super Admin can decide.' : 'Your ownership claims. A business becomes yours only after Admin verifies and approves it.') + '</p><div class="cl"></div></div>';
     m.addEventListener('click', function(e){
       if(e.target === m || e.target.closest('[data-cx]')){ m.remove(); return; }
@@ -39202,6 +39207,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #mpl791 .cb{background:#f8fafc;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a;direction:ltr;box-sizing:border-box}
 #mpl791 .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}#mpl791 .hd b{flex:1;font-size:21px;font-weight:800}
 #mpl791 .x{border:0;background:#e2e8f0;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer}
+#mpl791 .x.bk{width:auto;padding:0 12px;font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap}
 #mpl791 p.s{margin:0 0 10px;font-size:14px;color:#475569}
 #mpl791 .bt{display:flex;gap:8px;margin-bottom:12px}
 #mpl791 .bt button{flex:1;border:0;border-radius:12px;padding:11px 8px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(180deg,#1f8a3b,#13652a)}
@@ -39231,11 +39237,12 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   };
   function close(){ const o = document.getElementById('mpl791'); if(o) o.remove(); }
   function d2Close(){ try{ const m = document.querySelector('.modal-overlay.n788.active'); if(m) m.classList.remove('active'); }catch(e){} }
-  function showAll(q, id){ close(); d2Close(); if(window.mcsPlacesOpen){ mcsPlacesOpen(q || ''); if(id) setTimeout(() => window.mcsPlaceView && mcsPlaceView(id), 60); return; } try{ openServiceCategory('govOffices'); }catch(e){} }
+  function showAll(q, id){ const rt = window.mcsNavRetBegin ? window.mcsNavRetBegin(() => mcsMyPlacesOpen()) : null;   /* MCS#796: All Places سے Back = My Places */
+    close(); d2Close(); if(window.mcsPlacesOpen){ mcsPlacesOpen(q || ''); if(id) setTimeout(() => window.mcsPlaceView && mcsPlaceView(id), 60); return; } try{ openServiceCategory('govOffices'); }catch(e){ if(rt) window.mcsNavRetCancel(rt); } }
   window.mcsMyPlacesOpen = function(){
     close(); const L = window.mcsMyPlaces791().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const o = document.createElement('div'); o.id = 'mpl791'; o.setAttribute('data-noen', '1');
-    o.innerHTML = '<div class="cb"><div class="hd"><b>My Places</b><button type="button" class="x" data-m="x" aria-label="Close">×</button></div>'
+    o.innerHTML = '<div class="cb"><div class="hd"><button type="button" class="x bk" data-m="x" aria-label="Back">‹ Back</button><b>My Places</b></div>'
       + '<p class="s">Public places you added — hospitals, schools, mosques, offices, parks and more. Only Admin can edit or delete a place.</p>'
       + '<div class="bt"><button type="button" data-m="add">＋ Add a Place</button><button type="button" class="al" data-m="all">All Places</button></div>'
       + (L.length ? L.map(r => { const m = r.more || {}, wait = r.approved === false;
@@ -39334,6 +39341,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     qi.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { q = qi.value; shown = 40; draw(); const n = document.getElementById('pplQ'); if(n){ n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){} } }, 250); });
   }
   function close(){ const o = document.getElementById('ppl793'); if(o) o.remove(); document.body.style.overflow = ''; }
+  window.mcsPlacesClose = close;   /* MCS#795: مرکزی Back */
   window.mcsPlacesOpen = function(q0){
     q = q0 || ''; typ = ''; shown = 40;
     try{ const m = document.querySelector('.modal-overlay.n788.active'); if(m) m.classList.remove('active'); }catch(e){}
@@ -39349,6 +39357,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   };
   window.mcsPlacesRefresh = function(id){ if(document.getElementById('ppl793')) draw(); if(id && document.getElementById('pplv793')) window.mcsPlaceView(id); };
   function vClose(){ const v = document.getElementById('pplv793'); if(v) v.remove(); }
+  window.mcsPlaceViewClose = vClose;   /* MCS#795 */
   window.mcsPlaceView = function(id){
     vClose(); const r = sf(() => store.services.find(x => x && x.id === id), null); if(!r) return;
     const m = r.more || {}, t = typeOf(r), tel = telOf(r), wa = waOf(r), A = adm();
@@ -39361,7 +39370,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + (r.intro ? '<p class="ds" data-noen="1">' + E(r.intro) + '</p>' : '')
       + row('📍', [r.address].concat(loc(r)).filter(Boolean).join(', ')) + row('📞', r.whatsapp, 1) + row('☎️', m.land, 1) + row('💬', m.wa2, 1) + row('✉️', m.email, 1)
       + '<div class="bt">' + (tel ? '<a href="tel:' + E(tel) + '">📞 Call</a>' : '') + (wa ? '<a class="wa" href="' + E(wa) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '') + '<a class="mp" href="' + E(map) + '" target="_blank" rel="noopener">🗺️ Map</a>'
-      + (A ? '<button type="button" class="ed" data-x="ed">✏️ Edit</button><button type="button" class="dl" data-x="dl">🗑️ Delete</button>' : '') + '<button type="button" class="cl" data-x="cl">Close</button></div>'
+      + (A ? '<button type="button" class="ed" data-x="ed">✏️ Edit</button><button type="button" class="dl" data-x="dl">🗑️ Delete</button>' : '') + '<button type="button" class="cl" data-x="cl">‹ Back</button></div>'
       + (A && (by.sid || by.role) ? '<div class="by">Added by ' + E(by.sid || '') + (by.role ? ' (' + E(by.role === 'dev' ? 'Super Admin' : by.role === 'codev' ? 'Admin' : by.role) + ')' : '') + (by.at ? ' • ' + E(new Date(by.at).toLocaleDateString('en-GB')) : '') + '</div>' : '')
       + '</div></div>';
     v.addEventListener('click', async e => { if(e.target === v){ vClose(); return; } const b = e.target.closest('[data-x]'); if(!b) return; const x = b.dataset.x;
@@ -39408,6 +39417,189 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     }catch(e){}
   }
   if(document.readyState === 'complete') setTimeout(go, 6000); else window.addEventListener('load', function(){ setTimeout(go, 6000); });
+})();
+</script>
+<style id="mcsNav795css">
+/* MCS#795: ہر اندرونی صفحے پر واضح «Back» بٹن (ایپ کی ٹیل تھیم) */
+.mcsBk795{display:inline-flex;align-items:center;gap:4px;flex:none;height:38px;padding:0 14px 0 8px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:800 15px/1 'Segoe UI',Selawik,Roboto,Arial,sans-serif;cursor:pointer;direction:ltr;box-shadow:0 2px 6px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
+.mcsBk795 svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mcsBk795:active{transform:translateY(1px);filter:brightness(.94)}
+</style>
+<script id="mcsNav795">
+/* MCS#795 (ہیلپ ڈیسک #688، مالک کا حکم): ایک مرکزی Back / نیویگیشن نظام۔
+   ایپ کا ◀ (goBack)، فون کا Back اور Back جیسچر (popstate / mcsRootBack) — تینوں اب اسی `mcsNavPop()` سے گزرتے ہیں:
+   سب سے اوپر والی چیز (پاپ اپ / اوورلے / صفحہ) بند ہوتی ہے، ورنہ ایک صفحہ پیچھے، ہوم پر «Exit?» سوال (HISTORY MCS2611TH683)۔
+   اوورلے جو history میں نہیں تھے (Add New Record، Public Places، Bz، Orc، Claim، My Places، لاگ اِن، ویزرڈ…) اب `KNOWN` فہرست میں ہیں؛ نیا اوورلے ہو تو `mcsNavPush(id, closeFn)`۔
+   کوئی بزنس لاجک / سرور / ڈیٹا کی کلید نہیں بدلی۔ */
+(function(){
+  'use strict';
+  var $ = function(i){ return document.getElementById(i); };
+  function sf(f, d){ try{ var v = f(); return v === undefined ? d : v; }catch(e){ return d; } }
+  function toast(m, t){ sf(function(){ showToast(m, t || 2600); }); }
+  function shown(el){
+    if(!el || !el.isConnected) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  }
+  function removeEl(el){ return function(){ if(el && el.parentNode) el.parentNode.removeChild(el); try{ document.body.style.overflow = ''; }catch(e){} }; }
+  function offClass(c){ return function(el){ el.classList.remove(c); try{ document.body.style.overflow = ''; }catch(e){} }; }
+
+  /* ---------- اوورلے کی فہرست ---------- */
+  var KNOWN = [
+    {id: 'anr781', on: 'on', close: function(){ window.anrClose && window.anrClose(); }},
+    {id: 'bz777', on: 'on', close: function(){ window.bzClose && window.bzClose(); }},
+    {id: 'orc782', on: 'on', close: function(){ window.orcClose && window.orcClose(); }},
+    {id: 'mcsPortalOv', on: 'on', close: function(){ window.mcsPortalClose && window.mcsPortalClose(); }},
+    {id: 'd2AddOv', on: 'on', close: function(){ sf(function(){ d2AddClose(); }); }},
+    {id: 'wzOv', on: 'on', close: function(){ if(window.mcsWizBack && window.mcsWizBack()) return; window.mcsWizClose && window.mcsWizClose(); }}   /* MCS#796: قدم پیچھے */,
+    {id: 'mcsLo581', on: 'on', close: function(el){ el.classList.remove('on'); }},          /* لاگ آؤٹ کی تصدیق: Back = Cancel */
+    {id: 'ppl793', dyn: 1, close: function(el){ if(window.mcsPlacesClose) window.mcsPlacesClose(); else removeEl(el)(); }},
+    {id: 'pplv793', dyn: 1, close: function(el){ if(window.mcsPlaceViewClose) window.mcsPlaceViewClose(); else removeEl(el)(); }},
+    {id: 'mpl791', dyn: 1, close: function(el){ removeEl(el)(); }},
+    {id: 'clm790', dyn: 1, close: function(el){ removeEl(el)(); }},
+    {id: 'uaOv', on: 'on', guard: true, close: function(){ window.uaHide && window.uaHide(); }}
+  ];
+  var EXTRA = [];
+  window.mcsNavPush = function(id, closeFn, onClass){ if(!id || KNOWN.concat(EXTRA).some(function(k){ return k.id === id; })) return; EXTRA.push({id: id, on: onClass, close: closeFn || function(el){ removeEl(el)(); }}); };
+
+  function guestOrIn(){ return sf(function(){ return localStorage.getItem('mcsGuest') === '1' || !!JSON.parse(localStorage.getItem('mcsAuth') || 'null'); }, false); }
+
+  function surfaces(){
+    var out = [], seen = {};
+    document.querySelectorAll('.modal-overlay.active').forEach(function(m){ out.push({el: m, kind: 'modal'}); seen[m.id] = 1; });
+    KNOWN.concat(EXTRA).forEach(function(k){
+      var el = $(k.id); if(!el) return;
+      if(k.on && !el.classList.contains(k.on)) return;
+      if(!shown(el)) return;
+      out.push({el: el, kind: 'layer', k: k}); seen[k.id] = 1;
+    });
+    /* باقی کوئی نیا پورے صفحے کا اوورلے جس میں Back / Close کا بٹن ہو */
+    Array.prototype.forEach.call(document.body.children, function(el){
+      if(!el.id || seen[el.id] || /^(mcsExitAsk|mcsBackAsk|bnav|mcsPwr|toast)/.test(el.id)) return;
+      var cs = getComputedStyle(el);
+      if(cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.5 || cs.pointerEvents === 'none') return;
+      if(el.offsetWidth < innerWidth * 0.9 || el.offsetHeight < innerHeight * 0.9) return;
+      var b = el.querySelector('[aria-label="Back"],[aria-label="Close"],.bk,[data-p="x"],[data-cx],[data-m="x"],[data-x="cl"]');
+      if(!b) return;
+      out.push({el: el, kind: 'layer', k: {id: el.id, dyn: 1, close: function(){ b.click(); }}});
+    });
+    return out;
+  }
+  function zOf(el){ var z = parseInt(getComputedStyle(el).zIndex, 10); return isNaN(z) ? 0 : z; }
+  function top(){
+    var best = null;
+    surfaces().forEach(function(x){
+      x.z = zOf(x.el);
+      if(!best || x.z > best.z || (x.z === best.z && (best.el.compareDocumentPosition(x.el) & 4))) best = x;
+    });
+    return best;
+  }
+  window.mcsNavTop = top;
+
+  /* ---------- «واپسی یہیں» — پورٹل کے ٹائل سے کھلی چیز بند ہو تو پورٹل کا صفحہ واپس ---------- */
+  var rets = [];
+  function openIds(){ return surfaces().map(function(x){ return x.el.id; }).filter(Boolean); }
+  window.mcsNavRetBegin = function(fn){
+    var r = {fn: fn, t: Date.now(), d0: navStack.length, pre: openIds(), ids: [], screen: ''};
+    rets.push(r); return r;
+  };
+  window.mcsNavRetCancel = function(r){ var i = rets.indexOf(r); if(i >= 0) rets.splice(i, 1); };
+  function retScan(){
+    if(!rets.length) return;
+    var r = rets[rets.length - 1], now = Date.now(), open = openIds();
+    if(now - r.t < 1200){
+      open.forEach(function(i){ if(r.pre.indexOf(i) < 0 && r.ids.indexOf(i) < 0) r.ids.push(i); });
+      if(navStack.length > r.d0) r.screen = currentScreen;
+    }
+    if(now - r.t > 1200 && !r.ids.length && !r.screen){ rets.pop(); return; }
+    if(r.ids.length && r.ids.every(function(i){ return open.indexOf(i) < 0; }) && now - r.t > 400){
+      rets.pop(); r.ids = []; if(!r.screen) sf(r.fn);
+    }
+  }
+  setInterval(retScan, 300);
+  window.mcsNavPostBack = function(popped){
+    var r = rets[rets.length - 1]; retScan();
+    r = rets[rets.length - 1];
+    if(r && r.screen && popped === r.screen && navStack.length <= r.d0){ rets.pop(); sf(r.fn); }
+  };
+  (function(){ var gh = window.goHome; if(typeof gh !== 'function') return; window.goHome = function(){ rets.length = 0; return gh.apply(this, arguments); }; try{ goHome = window.goHome; }catch(e){} })();
+
+  /* ---------- مرکزی Back ---------- */
+  /* True = کچھ بند ہوا / سوال دکھایا (اب اور کچھ نہ کریں)؛ False = کوئی اوورلے کھلا نہیں، صفحہ پیچھے کرنا ہے */
+  window.mcsNavPop = function(src){
+    var ea = $('mcsExitAsk'); if(ea){ ea.remove(); return true; }
+    var t = top(); if(!t) return false;
+    if(t.kind === 'modal'){
+      var open = t.el;
+      if((open.id === 'doctorFormModal' || open.id === 'serviceFormModal') && sf(function(){ return formHasTyping(open); }, false) &&
+         !confirm('لکھی ہوئی معلومات محفوظ نہیں ہوئیں۔ کیا بغیر محفوظ کیے واپس جائیں؟')) return true;
+      if(open.id === 'n788Pg' && window.n788Back && window.n788Back()) return true;     /* نیچے کی پٹی کی اپنی ہسٹری */
+      if(typeof flowCancel === 'function') sf(function(){ flowCancel(); });
+      if(open.id === 'sheetEditModal' && typeof closeSheetEditor === 'function'){ closeSheetEditor(); return true; }
+      closeModal(open.id);
+      sf(function(){ syncTickerVisibility(); });
+      setTimeout(function(){ window.mcsNavPostBack(''); }, 30);
+      return true;
+    }
+    var k = t.k;
+    if(k.guard && !guestOrIn()){ toast('ایپ بند کرنے کے لیے «EXIT» کا بٹن دبائیں'); return true; }   /* لاگ اِن کا پہلا دروازہ — ویسے کا ویسا */
+    try{ k.close(t.el); }catch(e){ try{ t.el.classList.remove('on'); t.el.classList.remove('active'); }catch(x){} }
+    try{ if(k.dyn && t.el.isConnected && shown(t.el)) removeEl(t.el)(); }catch(e){}
+    sf(function(){ syncTickerVisibility(); });
+    setTimeout(function(){ window.mcsNavPostBack(''); }, 30);
+    return true;
+  };
+
+  /* ---------- اسکرول / پچھلی حالت: صفحہ چھوڑتے وقت اسکرول یاد، واپسی پر بحال ---------- */
+  var SCR = {};
+  window.mcsScrollSave = function(name){ try{ if(name) SCR[name] = window.pageYOffset || document.documentElement.scrollTop || 0; }catch(e){} };
+  window.mcsScrollRestore = function(name){
+    var y = SCR[name] || 0; if(!y) return;
+    [0, 60, 200, 450].forEach(function(ms){ setTimeout(function(){ try{ if(currentScreen === name) window.scrollTo(0, y); }catch(e){} }, ms); });
+  };
+
+  /* ---------- ہر اندرونی صفحے پر نظر آنے والا Back بٹن ---------- */
+  function ensureBack(){
+    document.querySelectorAll('.screen').forEach(function(sc){
+      if(sc.id === 'screen-home') return;
+      var h = sc.querySelector('.screen-head'); if(!h || h.querySelector('.mcsBk795') || sc.querySelector('.fh .bk')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mcsBk795'; b.setAttribute('aria-label', 'Back'); b.setAttribute('data-noen', '1');
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span>';
+      b.onclick = function(){ try{ navPress(goBack); }catch(e){ goBack(); } };
+      h.insertBefore(b, h.firstChild);
+    });
+  }
+  ensureBack(); document.addEventListener('DOMContentLoaded', ensureBack); setTimeout(ensureBack, 1500); setTimeout(ensureBack, 5000);
+
+  /* ---------- پس منظر سے واپسی: وہی صفحہ ---------- */
+  var KEY = 'mcsNavState795', SAFE = ['favorites', 'user-browse', 'business-categories', 'specialist-categories'];
+  function saveState(){
+    try{
+      var st = navStack.filter(function(n){ return n === 'home' || SAFE.indexOf(n) >= 0; });
+      localStorage.setItem(KEY, JSON.stringify({stack: st, scr: currentScreen, y: window.pageYOffset || 0, t: Date.now()}));
+    }catch(e){}
+  }
+  function clearState(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) saveState(); });
+  window.addEventListener('pagehide', saveState);
+  window.mcsNavClearState = clearState;
+  /* 0 = ہو گیا / ضرورت نہیں، 1 = انتظار (لاگ اِن / پاپ اپ کھلا) */
+  function restoreState(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(!s || !s.stack) return 0;
+      if(Date.now() - s.t > 20 * 60e3){ clearState(); return 0; }
+      if(currentScreen !== 'home' || navStack.length !== 1) return 0;   /* بندہ خود آگے بڑھ چکا */
+      var ua = $('uaOv'), wz = $('wzOv');
+      if((ua && ua.classList.contains('on')) || (wz && wz.classList.contains('on')) || document.querySelector('.modal-overlay.active')) return 1;
+      var list = s.stack.filter(function(n){ return n !== 'home' && SAFE.indexOf(n) >= 0; });
+      if(!list.length){ clearState(); return 0; }
+      list.forEach(function(n){ goScreen(n); });
+      if(s.scr === list[list.length - 1] && s.y) setTimeout(function(){ window.scrollTo(0, s.y); }, 250);
+      clearState(); return 0;
+    }catch(e){ return 0; }
+  }
+  function startRestore(){ var n = 0, t = setInterval(function(){ if(++n > 25 || restoreState() === 0) clearInterval(t); }, 1000); }
+  if(document.readyState === 'complete') setTimeout(startRestore, 1500); else window.addEventListener('load', function(){ setTimeout(startRestore, 1500); });
 })();
 </script>
 </body>
