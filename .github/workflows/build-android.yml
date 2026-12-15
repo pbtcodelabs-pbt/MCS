@@ -108,6 +108,8 @@ jobs:
           SM="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           MAJ=$("$SM" --list 2>/dev/null | grep -oE "platforms;android-[0-9]+" | sed 's/.*android-//' | sort -n | tail -1)
           [ -n "$MAJ" ] && [ "$MAJ" -ge 37 ] || MAJ=37
+          # v87 (15 دسمبر 2026): sdkmanager میں 38 (ابھی پیش نمائش) آیا تو Play نے «SDK version … too high» کہہ کر روکا — Play جو مانتا ہے اس سے اوپر نہیں
+          PLAY_MAX=37; [ "$MAJ" -gt "$PLAY_MAX" ] && MAJ=$PLAY_MAX
           echo "targetSdk: $MAJ"
           f=./android-build/app/build.gradle
           sed -i -E "s/(targetSdkVersion|targetSdk)[ =]+[0-9]+/\1 $MAJ/" "$f"
