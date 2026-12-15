@@ -4912,10 +4912,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#798";
+const APP_VERSION = "MCS#799";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#799":"📅 اسلامی تاریخ مغرب کے بعد اور دیسی تاریخ طلوعِ آفتاب پر خود بدلتی ہے؛ اوپر تاریخ پر ٹچ کریں ← ± ایک دن درستی + 🔄 Refresh (Super Admin کی درستی سب فونوں پر)",
   "MCS#798":"🔄 اپڈیٹ خود لگنے کی رکاوٹ دور: نیا ورژن آتے ہی ایپ خود تازہ ہو جاتی ہے (پہلے رجسٹریشن ویزرڈ کی وجہ سے رک جاتی تھی)",
   "MCS#797":"⚙️ Settings صفحہ نئے سرے سے: آٹھ ٹیبز (Theme & Appearance، Text Size، Privacy & Data، Account Devices، Connected Account، Terms & Conditions، Privacy Policy، More Settings) ہٹا دیے؛ باقی options compact اور صاف ترتیب میں (ہیلپ ڈیسک #689)",
   "MCS#796":"↩️ Back مزید پکا: My Places سے «All Places» کھول کر Back کریں تو واپس My Places؛ رجسٹریشن ویزرڈ کے اندر Back ایک قدم پیچھے (پورا ویزرڈ بند نہیں ہوتا)؛ Add/Edit Business اور Old Records Check میں گہرائی پر بھی Back اور لکھا ہوا ڈیٹا ٹھیک (ہیلپ ڈیسک #688 کا باقی کام)",
@@ -39598,6 +39599,96 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   if(document.readyState === 'complete') setTimeout(startRestore, 1500); else window.addEventListener('load', function(){ setTimeout(startRestore, 1500); });
 })();
 </script>
+<script id="mcsDates799">
+/* MCS#799 (مالک کا حکم): اسلامی / دیسی تاریخ — (1) مغرب کے بعد اسلامی تاریخ اگلے دن کی، طلوعِ آفتاب سے پہلے دیسی تاریخ پچھلے دن کی؛
+   (2) طلوع اور مغرب کے وقت خود دوبارہ حساب؛ (3) تاریخ پر ٹچ → ± درستی + 🔄 Refresh؛ Admin 1 (سائن اِن) کی درستی سب فونوں پر (appConfig/rates: hijriAdj / desiAdj)، باقی صرف اسی فون پر */
+(function(){
+  var LH = 'mcsHijriAdjLocal', LD = 'mcsDesiAdjLocal';
+  function num(k){ try{ return Number(localStorage.getItem(k)) || 0; }catch(e){ return 0; } }
+  function adm(){ try{ return (typeof ccAdmin !== 'undefined' && ccAdmin) || {}; }catch(e){ return {}; } }
+  function sunT(d){ try{ var c = (typeof ccCoords === 'function' && ccCoords()) || {lat:31.5, lon:74.3}; return ccPrayerTimes(d, c.lat, c.lon); }catch(e){ var a = new Date(d), b = new Date(d); a.setHours(6,45,0,0); b.setHours(17,15,0,0); return {sunrise:a, maghrib:b}; } }
+  var _h = window.ccHijri, _d = window.ccDesi;
+  if(typeof _h === 'function') window.ccHijri = ccHijri = function(dt){
+    var now = new Date(), x = new Date(dt.getTime() + num(LH)*864e5);
+    try{ if(Math.abs(dt - now) < 3*864e5 && now >= sunT(now).maghrib) x = new Date(x.getTime() + 864e5); }catch(e){}   /* مغرب کے بعد اسلامی دن بدل جاتا ہے */
+    return _h(x);
+  };
+  if(typeof _d === 'function') window.ccDesi = ccDesi = function(d, en){
+    var x = new Date(d.getTime() + ((Number(adm().desiAdj)||0) + num(LD))*864e5);
+    try{ var now = new Date(); if(Math.abs(d - now) < 3*864e5 && now < sunT(now).sunrise) x = new Date(x.getTime() - 864e5); }catch(e){}   /* دیسی دن طلوعِ آفتاب سے */
+    return _d(x, en);
+  };
+  function redraw(){ try{ ccClock(); }catch(e){} try{ h2Sync(); }catch(e){} try{ dfPaint(); }catch(e){} }
+  /* طلوع اور مغرب پر خود دوبارہ حساب */
+  var tm = null;
+  function plan(){
+    clearTimeout(tm); var now = new Date(), t = sunT(now), tn = sunT(new Date(now.getTime()+864e5));
+    var nx = [t.sunrise, t.maghrib, tn.sunrise, tn.maghrib].filter(function(v){ return v > now; }).sort(function(a,b){ return a-b; })[0];
+    var ms = nx ? Math.min(nx - now + 20e3, 6*3600e3) : 3600e3;
+    tm = setTimeout(function(){ redraw(); plan(); }, ms);
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ redraw(); plan(); } });
+  /* ٹچ پر درستی کا ڈبہ */
+  function isAdm(){ try{ return !!isAdminSignedIn; }catch(e){ return false; } }
+  function txt(id){ return (document.getElementById(id) || {}).textContent || ''; }
+  window.dfPaint = function(){
+    var b = document.getElementById('df799'); if(!b) return;
+    var A = adm(), g = isAdm();
+    var hAdj = g ? (Number(A.hijriAdj)||0) : num(LH), dAdj = g ? (Number(A.desiAdj)||0) : num(LD);
+    b.querySelector('.dfH').textContent = txt('ccHijri'); b.querySelector('.dfD').textContent = txt('ccDesi');
+    b.querySelector('.dfHa').textContent = (hAdj>0?'+':'') + hAdj; b.querySelector('.dfDa').textContent = (dAdj>0?'+':'') + dAdj;
+    b.querySelector('.dfWho').textContent = g ? '👑 Saved for ALL phones (Super Admin)' : '📱 Saved for this phone only';
+  };
+  window.dfAdj = function(kind, d){
+    if(isAdm()){
+      var FB = window.MCSFirebase; var A = adm(); var key = kind === 'h' ? 'hijriAdj' : 'desiAdj';
+      var v = Math.max(-3, Math.min(3, (Number(A[key])||0) + d)); A[key] = v; try{ ccLS('mcsRatesAdmin', A); }catch(e){}
+      if(FB){ var u = {}; u[key] = v; FB.setDoc(FB.doc(FB.db,'appConfig','rates'), u, {merge:true}).then(function(){ try{ showToast('✓ Date fixed on all phones'); }catch(e){} }).catch(function(e){ alert('Not saved: ' + (e.code||e.message)); }); }
+    } else {
+      var k = kind === 'h' ? LH : LD; var v2 = Math.max(-3, Math.min(3, num(k) + d)); try{ localStorage.setItem(k, String(v2)); }catch(e){}
+    }
+    redraw();
+  };
+  window.dfReset = function(){ try{ localStorage.removeItem(LH); localStorage.removeItem(LD); }catch(e){} if(isAdm()){ var A = adm(); A.hijriAdj = 0; A.desiAdj = 0; var FB = window.MCSFirebase; if(FB) FB.setDoc(FB.doc(FB.db,'appConfig','rates'), {hijriAdj:0, desiAdj:0}, {merge:true}).catch(function(){}); } redraw(); };
+  window.dfRefresh = function(){ try{ var c = ccLS('mcsRatesAdmin'); if(c && !isAdm()) ccAdmin = c; }catch(e){} redraw(); plan(); try{ showToast('🔄 Dates refreshed'); }catch(e){} };
+  window.dfOpen = function(){
+    var b = document.getElementById('df799');
+    if(!b){
+      b = document.createElement('div'); b.id = 'df799'; b.setAttribute('data-noen','');
+      b.innerHTML = '<div class="dfc"><div class="dft">📅 Fix Islamic / Desi date<button type="button" onclick="dfClose()">✖</button></div>'
+        + '<div class="dfr"><span>🌙 Islamic</span><b class="dfH"></b></div><div class="dfa"><button type="button" onclick="dfAdj(\'h\',-1)">− 1 day</button><i class="dfHa"></i><button type="button" onclick="dfAdj(\'h\',1)">+ 1 day</button></div>'
+        + '<div class="dfr"><span>🍃 Desi</span><b class="dfD"></b></div><div class="dfa"><button type="button" onclick="dfAdj(\'d\',-1)">− 1 day</button><i class="dfDa"></i><button type="button" onclick="dfAdj(\'d\',1)">+ 1 day</button></div>'
+        + '<div class="dfn">Islamic date changes at Maghrib, Desi date at sunrise — checked automatically.</div><div class="dfWho"></div>'
+        + '<div class="dfb"><button type="button" class="r" onclick="dfRefresh()">🔄 Refresh</button><button type="button" onclick="dfReset()">↺ Reset</button></div></div>';
+      b.addEventListener('click', function(e){ if(e.target === b) dfClose(); });
+      document.body.appendChild(b);
+    }
+    b.classList.add('on'); redraw(); dfPaint();
+  };
+  window.dfClose = function(){ var b = document.getElementById('df799'); if(b) b.classList.remove('on'); };
+  document.addEventListener('click', function(e){ var t = e.target && e.target.closest && e.target.closest('#h2H,#h2D,#h2G,.h2-d,#ccHijri,#ccDesi'); if(t){ e.preventDefault(); dfOpen(); } }, true);
+  function go(){ redraw(); plan(); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go, 1500); }); else setTimeout(go, 1500);
+})();
+</script>
+<style id="mcsDates799css">
+#df799{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#df799.on{display:flex}
+#df799 .dfc{background:#fff;color:#123;border-radius:18px;width:100%;max-width:380px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-family:'Segoe UI',Selawik,sans-serif}
+#df799 .dft{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:8px}
+#df799 .dft button{border:0;background:#eef2f6;border-radius:10px;width:34px;height:34px;font-size:15px}
+#df799 .dfr{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:15px}
+#df799 .dfr b{font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq',serif;font-size:20px;font-weight:normal}
+#df799 .dfa{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
+#df799 .dfa button{flex:1;padding:9px 0;border-radius:12px;border:1.5px solid #1b7a3d;background:#eaf7ef;color:#0f5a2b;font-weight:700;font-size:15px}
+#df799 .dfa i{min-width:34px;text-align:center;font-style:normal;font-weight:800}
+#df799 .dfn{font-size:12px;color:#567;margin-top:6px}
+#df799 .dfWho{font-size:12px;color:#8a5a00;margin-top:4px;font-weight:700}
+#df799 .dfb{display:flex;gap:8px;margin-top:10px}
+#df799 .dfb button{flex:1;padding:10px 0;border-radius:12px;border:0;background:#eef2f6;font-weight:700;font-size:15px}
+#df799 .dfb button.r{background:#1b7a3d;color:#fff}
+.h2-d{cursor:pointer}
+</style>
 </body>
 
 </html>
