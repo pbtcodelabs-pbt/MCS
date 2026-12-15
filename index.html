@@ -4912,10 +4912,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#799";
+const APP_VERSION = "MCS#800";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#800":"📱 ہوم پر «More apps by PBT CodeLabs» — AIO POS، Hifz Pro (Google Play) اور سبزی منڈی؛ ہر ایپ کے ساتھ مفت مدت",
   "MCS#799":"📅 اسلامی تاریخ مغرب کے بعد اور دیسی تاریخ طلوعِ آفتاب پر خود بدلتی ہے؛ اوپر تاریخ پر ٹچ کریں ← ± ایک دن درستی + 🔄 Refresh (Super Admin کی درستی سب فونوں پر)",
   "MCS#798":"🔄 اپڈیٹ خود لگنے کی رکاوٹ دور: نیا ورژن آتے ہی ایپ خود تازہ ہو جاتی ہے (پہلے رجسٹریشن ویزرڈ کی وجہ سے رک جاتی تھی)",
   "MCS#797":"⚙️ Settings صفحہ نئے سرے سے: آٹھ ٹیبز (Theme & Appearance، Text Size، Privacy & Data، Account Devices، Connected Account، Terms & Conditions، Privacy Policy، More Settings) ہٹا دیے؛ باقی options compact اور صاف ترتیب میں (ہیلپ ڈیسک #689)",
@@ -39688,6 +39689,45 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #df799 .dfb button{flex:1;padding:10px 0;border-radius:12px;border:0;background:#eef2f6;font-weight:700;font-size:15px}
 #df799 .dfb button.r{background:#1b7a3d;color:#fff}
 .h2-d{cursor:pointer}
+</style>
+<script id="pbtMore_MCS800">
+/* MCS800 (مالک کا حکم، 15 دسمبر 2026): «More apps by PBT CodeLabs» — صرف پکے لنک: Play والی ایپس کا Google Play لنک، باقی کا الگ پتہ (APK نہیں — Play پالیسی)؛
+   فروٹ منڈی (صدام) کبھی نہیں۔ فہرست = نیچے APPS؛ ایپ خود فہرست میں نہیں۔ */
+(function(){
+  var APPS = [{"id": "AIO", "ic": "🧾", "n": "AIO POS", "d": "Billing & POS for every shop", "f": "🎁 7-day free trial · then 10 free bills every day", "u": "https://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos", "play": 1}, {"id": "HFZ", "ic": "📖", "n": "Hifz Pro", "d": "Quran Hifz tracker for students & teachers", "f": "🆓 100% free", "u": "https://play.google.com/store/apps/details?id=io.github.pbtcodelabs_pbt.twa", "play": 1}, {"id": "SM", "ic": "🥬", "n": "Sabzi Mandi", "d": "Billing & khata for vegetable-market traders", "f": "🌐 Opens in your browser", "u": "https://pbt-sabzi-mandi.pages.dev/", "play": 0}], MOUNTS = [[".ppl-home", "afterend"]];
+  function card(a){ return '<div class="pmA"><div class="pmI">'+a.ic+'</div><div class="pmT"><b>'+a.n+'</b><small>'+a.d+'</small><em>'+a.f+'</em></div><a class="pmG'+(a.play?'':' w')+'" href="'+a.u+'" target="_blank" rel="noopener">'+(a.play?'▶️ Google Play':'🌐 Open')+'</a></div>'; }
+  window.pbtMoreOpen = function(){
+    var o = document.getElementById('pbtMoreOv');
+    if(!o){ o = document.createElement('div'); o.id = 'pbtMoreOv'; o.setAttribute('data-noen',''); o.setAttribute('dir','ltr');
+      o.innerHTML = '<div class="pmBox"><div class="pmH"><b>📱 More apps by PBT CodeLabs</b><button type="button" aria-label="Close" onclick="pbtMoreClose()">✖</button></div>' + APPS.map(card).join('') + '</div>';
+      o.addEventListener('click', function(e){ if(e.target === o) pbtMoreClose(); }); document.body.appendChild(o); }
+    o.classList.add('on');
+  };
+  window.pbtMoreClose = function(){ var o = document.getElementById('pbtMoreOv'); if(o) o.classList.remove('on'); };
+  function mount(){
+    if(document.getElementById('pbtMoreBtn')) return;
+    for(var i = 0; i < MOUNTS.length; i++){ var t = document.querySelector(MOUNTS[i][0]); if(!t) continue;
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'pbtMoreBtn'; b.setAttribute('data-noen',''); b.setAttribute('dir','ltr'); b.onclick = pbtMoreOpen;
+      b.innerHTML = '<span class="pmBi">📱</span><span class="pmBt"><b>More apps by PBT CodeLabs</b><small>See our other apps</small></span><span class="pmBc">›</span>';
+      t.insertAdjacentElement(MOUNTS[i][1], b); return; }
+  }
+  setInterval(mount, 1500); if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>
+<style id="pbtMoreCss_MCS800">
+#pbtMoreBtn{display:flex;align-items:center;gap:10px;width:calc(100% - 0px);box-sizing:border-box;margin:8px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#1e1b4b;cursor:pointer;text-align:left;font-family:'Segoe UI',Selawik,Arial,sans-serif}
+#pbtMoreBtn .pmBi{font-size:24px;flex:0 0 auto}#pbtMoreBtn .pmBt{flex:1;min-width:0;display:flex;flex-direction:column}
+#pbtMoreBtn .pmBt b{font-size:15px;font-weight:800}#pbtMoreBtn .pmBt small{font-size:12px;opacity:.8}#pbtMoreBtn .pmBc{font-size:24px;font-weight:800;color:#4338ca}
+#pbtMoreOv{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center}
+#pbtMoreOv.on{display:flex}
+#pbtMoreOv .pmBox{width:100%;max-width:480px;max-height:85vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px 22px;box-sizing:border-box;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a}
+#pbtMoreOv .pmH{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#pbtMoreOv .pmH b{font-size:17px}
+#pbtMoreOv .pmH button{border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer}
+#pbtMoreOv .pmA{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid #e2e8f0;border-radius:14px;margin-top:8px}
+#pbtMoreOv .pmI{font-size:30px;flex:0 0 auto}#pbtMoreOv .pmT{flex:1;min-width:0;display:flex;flex-direction:column}
+#pbtMoreOv .pmT b{font-size:15px}#pbtMoreOv .pmT small{font-size:12px;color:#475569}#pbtMoreOv .pmT em{font-style:normal;font-size:12px;font-weight:700;color:#15803d;margin-top:2px}
+#pbtMoreOv .pmG{flex:0 0 auto;padding:9px 10px;border-radius:10px;background:#16a34a;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+#pbtMoreOv .pmG.w{background:#2563eb}
 </style>
 </body>
 
