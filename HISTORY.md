@@ -357,3 +357,5 @@
 - MCS#799 — 📅 اسلامی تاریخ مغرب سے، دیسی طلوعِ آفتاب سے (خود حساب، طلوع / مغرب پر دوبارہ)؛ تاریخ پر ٹچ ← ± درستی + Refresh (`#mcsDates799`؛ Super Admin کی درستی `appConfig/rates` hijriAdj / desiAdj سب فونوں پر)
 
 - MCS#800 — ہوم پر «More apps by PBT CodeLabs» (AIO، Hifz Pro — Play لنک؛ سبزی منڈی ویب لنک)
+
+- MCS#801 — (#690، عمران صاحب، مالک کی منظوری) Settings سے «PIN & Login Options» ہٹایا؛ My Account میں الگ حصہ «PIN & Login Options» (Change PIN → uaPwForm، Forgot PIN → uaForgot)؛ پرانی «Security & Login» قطار اسی حصے میں ضم
