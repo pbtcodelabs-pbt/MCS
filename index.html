@@ -4912,10 +4912,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#800";
+const APP_VERSION = "MCS#801";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#801":"🔑 «PIN & Login Options» اب Settings میں نہیں — My Account میں الگ حصہ: Change PIN اور Forgot PIN",
   "MCS#800":"📱 ہوم پر «More apps by PBT CodeLabs» — AIO POS، Hifz Pro (Google Play) اور سبزی منڈی؛ ہر ایپ کے ساتھ مفت مدت",
   "MCS#799":"📅 اسلامی تاریخ مغرب کے بعد اور دیسی تاریخ طلوعِ آفتاب پر خود بدلتی ہے؛ اوپر تاریخ پر ٹچ کریں ← ± ایک دن درستی + 🔄 Refresh (Super Admin کی درستی سب فونوں پر)",
   "MCS#798":"🔄 اپڈیٹ خود لگنے کی رکاوٹ دور: نیا ورژن آتے ہی ایپ خود تازہ ہو جاتی ہے (پہلے رجسٹریشن ویزرڈ کی وجہ سے رک جاتی تھی)",
@@ -38824,12 +38825,16 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + (w.guest ? row('login', 'blue', 'Log In / Sign Up', 'Sign in to your account', 'login') : '')
       + row('person', 'blue', 'Personal Information', 'Name, photo, date of birth', 'profile')
       + row('card', 'violet', 'Contact Information', 'Mobile number, email and WhatsApp', 'profile')
-      + row('lock', 'amber', 'Security & Login', 'Create or change password', 'security')
       + row('people', 'green', 'My Roles & Permissions', 'Member / Agent / Admin', 'roles')
       + row('layers', 'blue', 'My Subscriptions', 'Subscription status', 'sub')
       + row('heart', 'red', 'My Favorites', 'Saved businesses and places', 'fav')
       + row('history', 'violet', 'Activity History', 'Records entered by me', 'entries')
       + row('doc', 'green', 'Full Account Details', 'Business card, agent and referral lists', 'fullacc') + '</div>';
+    /* MCS#801 (#690): «PIN & Login Options» کا الگ حصہ — وہی پرانے Change PIN / Forgot PIN / لاگ اِن فارم (کوئی نیا نظام نہیں) */
+    h += '<div class="n788-card n788-sec"><h2 class="green"><i>' + I.key + '</i>PIN & Login Options</h2><div class="n788-list">'
+      + (w.guest ? '' : row('lock', 'amber', 'Change PIN', 'Create or change your login PIN', 'security'))
+      + row('key', 'green', 'Forgot PIN', 'Reset your PIN with your MCS ID', 'forgotpin')
+      + '</div></div>';
     return h + '</div>';
   }
 
@@ -38842,8 +38847,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
        Terms & Conditions، Privacy Policy، More Settings) — ان کے ACT handler، ڈیٹا اور دوسرے صفحوں کا استعمال ویسا ہی؛ باقی options compact ترتیب میں */
     h += sec('gear', 'blue', 'Preferences & Security',
         row('bell', 'red', 'Notifications & Reminders', 'Manage alerts and updates', 'notif', notif)
-      + row('globe', 'blue', 'Language', 'Urdu is coming soon', 'lang', 'English / <span data-noen="1">اردو</span>')
-      + row('key', 'green', 'PIN & Login Options', 'Open security in My Account', 'account'));
+      + row('globe', 'blue', 'Language', 'Urdu is coming soon', 'lang', 'English / <span data-noen="1">اردو</span>'));   /* MCS#801 (#690): «PIN & Login Options» یہاں سے ہٹ کر My Account میں */
     h += sec('help', 'amber', 'Support & Information',
         row('help', 'amber', '<span class="pbthd-sos" style="background:#facc15;color:#111;border-radius:8px;padding:1px 7px;font-weight:900;font-family:Arial,sans-serif;white-space:nowrap;display:inline-block">? Help Desk</span>', 'Questions, guides and support', 'helpdesk')
       + row('info', 'violet', 'About My City Shines', 'App version and features', 'about', '<span data-noen="1">' + esc(sf(() => APP_VERSION, '')) + '</span>'));
@@ -38973,6 +38977,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     logout: () => h2Logout(),
     login: () => go(call('uaLogin')),
     profile: () => sf(() => uaMe(), null) ? go(call('uaAccount')) : (who().guest ? go(call('uaLogin')) : go(call('d2Account'))),
+    forgotpin: () => go(call('uaForgot')),   /* MCS#801 (#690) */
     security: () => sf(() => uaMe(), null) ? go(call('uaPwForm')) : (who().guest ? go(call('uaLogin')) : go(call('mstOpen'))),
     roles: () => go(call('d2Account')), fullacc: () => go(call('d2Account')),
     entries: () => go(call('fedListOpen')),
