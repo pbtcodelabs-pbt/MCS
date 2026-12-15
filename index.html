@@ -4912,10 +4912,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#796";
+const APP_VERSION = "MCS#797";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#797":"⚙️ Settings صفحہ نئے سرے سے: آٹھ ٹیبز (Theme & Appearance، Text Size، Privacy & Data، Account Devices، Connected Account، Terms & Conditions، Privacy Policy، More Settings) ہٹا دیے؛ باقی options compact اور صاف ترتیب میں (ہیلپ ڈیسک #689)",
   "MCS#796":"↩️ Back مزید پکا: My Places سے «All Places» کھول کر Back کریں تو واپس My Places؛ رجسٹریشن ویزرڈ کے اندر Back ایک قدم پیچھے (پورا ویزرڈ بند نہیں ہوتا)؛ Add/Edit Business اور Old Records Check میں گہرائی پر بھی Back اور لکھا ہوا ڈیٹا ٹھیک (ہیلپ ڈیسک #688 کا باقی کام)",
   "MCS#795":"↩️ ایک مرکزی Back نظام (ہیلپ ڈیسک #688): ایپ کا ◀، فون کا Back اور جیسچر سب ایک جیسے — ہر صفحہ / فارم / اوورلے (Add New Record، Public Places، My Places، Claims…) سے ایک قدم پیچھے، ہوم پر جمپ نہیں؛ لکھا ہوا ڈیٹا، فلٹر اور اسکرول برقرار؛ نیچے کی پٹی کی اپنی ہسٹری؛ لاگ آؤٹ صرف ہوم پر (تصدیق کے ساتھ)",
   "MCS#794":"📍 Add Place: Contact Number اور Place Photo اب اختیاری (Optional) — بغیر نمبر / تصویر کے بھی جگہ محفوظ ہوتی ہے؛ باقی لازمی خانے ویسے (ہیلپ ڈیسک #682)",
@@ -38834,26 +38835,20 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const notif = sf(() => !('Notification' in window) ? '' : Notification.permission === 'granted' ? 'On' : 'Off', '');
     const sec = (ic, tone, title, rows) => '<div class="n788-card n788-sec"><h2 class="' + tone + '"><i>' + I[ic] + '</i>' + title + '</h2><div class="n788-list">' + rows + '</div></div>';
     let h = header('Settings', 'App Preferences & Support') + '<div class="n788-in" style="padding-top:0">';
-    h += sec('gear', 'blue', 'App Preferences',
+    /* MCS#797 (#689): آٹھ ٹیبز UI سے ہٹا دیے (Theme & Appearance، Text Size، Privacy & Data، Account Devices، Connected Account،
+       Terms & Conditions، Privacy Policy، More Settings) — ان کے ACT handler، ڈیٹا اور دوسرے صفحوں کا استعمال ویسا ہی؛ باقی options compact ترتیب میں */
+    h += sec('gear', 'blue', 'Preferences & Security',
         row('bell', 'red', 'Notifications & Reminders', 'Manage alerts and updates', 'notif', notif)
       + row('globe', 'blue', 'Language', 'Urdu is coming soon', 'lang', 'English / <span data-noen="1">اردو</span>')
-      + row('theme', 'amber', 'Theme & Appearance', 'App colors', 'theme', 'Light')
-      + row('text', 'blue', 'Text Size', 'Size of the app text', 'textsize', 'Standard'));
-    h += sec('shield', 'green', 'Privacy & Security',
-        row('lock', 'amber', 'Privacy & Data', 'How we use and protect your data', 'privacy')
-      + row('key', 'green', 'PIN & Login Options', 'Open security in My Account', 'account')
-      + row('devices', 'green', 'Account Devices', 'Open My Account', 'account')
-      + row('devices', 'blue', 'Connected Account', 'This device and connection', 'connected'));
+      + row('key', 'green', 'PIN & Login Options', 'Open security in My Account', 'account'));
     h += sec('help', 'amber', 'Support & Information',
         row('help', 'amber', '<span class="pbthd-sos" style="background:#facc15;color:#111;border-radius:8px;padding:1px 7px;font-weight:900;font-family:Arial,sans-serif;white-space:nowrap;display:inline-block">? Help Desk</span>', 'Questions, guides and support', 'helpdesk')
-      + row('tour', 'green', 'Take a Tour', 'See how the app works', 'tour')
-      + row('info', 'violet', 'About My City Shines', 'App version and features', 'about', '<span data-noen="1">' + esc(sf(() => APP_VERSION, '')) + '</span>')
-      + row('doc', 'blue', 'Terms & Conditions', 'Read our terms of use', 'terms')
-      + row('shield', 'green', 'Privacy Policy', 'Our privacy commitment', 'privacy')
-      + row('star', 'amber', 'Rate Us on Google Play', 'Share your feedback', 'rate')
-      + row('layers', 'blue', 'Google Play Subscription', 'Package plans on Google Play', 'plans')
-      + row('share', 'green', 'Share this App', 'Send My City Shines to friends', 'share')
-      + row('gear', 'violet', 'More Settings', 'All other account options', 'oldset'));
+      + row('info', 'violet', 'About My City Shines', 'App version and features', 'about', '<span data-noen="1">' + esc(sf(() => APP_VERSION, '')) + '</span>'));
+    h += head('Explore & Share') + '<div class="n788-tiles">'
+      + tile('tour', 'green', 'Take a Tour', 'See how the app works', 'tour')
+      + tile('star', 'amber', 'Rate Us on Google Play', 'Share your feedback', 'rate')
+      + tile('layers', 'blue', 'Google Play Subscription', 'Package plans on Google Play', 'plans')
+      + tile('share', 'green', 'Share this App', 'Send My City Shines to friends', 'share') + '</div>';
     h += w.guest ? '<button type="button" class="n788-out" style="background:#e3f0fd;border-color:#cde1f7;color:#0b4f8a" data-a="login">' + I.login + 'Log In / Sign Up<span class="n788-ch">›</span></button>'
                  : '';   /* MCS#795 (#688): لاگ آؤٹ صرف ہوم اسکرین پر (لال پاور بٹن) — اندر کے صفحات پر نہیں */
     return h + '</div>';
