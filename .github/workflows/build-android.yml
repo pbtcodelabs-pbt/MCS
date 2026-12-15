@@ -89,11 +89,17 @@ jobs:
             const f = './android-build/app/src/main/AndroidManifest.xml';
             const scope = new URL(JSON.parse(fs.readFileSync('twa-manifest.json','utf8')).fullScopeUrl).pathname;
             let x = fs.readFileSync(f, 'utf8');
-            x = x.replace(/<data([^>]*android:host=[^>]*?)\s*\/>/g,
-              (m, a) => /pathPrefix/.test(a) ? m : '<data' + a + ' android:pathPrefix=\"' + scope + '\"/>');
+            /* 15 دسمبر 2026 (مالک کی شکایت: «میڈیسن ریکارڈ کھولو تو My City Shines کھلتا ہے»): نیا گھر pbt-mycityshines.pages.dev کا scope «/» ہے؛
+               پرانا پتہ (additionalTrustedOrigins) pbtcodelabs-pbt.github.io پر بھی یہی «/» لگ جاتا تھا — یوں ایپ پوری ویب سائٹ (سب ایپس) کے لنک کھینچ لیتی تھی۔
+               اب پرانے پتے پر صرف /MCS/ ، نئے پتے پر اپنا scope۔ */
+            const OLD = 'pbtcodelabs-pbt.github.io';
+            x = x.replace(/<data([^>]*android:host=\"([^\"]+)\"[^>]*?)\s*\/>/g,
+              (m, a, h) => /pathPrefix/.test(a) ? m : '<data' + a + ' android:pathPrefix=\"' + (h === OLD ? '/MCS/' : scope) + '\"/>');
             fs.writeFileSync(f, x);
+            const bad = (x.match(/<data[^>]*android:host=\"pbtcodelabs-pbt\.github\.io\"[^>]*>/g) || []).filter(d => !/pathPrefix=\"\/MCS\/\"/.test(d));
+            if (bad.length) { console.error('old host without /MCS/', bad); process.exit(1); }
             if (!x.includes('android:pathPrefix=\"' + scope + '\"')) { console.error('pathPrefix not added'); process.exit(1); }
-            console.log('pathPrefix', scope);
+            console.log('pathPrefix', scope, '+ old host /MCS/');
           "
 
       - name: Latest Android target SDK (Play Console requirement)
