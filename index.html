@@ -4912,10 +4912,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#802";
+const APP_VERSION = "MCS#803";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#803":"👤 My Account نیا: Account / Business / Places / Location Information کے چار صفحے؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (#696)",
   "MCS#802":"📱 «More apps by PBT CodeLabs» میں اب صرف کاروباری ایپس — AIO POS اور سبزی منڈی",
   "MCS#801":"🔑 «PIN & Login Options» اب Settings میں نہیں — My Account میں الگ حصہ: Change PIN اور Forgot PIN",
   "MCS#800":"📱 ہوم پر «More apps by PBT CodeLabs» — AIO POS، Hifz Pro (Google Play) اور سبزی منڈی؛ ہر ایپ کے ساتھ مفت مدت",
@@ -38622,6 +38623,17 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 .n788-chip{display:inline-block;font-size:12.5px;font-weight:800;border-radius:12px;padding:2px 9px;margin:4px 4px 0 0;background:#e6eefc;color:#0b2b5c}
 .n788-chip.g{background:#dcf5e3;color:#0c6b2e}
 .n788-ln{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+/* MCS#803 (#696): My Account کے ذیلی صفحے */
+.n788-kvs{padding:4px 12px}
+.n788-kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #e8f0f4;font-size:13.5px}
+.n788-kv:first-child{border-top:0}
+.n788-kv span{flex:none;color:#475569;font-weight:700}
+.n788-kv b{min-width:0;text-align:right;overflow-wrap:anywhere}
+.n788-empty{padding:16px 12px;text-align:center;font-size:13.5px;color:#475569}
+.n788-rec .n788-tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n788-bd{flex:none;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px;background:#eef2f7;color:#475569}
+.n788-bd.g{background:#dcf5e3;color:#0c6b2e}.n788-bd.r{background:#fde8e8;color:#b3141a}
+.n788-l:has(.n788-ib) + .n788-tt h1{font-size:16px;line-height:1.2}
 .n788-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .n788 .n788-st{border:0;border-radius:14px;background:#e2f6e8;padding:8px 6px;text-align:center}
 .n788-st span{display:block;font-size:11px;font-weight:700;color:#33465c}
@@ -38740,7 +38752,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   const avatar = w => '<span class="n788-av">' + (w.photo ? '<img src="' + esc(w.photo) + '" alt="">' : (/^[A-Za-z]/.test(w.name) && !w.guest ? esc(w.name.charAt(0).toUpperCase()) : I.person)) + '</span>';
   function header(title, sub, pill, back){
     const pend = sf(() => ('Notification' in window) && Notification.permission === 'default', false);
-    return '<div class="n788-hd"><div class="n788-hdin"><div class="n788-l">' + (back ? '<button type="button" class="n788-ib" data-a="portal" aria-label="Back">' + I.back + '</button>' : '')
+    return '<div class="n788-hd"><div class="n788-hdin"><div class="n788-l">' + (back ? '<button type="button" class="n788-ib" data-a="' + (back === true ? 'portal' : back) + '" aria-label="Back">' + I.back + '</button>' : '')
       + '<button type="button" class="n788-logo" data-a="home" aria-label="Home"><img src="icons/icon-192.png" alt="My City Shines"></button></div>'
       + '<div class="n788-tt"><h1>' + title + '</h1><p' + (pill ? ' class="pill' + (pill === 'adm' ? ' adm' : '') + '"' : '') + '>' + sub + '</p></div>'
       + '<div class="n788-r"><button type="button" class="n788-ib" data-a="home" aria-label="Home">' + I.home + '</button><button type="button" class="n788-ib" data-a="notif" aria-label="Notifications">' + I.bell + (pend ? '<i></i>' : '') + '</button></div></div></div>';
@@ -38819,23 +38831,87 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     h += '<div class="n788-card n788-prof"><span class="n788-avw">' + avatar(w) + (w.guest ? '' : '<button type="button" class="n788-cam" data-a="photo" aria-label="Change photo">' + I.cam + '</button>') + '</span><span class="n788-wi"><b data-noen="1">' + esc(w.name) + '</b>'
       + (w.id ? '<span class="n788-chip" data-noen="1" title="Account ID">' + esc(w.id) + '</span>' : '') + '<span class="n788-chip g">' + w.role + '</span>'
       + (w.phone ? '<div class="n788-ln" data-noen="1">📞 ' + esc(w.phone) + '</div>' : '') + (w.email ? '<div class="n788-ln" data-noen="1">✉️ ' + esc(w.email) + '</div>' : '') + '</span></div>';
-    h += '<div class="n788-three"><button type="button" class="n788-st" data-a="roles"><span>My Roles</span><b>' + w.role + '</b></button>'
+    h += '<div class="n788-three"><button type="button" class="n788-st" data-a="roles"><span>My Role</span><b>' + w.role + '</b></button>'
       + '<button type="button" class="n788-st" data-a="sub"><span>Subscription</span><b>' + sub[0] + '</b></button>'
       + '<button type="button" class="n788-st" data-a="' + (w.guest ? 'login' : 'profile') + '"><span>Account Status</span><b>' + (w.guest ? 'Not logged in' : '✅ Active') + '</b></button></div>';
     h += '<div class="n788-card n788-list">'
       + (w.guest ? row('login', 'blue', 'Log In / Sign Up', 'Sign in to your account', 'login') : '')
       + row('person', 'blue', 'Personal Information', 'Name, photo, date of birth', 'profile')
       + row('card', 'violet', 'Contact Information', 'Mobile number, email and WhatsApp', 'profile')
-      + row('people', 'green', 'My Roles & Permissions', 'Member / Agent / Admin', 'roles')
-      + row('layers', 'blue', 'My Subscriptions', 'Subscription status', 'sub')
-      + row('heart', 'red', 'My Favorites', 'Saved businesses and places', 'fav')
-      + row('history', 'violet', 'Activity History', 'Records entered by me', 'entries')
-      + row('doc', 'green', 'Full Account Details', 'Business card, agent and referral lists', 'fullacc') + '</div>';
+      /* MCS#803 (#696، Admin کی درخواست، مالک کی منظوری): چار نئے حصے (ہر ایک کا اپنا صفحہ)؛ My Roles & Permissions، My Favorites،
+         Activity History، Full Account Details یہاں سے ہٹائے — ان کے ACT / ڈیٹا / باقی جگہیں (My Portal وغیرہ) ویسی */
+      + (w.guest ? '' : row('shield', 'blue', 'Account Information', 'Account ID, role, status and registration info', 'accinfo')
+      + row('store', 'amber', 'Business Information', 'My registered business records', 'bizinfo')
+      + row('pin', 'green', 'Places Information', 'My registered places (public places, services, etc.)', 'plinfo')
+      + row('globe', 'violet', 'Location Information', 'My location, area and coverage details', 'locinfo'))
+      + row('layers', 'blue', 'My Subscriptions', 'Subscription status and history', 'sub') + '</div>';
     /* MCS#801 (#690): «PIN & Login Options» کا الگ حصہ — وہی پرانے Change PIN / Forgot PIN / لاگ اِن فارم (کوئی نیا نظام نہیں) */
     h += '<div class="n788-card n788-sec"><h2 class="green"><i>' + I.key + '</i>PIN & Login Options</h2><div class="n788-list">'
       + (w.guest ? '' : row('lock', 'amber', 'Change PIN', 'Create or change your login PIN', 'security'))
       + row('key', 'green', 'Forgot PIN', 'Reset your PIN with your MCS ID', 'forgotpin')
       + '</div></div>';
+    return h + '</div>';
+  }
+
+  /* ---------- 2b) MCS#803 (#696): My Account کے چار ذیلی صفحے — صرف اسی اکاؤنٹ کا موجودہ ڈیٹا (کوئی نیا جدول / سرور نہیں) ---------- */
+  const locE = x => { const t = String(x || '').trim(); return t ? sf(() => LOCATION_EN[t], '') || t : ''; };
+  const kv = (label, val, raw) => '<div class="n788-kv"><span>' + label + '</span><b' + (raw ? ' data-noen="1"' : '') + '>' + (val ? (raw ? esc(val) : val) : '—') + '</b></div>';
+  const empty = t => '<div class="n788-card n788-empty">' + t + '</div>';
+  const subBack = (t, s) => header(t, s, '', 'account') + '<div class="n788-in">';
+  function recStatus(x){
+    if(x.p.pend) return ['Pending', ''];
+    const left = sf(() => mpLeftOf(x.p), null);
+    if(left != null) return left > 0 ? ['Active', 'g'] : ['Expired', 'r'];
+    if(sf(() => pfActive(x.rec), false) || x.rec.mcsLive === true) return ['Active', 'g'];
+    return ['Not subscribed', ''];
+  }
+  const recName = r => r.nameEn || r.nameUr || r.name || '';
+  const recLoc = r => [locE(r.area || r.city), locE(r.district)].filter(Boolean).join(', ');
+  function item(ic, tone, title, lines, badge, act){
+    return '<button type="button" class="n788-row n788-rec" data-a="' + act + '"><span class="n788-ic ' + tone + '">' + I[ic] + '</span><span class="n788-tx"><b data-noen="1">' + esc(title || '—') + '</b>'
+      + lines.filter(Boolean).map(l => '<small data-noen="1">' + esc(l) + '</small>').join('') + '</span>' + (badge ? '<span class="n788-bd ' + badge[1] + '">' + badge[0] + '</span>' : '') + '<span class="n788-ch">›</span></button>';
+  }
+  function accInfo(w){
+    const sub = subStatus(w), ts = Number(w.u.ts || w.u.created || 0);
+    const reg = ts ? sf(() => new Date(ts).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}), '') : '';
+    let h = subBack('Account Information', 'Account ID, role & status');
+    h += '<div class="n788-card n788-kvs">' + kv('Account ID', w.id, 1) + kv('Full Name', w.name, 1) + kv('Role', w.role)
+      + (w.agCode ? kv('Agent ID', w.agCode, 1) : '') + kv('Account Status', w.guest ? 'Not logged in' : '✅ Active')
+      + kv('Mobile Number', w.phone, 1) + kv('Email', w.email, 1) + kv('Registered On', reg, 1) + kv('Subscription', sub[0]) + '</div>';
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('person', 'blue', 'Edit Personal Information', 'Name, photo, date of birth', 'profile')
+      + row('people', 'green', 'Roles & Permissions', 'Member / Agent / Admin', 'roles') + '</div>';
+    return h + '</div>';
+  }
+  function bizInfo(w){
+    let h = subBack('Business Information', 'My registered business records');
+    h += head('My Businesses & Profiles (' + w.L.length + ')');
+    h += w.L.length ? '<div class="n788-card n788-list">' + w.L.map(x => { const r = x.rec, prof = isProf(x.p.kind, r);
+        const sid = sf(() => r.more && r.more.sid ? mcsSidFmt(r.more.sid) : '', '');
+        return item(prof ? 'person' : 'store', prof ? 'violet' : 'blue', recName(r), [[prof ? 'Professional' : 'Business', sid].filter(Boolean).join(' • '), r.type || '', recLoc(r)], recStatus(x), 'mybiz'); }).join('') + '</div>'
+      : empty('No business or professional profile is registered with this account yet.');
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('store', 'blue', 'Manage My Businesses', 'View, edit or renew', 'mybiz')
+      + (w.L.length ? '' : row('plus', 'amber', 'Add New', 'Register your business or profile', 'add')) + '</div>';
+    return h + '</div>';
+  }
+  function plInfo(){
+    const L = sf(() => mcsMyPlaces791().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), []);
+    let h = subBack('Places Information', 'My registered places');
+    h += head('My Places (' + L.length + ')');
+    h += L.length ? '<div class="n788-card n788-list">' + L.map(r => item('pin', 'green', recName(r), [(r.more && r.more.plsub) || r.type || '', recLoc(r)],
+        r.approved === false ? ['Waiting approval', ''] : ['Live', 'g'], 'myplaces')).join('') + '</div>'
+      : empty('You have not added any public place yet.');
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('pin', 'green', 'Open My Places', 'Add a place or see all places', 'myplaces') + '</div>';
+    return h + '</div>';
+  }
+  function locInfo(w){
+    const dist = sf(() => bcUserDist(), '') || w.u.district || '', city = sf(() => mcsMyCity(), '');
+    const pl = sf(() => mcsMyPlaces791(), []);
+    let h = subBack('Location Information', 'My location, area & coverage');
+    h += '<div class="n788-card n788-kvs">' + kv('District', locE(dist), 1) + kv('Local City / Area', locE(city), 1)
+      + kv('Business Locations', String(w.L.length), 1) + kv('Places Added', String(pl.length), 1) + '</div>';
+    if(w.L.length) h += head('Business Locations') + '<div class="n788-card n788-list">' + w.L.map(x => item('pin', 'blue', recName(x.rec), [recLoc(x.rec), x.rec.address || ''], null, 'mybiz')).join('') + '</div>';
+    if(pl.length) h += head('Places Coverage') + '<div class="n788-card n788-list">' + pl.map(r => item('pin', 'green', recName(r), [recLoc(r), r.address || ''], null, 'myplaces')).join('') + '</div>';
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('person', 'blue', 'Change My District / City', 'Update it in Personal Information', 'profile') + '</div>';
     return h + '</div>';
   }
 
@@ -38881,12 +38957,12 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function render(){
     const m = box(); if(!m) return;
     const w = who(), old = m.querySelector('.n788-pg'), y = old && m.dataset.p === page ? old.scrollTop : 0;
-    m.innerHTML = '<div class="n788-pg">' + (page === 'account' ? account(w) : page === 'settings' ? settings(w) : page === 'add' ? add() : portal(w)) + '</div>';
+    m.innerHTML = '<div class="n788-pg">' + (page === 'account' ? account(w) : page === 'accinfo' ? accInfo(w) : page === 'bizinfo' ? bizInfo(w) : page === 'plinfo' ? plInfo() : page === 'locinfo' ? locInfo(w) : page === 'settings' ? settings(w) : page === 'add' ? add() : portal(w)) + '</div>';
     m.dataset.p = page;
     m.firstChild.scrollTop = y;
   }
   function mark(){
-    const on = isOpen() ? {portal: 'd2nPortal', add: 'd2nPortal', account: 'd2nAcc', settings: 'd2nSet'}[page] : '';
+    const on = isOpen() ? {portal: 'd2nPortal', add: 'd2nPortal', account: 'd2nAcc', accinfo: 'd2nAcc', bizinfo: 'd2nAcc', plinfo: 'd2nAcc', locinfo: 'd2nAcc', settings: 'd2nSet'}[page] : '';
     ['d2nPortal', 'd2nAcc', 'd2nSet'].forEach(i => { const b = document.getElementById(i); if(b) b.classList.toggle('n788on', i === on); });
   }
   /* MCS#795: نیچے کی پٹی کے صفحوں کی اپنی ہسٹری (دہرے صفحے نہیں) */
@@ -38958,6 +39034,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   const ACT = {
     home: () => goHome(),
     portal: () => open('portal'), account: () => open('account'), add: () => open('add'),
+    accinfo: () => open('accinfo'), bizinfo: () => open('bizinfo'), plinfo: () => open('plinfo'), locinfo: () => open('locinfo'),   /* MCS#803 (#696) */
     soon: () => toast('Coming soon'),
     claims: () => { if(typeof window.mcsClaimsOpen === 'function') window.mcsClaimsOpen(); else toast('Please wait a moment and try again'); },   /* MCS#790 */
     notif: () => { call('mstNotif')(); setTimeout(() => { if(isOpen()) render(); }, 1500); },

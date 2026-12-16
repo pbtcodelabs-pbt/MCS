@@ -361,3 +361,5 @@
 - MCS#801 — (#690، عمران صاحب، مالک کی منظوری) Settings سے «PIN & Login Options» ہٹایا؛ My Account میں الگ حصہ «PIN & Login Options» (Change PIN → uaPwForm، Forgot PIN → uaForgot)؛ پرانی «Security & Login» قطار اسی حصے میں ضم
 
 - MCS#802 — مالک کا حکم: More apps میں Hifz Pro نہیں (کاروباری ایپ) — صرف AIO اور سبزی منڈی
+
+- MCS#803 — (#696، عمران صاحب، مالک کی منظوری) My Account: چار نئے حصے Account / Business / Places / Location Information (ہر ایک کا اپنا صفحہ n788 میں، `accinfo` / `bizinfo` / `plinfo` / `locinfo`، صرف اسی اکاؤنٹ کا موجودہ ڈیٹا — `mpListReal`، `mcsMyPlaces791`، `bcUserDist`، `mcsMyCity`)؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (ان کے ACT / ڈیٹا ویسے، My Portal میں موجود)؛ «My Roles» → «My Role»
