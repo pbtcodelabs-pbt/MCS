@@ -505,6 +505,21 @@ label .ur-cap::before{content:attr(data-ur);display:block;font-size:.78em;font-w
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- MCS#804 (ہیلپ ڈیسک #709): فون کی سسٹم فونٹ سیٹنگ (Android Font Size) اب ہوم کی ساری لکھائی پر لگتی ہے — --mcs-fs = سسٹم اسکیل، --mcs-fsh = ہیڈر کے لیے (زیادہ سے زیادہ 1.2 تاکہ تصویر جیسا ہیڈر نہ بگڑے) -->
+<script id="mcsFs709js">
+(function(){
+  function set(){
+    try{
+      var d = document.documentElement, rp = parseFloat(getComputedStyle(d).fontSize) || 16;
+      var s = Math.min(1.6, Math.max(.85, rp / 16));
+      d.style.setProperty('--mcs-fs', s.toFixed(3));
+      d.style.setProperty('--mcs-fsh', Math.min(1.2, Math.max(1, s)).toFixed(3));
+    }catch(e){}
+  }
+  set();
+  try{ window.addEventListener('resize', set); document.addEventListener('visibilitychange', set); }catch(e){}
+})();
+</script>
 <title>مائی سٹی شائنز</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=MCS0711SA179">
@@ -4912,10 +4927,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#803";
+const APP_VERSION = "MCS#804";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#804":"🔤 ہوم پیج کی لکھائی: اب فون کی سسٹم فونٹ سیٹنگ (Font Size) کے مطابق خود چھوٹی بڑی ہوتی ہے؛ ہیڈر، بزنس کارڈ، بٹن، Public Places، اشتہار اور نیچے کی پٹی سب ایک جیسے نظام پر؛ چھوٹی لکھائی کم از کم 11px (#709)",
   "MCS#803":"👤 My Account نیا: Account / Business / Places / Location Information کے چار صفحے؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (#696)",
   "MCS#802":"📱 «More apps by PBT CodeLabs» میں اب صرف کاروباری ایپس — AIO POS اور سبزی منڈی",
   "MCS#801":"🔑 «PIN & Login Options» اب Settings میں نہیں — My Account میں الگ حصہ: Change PIN اور Forgot PIN",
@@ -25243,18 +25259,21 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
   function rule(v, k){
     if(made[v + k]) return; made[v + k] = 1;
     if(!sheet){ var st = document.createElement('style'); st.id = 'mcsHomeFont225css'; document.head.appendChild(st); sheet = st.sheet; }
-    try{ sheet.insertRule('html.fs225 #screen-home [data-fs="' + v + '"][data-fk="' + k + '"]{font-size:' + (Math.round(v * KF[k] * 10) / 10) + 'px !important}', sheet.cssRules.length); }catch(e){}
+    /* MCS#804 (#709): px کی جگہ rem — سسٹم فونٹ سیٹنگ لگتی ہے؛ v اصل سائز (root 16px پر ناپا)؛ چھوٹی لکھائی (8px سے اوپر) کم از کم 11px */
+    var px = v * KF[k]; if(v >= 8 && px < 11) px = 11;
+    try{ sheet.insertRule('html.fs225 #screen-home [data-fs="' + v + '"][data-fk="' + k + '"]{font-size:' + (Math.round(px / 16 * 10000) / 10000) + 'rem !important}', sheet.cssRules.length); }catch(e){}
   }
   var EXCL = ':not([data-fs]):not(script):not(style):not(svg *):not(#hdr2):not(#hdr2 *):not(#adm648 *)';   /* MCS2311MO657: ایڈمن گفتگو کا اپنا سائز */
   function apply(list){
     if(!list.length) return;
     busy = true;
-    var H = document.documentElement;
+    var H = document.documentElement, _fz = H.style.fontSize;
     try{
       H.classList.remove('fs225');
+      H.style.fontSize = '16px';   /* MCS#804 (#709): ناپ تول سسٹم اسکیل کے بغیر (rem والے سائز بھی اصل 16px پر) تاکہ rem میں بدلنے پر دوہرا اسکیل نہ ہو */
       var vals = []; for(var i = 0; i < list.length; i++){ var fs = parseFloat(getComputedStyle(list[i]).fontSize) || 0; vals.push(Math.round(fs * 2) / 2); }
       for(var j = 0; j < list.length; j++){ if(vals[j] > 0){ var k = fk(list[j]); list[j].setAttribute('data-fk', k); list[j].setAttribute('data-fs', vals[j]); rule(vals[j], k); } else list[j].setAttribute('data-fs', '0'); }
-    }finally{ H.classList.add('fs225'); busy = false; }
+    }finally{ H.style.fontSize = _fz; H.classList.add('fs225'); busy = false; }
   }
   function run(){
     tmr = null; root = root || document.getElementById('screen-home'); if(!root || busy) return;
@@ -39811,6 +39830,26 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #pbtMoreOv .pmT b{font-size:15px}#pbtMoreOv .pmT small{font-size:12px;color:#475569}#pbtMoreOv .pmT em{font-style:normal;font-size:12px;font-weight:700;color:#15803d;margin-top:2px}
 #pbtMoreOv .pmG{flex:0 0 auto;padding:9px 10px;border-radius:10px;background:#16a34a;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
 #pbtMoreOv .pmG.w{background:#2563eb}
+</style>
+<style id="mcsFs709css">
+/* ===== MCS#804 (#709): ہوم کی لکھائی — سسٹم فونٹ سیٹنگ کے مطابق (rem)، کم از کم سائز، ہیڈر cqw × --mcs-fsh ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body #screen-home #hdr2.h229 .h2-title{font-size:max(.8125rem, 4.2cqw) !important}
+html body #screen-home #hdr2.h229 .h2-ver{font-size:max(.625rem, calc(2.3cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 .x-wel small{font-size:max(.625rem, calc(2.1cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 .x-wel b{font-size:max(.6875rem, calc(3.3cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 #h2CitySlot .cc-city b,html body #screen-home #hdr2.h229 #ccCity{font-size:max(1rem, 6.6cqw) !important}
+html body #screen-home #hdr2.h229 #ccWx{font-size:max(.6875rem, calc(3.4cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 .h2-d > div span{font-size:max(.625rem, calc(2.7cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 .h2-d #h2H{font-size:max(.6875rem, calc(3cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 .x-who span{font-size:max(.875rem, 4.4cqw) !important}
+html body #screen-home #hdr2.h229 .x-who b{font-size:max(.625rem, calc(2.7cqw * var(--mcs-fsh,1))) !important}
+html body #screen-home #hdr2.h229 #x661clk.txt .pl,html body #x661clk.txt .pl{font-size:max(.9375rem, calc(4.6cqw * var(--clkFs,1))) !important}
+html body.d2 nav#bnav.bnav > button b{font-size:min(.8125rem,15px) !important}
+html body #screen-home #hdr2.h229{aspect-ratio:calc(2.7 / var(--mcs-fsh,1)) !important}
+:root{--nav-h:calc(76px + (var(--mcs-fs,1) - 1) * 72px)}
+#screen-home .pcx-ln b,#screen-home .pcx-ln small,#screen-home .hx-b span,#screen-home .ppl-ht b,#screen-home .ppl-ht small{overflow-wrap:anywhere}
+/* ===== /MCS#804 ===== */
 </style>
 </body>
 
