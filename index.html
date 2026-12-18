@@ -4927,10 +4927,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#805";
+const APP_VERSION = "MCS#806";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#806":"🐞 #738: «بزنس پروفائل شیئر کریں» بٹن اب اٹکتا / بند نہیں ہوتا — ابتدائی معلومات والے کارڈ پر بھی ٹھیک چلتا ہے۔",
   "MCS#805":"👤 My Account نئی ترتیب: Personal / Contact / Account صرف دیکھنے کے لیے، Business اور Places کی فہرست View / Edit اور Add New کے ساتھ؛ ایک اکاؤنٹ کے کئی کاروبار؛ ممبر اپنی Places خود Edit کر سکے؛ Location Information اور فالتو راستے ہٹائے (#724)",
   "MCS#804":"🔤 ہوم پیج کی لکھائی: اب فون کی سسٹم فونٹ سیٹنگ (Font Size) کے مطابق خود چھوٹی بڑی ہوتی ہے؛ ہیڈر، بزنس کارڈ، بٹن، Public Places، اشتہار اور نیچے کی پٹی سب ایک جیسے نظام پر؛ چھوٹی لکھائی کم از کم 11px (#709)",
   "MCS#803":"👤 My Account نیا: Account / Business / Places / Location Information کے چار صفحے؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (#696)",
@@ -6339,7 +6340,7 @@ function pfHtml(c){
     + `<div class="pf-sec"><h4>📞 رابطہ</h4>${phones.map(prow).join('')}${loc ? `<div class="pf-sub" style="margin-top:6px">📍 ${escapeHtml(loc)}</div>` : ''}
       ${mapUrl ? `<a class="pf-map" href="${escapeAttr(mapUrl)}" target="_blank" rel="noopener">🗺️ نقشے پر راستہ دیکھیں</a>` : ''}
       ${more.email ? `<a class="pf-lnk" href="mailto:${escapeAttr(more.email)}">✉️ ${escapeHtml(more.email)}</a>` : ''}${(d.links||[]).map(l=>`<a class="pf-lnk" href="${escapeAttr(l)}" target="_blank" rel="noopener">🌐 ${escapeHtml(l)}</a>`).join('')}</div>`
-    + ((owner || adm || live) ? `<div class="pf-own" style="gap:6px">${(owner || adm) ? `<button type="button" class="pf-edit" onclick="fpOpen('${c.kind}','${escapeAttr(c.rec.id)}')">📄 مکمل پروفائل — ایک صفحہ (پرنٹ / شیئر)</button>` : ''}<button type="button" class="pf-edit" style="background:linear-gradient(135deg,#f7dd9c,#d4a017);color:#3a2600" onclick="fpOpen('${c.kind}','${escapeAttr(c.rec.id)}').then(function(){fpPromoOpen()})">📣 بزنس پروفائل شیئر کریں</button></div>` : '')
+    + ((owner || adm || live) ? `<div class="pf-own" style="gap:6px">${(owner || adm) ? `<button type="button" class="pf-edit" onclick="fpOpen('${c.kind}','${escapeAttr(c.rec.id)}')">📄 مکمل پروفائل — ایک صفحہ (پرنٹ / شیئر)</button>` : ''}<button type="button" class="pf-edit" style="background:linear-gradient(135deg,#f7dd9c,#d4a017);color:#3a2600" onclick="Promise.resolve(fpOpen('${c.kind}','${escapeAttr(c.rec.id)}')).then(function(r){if(r!=='mini')fpPromoOpen()})">📣 بزنس پروفائل شیئر کریں</button></div>` : '')
     + ((owner || adm) ? (()=>{ let mid = ''; try{ mid = shortRecordId(c.kind === 'doctor' ? 'doctor' : 'service', r); }catch(e){} if(!mid && owner){ try{ const u = (uaMe() || {}).user || {}; if(u.sid) mid = mcsSidFmt(u.sid); }catch(e){} } return mid ? `<div class="pf-id">🆔 MCS ID: <b dir="ltr">${escapeHtml(mid)}</b><button type="button" onclick="agCopy('${escapeAttr(mid)}')">📋 Copy</button></div>` : ''; })() : '')   /* MCS1211TH384: پرانی p… ID نہیں — صرف MCS ID */
     + ((owner || adm) ? `<div class="pf-own">${left != null ? `<div class="pf-days${left <= 0 ? ' end' : ''}">${left > 0 ? `⭐ ممبرشپ فعال — ${left} دن باقی` : '⚠️ ممبرشپ کی مدت ختم — جاری رکھنے کے لیے تفصیل بھیجیں'}</div>` : ''}
         ${(adm || (owner && !c.prof)) ? `<button type="button" class="pf-edit" onclick="pfEditOpen()">✏️ ${c.prof ? 'تفصیل سنواریں' : 'پوری تفصیل بھریں'} — تفصیل، ریٹ، اوقات، دو تصویریں</button>` : ''}
@@ -23979,7 +23980,7 @@ function fpMiniOpen(kind, rec){
 (function(){
   var o = window.fpOpen; if(typeof o !== 'function' || o._mini) return;
   var w = function(kind, id, agentId){
-    try{ if(!agentId && id){ var rec = fpRecFind(kind, id); if(rec && fpIsBasic(kind, rec)){ fpMiniOpen(kind, rec); return; } } }catch(e){ console.error(e); }
+    try{ if(!agentId && id){ var rec = fpRecFind(kind, id); if(rec && fpIsBasic(kind, rec)){ fpMiniOpen(kind, rec); return Promise.resolve('mini'); } } }catch(e){ console.error(e); }
     return o.apply(this, arguments);
   };
   w._mini = 1; window.fpOpen = w;
