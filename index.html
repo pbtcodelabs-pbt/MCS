@@ -4927,10 +4927,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#804";
+const APP_VERSION = "MCS#805";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#805":"👤 My Account نئی ترتیب: Personal / Contact / Account صرف دیکھنے کے لیے، Business اور Places کی فہرست View / Edit اور Add New کے ساتھ؛ ایک اکاؤنٹ کے کئی کاروبار؛ ممبر اپنی Places خود Edit کر سکے؛ Location Information اور فالتو راستے ہٹائے (#724)",
   "MCS#804":"🔤 ہوم پیج کی لکھائی: اب فون کی سسٹم فونٹ سیٹنگ (Font Size) کے مطابق خود چھوٹی بڑی ہوتی ہے؛ ہیڈر، بزنس کارڈ، بٹن، Public Places، اشتہار اور نیچے کی پٹی سب ایک جیسے نظام پر؛ چھوٹی لکھائی کم از کم 11px (#709)",
   "MCS#803":"👤 My Account نیا: Account / Business / Places / Location Information کے چار صفحے؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (#696)",
   "MCS#802":"📱 «More apps by PBT CodeLabs» میں اب صرف کاروباری ایپس — AIO POS اور سبزی منڈی",
@@ -28386,7 +28387,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
 (function(){
   const staff = () => { try{ return !!(typeof bzRole === 'function' && bzRole()); }catch(e){ return false; } };
   const mine = () => { try{ return typeof mpListReal === 'function' ? mpListReal() : []; }catch(e){ return []; } };
-  const oneBiz = () => !staff() && mine().length >= 1;
+  const oneBiz = () => false;   /* MCS#805 (مالک کا حکم، 18 دسمبر 2026): ایک اکاؤنٹ کے کئی کاروبار — پرانی «ایک ہی کاروبار» پابندی ختم؛ سبسکرپشن / Play کا نظام ویسا */
   function mark(){ try{ document.body.classList.toggle('mcs1biz', oneBiz()); }catch(e){} }
   setInterval(mark, 2500); setTimeout(mark, 600);
   const toPortal = () => { try{ showToast('✅ One business per account — here is yours'); }catch(e){} try{ const x = mine()[0]; if(x && typeof pfOpen === 'function') return pfOpen(x.p.kind === 'doctor' ? 'doctor' : 'service', x.rec.id); }catch(e){} try{ mpoOpen(); }catch(e){} };
@@ -38418,7 +38419,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
       const f = ($('npPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
       if(edRec){   /* MCS#793: ترمیم — بنانے والا (plBy) اور پرانی تصویر ویسے؛ صرف Super Admin / Admin */
-        if(!bpPriv()){ busy = false; return er('np', '', '🔒 Only Admin can edit a place'); }
+        if(!bpPriv() && !(window.mcsMyPlaces791 && mcsMyPlaces791().some(x => x.id === edRec.id))){ busy = false; return er('np', '', '🔒 You can edit only the places you added'); }   /* MCS#805: مالک ممبر بھی؛ منظوری (approved) ممبر نہیں بدل سکتا */
         const om = edRec.more || {}; more.plBy = om.plBy || more.plBy; if(!more.selfie && om.selfie) more.selfie = om.selfie; if(!rf && om.ref){ more.ref = om.ref; more.refName = om.refName || ''; }
         Object.keys(om).forEach(k => { if(!(k in more) && ['land','wa2','email'].indexOf(k) < 0) more[k] = om[k]; });
         Object.assign(edRec, {nameUr: nm, address: d.npAddr, intro: d.npDesc || '', whatsapp: ph, type: d.npSub || d.npType, province: provOf(d.npDist), district: d.npDist, city: d.npCity, more, updatedAt: now});
@@ -38652,6 +38653,8 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 .n788-rec .n788-tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .n788-bd{flex:none;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px;background:#eef2f7;color:#475569}
 .n788-bd.g{background:#dcf5e3;color:#0c6b2e}.n788-bd.r{background:#fde8e8;color:#b3141a}
+.n788-vo{display:inline-block;vertical-align:middle;margin-left:6px;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px;background:#eef2f7;color:#475569}.n788-vo.ed{background:#dcf5e3;color:#0c6b2e}
+.n788-rcw{border-top:1px solid #e8f0f4}.n788-rcw:first-child{border-top:0}.n788-rc{display:flex;gap:8px;padding:0 12px 10px 62px}.n788-rc button{flex:1;border:1.5px solid #cde1f7;background:#fff;color:#0b4f8a;border-radius:10px;padding:7px 8px;font:inherit;font-size:13px;font-weight:800}.n788-rc button.p{background:#e3f0fd}
 .n788-l:has(.n788-ib) + .n788-tt h1{font-size:16px;line-height:1.2}
 .n788-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .n788 .n788-st{border:0;border-radius:14px;background:#e2f6e8;padding:8px 6px;text-align:center}
@@ -38831,14 +38834,14 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       const mb = w.L.filter(x => !isProf(x.p.kind, x.rec)).length, mpf = w.L.length - mb;
       h += head('My Records') + '<div class="n788-counts">' + count('store', 'blue', 'My Businesses', mb) + count('person', 'violet', 'My Professional Profiles', mpf) + count('pin', 'green', 'My Places', sf(() => mcsMyPlaces791().length, 0)) + '</div>';
       h += head('Manage & Actions') + '<div class="n788-tiles">'
-        + (w.L.length ? '' : tile('plus', 'amber', 'Add New', 'Register your business or profile', 'add'))
+        + tile('plus', 'amber', 'Add New', 'Register your business or profile', 'add')
         + tile('store', 'blue', 'My Businesses', 'View or edit my business', 'mybiz')
         + tile('person', 'violet', 'My Professional Profiles', 'View or edit my profile', 'mybiz')
         + tile('pin', 'green', 'My Places', 'Add and see my public places', 'myplaces')
         + tile('star', 'amber', 'My Favorites', 'Saved businesses and places', 'fav')
         + tile('shake', 'blue', 'Business Claims', 'My claim requests', 'claims')
         + tile('bill', 'violet', 'Subscription', 'Status of my business', 'sub') + '</div>';
-      if(w.L.length) h += '<button type="button" class="n788-note" data-a="add"><i>' + I.info + '</i><span class="n788-tx"><b>Add New</b><small>One business per account. Tap here to invite others or see the Add New options.</small></span></button>';
+      if(w.L.length) h += '<button type="button" class="n788-note" data-a="add"><i>' + I.info + '</i><span class="n788-tx"><b>Add New</b><small>Add another business, professional record or place. Tap here to see the Add New options.</small></span></button>';
     }
     return h + '</div>';
   }
@@ -38847,27 +38850,29 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function account(w){
     const sub = subStatus(w);
     let h = header('My Account', 'Personal Information & Preferences') + '<div class="n788-in">';
-    h += '<div class="n788-card n788-prof"><span class="n788-avw">' + avatar(w) + (w.guest ? '' : '<button type="button" class="n788-cam" data-a="photo" aria-label="Change photo">' + I.cam + '</button>') + '</span><span class="n788-wi"><b data-noen="1">' + esc(w.name) + '</b>'
+    h += '<div class="n788-card n788-prof"><span class="n788-avw">' + avatar(w) + '' + '</span><span class="n788-wi"><b data-noen="1">' + esc(w.name) + '</b>'
       + (w.id ? '<span class="n788-chip" data-noen="1" title="Account ID">' + esc(w.id) + '</span>' : '') + '<span class="n788-chip g">' + w.role + '</span>'
       + (w.phone ? '<div class="n788-ln" data-noen="1">📞 ' + esc(w.phone) + '</div>' : '') + (w.email ? '<div class="n788-ln" data-noen="1">✉️ ' + esc(w.email) + '</div>' : '') + '</span></div>';
-    h += '<div class="n788-three"><button type="button" class="n788-st" data-a="roles"><span>My Role</span><b>' + w.role + '</b></button>'
+    h += '<div class="n788-three"><button type="button" class="n788-st" data-a="accinfo"><span>My Role</span><b>' + w.role + '</b></button>'
       + '<button type="button" class="n788-st" data-a="sub"><span>Subscription</span><b>' + sub[0] + '</b></button>'
-      + '<button type="button" class="n788-st" data-a="' + (w.guest ? 'login' : 'profile') + '"><span>Account Status</span><b>' + (w.guest ? 'Not logged in' : '✅ Active') + '</b></button></div>';
-    h += '<div class="n788-card n788-list">'
+      + '<button type="button" class="n788-st" data-a="' + (w.guest ? 'login' : 'accinfo') + '"><span>Account Status</span><b>' + (w.guest ? 'Not logged in' : '✅ Active') + '</b></button></div>';
+    /* MCS#805 (#724): دو حصے — اوپر Member Information (صرف دیکھنے کے لیے، سائن اپ کے بعد مستقل)، نیچے My Records (Business / Places / Subscriptions — خود سنبھالیں)۔
+       My Roles & Permissions، My Favorites، Activity History، Account Devices، Full Account Details اور الگ Location Information ٹیب یہاں سے ہٹ چکے / ہٹائے؛
+       جگہ کا پتہ / نقشہ ہر Business اور Place کے اپنے فارم میں ہی ہے (فیلڈز ویسی) */
+    h += head('Member Information <small class="n788-vo">View only</small>') + '<div class="n788-card n788-list">'
       + (w.guest ? row('login', 'blue', 'Log In / Sign Up', 'Sign in to your account', 'login') : '')
-      + row('person', 'blue', 'Personal Information', 'Name, photo, date of birth', 'profile')
-      + row('card', 'violet', 'Contact Information', 'Mobile number, email and WhatsApp', 'profile')
-      /* MCS#803 (#696، Admin کی درخواست، مالک کی منظوری): چار نئے حصے (ہر ایک کا اپنا صفحہ)؛ My Roles & Permissions، My Favorites،
-         Activity History، Full Account Details یہاں سے ہٹائے — ان کے ACT / ڈیٹا / باقی جگہیں (My Portal وغیرہ) ویسی */
-      + (w.guest ? '' : row('shield', 'blue', 'Account Information', 'Account ID, role, status and registration info', 'accinfo')
-      + row('store', 'amber', 'Business Information', 'My registered business records', 'bizinfo')
-      + row('pin', 'green', 'Places Information', 'My registered places (public places, services, etc.)', 'plinfo')
-      + row('globe', 'violet', 'Location Information', 'My location, area and coverage details', 'locinfo'))
+      + row('person', 'blue', 'Personal Information', 'Name, photo, date of birth', w.guest ? 'login' : 'perinfo')
+      + row('card', 'violet', 'Contact Information', 'Mobile number, email and WhatsApp', w.guest ? 'login' : 'coninfo')
+      + (w.guest ? '' : row('shield', 'blue', 'Account Information', 'Account ID, role, status and registration info', 'accinfo')) + '</div>';
+    h += head('My Records <small class="n788-vo ed">You can add &amp; edit</small>') + '<div class="n788-card n788-list">'
+      + (w.guest ? '' : row('store', 'amber', 'Business Information', 'My registered business records', 'bizinfo')
+      + row('pin', 'green', 'Places Information', 'My registered places (public places, services, etc.)', 'plinfo'))
       + row('layers', 'blue', 'My Subscriptions', 'Subscription status and history', 'sub') + '</div>';
     /* MCS#801 (#690): «PIN & Login Options» کا الگ حصہ — وہی پرانے Change PIN / Forgot PIN / لاگ اِن فارم (کوئی نیا نظام نہیں) */
     h += '<div class="n788-card n788-sec"><h2 class="green"><i>' + I.key + '</i>PIN & Login Options</h2><div class="n788-list">'
       + (w.guest ? '' : row('lock', 'amber', 'Change PIN', 'Create or change your login PIN', 'security'))
       + row('key', 'green', 'Forgot PIN', 'Reset your PIN with your MCS ID', 'forgotpin')
+      + (sf(() => !!uaMe(), false) ? row('out', 'red', 'Delete Account', 'Permanently delete my account', 'delacc') : '')   /* MCS#805: حذف کا راستہ پہلے «Personal Information» والے صفحے میں تھا — وہی ایک بٹن یہاں */
       + '</div></div>';
     return h + '</div>';
   }
@@ -38897,43 +38902,52 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     h += '<div class="n788-card n788-kvs">' + kv('Account ID', w.id, 1) + kv('Full Name', w.name, 1) + kv('Role', w.role)
       + (w.agCode ? kv('Agent ID', w.agCode, 1) : '') + kv('Account Status', w.guest ? 'Not logged in' : '✅ Active')
       + kv('Mobile Number', w.phone, 1) + kv('Email', w.email, 1) + kv('Registered On', reg, 1) + kv('Subscription', sub[0]) + '</div>';
-    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('person', 'blue', 'Edit Personal Information', 'Name, photo, date of birth', 'profile')
-      + row('people', 'green', 'Roles & Permissions', 'Member / Agent / Admin', 'roles') + '</div>';
+    h += viewNote() + '<div class="n788-card n788-list" style="margin-top:12px">' + row('help', 'amber', 'Request a Correction', 'Contact Admin through the Help Desk', 'helpdesk') + '</div>';
     return h + '</div>';
+  }
+  /* MCS#805 (#724): Personal / Contact — سائن اپ کے بعد صرف دیکھنے کے لیے؛ درستی صرف ایڈمن کے ذریعے (Help Desk) */
+  const viewNote = () => '<div class="n788-note"><i>' + I.lock + '</i><span class="n788-tx"><b>View only</b><small>Your member information is permanent after sign-up and cannot be edited here. For an exceptional correction, ask Admin through the Help Desk.</small></span></div>';
+  function perInfo(w){
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(w.u.dob || '')), dob = dm ? dm[3] + '-' + dm[2] + '-' + dm[1] : '';
+    let h = subBack('Personal Information', 'View only');
+    h += '<div class="n788-card n788-kvs"><div class="n788-kv"><span>Profile Photo</span>' + avatar(w) + '</div>' + kv('Full Name', w.name, 1) + kv('Date of Birth', dob, 1)
+      + kv('District', locE(w.u.district), 1) + kv('Registered As', w.role) + '</div>';
+    return h + viewNote() + '</div>';
+  }
+  function conInfo(w){
+    const wa = w.u.whatsapp || w.u.wa || '', alt = w.u.altPhone || w.u.alt || w.u.phone2 || '';
+    let h = subBack('Contact Information', 'View only');
+    h += '<div class="n788-card n788-kvs">' + kv('Mobile Number', w.phone, 1) + kv('WhatsApp Number', wa || w.phone, 1) + kv('Email Address', w.email, 1) + (alt ? kv('Alternative Contact', alt, 1) : '') + '</div>';
+    return h + viewNote() + '</div>';
   }
   function bizInfo(w){
     let h = subBack('Business Information', 'My registered business records');
     h += head('My Businesses & Profiles (' + w.L.length + ')');
+    /* MCS#805 (#724): ہر کاروبار کا اپنا View / Edit — فہرست صرف اسی لاگ اِن اکاؤنٹ کی (mpListReal)، کھولتے وقت دوبارہ اسی فہرست میں تلاش (دوسرے کا ریکارڈ کبھی نہیں) */
     h += w.L.length ? '<div class="n788-card n788-list">' + w.L.map(x => { const r = x.rec, prof = isProf(x.p.kind, r);
-        const sid = sf(() => r.more && r.more.sid ? mcsSidFmt(r.more.sid) : '', '');
-        return item(prof ? 'person' : 'store', prof ? 'violet' : 'blue', recName(r), [[prof ? 'Professional' : 'Business', sid].filter(Boolean).join(' • '), r.type || '', recLoc(r)], recStatus(x), 'mybiz'); }).join('') + '</div>'
+        const sid = sf(() => r.more && r.more.sid ? mcsSidFmt(r.more.sid) : '', ''), k = esc(x.p.kind) + '-' + esc(r.id);
+        return '<div class="n788-rcw">' + item(prof ? 'person' : 'store', prof ? 'violet' : 'blue', recName(r), [[prof ? 'Professional' : 'Business', sid].filter(Boolean).join(' • '), r.type || '', recLoc(r)], recStatus(x), 'bizv-' + k)
+          + '<div class="n788-rc"><button type="button" data-a="bizv-' + k + '">👁️ View</button><button type="button" class="p" data-a="bize-' + k + '">✏️ Edit</button></div></div>'; }).join('') + '</div>'
       : empty('No business or professional profile is registered with this account yet.');
-    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('store', 'blue', 'Manage My Businesses', 'View, edit or renew', 'mybiz')
-      + (w.L.length ? '' : row('plus', 'amber', 'Add New', 'Register your business or profile', 'add')) + '</div>';
+    const canAdd = true;   /* MCS#805 (مالک کا حکم، 18 دسمبر 2026): ایک اکاؤنٹ کے کئی کاروبار */
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + (canAdd ? row('plus', 'amber', 'Add New Business', 'Register a business, shop or company', 'new-business') + row('plus', 'violet', 'Add New Professional', 'Register a doctor, teacher, engineer, etc.', 'new-professional')
+        : '<div class="n788-note" style="margin:0;border:0;background:none"><i>' + I.info + '</i><span class="n788-tx"><b>One business per account</b><small>Your business is listed above — use View or Edit.</small></span></div>')
+      + row('store', 'blue', 'Manage My Businesses', 'Subscription, renewal and services', 'mybiz') + '</div>';
     return h + '</div>';
   }
   function plInfo(){
     const L = sf(() => mcsMyPlaces791().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), []);
     let h = subBack('Places Information', 'My registered places');
     h += head('My Places (' + L.length + ')');
-    h += L.length ? '<div class="n788-card n788-list">' + L.map(r => item('pin', 'green', recName(r), [(r.more && r.more.plsub) || r.type || '', recLoc(r)],
-        r.approved === false ? ['Waiting approval', ''] : ['Live', 'g'], 'myplaces')).join('') + '</div>'
+    /* MCS#805 (#724): ہر جگہ کا اپنا View؛ Edit مالک ممبر / Admin (MCS#805 مالک کا حکم) — فہرست صرف اسی اکاؤنٹ کی (mcsMyPlaces791) */
+    const ed = true;   /* MCS#805 (مالک کا حکم): ممبر اپنی Places خود Edit کر سکے (فہرست پہلے ہی صرف اسی اکاؤنٹ کی)؛ Delete صرف Admin */
+    h += L.length ? '<div class="n788-card n788-list">' + L.map(r => '<div class="n788-rcw">' + item('pin', 'green', recName(r), [(r.more && r.more.plsub) || r.type || '', recLoc(r)],
+        r.approved === false ? ['Waiting approval', ''] : ['Live', 'g'], 'plv-' + esc(r.id))
+        + '<div class="n788-rc"><button type="button" data-a="plv-' + esc(r.id) + '">👁️ View</button>' + (ed ? '<button type="button" class="p" data-a="ple-' + esc(r.id) + '">✏️ Edit</button>' : '') + '</div></div>').join('') + '</div>'
       : empty('You have not added any public place yet.');
-    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('pin', 'green', 'Open My Places', 'Add a place or see all places', 'myplaces') + '</div>';
+    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('plus', 'green', 'Add New Place', 'Hospital, school, mosque, office, park, etc.', 'new-place') + '</div>';
     return h + '</div>';
   }
-  function locInfo(w){
-    const dist = sf(() => bcUserDist(), '') || w.u.district || '', city = sf(() => mcsMyCity(), '');
-    const pl = sf(() => mcsMyPlaces791(), []);
-    let h = subBack('Location Information', 'My location, area & coverage');
-    h += '<div class="n788-card n788-kvs">' + kv('District', locE(dist), 1) + kv('Local City / Area', locE(city), 1)
-      + kv('Business Locations', String(w.L.length), 1) + kv('Places Added', String(pl.length), 1) + '</div>';
-    if(w.L.length) h += head('Business Locations') + '<div class="n788-card n788-list">' + w.L.map(x => item('pin', 'blue', recName(x.rec), [recLoc(x.rec), x.rec.address || ''], null, 'mybiz')).join('') + '</div>';
-    if(pl.length) h += head('Places Coverage') + '<div class="n788-card n788-list">' + pl.map(r => item('pin', 'green', recName(r), [recLoc(r), r.address || ''], null, 'myplaces')).join('') + '</div>';
-    h += '<div class="n788-card n788-list" style="margin-top:12px">' + row('person', 'blue', 'Change My District / City', 'Update it in Personal Information', 'profile') + '</div>';
-    return h + '</div>';
-  }
-
   /* ---------- 3) Settings ---------- */
   function settings(w){
     const notif = sf(() => !('Notification' in window) ? '' : Notification.permission === 'granted' ? 'On' : 'Off', '');
@@ -38966,7 +38980,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + card('professional', 'person', 'violet', 'Add Professional', 'Register a doctor, engineer, lawyer, teacher, etc.')
       + card('place', 'pin', 'green', 'Add Public Place', 'Hospital, school, mosque, government office, park, etc.')
       + '<div class="n788-card n788-types"><h3>Select Record Type</h3><div>' + ty('business', 'store', '#1479e0', 'Business') + ty('professional', 'person', '#6d38d6', 'Professional') + ty('place', 'pin', '#15944a', 'Public Place') + '</div></div>'
-      + '<div class="n788-note"><i>' + I.info + '</i><span class="n788-tx"><b>Note</b><small>• Add your own business or professional record.<br>• Admins and approved agents can also add records for other people.<br>• Anyone logged in can add a Public Place — only Admin can edit or delete it.</small></span></div>'
+      + '<div class="n788-note"><i>' + I.info + '</i><span class="n788-tx"><b>Note</b><small>• Add your own business or professional record.<br>• Admins and approved agents can also add records for other people.<br>• Anyone logged in can add a Public Place — it goes live after Admin approval. You can edit your own places; only Admin can delete.</small></span></div>'
       + '<button type="button" class="n788-go" data-a="continue">Continue ›</button></div>';
   }
 
@@ -38976,12 +38990,12 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function render(){
     const m = box(); if(!m) return;
     const w = who(), old = m.querySelector('.n788-pg'), y = old && m.dataset.p === page ? old.scrollTop : 0;
-    m.innerHTML = '<div class="n788-pg">' + (page === 'account' ? account(w) : page === 'accinfo' ? accInfo(w) : page === 'bizinfo' ? bizInfo(w) : page === 'plinfo' ? plInfo() : page === 'locinfo' ? locInfo(w) : page === 'settings' ? settings(w) : page === 'add' ? add() : portal(w)) + '</div>';
+    m.innerHTML = '<div class="n788-pg">' + (page === 'account' ? account(w) : page === 'accinfo' ? accInfo(w) : page === 'bizinfo' ? bizInfo(w) : page === 'plinfo' ? plInfo() : page === 'perinfo' ? perInfo(w) : page === 'coninfo' ? conInfo(w) : page === 'settings' ? settings(w) : page === 'add' ? add() : portal(w)) + '</div>';
     m.dataset.p = page;
     m.firstChild.scrollTop = y;
   }
   function mark(){
-    const on = isOpen() ? {portal: 'd2nPortal', add: 'd2nPortal', account: 'd2nAcc', accinfo: 'd2nAcc', bizinfo: 'd2nAcc', plinfo: 'd2nAcc', locinfo: 'd2nAcc', settings: 'd2nSet'}[page] : '';
+    const on = isOpen() ? {portal: 'd2nPortal', add: 'd2nPortal', account: 'd2nAcc', accinfo: 'd2nAcc', bizinfo: 'd2nAcc', plinfo: 'd2nAcc', perinfo: 'd2nAcc', coninfo: 'd2nAcc', settings: 'd2nSet'}[page] : '';
     ['d2nPortal', 'd2nAcc', 'd2nSet'].forEach(i => { const b = document.getElementById(i); if(b) b.classList.toggle('n788on', i === on); });
   }
   /* MCS#795: نیچے کی پٹی کے صفحوں کی اپنی ہسٹری (دہرے صفحے نہیں) */
@@ -39053,7 +39067,8 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   const ACT = {
     home: () => goHome(),
     portal: () => open('portal'), account: () => open('account'), add: () => open('add'),
-    accinfo: () => open('accinfo'), bizinfo: () => open('bizinfo'), plinfo: () => open('plinfo'), locinfo: () => open('locinfo'),   /* MCS#803 (#696) */
+    accinfo: () => open('accinfo'), bizinfo: () => open('bizinfo'), plinfo: () => open('plinfo'), perinfo: () => open('perinfo'), coninfo: () => open('coninfo'),   /* MCS#803 (#696) / MCS#805 (#724) */
+    delacc: () => call('uaDelete')(),
     soon: () => toast('Coming soon'),
     claims: () => { if(typeof window.mcsClaimsOpen === 'function') window.mcsClaimsOpen(); else toast('Please wait a moment and try again'); },   /* MCS#790 */
     notif: () => { call('mstNotif')(); setTimeout(() => { if(isOpen()) render(); }, 1500); },
@@ -39076,7 +39091,6 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     profile: () => sf(() => uaMe(), null) ? go(call('uaAccount')) : (who().guest ? go(call('uaLogin')) : go(call('d2Account'))),
     forgotpin: () => go(call('uaForgot')),   /* MCS#801 (#690) */
     security: () => sf(() => uaMe(), null) ? go(call('uaPwForm')) : (who().guest ? go(call('uaLogin')) : go(call('mstOpen'))),
-    roles: () => go(call('d2Account')), fullacc: () => go(call('d2Account')),
     entries: () => go(call('fedListOpen')),
     fav: () => go(() => goScreen('favorites')),
     mybiz: () => go(call('mpoOpen')),
@@ -39107,6 +39121,23 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     e.stopPropagation();
     const a = b.dataset.a;
     if(a.indexOf('type-') === 0){ addType = a.slice(5); render(); return; }
+    /* MCS#805 (#724): ہر Business / Place کا اپنا View / Edit — ملکیت ہر بار چیک: Business صرف اسی لاگ اِن اکاؤنٹ کی فہرست (who().L) میں، Place صرف اسی کی mcsMyPlaces791 میں */
+    const rm = /^(bizv|bize|plv|ple)-(.+)$/.exec(a);
+    if(rm){
+      try{
+        if(rm[1] === 'plv' || rm[1] === 'ple'){
+          const pr = sf(() => mcsMyPlaces791(), []).find(r => r && r.id === rm[2]);
+          if(!pr){ toast('⚠️ This place is not on your account'); return; }
+          if(rm[1] === 'plv') window.mcsPlaceView(pr.id); else go(() => window.mcsPlEdit793(pr.id));
+        } else {
+          const ki = rm[2].indexOf('-'), kd = rm[2].slice(0, ki), id = rm[2].slice(ki + 1), x = who().L.find(q => q && q.p && q.rec && q.p.kind === kd && q.rec.id === id);
+          if(!x){ toast('⚠️ This record is not on your account'); return; }
+          if(rm[1] === 'bizv') go(() => pfOpen(x.p.kind, x.rec.id));
+          else go(() => { if(typeof window.epEdit === 'function') return window.epEdit(x.p.kind, x.rec.id); if(typeof window.epOpen === 'function') return window.epOpen(x.p.kind, x.rec.id, {}); pfOpen(x.p.kind, x.rec.id); setTimeout(() => { try{ pfEditOpen(); }catch(e){} }, 900); });
+        }
+      }catch(x){ console.warn(x); toast('⚠️ This option is not available right now'); }
+      return;
+    }
     const f = ACT[a]; if(!f) return;
     try{ f(); }catch(x){ console.warn(x); toast('⚠️ This option is not available right now'); }
   }
@@ -39343,7 +39374,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     close(); const L = window.mcsMyPlaces791().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const o = document.createElement('div'); o.id = 'mpl791'; o.setAttribute('data-noen', '1');
     o.innerHTML = '<div class="cb"><div class="hd"><button type="button" class="x bk" data-m="x" aria-label="Back">‹ Back</button><b>My Places</b></div>'
-      + '<p class="s">Public places you added — hospitals, schools, mosques, offices, parks and more. Only Admin can edit or delete a place.</p>'
+      + '<p class="s">Public places you added — hospitals, schools, mosques, offices, parks and more. You can edit your own places; only Admin can delete a place.</p>'
       + '<div class="bt"><button type="button" data-m="add">＋ Add a Place</button><button type="button" class="al" data-m="all">All Places</button></div>'
       + (L.length ? L.map(r => { const m = r.more || {}, wait = r.approved === false;
           return '<button type="button" class="it" data-m="one" data-id="' + E(r.id) + '" data-q="' + E(r.nameUr || r.nameEn || '') + '">' + (m.selfie ? '<img src="' + E(m.selfie) + '" alt="">' : '<span class="np">📍</span>')
@@ -39460,7 +39491,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   window.mcsPlaceViewClose = vClose;   /* MCS#795 */
   window.mcsPlaceView = function(id){
     vClose(); const r = sf(() => store.services.find(x => x && x.id === id), null); if(!r) return;
-    const m = r.more || {}, t = typeOf(r), tel = telOf(r), wa = waOf(r), A = adm();
+    const m = r.more || {}, t = typeOf(r), tel = telOf(r), wa = waOf(r), A = adm(), O = sf(() => mcsMyPlaces791().some(x => x.id === r.id), false);
     const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([r.nameUr || r.nameEn, r.address, en(r.city), en(r.district), 'Pakistan'].filter(Boolean).join(', '));
     const row = (i, v, dir) => v ? '<div class="rw"><i>' + i + '</i><span data-noen="1"' + (dir ? ' dir="ltr"' : '') + '>' + E(v) + '</span></div>' : '';
     const by = m.plBy || {};
@@ -39470,7 +39501,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + (r.intro ? '<p class="ds" data-noen="1">' + E(r.intro) + '</p>' : '')
       + row('📍', [r.address].concat(loc(r)).filter(Boolean).join(', ')) + row('📞', r.whatsapp, 1) + row('☎️', m.land, 1) + row('💬', m.wa2, 1) + row('✉️', m.email, 1)
       + '<div class="bt">' + (tel ? '<a href="tel:' + E(tel) + '">📞 Call</a>' : '') + (wa ? '<a class="wa" href="' + E(wa) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '') + '<a class="mp" href="' + E(map) + '" target="_blank" rel="noopener">🗺️ Map</a>'
-      + (A ? '<button type="button" class="ed" data-x="ed">✏️ Edit</button><button type="button" class="dl" data-x="dl">🗑️ Delete</button>' : '') + '<button type="button" class="cl" data-x="cl">‹ Back</button></div>'
+      + ((A || O) ? '<button type="button" class="ed" data-x="ed">✏️ Edit</button>' : '') + (A ? '<button type="button" class="dl" data-x="dl">🗑️ Delete</button>' : '') + '<button type="button" class="cl" data-x="cl">‹ Back</button></div>'
       + (A && (by.sid || by.role) ? '<div class="by">Added by ' + E(by.sid || '') + (by.role ? ' (' + E(by.role === 'dev' ? 'Super Admin' : by.role === 'codev' ? 'Admin' : by.role) + ')' : '') + (by.at ? ' • ' + E(new Date(by.at).toLocaleDateString('en-GB')) : '') + '</div>' : '')
       + '</div></div>';
     v.addEventListener('click', async e => { if(e.target === v){ vClose(); return; } const b = e.target.closest('[data-x]'); if(!b) return; const x = b.dataset.x;
@@ -39481,7 +39512,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   };
   /* ایڈمن کی ترمیم: وہی Add New Record فارم، پہلے سے بھرا */
   window.mcsPlEdit793 = function(id){
-    if(!adm()){ try{ showToast('🔒 Only Admin can edit a place'); }catch(e){} return; }
+    if(!(adm() || sf(() => bpPriv(), false) || sf(() => mcsMyPlaces791().some(x => x.id === id), false))){ try{ showToast('🔒 You can edit only the places you added'); }catch(e){} return; }   /* MCS#805: مالک ممبر بھی */
     const r = sf(() => store.services.find(x => x && x.id === id), null); if(!r || !window.anrOpen) return;
     window.anrOpen('place'); window.__plEdit793 = id;
     const m = r.more || {}, $ = i => document.getElementById(i), set = (i, v) => { const el = $(i); if(el) el.value = v == null ? '' : v; };
