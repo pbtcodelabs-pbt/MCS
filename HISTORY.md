@@ -363,3 +363,4 @@
 - MCS#802 — مالک کا حکم: More apps میں Hifz Pro نہیں (کاروباری ایپ) — صرف AIO اور سبزی منڈی
 
 - MCS#803 — (#696، عمران صاحب، مالک کی منظوری) My Account: چار نئے حصے Account / Business / Places / Location Information (ہر ایک کا اپنا صفحہ n788 میں، `accinfo` / `bizinfo` / `plinfo` / `locinfo`، صرف اسی اکاؤنٹ کا موجودہ ڈیٹا — `mpListReal`، `mcsMyPlaces791`، `bcUserDist`، `mcsMyCity`)؛ My Roles & Permissions، My Favorites، Activity History، Full Account Details یہاں سے ہٹائے (ان کے ACT / ڈیٹا ویسے، My Portal میں موجود)؛ «My Roles» → «My Role»
+- **MCS#815 (20 دسمبر 2026، مالک کا حکم):** ہوم کی «ہماری دوسری ایپس» پٹی (`OA_APPS`) سے فروٹ منڈی (گاہک کی ذاتی ایپ — پرومو کبھی نہیں) اور FFPOS (الماری) ہٹائے؛ سبزی منڈی کا لنک پرانے `SM/` سے نئے گھر `https://pbt-sabzi-mandi.pages.dev/` پر۔ جانچ: سبزی منڈی ویب پر نیا بندہ = 7 دن ٹرائل، پھر «🔒 Subscription Required» (PIN سے بھی اندر نہیں) — لاک ٹھیک۔
