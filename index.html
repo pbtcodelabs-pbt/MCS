@@ -4928,10 +4928,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#818";
+const APP_VERSION = "MCS#819";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#819":"💰 Business Tools ← Income & Expense Tracker اب چالو (پہلے coming soon): Personal / Business اکاؤنٹ، مہینہ + سال، Opening + Income − Expense = Closing کے چار کارڈ، Income / Expense ٹیب، جدول (Date · Cr/Dr · Category · Details · Amount)، «＋ Add Transaction» فارم، نیچے Dashboard / Transactions / Reports / Settings — ڈیٹا اسی فون میں (#790)",
   "MCS#818":"👥 Accounts Management نیا: اوپر کل اکاؤنٹس + Subscribed، تلاش (ID / نام / کاروبار / موبائل / ضلع / شہر)، ضلع اور شہر کے چناؤ، Subscribed / Unsubscribed، ترتیب، صفحے، کال / واٹس ایپ؛ My Portal کے Accounts ڈبے میں کل Signup اور Subscribed گنتی",
   "MCS#816":"📱 ہوم کی پٹی اور فہرست کا عنوان اب صرف «Other Apps»؛ Help Desk کے ساتھ 🔗 شیئر بٹن",
   "MCS#815":"📱 ہماری دوسری ایپس والی پٹی سے فروٹ منڈی اور FFPOS ہٹائے؛ سبزی منڈی کا لنک نئے پتے پر",
@@ -40196,6 +40197,295 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   .ap8-idc{flex-direction:column;align-items:flex-start;gap:2px}.ap8-ds::before{content:""}.ap8-ct{display:block}.ap8-ac{flex-direction:row}
 }
 </style>
+<!-- MCS#819 (ہیلپ ڈیسک #790 — Admin 2 کی درخواست، مالک کی منظوری / پیڈ گٹھڑی): Business Tools → Income & Expense Tracker (window.bt_inc, #ieModal) —
+     Personal / Business account، Month + Year، Opening + Income − Expense = Closing، Income / Expense ٹیب، جدول، Add Transaction فارم، نیچے Dashboard / Transactions / Reports / Settings۔
+     ڈیٹا صرف اسی فون میں، اپنی کلید mcsIE_v1_<موبائل یا guest> (کوئی سرور / Firestore نہیں)۔ -->
+<style id="mcsIncExp819">
+#ieModal.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}
+#ieModal .ie-page{width:100%;max-width:860px;margin:0 auto;height:100%;background:#f3f8f4;display:flex;flex-direction:column;color:#14281b;position:relative;overflow:hidden;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr}
+#ieModal .ie-hd{background:linear-gradient(135deg,#15803d,#0b5d2a);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 150px 8px 8px;flex:none;border-radius:0 0 16px 16px;box-shadow:0 3px 10px rgba(11,93,42,.25)}
+#ieModal .ie-back,#ieModal .ie-help{width:30px;height:30px;border-radius:50%;border:1.5px solid #fff;background:transparent;color:#fff;font-size:16px;font-weight:800;line-height:1;padding:0;cursor:pointer;flex:none}
+#ieModal .ie-lg{width:28px;height:28px;border-radius:7px;background:#fff;flex:none}
+#ieModal .ie-ti{flex:1;min-width:0;line-height:1.2}
+#ieModal .ie-ti b{display:block;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ieModal .ie-ti small{display:block;font-size:11px;opacity:.9;font-style:italic}
+#ieModal .ie-wal{font-size:22px;flex:none}
+#ieModal .ie-sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 16px}
+#ieModal .ie-in{zoom:var(--ui-zoom,1);display:flex;flex-direction:column;gap:10px}
+#ieModal .ie-top{display:grid;grid-template-columns:1fr;gap:8px}
+#ieModal .ie-acc{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:1.5px solid #cfe3d6;border-radius:14px;padding:4px}
+#ieModal .ie-acc button{border:0;border-radius:11px;background:transparent;color:#14281b;font:700 13.5px inherit;font-family:inherit;padding:9px 4px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap}
+#ieModal .ie-acc button.on{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 2px 6px rgba(21,128,61,.35)}
+#ieModal .ie-ym{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+#ieModal .ie-ym label{display:flex;flex-direction:column;gap:2px;background:#fff;border:1.5px solid #cfe3d6;border-radius:12px;padding:4px 8px;font-weight:700;font-size:11.5px;color:#475569;min-width:0}
+#ieModal .ie-ym select{width:100%;border:1px solid #cfe3d6;border-radius:8px;background:#fff;font-size:14.5px;font-weight:800;padding:4px 2px;font-family:inherit;color:#14281b}
+#ieModal .ie-sum{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:linear-gradient(180deg,#dcfce7,#fff 40%);border:1.5px solid #cfe3d6;border-radius:16px;padding:10px 8px}
+#ieModal .ie-c{position:relative;border-radius:12px;border:1.5px solid;padding:7px 4px 6px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#ieModal .ie-c i{font-style:normal;font-size:20px;line-height:1}
+#ieModal .ie-c span{font-size:11px;font-weight:800;line-height:1.15}
+#ieModal .ie-c b{display:block;width:100%;box-sizing:border-box;border-radius:8px;color:#fff;font-size:12.5px;font-weight:900;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ieModal .ie-c.op{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}#ieModal .ie-c.op b{background:#1d4ed8}
+#ieModal .ie-c.in{background:#f0fdf4;border-color:#86efac;color:#15803d}#ieModal .ie-c.in b{background:#15803d}
+#ieModal .ie-c.ex{background:#fef2f2;border-color:#fca5a5;color:#dc2626}#ieModal .ie-c.ex b{background:#dc2626}
+#ieModal .ie-c.cl{background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9}#ieModal .ie-c.cl b{background:#6d28d9}
+#ieModal .ie-c.cl b.neg{background:#dc2626}
+#ieModal .ie-c em{position:absolute;right:-6px;top:50%;transform:translate(50%,-50%);z-index:2;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 14px/16px Arial,sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#ieModal .ie-c.op em{background:#16a34a}#ieModal .ie-c.in em{background:#dc2626}#ieModal .ie-c.ex em{background:#16a34a}
+#ieModal .ie-sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ieModal .ie-sh h3{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+#ieModal .ie-add{border:0;border-radius:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font:800 14px inherit;font-family:inherit;padding:9px 14px;box-shadow:0 3px 0 #0b5d2a;cursor:pointer;white-space:nowrap}
+#ieModal .ie-add:active{transform:translateY(2px);box-shadow:0 1px 0 #0b5d2a}
+#ieModal .ie-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ieModal .ie-tab{position:relative;border:1.5px solid;border-radius:13px;padding:8px 6px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;background:#fff}
+#ieModal .ie-tab b{font-size:15px;font-weight:900}
+#ieModal .ie-tab small{font-size:11.5px;font-weight:700}
+#ieModal .ie-tab.in{border-color:#86efac;color:#15803d;background:#f0fdf4}
+#ieModal .ie-tab.ex{border-color:#fca5a5;color:#dc2626;background:#fef2f2}
+#ieModal .ie-tab.in.on{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-color:#15803d}
+#ieModal .ie-tab.ex.on{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border-color:#dc2626}
+#ieModal .ie-tab.on:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:inherit}
+#ieModal .ie-tab.in.on:after{border-top-color:#15803d}#ieModal .ie-tab.ex.on:after{border-top-color:#dc2626}
+#ieModal .ie-box{background:#fff;border:1.5px solid #cfe3d6;border-radius:14px;overflow:hidden}
+#ieModal .ie-bh{padding:8px 10px;font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:6px}
+#ieModal .ie-box.in .ie-bh{background:linear-gradient(90deg,#bbf7d0,#f0fdf4);color:#14532d}
+#ieModal .ie-box.ex .ie-bh{background:linear-gradient(90deg,#fecaca,#fef2f2);color:#7f1d1d}
+#ieModal table.ie-tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px}
+#ieModal .ie-tb th{background:#f1f5f9;color:#334155;font-size:10.5px;font-weight:800;padding:6px 3px;text-align:left;border-bottom:1px solid #e2e8f0}
+#ieModal .ie-tb td{padding:7px 3px;border-bottom:1px solid #eef2f7;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;word-break:break-word}
+#ieModal .ie-tb tr.r{cursor:pointer}#ieModal .ie-tb tr.r:active td{background:#f0fdf4}
+#ieModal .ie-tb .a{text-align:right;font-weight:900;font-size:12.5px;white-space:nowrap}
+#ieModal .ie-tb th.a{text-align:right}
+#ieModal .ie-box.in .ie-tb .a{color:#15803d}#ieModal .ie-box.ex .ie-tb .a{color:#dc2626}
+#ieModal .ie-ty{display:inline-block;min-width:26px;text-align:center;border-radius:7px;color:#fff;font-weight:900;font-size:11px;padding:2px 4px}
+#ieModal .ie-ty.cr{background:#16a34a}#ieModal .ie-ty.dr{background:#dc2626}
+#ieModal .ie-cat{font-weight:800;color:#14281b}
+#ieModal .ie-none{padding:18px 8px;text-align:center;color:#64748b;font-size:13px}
+#ieModal .ie-ft{display:flex;justify-content:space-between;padding:8px 10px;font-weight:900;font-size:13px;background:#f8fafc}
+#ieModal .ie-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid #cfe3d6;box-shadow:0 -3px 10px rgba(0,0,0,.06)}
+#ieModal .ie-nav button{border:1.5px solid #cfe3d6;border-radius:12px;background:#f0fdf4;color:#14532d;font:800 11.5px inherit;font-family:inherit;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+#ieModal .ie-nav button i{font-style:normal;font-size:17px;line-height:1.1}
+#ieModal .ie-nav button.on{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-color:#15803d}
+#ieModal .ie-bars{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+#ieModal .ie-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12px;font-weight:700}
+#ieModal .ie-bar u{grid-column:1/-1;height:8px;border-radius:6px;background:#eef2f7;text-decoration:none;overflow:hidden}
+#ieModal .ie-bar u s{display:block;height:100%;border-radius:6px;text-decoration:none}
+#ieModal .ie-yr td,#ieModal .ie-yr th{text-align:right}#ieModal .ie-yr td:first-child,#ieModal .ie-yr th:first-child{text-align:left}
+#ieModal .ie-yr tr.cur td{background:#f0fdf4;font-weight:900}
+#ieModal .ie-yr tfoot td{font-weight:900;background:#f8fafc}
+#ieModal .ie-set{background:#fff;border:1.5px solid #cfe3d6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#ieModal .ie-set label{font-weight:800;font-size:12.5px;color:#334155}
+#ieModal .ie-set input{width:100%;box-sizing:border-box;border:1.5px solid #cfe3d6;border-radius:10px;padding:9px 10px;font-size:15px;font-family:inherit}
+#ieModal .ie-set p{margin:0;color:#64748b;font-size:12px;line-height:1.45}
+#ieModal .ie-set button{border:0;border-radius:11px;background:#15803d;color:#fff;font:800 14px inherit;font-family:inherit;padding:10px;cursor:pointer}
+#ieModal .ie-set button.gr{background:#f1f5f9;color:#14281b;border:1.5px solid #cbd5e1}
+#ieModal .ie-ov{display:none;position:absolute;inset:0;z-index:20;background:rgba(15,23,42,.45);align-items:flex-end;justify-content:center}
+#ieModal .ie-ov.on{display:flex}
+#ieModal .ie-fm{width:100%;max-width:520px;max-height:92%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:9px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#ieModal .ie-fm h4{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:space-between}
+#ieModal .ie-fm h4 button{width:32px;height:32px;border-radius:50%;border:0;background:#f1f5f9;font-size:16px;cursor:pointer}
+#ieModal .ie-fm .ty2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ieModal .ie-fm .ty2 button{border:1.5px solid;border-radius:12px;padding:9px 4px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:#fff}
+#ieModal .ie-fm .ty2 .in{border-color:#86efac;color:#15803d}#ieModal .ie-fm .ty2 .ex{border-color:#fca5a5;color:#dc2626}
+#ieModal .ie-fm .ty2 .in.on{background:#15803d;color:#fff}#ieModal .ie-fm .ty2 .ex.on{background:#dc2626;color:#fff}
+#ieModal .ie-fm label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;color:#334155}
+#ieModal .ie-fm input,#ieModal .ie-fm select{width:100%;box-sizing:border-box;border:1.5px solid #cfe3d6;border-radius:10px;padding:9px 10px;font-size:15px;font-family:inherit;background:#fff;color:#14281b}
+#ieModal .ie-fm input:focus,#ieModal .ie-fm select:focus{outline:0;border-color:#15803d}
+#ieModal .ie-fm .bt{display:flex;gap:8px;margin-top:2px}
+#ieModal .ie-fm .bt button{flex:1;border:0;border-radius:12px;padding:11px;font:800 15px inherit;font-family:inherit;cursor:pointer}
+#ieModal .ie-fm .bt .sv{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;flex:2}
+#ieModal .ie-fm .bt .dl{background:#fee2e2;color:#b91c1c}
+#ieModal .ie-fm .bt .cx{background:#f1f5f9;color:#334155}
+@media (max-width:480px){#ieModal .ie-wal{display:none}#ieModal .ie-ti b{white-space:normal;font-size:14px;line-height:1.15}}
+@media (max-width:420px){
+  #ieModal .ie-sum{gap:10px;padding:9px 6px}
+  #ieModal .ie-c{padding:6px 2px 5px}
+  #ieModal .ie-c span{font-size:9.5px}
+  #ieModal .ie-c b{font-size:10.5px;padding:3px 1px}
+  #ieModal .ie-c i{font-size:17px}
+  #ieModal .ie-c em{right:-5px;width:18px;height:18px;font-size:12px;line-height:14px}
+  #ieModal .ie-tb{font-size:10.5px}#ieModal .ie-tb th{font-size:9.5px}#ieModal .ie-tb .a{font-size:11.5px}
+}
+@media (min-width:640px){#ieModal .ie-top{grid-template-columns:1.2fr 1fr}#ieModal .ie-c span{font-size:12.5px}#ieModal .ie-c b{font-size:15px}#ieModal .ie-c i{font-size:24px}}
+</style>
+<div class="modal-overlay" id="ieModal" data-noen="1">
+  <div class="ie-page">
+    <div class="ie-hd"><button type="button" class="ie-back" onclick="closeModal('ieModal')" aria-label="Back">←</button><img class="ie-lg" src="icons/icon-192.png?v=MCS0711SA179" alt="">
+      <div class="ie-ti"><b>Income &amp; Expense Tracker</b><small>My City Shines</small></div><span class="ie-wal" aria-hidden="true">👛</span><button type="button" class="ie-help" id="ieHelp" aria-label="Help">?</button></div>
+    <div class="ie-sc" id="ieSc"><div class="ie-in" id="ieIn"></div></div>
+    <div class="ie-nav" id="ieNav">
+      <button type="button" data-v="dash"><i>🏠</i>Dashboard</button><button type="button" data-v="tx"><i>📋</i>Transactions</button><button type="button" data-v="rep"><i>📊</i>Reports</button><button type="button" data-v="set"><i>⚙️</i>Settings</button></div>
+    <div class="ie-ov" id="ieOv"></div>
+  </div>
+</div>
+<script id="mcsIncExp819js">
+(function(){
+  'use strict';
+  var P='mcsIE_v1_';
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var CAT={
+    inc:[['Salary','💼'],['Pension','🧳'],['Business Income','🏪'],['Loan Received','🤝'],['Rent Income','🏠'],['Profit','📈'],['Gift','🎁'],['Other Income','💠']],
+    exp:[['Household','🛒'],['Grocery','🥦'],['Rent','🏠'],['Utilities','💡'],['Transport','🚗'],['Education','🎓'],['Medical','💊'],['Salary Paid','👷'],['Loan Repayment','🏦'],['Business Expense','🏪'],['Other Expense','💠']]
+  };
+  var S={acc:'personal',y:0,m:0,tab:'inc',view:'tx'},D=null,KEY='',bound=false;
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toast(m,ms){try{showToast(m,ms);}catch(e){}}
+  function p2(n){return n<10?'0'+n:''+n;}
+  function r2(n){return Math.round((Number(n)||0)*100)/100;}
+  function num(v){v=String(v==null?'':v).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x06F0;}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x0660;}).replace(/,/g,'');var n=parseFloat(v);return isFinite(n)&&n>0?r2(n):0;}
+  function plain(n){return r2(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+  function money(n){n=r2(n);return (n<0?'−':'')+'Rs. '+plain(Math.abs(n));}
+  function nid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function getUid(){try{var a=JSON.parse(localStorage.getItem('mcsAuth')||'null');var m=a&&a.user&&String(a.user.mobile||'').replace(/\D/g,'').slice(-10);if(m)return m;}catch(e){}return 'guest';}
+  function load(){
+    KEY=P+getUid();var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    var o={v:1,acc:{personal:{ob:0,tx:[]},business:{ob:0,tx:[]}}};
+    if(d&&d.acc)['personal','business'].forEach(function(k){var a=d.acc[k]||{};o.acc[k].ob=r2(a.ob)||0;
+      o.acc[k].tx=(Array.isArray(a.tx)?a.tx:[]).filter(function(t){return t&&(t.ty==='inc'||t.ty==='exp')&&/^\d{4}-\d{2}-\d{2}$/.test(t.dt)&&num(t.amt)>0;})
+        .map(function(t){return {id:String(t.id||nid()),ty:t.ty,dt:t.dt,cat:String(t.cat||'').slice(0,40),det:String(t.det||'').slice(0,80),amt:num(t.amt),at:+t.at||0};});});
+    D=o;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true;}catch(e){toast('⚠️ Could not save on this phone (storage full?)');return false;}}
+  function A(){return D.acc[S.acc];}
+  function mk(y,m){return y+'-'+p2(m+1);}
+  function inMonth(t){return t.dt.slice(0,7)===mk(S.y,S.m);}
+  function sortTx(a){return a.slice().sort(function(x,y){return x.dt<y.dt?-1:x.dt>y.dt?1:(x.at||0)-(y.at||0);});}
+  function totals(y,m){
+    var a=A(),k=mk(y,m),ob=a.ob,inc=0,exp=0,ni=0,ne=0;
+    a.tx.forEach(function(t){var tk=t.dt.slice(0,7);
+      if(tk<k){ob+=t.ty==='inc'?t.amt:-t.amt;}
+      else if(tk===k){if(t.ty==='inc'){inc+=t.amt;ni++;}else{exp+=t.amt;ne++;}}});
+    ob=r2(ob);inc=r2(inc);exp=r2(exp);
+    return {ob:ob,inc:inc,exp:exp,cl:r2(ob+inc-exp),ni:ni,ne:ne};
+  }
+  function catIc(ty,c){var L=CAT[ty]||[];for(var i=0;i<L.length;i++)if(L[i][0]===c)return L[i][1];return '💠';}
+  function fdate(s){var a=s.split('-');return a[2]+' '+MN[+a[1]-1].slice(0,3)+' '+a[0];}
+  function fdateS(s){var a=s.split('-');return a[2]+' '+MN[+a[1]-1].slice(0,3);}
+
+  /* ---- parts ---- */
+  function topHTML(yearOnly){
+    var ys=[],cy=new Date().getFullYear(),minY=cy-5;
+    D.acc[S.acc].tx.forEach(function(t){var y=+t.dt.slice(0,4);if(y<minY)minY=y;});
+    for(var y=cy+1;y>=minY;y--)ys.push(y);
+    return '<div class="ie-top"><div class="ie-acc"><button type="button" data-acc="personal" class="'+(S.acc==='personal'?'on':'')+'">🏠 Personal Account</button><button type="button" data-acc="business" class="'+(S.acc==='business'?'on':'')+'">🏪 Business Account</button></div>'+
+      '<div class="ie-ym"'+(yearOnly?' style="grid-template-columns:1fr"':'')+'>'+(yearOnly?'':'<label>📅 Month<select id="ieMo">'+MN.map(function(n,i){return '<option value="'+i+'"'+(i===S.m?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label>')+
+      '<label>Year<select id="ieYr">'+ys.map(function(y){return '<option value="'+y+'"'+(y===S.y?' selected':'')+'>'+y+'</option>';}).join('')+'</select></label></div></div>';
+  }
+  function sumHTML(T){
+    return '<div class="ie-sum">'+
+      '<div class="ie-c op"><i>👛</i><span>Opening Balance</span><b>'+money(T.ob)+'</b><em>+</em></div>'+
+      '<div class="ie-c in"><i>📈</i><span>Total Income</span><b>'+money(T.inc)+'</b><em>−</em></div>'+
+      '<div class="ie-c ex"><i>📉</i><span>Total Expense</span><b>'+money(T.exp)+'</b><em>=</em></div>'+
+      '<div class="ie-c cl"><i>🧮</i><span>Closing Balance</span><b class="'+(T.cl<0?'neg':'')+'">'+money(T.cl)+'</b></div></div>';
+  }
+  function listHTML(T){
+    var ty=S.tab,L=sortTx(A().tx.filter(function(t){return t.ty===ty&&inMonth(t);}));
+    var rows=L.length?L.map(function(t){return '<tr class="r" data-id="'+esc(t.id)+'"><td>'+fdateS(t.dt)+'</td><td><span class="ie-ty '+(ty==='inc'?'cr':'dr')+'">'+(ty==='inc'?'Cr':'Dr')+'</span></td><td class="ie-cat">'+catIc(ty,t.cat)+' '+esc(t.cat)+'</td><td>'+esc(t.det||'—')+'</td><td class="a">'+plain(t.amt)+'</td></tr>';}).join('')
+      :'<tr><td colspan="5" class="ie-none">No '+(ty==='inc'?'income':'expense')+' in '+MN[S.m]+' '+S.y+' — tap «＋ Add Transaction»</td></tr>';
+    return '<div class="ie-sh"><h3>☰ Transaction Details</h3><button type="button" class="ie-add" data-add="1">＋ Add Transaction</button></div>'+
+      '<div class="ie-tabs"><button type="button" class="ie-tab in'+(ty==='inc'?' on':'')+'" data-tab="inc"><b>↗ Income ('+T.ni+')</b><small>Total: '+money(T.inc)+'</small></button>'+
+      '<button type="button" class="ie-tab ex'+(ty==='exp'?' on':'')+'" data-tab="exp"><b>↘ Expense ('+T.ne+')</b><small>Total: '+money(T.exp)+'</small></button></div>'+
+      '<div class="ie-box '+(ty==='inc'?'in':'ex')+'"><div class="ie-bh">'+(ty==='inc'?'💰 Income Transactions':'🧾 Expense Transactions')+'</div>'+
+      '<table class="ie-tb"><colgroup><col style="width:17%"><col style="width:13%"><col style="width:27%"><col style="width:23%"><col style="width:20%"></colgroup>'+
+      '<thead><tr><th>📅 Date</th><th>Txn Type</th><th>Txn Category</th><th>Txn Details</th><th class="a">Amount<br>(Rs.)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      (L.length?'<div class="ie-ft"><span>Total ('+L.length+')</span><span>'+money(ty==='inc'?T.inc:T.exp)+'</span></div>':'')+'</div>';
+  }
+  function catBars(ty,T){
+    var m={},tot=ty==='inc'?T.inc:T.exp;A().tx.forEach(function(t){if(t.ty===ty&&inMonth(t))m[t.cat]=(m[t.cat]||0)+t.amt;});
+    var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a];});
+    if(!ks.length)return '<div class="ie-none">No '+(ty==='inc'?'income':'expense')+' this month</div>';
+    return '<div class="ie-bars">'+ks.map(function(k){var pc=tot?Math.round(m[k]/tot*100):0;return '<div class="ie-bar"><span>'+catIc(ty,k)+' '+esc(k)+'</span><span>'+money(m[k])+' · '+pc+'%</span><u><s style="width:'+pc+'%;background:'+(ty==='inc'?'#16a34a':'#dc2626')+'"></s></u></div>';}).join('')+'</div>';
+  }
+  function dashHTML(T){
+    var rec=sortTx(A().tx.filter(inMonth)).reverse().slice(0,5);
+    return '<div class="ie-sh"><h3>📊 '+MN[S.m]+' '+S.y+'</h3><button type="button" class="ie-add" data-add="1">＋ Add Transaction</button></div>'+
+      '<div class="ie-box in"><div class="ie-bh">💰 Income by Category</div>'+catBars('inc',T)+'</div>'+
+      '<div class="ie-box ex"><div class="ie-bh">🧾 Expense by Category</div>'+catBars('exp',T)+'</div>'+
+      '<div class="ie-box"><div class="ie-bh" style="background:#f1f5f9">🕒 Recent Transactions</div>'+
+      (rec.length?'<table class="ie-tb"><colgroup><col style="width:20%"><col style="width:14%"><col style="width:38%"><col style="width:28%"></colgroup><tbody>'+rec.map(function(t){return '<tr class="r" data-id="'+esc(t.id)+'"><td>'+fdateS(t.dt)+'</td><td><span class="ie-ty '+(t.ty==='inc'?'cr':'dr')+'">'+(t.ty==='inc'?'Cr':'Dr')+'</span></td><td class="ie-cat">'+catIc(t.ty,t.cat)+' '+esc(t.cat)+'</td><td class="a" style="color:'+(t.ty==='inc'?'#15803d':'#dc2626')+'">'+plain(t.amt)+'</td></tr>';}).join('')+'</tbody></table>':'<div class="ie-none">No transactions yet</div>')+'</div>';
+  }
+  function repHTML(){
+    var ti=0,te=0,cm=new Date().getMonth(),cyy=new Date().getFullYear();
+    var rows=MN.map(function(n,i){var T=totals(S.y,i);ti+=T.inc;te+=T.exp;
+      return '<tr class="'+(S.y===cyy&&i===cm?'cur':'')+'"><td>'+n.slice(0,3)+'</td><td>'+plain(T.ob)+'</td><td style="color:#15803d">'+plain(T.inc)+'</td><td style="color:#dc2626">'+plain(T.exp)+'</td><td style="color:'+(T.cl<0?'#dc2626':'#6d28d9')+'">'+plain(T.cl)+'</td></tr>';}).join('');
+    var last=totals(S.y,11);
+    return '<div class="ie-box"><div class="ie-bh" style="background:#f1f5f9">📊 Yearly Report — '+S.y+' ('+(S.acc==='personal'?'Personal':'Business')+')</div>'+
+      '<table class="ie-tb ie-yr"><thead><tr><th>Month</th><th>Opening</th><th>Income</th><th>Expense</th><th>Closing</th></tr></thead><tbody>'+rows+'</tbody>'+
+      '<tfoot><tr><td>Total</td><td></td><td style="color:#15803d">'+plain(ti)+'</td><td style="color:#dc2626">'+plain(te)+'</td><td style="color:'+(last.cl<0?'#dc2626':'#6d28d9')+'">'+plain(last.cl)+'</td></tr></tfoot></table></div>'+
+      '<div class="ie-sum" style="grid-template-columns:1fr 1fr 1fr"><div class="ie-c in"><span>Year Income</span><b>'+money(ti)+'</b></div><div class="ie-c ex"><span>Year Expense</span><b>'+money(te)+'</b></div><div class="ie-c cl"><span>Net Saving</span><b class="'+(ti-te<0?'neg':'')+'">'+money(ti-te)+'</b></div></div>';
+  }
+  function setHTML(){
+    var a=A();
+    return '<div class="ie-set"><b style="font-size:15px">⚙️ '+(S.acc==='personal'?'Personal':'Business')+' Account</b>'+
+      '<label for="ieOb">Starting balance (before your first entry)</label><input id="ieOb" inputmode="decimal" value="'+(a.ob||'')+'" placeholder="0">'+
+      '<p>The Opening Balance of every month = this starting balance + all income − all expense before that month. It is calculated by itself.</p>'+
+      '<button type="button" id="ieObSave">💾 Save starting balance</button></div>'+
+      '<div class="ie-set"><b style="font-size:15px">📱 Your data</b><p>Saved only on this phone, separately for Personal and Business. Entries: '+D.acc.personal.tx.length+' personal · '+D.acc.business.tx.length+' business.</p></div>';
+  }
+  function paint(){
+    var v=S.view,T=totals(S.y,S.m),h;
+    if(v==='rep')h=topHTML(true)+repHTML();
+    else if(v==='set')h=topHTML(true).replace(/<div class="ie-ym"[\s\S]*$/,'</div>')+setHTML();
+    else h=topHTML(false)+sumHTML(T)+(v==='dash'?dashHTML(T):listHTML(T));
+    $('ieIn').innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('#ieNav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});
+  }
+
+  /* ---- add / edit form ---- */
+  function form(t){
+    var ed=!!t,ty=t?t.ty:S.tab,ov=$('ieOv');
+    var now=new Date(),dd=(S.y===now.getFullYear()&&S.m===now.getMonth())?now.getDate():1;
+    var dt=t?t.dt:(S.y+'-'+p2(S.m+1)+'-'+p2(dd));
+    function cats(ty2,sel){return CAT[ty2].map(function(c){return '<option value="'+esc(c[0])+'"'+(c[0]===sel?' selected':'')+'>'+c[1]+' '+c[0]+'</option>';}).join('');}
+    ov.innerHTML='<div class="ie-fm" role="dialog" aria-label="Transaction"><h4>'+(ed?'✏️ Edit Transaction':'＋ Add Transaction')+'<button type="button" data-f="x" aria-label="Close">✕</button></h4>'+
+      '<div class="ty2"><button type="button" class="in'+(ty==='inc'?' on':'')+'" data-f="inc">↗ Income (Cr)</button><button type="button" class="ex'+(ty==='exp'?' on':'')+'" data-f="exp">↘ Expense (Dr)</button></div>'+
+      '<label>📅 Date<input type="date" id="ieFd" value="'+dt+'"></label>'+
+      '<label>🏷️ Category<select id="ieFc">'+cats(ty,t?t.cat:'')+'</select></label>'+
+      '<label>📝 Details<input id="ieFt" maxlength="80" value="'+esc(t?t.det:'')+'" placeholder="e.g. Monthly pension"></label>'+
+      '<label>💰 Amount (Rs.)<input id="ieFa" inputmode="decimal" value="'+(t?t.amt:'')+'" placeholder="0"></label>'+
+      '<div class="bt">'+(ed?'<button type="button" class="dl" data-f="del">🗑️ Delete</button>':'<button type="button" class="cx" data-f="x">Cancel</button>')+'<button type="button" class="sv" data-f="save">💾 Save</button></div></div>';
+    ov.dataset.ty=ty;ov.dataset.id=t?t.id:'';ov.classList.add('on');
+    if(!ed)setTimeout(function(){try{$('ieFa').focus();}catch(e){}},250);
+  }
+  function formClick(e){
+    var ov=$('ieOv');if(e.target===ov){ov.classList.remove('on');return;}
+    var b=e.target.closest('[data-f]');if(!b)return;var f=b.dataset.f;
+    if(f==='x'){ov.classList.remove('on');return;}
+    if(f==='inc'||f==='exp'){ov.dataset.ty=f;Array.prototype.forEach.call(ov.querySelectorAll('.ty2 button'),function(x){x.classList.toggle('on',x.dataset.f===f);});
+      $('ieFc').innerHTML=CAT[f].map(function(c){return '<option value="'+esc(c[0])+'">'+c[1]+' '+c[0]+'</option>';}).join('');return;}
+    var id=ov.dataset.id,a=A();
+    if(f==='del'){if(!confirm('Delete this transaction?'))return;a.tx=a.tx.filter(function(t){return t.id!==id;});save();ov.classList.remove('on');paint();toast('🗑️ Deleted');return;}
+    if(f==='save'){
+      var dt=$('ieFd').value,amt=num($('ieFa').value),cat=$('ieFc').value,det=String($('ieFt').value||'').trim().slice(0,80),ty=ov.dataset.ty;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('📅 Please choose a date');return;}
+      if(!amt){toast('💰 Please write the amount');try{$('ieFa').focus();}catch(x){}return;}
+      if(id){a.tx.forEach(function(t){if(t.id===id){t.ty=ty;t.dt=dt;t.cat=cat;t.det=det;t.amt=amt;}});}
+      else a.tx.push({id:nid(),ty:ty,dt:dt,cat:cat,det:det,amt:amt,at:Date.now()});
+      if(!save())return;
+      S.y=+dt.slice(0,4);S.m=+dt.slice(5,7)-1;S.tab=ty;if(S.view!=='dash')S.view='tx';
+      ov.classList.remove('on');paint();toast(id?'✅ Saved':'✅ Transaction added');
+    }
+  }
+  function bind(){
+    if(bound)return;bound=true;
+    $('ieIn').addEventListener('click',function(e){
+      var b=e.target.closest('[data-acc]');if(b){S.acc=b.dataset.acc;paint();return;}
+      b=e.target.closest('[data-tab]');if(b){S.tab=b.dataset.tab;paint();return;}
+      b=e.target.closest('[data-add]');if(b){form(null);return;}
+      b=e.target.closest('tr.r');if(b){var t=A().tx.find(function(x){return x.id===b.dataset.id;});if(t)form(t);return;}
+      if(e.target.id==='ieObSave'){A().ob=r2(parseFloat(String($('ieOb').value||'0').replace(/,/g,''))||0);if(save()){toast('✅ Starting balance saved');paint();}}
+    });
+    $('ieIn').addEventListener('change',function(e){if(e.target.id==='ieMo'){S.m=+e.target.value;paint();}else if(e.target.id==='ieYr'){S.y=+e.target.value;paint();}});
+    $('ieNav').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;paint();try{$('ieSc').scrollTop=0;}catch(x){}});
+    $('ieOv').addEventListener('click',formClick);
+    $('ieHelp').addEventListener('click',function(){toast('Choose Personal or Business, then the month. «＋ Add Transaction» records income (Cr) or expense (Dr). Opening + Income − Expense = Closing. Tap any row to edit or delete. Data stays on this phone.',8000);});
+  }
+  window.bt_inc=function(){
+    load();var n=new Date();if(!S.y){S.y=n.getFullYear();S.m=n.getMonth();}
+    bind();$('ieOv').classList.remove('on');paint();openModal('ieModal');
+  };
+})();
+</script>
 </body>
 
 </html>
