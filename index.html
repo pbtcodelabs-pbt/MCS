@@ -4928,10 +4928,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#816";
+const APP_VERSION = "MCS#818";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#818":"👥 Accounts Management نیا: اوپر کل اکاؤنٹس + Subscribed، تلاش (ID / نام / کاروبار / موبائل / ضلع / شہر)، ضلع اور شہر کے چناؤ، Subscribed / Unsubscribed، ترتیب، صفحے، کال / واٹس ایپ؛ My Portal کے Accounts ڈبے میں کل Signup اور Subscribed گنتی",
   "MCS#816":"📱 ہوم کی پٹی اور فہرست کا عنوان اب صرف «Other Apps»؛ Help Desk کے ساتھ 🔗 شیئر بٹن",
   "MCS#815":"📱 ہماری دوسری ایپس والی پٹی سے فروٹ منڈی اور FFPOS ہٹائے؛ سبزی منڈی کا لنک نئے پتے پر",
   "MCS#814":"🪪 #785: ہوم کے بزنس کارڈ سے Call / WhatsApp / Location تینوں بٹن اور ان کی خالی جگہ ہٹا دی — کارڈ اب چھوٹا اور صاف ہے",
@@ -28086,40 +28087,101 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
   var apAll = [], apOpenId = '', apMsg = '';
   function apSid(a){ return a.sid ? String(a.sid).replace(/[\s-]/g, '').toUpperCase() : ''; }
   function apMob(a){ return a.mobile ? '0' + String(a.mobile).slice(2) : ''; }
-  function apList(q){
-    q = String(q || '').trim().toLowerCase().replace(/[\s-]/g, ''); var qd = q.replace(/\D/g, '');
-    var L = apAll.filter(function(a){ if(!q) return true; var s = apSid(a).toLowerCase(), m = apMob(a), n = String(a.name || '').toLowerCase().replace(/\s/g, '');
-      return s.indexOf(q.replace(/m0?[1-5]$/, '')) >= 0 || n.indexOf(q) >= 0 || (qd.length >= 3 && m.indexOf(qd) >= 0); });
-    L.sort(function(x, y){ var a = apSid(x), b = apSid(y); if(a && !b) return -1; if(b && !a) return 1; return a.localeCompare(b, 'en', {numeric: true}) || String(x.name).localeCompare(String(y.name)); });
-    return L;
+  /* MCS#818 (ہیلپ ڈیسک #795 — Admin کی درخواست، مالک کی منظوری): نیا «Accounts Management» فارم — اوپر کل Signup + کل Subscribed،
+     ایک تلاش (ID / نام / کاروبار / موبائل / ضلع / شہر)، ضلع اور شہر کے چناؤ، All / Subscribed / Unsubscribed، ترتیب، صفحے (20 فی صفحہ)،
+     ہر قطار پر کال / واٹس ایپ؛ قطار ٹچ = تفصیل + پرانا «🔑 New PIN» ویسا۔ ڈیٹا سرور /mcsauth acctadm all (ورکر نے biz / sub / district / city جوڑے) */
+  var apF = {dist: '', city: '', tab: 'all', sort: 'new', pg: 0}, AP_PG = 20;
+  function apLoc(t){ t = String(t || '').trim(); if(!t) return ''; try{ return (typeof LOCATION_EN !== 'undefined' && LOCATION_EN[t]) || t; }catch(e){ return t; } }
+  function apSub(a){ return !!a.sub; }
+  function apBase(){
+    var q = String(((document.getElementById('apQ') || {}).value) || '').trim().toLowerCase(), qs = q.replace(/[\s-]/g, ''), qd = q.replace(/\D/g, '');
+    return apAll.filter(function(a){
+      if(apF.dist && apLoc(a.district) !== apF.dist) return false;
+      if(apF.city && apLoc(a.city) !== apF.city) return false;
+      if(!q) return true;
+      var s = apSid(a).toLowerCase(), m = apMob(a), hay = [a.name, a.biz, a.district, apLoc(a.district), a.city, apLoc(a.city), a.email].join(' ').toLowerCase();
+      return (qs && s.indexOf(qs.replace(/m0?[1-5]$/, '')) >= 0) || hay.indexOf(q) >= 0 || hay.replace(/\s/g, '').indexOf(qs) >= 0 || (qd.length >= 3 && m.indexOf(qd) >= 0);
+    });
   }
+  function apSort(L){
+    var byId = function(x, y){ var a = apSid(x), b = apSid(y); if(a && !b) return -1; if(b && !a) return 1; return a.localeCompare(b, 'en', {numeric: true}) || String(x.name).localeCompare(String(y.name)); };
+    var f = apF.sort === 'old' ? function(x, y){ return (+x.ts || 9e15) - (+y.ts || 9e15) || byId(x, y); }
+      : apF.sort === 'id' ? byId
+      : apF.sort === 'name' ? function(x, y){ return String(x.name || '~').toLowerCase().localeCompare(String(y.name || '~').toLowerCase()); }
+      : function(x, y){ return (+y.ts || 0) - (+x.ts || 0) || byId(y, x); };
+    return L.slice().sort(f);
+  }
+  function apList(){ var L = apBase(); if(apF.tab === 'sub') L = L.filter(apSub); else if(apF.tab === 'uns') L = L.filter(function(a){ return !apSub(a); }); return apSort(L); }
+  function apDate(t){ t = +t || 0; if(!t) return '—'; var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function apOpts(vals, cur, all){ var u = {}; vals.forEach(function(v){ if(v) u[v] = 1; }); return '<option value="">' + all + '</option>' + Object.keys(u).sort().map(function(v){ return '<option value="' + E(v) + '"' + (v === cur ? ' selected' : '') + '>' + E(v) + '</option>'; }).join(''); }
   function apRows(){
-    var q = (document.getElementById('apQ') || {}).value || '', L = apList(q);
-    var h = '<div class="pn-none" style="text-align:center">کل <b>' + L.length + '</b> اکاؤنٹ</div>';
-    h += L.slice(0, 150).map(function(a){ var on = (a.uid || ('n:' + a.mobile)) === apOpenId;
-      return '<div class="pn-c" style="cursor:pointer;padding:7px 10px' + (on ? ';border-color:#1d4ed8;background:#eff6ff' : '') + '" onclick="apTap(\'' + E(a.uid || ('n:' + a.mobile)) + '\')">'
-        + '<div style="display:flex;gap:8px;align-items:center;direction:ltr"><b style="color:#1d4ed8;min-width:66px">' + E(apSid(a) || '—') + '</b><span style="flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" dir="auto" data-noen>' + E(a.name || '(no name)') + '</span><small dir="ltr">' + E(apMob(a)) + '</small></div>'
-        + (a.noAcc ? '<div style="margin-top:3px"><small style="color:#b45309;font-weight:700">⚠️ کاروبار رجسٹرڈ ہے مگر لاگ اِن اکاؤنٹ نہیں بنا</small></div>' : '')
-        + (on ? '<div style="margin-top:6px">' + (a.noAcc ? '' : '<small>🎂 Birth year: <b dir="ltr">' + E(a.yob || '—') + '</b> · ' + (a.hasPw ? '🔑 PIN set' : '🔑 No PIN') + '</small>')
-          + '<div class="r"><button type="button" style="background:' + (a.noAcc ? '#16a34a' : '#1d4ed8') + ';color:#fff" onclick="event.stopPropagation();apPin(\'' + E(a.uid || ('n:' + a.mobile)) + '\')">' + (a.noAcc ? '🔑 Create login + PIN' : '🔑 New PIN') + '</button></div></div>' : '')
-        + '</div>'; }).join('');
-    var box = document.getElementById('apRows'); if(box) box.innerHTML = h;
+    var box = document.getElementById('apRows'); if(!box) return;
+    var base = apBase(), nSub = base.filter(apSub).length, L = apList(), pages = Math.max(1, Math.ceil(L.length / AP_PG));
+    if(apF.pg >= pages) apF.pg = pages - 1; if(apF.pg < 0) apF.pg = 0;
+    var dists = apAll.map(function(a){ return apLoc(a.district); }), cities = apAll.filter(function(a){ return !apF.dist || apLoc(a.district) === apF.dist; }).map(function(a){ return apLoc(a.city); });
+    var h = '<div class="ap8-fl"><label>📍<select onchange="apSet(\'dist\',this.value)">' + apOpts(dists, apF.dist, 'All Districts') + '</select></label>'
+      + '<label>🏙️<select onchange="apSet(\'city\',this.value)">' + apOpts(cities, apF.city, 'All Cities / Areas') + '</select></label>'
+      + '<label>↕️<select onchange="apSet(\'sort\',this.value)">' + [['new', 'Newest'], ['old', 'Oldest'], ['id', 'Account ID'], ['name', 'Name']].map(function(o){ return '<option value="' + o[0] + '"' + (apF.sort === o[0] ? ' selected' : '') + '>Sort: ' + o[1] + '</option>'; }).join('') + '</select></label></div>';
+    h += '<div class="ap8-tabs">' + [['all', 'All Accounts', base.length], ['sub', 'Subscribed', nSub], ['uns', 'Unsubscribed', base.length - nSub]].map(function(t){ return '<button type="button" class="' + (apF.tab === t[0] ? 'on' : '') + '" onclick="apSet(\'tab\',\'' + t[0] + '\')">' + t[1] + ' (' + t[2] + ')</button>'; }).join('') + '</div>';
+    if(!L.length) h += '<div class="pn-none" style="text-align:center">' + (apAll.length ? 'No account found — change the search or filters' : '⏳ …') + '</div>';
+    else h += '<div class="ap8-th"><span>#</span><span>Account ID</span><span>Full Name</span><span>Business Name</span><span>Contact No</span><span>District</span><span>City / Local Area</span><span>Actions</span></div>';
+    h += L.slice(apF.pg * AP_PG, apF.pg * AP_PG + AP_PG).map(function(a, i){
+      var k = a.uid || ('n:' + a.mobile), on = k === apOpenId, sub = apSub(a), m = apMob(a), nm = a.name || '(no name)', w = String(a.mobile || '').replace(/\D/g, '');
+      var av = /^[A-Za-z]/.test(nm) ? nm.charAt(0).toUpperCase() : (nm.charAt(0) || '?');
+      return '<div class="ap8-r' + (on ? ' on' : '') + '" onclick="apTap(\'' + E(k) + '\')">'
+        + '<span class="ap8-n">' + (apF.pg * AP_PG + i + 1) + '</span>'
+        + '<span class="ap8-idc"><b>' + E(apSid(a) || '—') + '</b><em class="' + (sub ? 'g' : '') + '">' + (sub ? '✔ Subscribed' : '○ Unsubscribed') + '</em></span>'
+        + '<span class="ap8-nm"><i class="ap8-av">' + E(av) + '</i><b dir="auto" data-noen>' + E(nm) + '</b></span>'
+        + '<span class="ap8-bz" dir="auto" data-noen>' + (a.biz ? '🏪 ' + E(a.biz) : '<small>—</small>') + '</span>'
+        + '<span class="ap8-ph" dir="ltr">' + E(m || '—') + '</span>'
+        + '<span class="ap8-ds" data-noen>' + E(apLoc(a.district) || '—') + '</span>'
+        + '<span class="ap8-ct" data-noen>' + E(apLoc(a.city) || '—') + '</span>'
+        + '<span class="ap8-ac">' + (m ? '<a href="tel:' + E(m) + '" class="c" onclick="event.stopPropagation()" aria-label="Call">📞</a><a href="https://wa.me/' + E(w) + '" target="_blank" rel="noopener" class="w" onclick="event.stopPropagation()" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>' : '') + '</span>'
+        + (a.noAcc ? '<div class="ap8-x"><small style="color:#b45309;font-weight:700">⚠️ Business registered but login account not created</small></div>' : '')
+        + (on ? '<div class="ap8-x" onclick="event.stopPropagation()"><div class="ap8-kv">'
+          + '<span>📅 Signup: <b>' + apDate(a.ts) + '</b></span>'
+          + '<span>📋 Records: <b>' + (+a.recs || 0) + '</b></span>'
+          + '<span>💳 ' + (sub ? 'Active till: <b>' + apDate(a.until) + '</b>' : a.pendSub ? '<b>Pending approval</b>' : (a.until ? 'Expired: <b>' + apDate(a.until) + '</b>' : 'Not subscribed')) + '</span>'
+          + (a.noAcc ? '' : '<span>🎂 Birth year: <b dir="ltr">' + E(a.yob || '—') + '</b></span><span>' + (a.hasPw ? '🔑 PIN set' : '🔑 No PIN') + '</span>')
+          + (a.email ? '<span data-noen>✉️ ' + E(a.email) + '</span>' : '') + '</div>'
+          + '<div class="r"><button type="button" style="background:' + (a.noAcc ? '#16a34a' : '#1d4ed8') + ';color:#fff" onclick="event.stopPropagation();apPin(\'' + E(k) + '\')">' + (a.noAcc ? '🔑 Create login + PIN' : '🔑 New PIN') + '</button></div></div>' : '')
+        + '</div>';
+    }).join('');
+    if(pages > 1){
+      var b = function(p, t, dis, cls){ return '<button type="button"' + (dis ? ' disabled' : '') + ' class="' + (cls || '') + '" onclick="apSet(\'pg\',' + p + ')">' + t + '</button>'; }, nums = '';
+      for(var p = 0; p < pages; p++){ if(p === 0 || p === pages - 1 || Math.abs(p - apF.pg) <= 1) nums += b(p, p + 1, false, p === apF.pg ? 'on' : ''); else if(nums.slice(-3) !== '…</i>' ) nums += '<i>…</i>'; }
+      h += '<div class="ap8-pg">' + b(apF.pg - 1, '‹ Prev', apF.pg === 0) + nums + b(apF.pg + 1, 'Next ›', apF.pg >= pages - 1) + '</div>';
+    }
+    box.innerHTML = h;
+    var t = document.getElementById('ap8Tot'); if(t) t.innerHTML = apTotHtml();
   }
+  function apTotHtml(){ var n = apAll.length, s = apAll.filter(apSub).length; return '<span><small>Total Accounts</small><b>' + (n || '—') + '</b></span><span class="g"><small>Subscribed Accounts</small><b>' + (n ? s : '—') + '</b></span>'; }
+  window.apSet = function(k, v){ apF[k] = v; if(k === 'dist') apF.city = ''; if(k !== 'pg') apF.pg = 0; apRows(); if(k === 'pg'){ var r = document.getElementById('apRows'); if(r && r.scrollIntoView) r.scrollIntoView({block: 'start'}); } };
   function apRender(){
-    agModal('<div class="ag-hd">🔑 Accounts &amp; PIN <small>MCS ID، نام یا موبائل لکھیں — یا نیچے فہرست سے اکاؤنٹ چنیں</small></div>'
-      + '<input id="apQ" class="pn-q" style="min-height:0;height:46px" dir="ltr" placeholder="🔍 MCS004 / name / 03XX…" oninput="apFind()" autocomplete="off">'
+    agModal('<div class="ap8"><div class="ap8-hd"><div class="ap8-tt"><b>👥 Accounts Management</b><small>All signup accounts of My City Shines</small></div><div class="ap8-tot" id="ap8Tot">' + apTotHtml() + '</div></div>'
+      + '<input id="apQ" class="pn-q ap8-q" dir="auto" placeholder="🔍 Search by Account ID, Full Name, Business Name, Contact No, District or City…" oninput="apFind()" autocomplete="off">'
       + (apMsg ? '<div class="pn-none" style="color:#b91c1c">⚠️ ' + E(apMsg) + '</div>' : '')
-      + '<div id="apRows"><div class="pn-none" style="text-align:center">⏳ …</div></div>');
+      + '<div id="apRows"><div class="pn-none" style="text-align:center">⏳ …</div></div></div>');
+    try{ document.getElementById('agModal').classList.add('ap8m'); }catch(e){}
     apRows();
   }
+  function apSave(){ try{ localStorage.setItem('mcsAcc818', JSON.stringify({t: Date.now(), n: apAll.length, s: apAll.filter(apSub).length})); }catch(e){} try{ window.n788Render && n788Render(); }catch(e){} }
+  /* My Portal کا «Accounts» ڈبہ: کل Signup + کل Subscribed — ایڈمن کے فون پر ہر 5 منٹ میں زیادہ سے زیادہ ایک بار سرور سے */
+  var apPullAt = 0;
+  window.mcsAcc818Pull = function(){
+    var ok = false; try{ ok = isAdminSignedIn || (typeof isDevDevice === 'function' && isDevDevice()) || !!cdNow(); }catch(e){} if(!ok) return;
+    var c = null; try{ c = JSON.parse(localStorage.getItem('mcsAcc818') || 'null'); }catch(e){}
+    if(Date.now() - apPullAt < 300000 || (c && Date.now() - c.t < 300000)) return; apPullAt = Date.now();
+    accCall({op: 'acctadm', all: true, q: []}).then(function(r){ if(r && r.ok && Array.isArray(r.list)){ apAll = r.list; apSave(); } }).catch(function(){});
+  };
   window.apFind = function(){ apRows(); };
   window.apTap = function(uid){ apOpenId = apOpenId === uid ? '' : uid; apRows(); };
   function apFindU(k){ return apAll.find(function(x){ return (x.uid || ('n:' + x.mobile)) === k; }); }
   window.apOpen = async function(){
     var ok = false; try{ ok = isAdminSignedIn || (typeof isDevDevice === 'function' && isDevDevice()) || !!cdNow(); }catch(e){}
     if(!ok){ showToast('پہلے ایڈمن لاگ ان کریں'); return; }
-    apAll = []; apOpenId = ''; apMsg = ''; apRender();
-    try{ var r = await accCall({op: 'acctadm', all: true, q: []}); if(r && r.ok) apAll = r.list || []; else apMsg = (r && r.reason === 'admin_only') ? 'ایڈمن لاگ اِن دوبارہ کریں' : 'سرور سے فہرست نہیں آئی'; }catch(e){ apMsg = 'انٹرنیٹ / ایڈمن لاگ اِن دیکھیں'; }
+    apAll = []; apOpenId = ''; apMsg = ''; apF = {dist: '', city: '', tab: 'all', sort: 'new', pg: 0}; apRender();
+    try{ var r = await accCall({op: 'acctadm', all: true, q: []}); if(r && r.ok){ apAll = r.list || []; apSave(); } else apMsg = (r && r.reason === 'admin_only') ? 'ایڈمن لاگ اِن دوبارہ کریں' : 'سرور سے فہرست نہیں آئی'; }catch(e){ apMsg = 'انٹرنیٹ / ایڈمن لاگ اِن دیکھیں'; }
     var q = (document.getElementById('apQ') || {}).value || ''; apRender(); var i = document.getElementById('apQ'); if(i){ i.value = q; } apRows();
   };
   window.apPin = async function(uid){
@@ -38942,6 +39004,10 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   const tile = (ic, tone, title, sub, act) => '<button type="button" class="n788-card n788-tile" data-a="' + (act || 'soon') + '"><span class="n788-ic ' + tone + '">' + I[ic] + '</span><span class="n788-tx"><b>' + title + '</b><small>' + sub + '</small>' + (act ? '' : soonTag) + '</span><span class="n788-ch">›</span></button>';
   const row = (ic, tone, title, sub, act, val) => '<button type="button" class="n788-row" data-a="' + (act || 'soon') + '"><span class="n788-ic ' + tone + '">' + I[ic] + '</span><span class="n788-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (act ? '' : soonTag) + '</span>' + (val ? '<span class="n788-val">' + val + '</span>' : '') + '<span class="n788-ch">›</span></button>';
   const count = (ic, tone, label, n) => '<div class="n788-n ' + tone + '"><i>' + I[ic] + '</i><span>' + label + '</span><b data-noen="1">' + (n == null ? '—' : Number(n).toLocaleString('en-US')) + '</b>' + (n == null ? '<em>Coming soon</em>' : '') + '</div>';
+  /* MCS#818 (#795): Accounts ڈبہ — کل Signup اور کل Subscribed (سرور سے، apOpen / mcsAcc818Pull)؛ ٹچ = Accounts Management */
+  const accBox818 = () => { let c = null; try{ c = JSON.parse(localStorage.getItem('mcsAcc818') || 'null'); }catch(e){} sf(() => window.mcsAcc818Pull && mcsAcc818Pull(), 0);
+    const f = n => c ? Number(n || 0).toLocaleString('en-US') : '—';
+    return '<div class="n788-n amber n818" data-a="accounts" role="button"><i>' + I.people + '</i><span>Accounts</span><div class="n818c"><p><b data-noen="1">' + f(c && c.n) + '</b><small>Signup</small></p><p class="g"><b data-noen="1">' + f(c && c.s) + '</b><small>Subscribed</small></p></div></div>'; };
   const head = (t, act, lbl) => '<div class="n788-h"><h2>' + t + '</h2>' + (act ? '<button type="button" data-a="' + act + '">' + (lbl || 'View All') + ' ›</button>' : '') + '</div>';
   const avatar = w => '<span class="n788-av">' + (w.photo ? '<img src="' + esc(w.photo) + '" alt="">' : (/^[A-Za-z]/.test(w.name) && !w.guest ? esc(w.name.charAt(0).toUpperCase()) : I.person)) + '</span>';
   function header(title, sub, pill, back){
@@ -38960,7 +39026,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + (w.guest ? '<button type="button" class="n788-vp" data-a="login">Log In ›</button>' : '<button type="button" class="n788-vp" data-a="account">View Profile ›</button>') + '</div>';
     if(w.adm){
       const t = totals(), a1 = w.rl === 'dev';
-      h += head('Directory Overview', '', '') + '<div class="n788-counts c4">' + count('store', 'blue', 'Businesses', t.biz) + count('person', 'violet', 'Professionals', t.prof) + count('pin', 'green', 'Places', t.places) + count('people', 'amber', 'Accounts', null) + '</div>';
+      h += head('Directory Overview', '', '') + '<div class="n788-counts c4">' + count('store', 'blue', 'Businesses', t.biz) + count('person', 'violet', 'Professionals', t.prof) + count('pin', 'green', 'Places', t.places) + accBox818() + '</div>';
       h += head('Management Tools') + '<div class="n788-tiles">'
         + tile('plus', 'amber', 'Add New', 'Business, Professional or Place', 'add')
         + tile('store', 'blue', 'Business Management', 'View, edit or delete records', a1 ? 'abe' : 'bizcats')
@@ -39185,6 +39251,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     render(); openModal(ID); mark();
   }
   window.n788Open = open;
+  window.n788Render = () => { try{ if(isOpen() && page === 'portal') render(); }catch(e){} };   /* MCS#818: Accounts گنتی آنے پر */
 
   /* موجودہ اسکرین کھولو: وہ popup ہو تو ہمارا صفحہ نیچے رہے (واپسی یہیں)، ورنہ ہمارا صفحہ بند */
   function go(fn){
@@ -40086,6 +40153,48 @@ html body.d2 nav#bnav.bnav .d2n{padding:3px 1px !important;gap:1px !important;bo
 html body.d2 nav#bnav.bnav #d2nAcc,html body.d2 nav#bnav.bnav #d2nSet{border-left:1.5px solid rgba(255,255,255,.35) !important;border-radius:0 !important}
 html body.d2 nav#bnav.bnav .d2n svg{width:22px !important;height:22px !important}
 html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !important}
+</style>
+<style id="mcsAcc818css">
+/* MCS#818 (ہیلپ ڈیسک #795): نیا Accounts Management + My Portal کا Accounts ڈبہ */
+.n818{cursor:pointer}.n818c{display:flex;gap:6px;justify-content:center;width:100%}.n818c p{margin:0;flex:1;text-align:center;line-height:1.1}.n818c p b{display:block;font-size:20px}.n818c p.g b{color:#15803d}.n818c small{font-size:10.5px;color:#64748b;font-weight:700}
+#agModal.ap8m .modal-box{max-width:1180px;width:calc(100% - 12px)}
+.ap8{direction:ltr;text-align:left;font-family:inherit}
+.ap8-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.ap8-tt b{display:block;font-size:20px;color:#0f3d2e}.ap8-tt small{color:#64748b;font-size:12.5px}
+.ap8-tot{display:flex;border:1.5px solid #bfdbfe;background:#eff6ff;border-radius:14px;overflow:hidden}
+.ap8-tot span{padding:6px 14px;text-align:center}.ap8-tot span+span{border-left:1px solid #bfdbfe}.ap8-tot small{display:block;font-size:11px;font-weight:700;color:#1e3a8a}.ap8-tot b{font-size:22px;color:#1e3a8a}.ap8-tot .g b{color:#15803d}
+.ap8-q{width:100%;box-sizing:border-box;height:46px;min-height:0;font-size:14px}
+.ap8-fl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+@media (max-width:759px){.ap8-fl{grid-template-columns:1fr 1fr}.ap8-fl label:last-child{grid-column:1/-1}}
+.ap8-fl label{display:flex;align-items:center;gap:3px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 4px;background:#fff;min-width:0}
+.ap8-fl select{border:0;background:transparent;font:600 12.5px Arial,sans-serif;width:100%;min-width:0;height:38px;outline:0}
+.ap8-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+.ap8-tabs button{flex:none;border:1.5px solid #cbd5e1;background:#fff;border-radius:20px;padding:6px 12px;font:700 12.5px Arial,sans-serif;color:#334155;cursor:pointer}
+.ap8-tabs button.on{background:#0f5c45;border-color:#0f5c45;color:#fff}
+.ap8-th{display:none}
+.ap8-r{display:grid;grid-template-columns:26px 1fr auto;grid-template-areas:"n id ac" "n nm ac" "n bz ac" "n ph ac" "n loc loc" "x x x";gap:2px 8px;align-items:center;border:1.5px solid #e2e8f0;border-radius:14px;padding:8px 10px;margin-bottom:7px;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.ap8-r.on{border-color:#1d4ed8;background:#f8fbff}
+.ap8-n{grid-area:n;align-self:start;width:24px;height:24px;border-radius:50%;background:#f1f5f9;font:700 11.5px Arial;display:flex;align-items:center;justify-content:center;color:#475569}
+.ap8-idc{grid-area:id;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ap8-idc b{color:#1d4ed8;background:#eff6ff;border-radius:7px;padding:1px 7px;font-size:13.5px}
+.ap8-idc em{font-style:normal;font-size:10.5px;font-weight:700;color:#64748b;border:1px solid #cbd5e1;border-radius:10px;padding:0 6px}.ap8-idc em.g{color:#15803d;border-color:#86efac;background:#f0fdf4}
+.ap8-nm{grid-area:nm;display:flex;align-items:center;gap:6px;min-width:0}.ap8-nm b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap8-av{flex:none;width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font:800 12.5px Arial;font-style:normal;display:flex;align-items:center;justify-content:center}
+.ap8-bz{grid-area:bz;font-size:13px;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap8-ph{grid-area:ph;font:600 13px Arial;color:#0f172a}
+.ap8-ds,.ap8-ct{font-size:12px;color:#475569}
+.ap8-ds{grid-area:loc}.ap8-ds::before{content:"📍 "}.ap8-ct{display:none}
+.ap8-ac{grid-area:ac;display:flex;flex-direction:column;gap:6px}
+.ap8-ac a{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px}.ap8-ac a.c{background:#2563eb}.ap8-ac a.w{background:#16a34a}
+.ap8-x{grid-area:x;margin-top:6px;cursor:default}.ap8-kv{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#334155}
+.ap8-x .r{margin-top:6px}.ap8-x .r button{border:0;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.ap8-pg{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.ap8-pg button{min-width:36px;height:36px;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;font:700 13px Arial;cursor:pointer;padding:0 10px}.ap8-pg button.on{background:#0f5c45;color:#fff;border-color:#0f5c45}.ap8-pg button:disabled{opacity:.45}.ap8-pg i{font-style:normal;color:#64748b}
+@media (min-width:760px){
+  .ap8-th,.ap8-r{display:grid;grid-template-columns:34px 130px minmax(120px,1.2fr) minmax(120px,1.2fr) 110px minmax(80px,.8fr) minmax(80px,.8fr) 82px;grid-template-areas:none;gap:6px;align-items:center}
+  .ap8-th{background:#0f5c45;color:#fff;border-radius:12px;padding:9px 10px;font:700 12.5px Arial;margin-bottom:6px}
+  .ap8-r>*{grid-area:auto!important}.ap8-x{grid-column:1/-1!important}
+  .ap8-idc{flex-direction:column;align-items:flex-start;gap:2px}.ap8-ds::before{content:""}.ap8-ct{display:block}.ap8-ac{flex-direction:row}
+}
 </style>
 </body>
 
