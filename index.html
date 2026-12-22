@@ -4938,10 +4938,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#831";
+const APP_VERSION = "MCS#832";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#832":"🧢 مددگار کارٹون اب بڑا ہے، پلکیں جھپکتا ہے اور ہر 5 سیکنڈ بعد جھک کر «ASK ME» دکھاتا ہے؛ فون کا بیک ایک قدم پیچھے، ہوم پر پہلے پوچھتا ہے",
   "MCS#831":"🔗 دور بیٹھے بندے کو اب لنک جاتا ہے: وہ خانوں والا اردو فارم بھر کر سبز بٹن دبائے تو بھرا ہوا جواب WhatsApp پر آپ کو آ جائے؛ لنک نہ کھلے تو سیدھا سادہ لکھا جواب بھی چلے گا (دو ڈاٹ کی ضرورت نہیں)",
   "MCS#830":"📝 دور بیٹھے بندے کی معلومات WhatsApp فارم سے: Create Referral Message ← (1) فارم بھیجیں (2) اس کا بھرا ہوا جواب پیسٹ کریں، خانے خود بھریں، رہ جانے والے سرخ (3) تیار پیغام بھیجیں",
   "MCS#829":"🤝 ریفرل سائن اپ: My Portal ← «Create Referral Signup Message» سے نئے ممبر کی معلومات والا پیغام بنا کر WhatsApp پر بھیجیں؛ وہ سائن اپ پر REFERRAL SIGNUP میں پیسٹ کرے، صرف PIN لگائے اور اکاؤنٹ تیار — دونوں کو مبارکباد (#857)",
@@ -8807,7 +8808,15 @@ function mcsAskLogout(){
     d.innerHTML = '🔒 Log out? Press back again<br><span style="font-family:\'Jameel Noori Nastaleeq Kasheeda\',serif;font-weight:400">لاگ آؤٹ کرنا ہے؟ دوبارہ پیچھے دبائیں</span>';
     d.onclick = () => { d.remove(); mcsAskLogout(); }; document.body.appendChild(d); setTimeout(() => { try{ d.remove(); }catch(e){} }, 3500); }catch(e){}
 }
-try{ history.replaceState({root:1},''); history.pushState({guard:1},''); }catch(e){}
+try{ history.replaceState({root:1},''); }catch(e){}
+/* MCS#832 (#860): کروم بغیر چھوئے بنی history اینٹری کو Back پر چھوڑ دیتا ہے — اس لیے حفاظتی اینٹری پہلے اصلی ٹیپ پر، اور صرف جب موجود نہ ہو */
+function mcsEnsureGuard(){
+  try{
+    if(_mcsExiting || (navigator.userActivation && !navigator.userActivation.isActive)) return;
+    if(history.state && history.state.root) history.pushState({guard:1},'');
+  }catch(e){}
+}
+['click','touchend','keydown'].forEach(t=>window.addEventListener(t, mcsEnsureGuard, {capture:true, passive:true}));
 function mcsRootBack(ev){
   const st = ev && ev.state; if(!(st && st.root)) return false;
   if(_mcsExiting) return true;
@@ -8828,11 +8837,14 @@ function mcsAskExit(){
   o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:340px;width:100%;padding:18px 16px 14px;box-shadow:0 16px 40px rgba(0,0,0,.35);font-family:\'Segoe UI\',Selawik,Roboto,Arial,sans-serif;text-align:center">'
     + '<div style="font-size:34px;line-height:1.2">🚪</div><div style="font-size:19px;font-weight:800;color:#0f172a;margin:4px 0">Exit My City Shines?</div>'
     + '<div style="font-size:15px;color:#475569;line-height:1.5">Are you sure you want to exit the application?</div>'
-    + '<div style="display:flex;gap:10px;margin-top:16px"><button type="button" data-x="c" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;font-size:16px;cursor:pointer">Cancel</button>'
-    + '<button type="button" data-x="o" style="flex:1;padding:11px;border-radius:12px;border:0;background:#0f766e;color:#fff;font-weight:800;font-size:16px;cursor:pointer">Okay</button></div></div>';
+    + '<div style="display:flex;gap:8px;margin-top:16px;white-space:nowrap"><button type="button" data-x="c" style="flex:1;padding:11px 4px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;font-size:16px;cursor:pointer">Cancel</button>'
+    + '<button type="button" data-x="o" style="flex:1;padding:11px 4px;border-radius:12px;border:0;background:#0f766e;color:#fff;font-weight:800;font-size:16px;cursor:pointer">Exit app</button>'
+    + (window.mcsLoggedIn && window.mcsLoggedIn() ? '<button type="button" data-x="l" style="flex:1;padding:11px 4px;border-radius:12px;border:0;background:#dc2626;color:#fff;font-weight:800;font-size:16px;cursor:pointer">Log out</button>' : '')
+    + '</div></div>';
   o.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-x]');
     if(e.target === o || (b && b.dataset.x === 'c')){ o.remove(); return; }
+    if(b && b.dataset.x === 'l'){ o.remove(); if(window.mcsLogoutAsk) window.mcsLogoutAsk(); return; }
     if(b && b.dataset.x === 'o'){ o.remove(); _mcsExiting = true; try{ window.mcsNavClearState && window.mcsNavClearState(); }catch(x){} try{ history.go(-2); }catch(x){} setTimeout(() => { try{ window.close(); }catch(x){} }, 400); }
   });
   document.body.appendChild(o);
@@ -31351,6 +31363,7 @@ html body #h2Out{display:none!important}
     var ua = document.getElementById('uaOv'), on = false;
     try{ on = loggedIn() && currentScreen === 'home' && !(ua && ua.classList.contains('on')); }catch(e){}
     b.classList.toggle('on', on); }
+  window.mcsLoggedIn = loggedIn;
   setInterval(outSync, 500); document.addEventListener('DOMContentLoaded', outSync);
 
   /* ---- بیک بٹن: history میں اصل گہرائی کی گنتی، تاکہ ہوم پر جاتے ہی صحیح تعداد پیچھے جائے (نہ زیادہ بچے، نہ ایپ بند) ---- */
@@ -40985,7 +40998,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
      دبانے پر سیدھا Help Desk (mcsHD)۔ لے آؤٹ میں کوئی جگہ نہیں لیتا (fixed)، صرف ہوم کھلا ہو اور کوئی پاپ اپ نہ ہو تب؛ ایپ پیچھے جائے تو رک جاتا ہے۔ -->
 <style id="mcsMascot820">
 /* MCS#822 (ہیلپ ڈیسک #842، مالک: «کردار بہت چھوٹا — پورے قد کا انسان ہو: سر، ہاتھ، ٹانگیں، پاؤں؛ MCS HELP لکھا ہو؛ ASK ME شیشہ اٹھا کر آگے جھک کر پوچھے»): کردار اب پورے قد کا (سر + ٹوپی MCS، قمیص پر HELP، دونوں ہاتھ، ٹانگیں، جوتے)، بزنس کارڈ کے دائیں نیچے؛ آمد پر دائیں سے سلائیڈ؛ ہر 5 سیکنڈ آگے جھک کر سر جھکائے شیشہ اٹھاتا اور دوسرا ہاتھ ہلاتا ہے */
-#mcsMm{position:absolute;right:2px;bottom:0;width:112px;height:clamp(100px,calc(100% - 66px),150px);z-index:3;pointer-events:none;display:none}
+#mcsMm{position:absolute;right:0;bottom:0;width:104px;height:calc(100% - var(--mmtop,56px));max-height:184px;z-index:3;pointer-events:none;display:none}
 #mcsMm.on{display:block}
 #mcsMm .mm-clip{position:absolute;inset:0}
 #mcsMm .mm-b{position:absolute;inset:0;transform:translateX(130%);opacity:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -40994,24 +41007,30 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
 @keyframes mmIn822{0%{transform:translateX(130%);opacity:0}55%{transform:translateX(-8%);opacity:1}75%{transform:translateX(4%) translateY(-3px)}88%{transform:translateX(-1%) translateY(0)}100%{transform:none;opacity:1}}
 #mcsMm svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 #mcsMm .mm-up{transform-origin:44px 104px;transform-box:view-box;transform:rotate(-9deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-#mcsMm.raise .mm-up{transform:rotate(-17deg)}
+#mcsMm.raise .mm-up{transform:rotate(-16deg)}
 #mcsMm .mm-hd{transform-origin:44px 58px;transform-box:view-box;transform:rotate(-6deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-#mcsMm.raise .mm-hd{transform:rotate(-20deg) translateY(2px)}
-#mcsMm .mm-lid{transform:scaleY(0)}#mcsMm .mm-smile{opacity:1}#mcsMm .mm-o{opacity:0}
+#mcsMm.raise .mm-hd{transform:rotate(-13deg) translateY(4px)}
+#mcsMm .mm-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:mmBlink832 3.5s infinite}
+@keyframes mmBlink832{0%,95%,100%{transform:scaleY(0)}97.5%{transform:scaleY(1)}}
+#mcsMm .mm-eye{transform-box:fill-box;transform-origin:50% 50%;transition:transform .35s}#mcsMm.raise .mm-eye{transform:scale(1.14)}
+#mcsMm .mm-br{transition:transform .35s}#mcsMm.raise .mm-br{transform:translateY(-2.5px)}
+#mcsMm .mm-smile{opacity:1}#mcsMm .mm-o{opacity:0}
 #mcsMm .mm-gl{transform-origin:30px 68px;transform-box:view-box;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-#mcsMm.raise .mm-gl{transform:rotate(-12deg) translateY(-5px)}
+#mcsMm.raise .mm-gl{transform:translate(8px,-4px) scale(1.25)}
 #mcsMm .mm-wv{transform-origin:58px 68px;transform-box:view-box}
 #mcsMm.wave .mm-wv{animation:mmWv822 1.3s ease-in-out}
 @keyframes mmWv822{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-14deg)}80%{transform:rotate(6deg)}}
 #screen-home .pcx{position:relative}
-#screen-home .pcx .pcx-row{padding-right:94px!important;box-sizing:border-box}
-#screen-home .pcx .pcx-val,#screen-home .pcx .pcx-bot2{padding-right:92px!important;box-sizing:border-box}
+#screen-home .pcx .pcx-row{padding-right:106px!important;gap:6px!important;box-sizing:border-box}
+#screen-home .pcx .pcx-val,#screen-home .pcx .pcx-bot2{padding-right:104px!important;box-sizing:border-box}
+#screen-home .pcx .pcx-bot2 .pcx-go span{white-space:normal!important;line-height:1.2;min-width:0}
+#screen-home .pcx .pcx-m,#screen-home .pcx .pcx-ln b{min-width:0;overflow-wrap:anywhere}\n@media (max-width:480px){#screen-home .pcx .pcx-bot2 .pcx-go b{display:none}}
 /* لمبی «Other Apps» پٹی ہوم سے ہٹا دی — دیوار والا چھوٹا ⊞ بٹن اور 🔗 شیئر ویسے ہی */
 #pbtMoreBtn{display:none!important}
-@media (prefers-reduced-motion:reduce){#mcsMm.in .mm-b{animation-duration:.01s}#mcsMm.wave .mm-wv{animation:none}#mcsMm .mm-up,#mcsMm .mm-hd,#mcsMm .mm-gl{transition:none}}
+@media (prefers-reduced-motion:reduce){#mcsMm.in .mm-b{animation-duration:.01s}#mcsMm.wave .mm-wv{animation:none}#mcsMm .mm-up,#mcsMm .mm-hd,#mcsMm .mm-gl,#mcsMm .mm-eye,#mcsMm .mm-br{transition:none}#mcsMm .mm-lid{animation:none}}
 </style>
 <div id="mcsMm" aria-hidden="true"><div class="mm-clip"><div class="mm-b" role="button" aria-label="Help Desk — Ask me" title="Ask me">
-<svg viewBox="-24 0 112 150" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-6 0 88 150" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="46" cy="146" rx="26" ry="3.4" fill="#000" opacity=".16"/>
   <!-- ٹانگیں + پاؤں -->
   <path d="M35 104 L33 134 L45 134 L47 110Z" fill="#1e3a8a"/><path d="M45 108 L47 134 L59 134 L57 104Z" fill="#1e40af"/>
@@ -41037,7 +41056,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
       <text x="44" y="20" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" fill="#fff" letter-spacing=".4">MCS</text>
       <g class="mm-eye"><ellipse cx="36" cy="40" rx="4.6" ry="5.2" fill="#fff"/><ellipse cx="52" cy="40" rx="4.6" ry="5.2" fill="#fff"/><circle cx="35.6" cy="42" r="2.6" fill="#1f2937"/><circle cx="51.6" cy="42" r="2.6" fill="#1f2937"/><circle cx="36.4" cy="41" r=".9" fill="#fff"/><circle cx="52.4" cy="41" r=".9" fill="#fff"/></g>
       <ellipse class="mm-lid l" cx="36" cy="40" rx="5" ry="5.6" fill="#f8c9a0"/><ellipse class="mm-lid r" cx="52" cy="40" rx="5" ry="5.6" fill="#f8c9a0"/>
-      <path d="M31.5 33.5 Q36 31.5 40.5 33.5M47.5 33.5 Q52 31.5 56.5 33.5" stroke="#5b3a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path class="mm-br" d="M31.5 33.5 Q36 31.5 40.5 33.5M47.5 33.5 Q52 31.5 56.5 33.5" stroke="#5b3a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="30.5" cy="48" rx="3.2" ry="1.9" fill="#fca5a5" opacity=".7"/><ellipse cx="57.5" cy="48" rx="3.2" ry="1.9" fill="#fca5a5" opacity=".7"/>
       <ellipse class="mm-o" cx="44" cy="51" rx="3" ry="2.2" fill="#9f1239"/>
       <path class="mm-smile" d="M37 49 Q44 56 51 49 Q44 52 37 49Z" fill="#9f1239" stroke="#9f1239" stroke-width="1.2" stroke-linejoin="round"/>
@@ -41063,9 +41082,10 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   function stop(){clearInterval(cyc);cyc=0;T.forEach(clearTimeout);T=[];el.className='';}
   function homeOn(){var h=document.getElementById('screen-home');return !!(h&&h.classList.contains('active'))&&!document.hidden;}
   function findCard(){var c=document.querySelector('#screen-home .pcx');return c&&c.offsetParent?c:null;}
-  function cycle(){el.classList.add('raise','wave');at(1300,function(){el.classList.remove('raise','wave');});}
+  function cycle(){el.classList.add('raise','wave');at(1800,function(){el.classList.remove('raise','wave');});}
   function start(c,anim){
     stop();if(el.parentNode!==c)c.appendChild(el);
+    var tp=c.querySelector('.pcx-top');if(tp)el.style.setProperty('--mmtop',(tp.offsetTop+tp.offsetHeight+2)+'px');
     if(anim){el.className='on';void el.offsetWidth;el.classList.add('in');at(950,function(){el.classList.remove('in');el.classList.add('shown');});}
     else el.className='on shown';
     cyc=setInterval(cycle,5000);
