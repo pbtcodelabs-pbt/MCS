@@ -1852,6 +1852,15 @@ body.kbd .bnav .bn-zoom span, body.kbd .bnav .bn-admin span{display:none;}
 .ls-name{flex:1 1 auto;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ls-cat{color:#4b5563;font-size:12px;white-space:nowrap;max-width:30%;overflow:hidden;text-overflow:ellipsis;}
 .ls-num{direction:ltr;color:#1d4ed8;font-size:12px;font-family:MCSDigits,Arial,sans-serif;white-space:nowrap;}
+/* MCS#836: نام اپنی پوری لائن میں، نیچے کیٹگری اور نمبر */
+#lsList .ls-row{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:0;}
+#lsList .ls-row input,#lsList .ls-n,#lsList .ls-ed{grid-row:1/3;}
+#lsList .ls-name{grid-column:3/5;grid-row:1;}#lsList .ls-cat{grid-column:3;grid-row:2;max-width:none;}#lsList .ls-num{grid-column:4;grid-row:2;}#lsList .ls-ed{grid-column:5;}
+.ls-ed{flex:0 0 auto;width:36px;height:36px;border:1.5px solid #99d5cb;border-radius:10px;background:#fff;font-size:16px;line-height:1;padding:0;cursor:pointer;}
+#lsEditModal .modal-box{max-width:420px;direction:ltr;text-align:left;}
+#lsEditModal label{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;}
+#lsEditModal input{width:100%;box-sizing:border-box;min-height:48px;font-size:17px;}
+#lsEdErr{color:#c0182a;font-weight:700;font-size:13.5px;min-height:20px;margin:6px 0;}
 .ls-opt{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:8px 2px;}
 .ls-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
 .ls-btns .btn{padding:11px 8px;font-size:13.5px;}
@@ -4593,6 +4602,18 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
   </div>
 </div>
 
+<div class="modal-overlay" id="lsEditModal">
+  <div class="modal-box" data-noen>
+    <button class="modal-close" onclick="closeModal('lsEditModal')">×</button>
+    <h3>✏️ Edit Name</h3>
+    <div style="clear:both;"></div>
+    <label for="lsEdUr">Name in the list (Urdu or English)</label><input id="lsEdUr" dir="auto" maxlength="80" autocomplete="off">
+    <label for="lsEdEn">English name (optional)</label><input id="lsEdEn" dir="ltr" maxlength="80" autocomplete="off">
+    <div id="lsEdErr" role="alert"></div>
+    <button type="button" class="btn block" id="lsEdSave" onclick="lsEditSave()">💾 Save</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="reportChoiceModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('reportChoiceModal')">×</button>
@@ -4938,10 +4959,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#835";
+const APP_VERSION = "MCS#836";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#836":"✏️ لسٹ شیئر میں ہر نام کے ساتھ Edit کا بٹن: نام بدلیں یا انگلش میں لکھیں، سب کے فون پر بدل جاتا ہے",
   "MCS#835":"🔤 Send Form والا پیغام، اس کا فارم، بھرا ہوا جواب اور تیار ریفرل پیغام — سب مکمل انگلش میں",
   "MCS#834":"🧢 مددگار کارٹون اب لمبا، اور وقفے سے چھوٹا بڑا ہوتا ہے • فارم میں ضلع لکھ کر تلاش کریں • نئی کاروباری قسم اب صرف Super Admin جوڑتا ہے",
   "MCS#833":"🔗 فارم اور فہرست کے لنک اب My City Shines کے اپنے پتے سے جاتے ہیں — دبانے پر کوئی دوسری ایپ (GG Khatabook وغیرہ) نہیں کھلتی",
@@ -11035,9 +11057,41 @@ function lsRender(){
       <span class="ls-n">${String(i+1)}</span>
       <span class="ls-name">${escapeHtml(it.nameUr||it.nameEn)}</span>
       <span class="ls-cat">${escapeHtml(it.cat)}</span>
-      <span class="ls-num">${escapeHtml(num||'—')}</span></label>`;
+      <span class="ls-num">${escapeHtml(num||'—')}</span>${lsCanEdit(it) ? `<button type="button" class="ls-ed" onclick="lsEditOpen(${i}, event)" aria-label="Edit name">✏️</button>` : ''}</label>`;
   }).join('');
   lsCount();
+}
+/* MCS#836 (مالک کا حکم، ہیلپ ڈیسک #872): فہرست اردو ہی رہے؛ ✏️ سے نام بدلیں / انگلش میں لکھیں — وہی اجازت جو کارڈ کی ترمیم کی ہے (bpCanEdit)؛ اصل ریکارڈ بدلتا ہے، سب فونوں پر */
+function lsRecOf(it){ const p = String((it && it.key) || ''), i = p.indexOf(':'), kind = p.slice(0, i), id = p.slice(i + 1), col = kind === 'doctor' ? 'doctors' : 'services'; return {kind, col, rec: (store[col] || []).find(r => r && r.id === id) || null}; }
+function lsCanEdit(it){ const x = lsRecOf(it); return !!(x.rec && bpCanEdit(x.rec)); }
+let lsEditIdx = -1;
+function lsEditOpen(i, ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  const it = lsState.items[i], x = lsRecOf(it); if(!x.rec || !bpCanEdit(x.rec)) return;
+  lsEditIdx = i;
+  document.getElementById('lsEdUr').value = x.rec.nameUr || x.rec.name || '';
+  document.getElementById('lsEdEn').value = x.rec.nameEn || '';
+  document.getElementById('lsEdErr').textContent = '';
+  openModal('lsEditModal');
+}
+async function lsEditSave(){
+  const it = lsState.items[lsEditIdx], x = lsRecOf(it), er = document.getElementById('lsEdErr'), bt = document.getElementById('lsEdSave');
+  if(!x.rec || !bpCanEdit(x.rec) || bt.disabled) return;
+  const z = id => document.getElementById(id).value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(), ur = z('lsEdUr'), en = z('lsEdEn');
+  if(ur.length < 2){ er.textContent = 'Enter the name'; return; }
+  if(/[\u0600-\u06ff]/.test(en)){ er.textContent = 'Use English letters in the English name box'; return; }
+  const r = x.rec, old = {nameUr: r.nameUr, nameEn: r.nameEn, updatedAt: r.updatedAt, _locAt: r._locAt};
+  if(ur === (r.nameUr || r.name || '') && en === (r.nameEn || '')){ closeModal('lsEditModal'); return; }
+  const show = () => { saveStore(); Object.assign(it, x.kind === 'doctor' ? lsFromDoctor(r) : lsFromService(r));
+    const b = document.getElementById('lsList'), t = b.scrollTop; lsRender(); b.scrollTop = t; try{ refreshVisibleLists(); }catch(e){} };
+  bt.disabled = true; er.textContent = '';
+  try{
+    Object.assign(r, {nameUr: ur, nameEn: en, updatedAt: Date.now(), _locAt: Date.now()}); show();
+    closeModal('lsEditModal');
+    const ok = r.fsId ? await pushEditToFirebase(x.col, r.fsId, {nameUr: ur, nameEn: en}) : true;
+    if(ok) showToast('✅ Name saved');
+    else { Object.keys(old).forEach(k => { if(old[k] === undefined) delete r[k]; else r[k] = old[k]; }); show(); showToast('⚠️ Name not saved — check the internet and try again'); }   /* سرور نے نہ مانا — پرانا نام واپس */
+  } finally { bt.disabled = false; }
 }
 function lsCount(){
   document.getElementById('lsCount').textContent = `منتخب: ${lsState.sel.size} / ${lsState.items.length}`;
