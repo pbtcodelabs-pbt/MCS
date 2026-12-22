@@ -50,7 +50,7 @@ input:focus,select:focus{outline:3px solid rgba(11,107,52,.25);border-color:#0b6
 <label for="mob">موبائل نمبر <i>*</i></label><input id="mob" type="tel" inputmode="tel" maxlength="16" placeholder="03001234567" autocomplete="tel"><div class="e"></div>
 <label for="wa">واٹس ایپ نمبر <small>(وہی ہو تو خالی چھوڑ دیں)</small></label><input id="wa" type="tel" inputmode="tel" maxlength="16" placeholder="03001234567" autocomplete="off"><div class="e"></div>
 <span class="l">تاریخ پیدائش <i>*</i></span><div class="t3"><select id="d" aria-label="دن"></select><select id="m" aria-label="مہینہ"></select><select id="y" aria-label="سال"></select></div><div class="e" id="eD"></div>
-<label for="dist">ضلع <i>*</i></label><select id="dist"></select><div class="e"></div>
+<label for="dist">ضلع <i>*</i></label><input id="dq" type="search" maxlength="30" autocomplete="off" placeholder="🔍 ضلع لکھیں (مثلاً ly یا لیہ)" style="margin-bottom:6px"><select id="dist"></select><div class="e"></div>
 </div>
 <div class="b">
 <span class="l">آپ کا کام <i>*</i></span><div class="t2"><button type="button" class="k on" data-k="b">دکان / کاروبار</button><button type="button" class="k" data-k="p">ہنر / پیشہ</button></div>
@@ -78,7 +78,27 @@ function opt(v,t){ var o=document.createElement('option'); o.value=v; o.textCont
 function sel(id,ph,L){ var s=$(id); s.textContent=''; s.appendChild(opt('',ph)); L.forEach(function(x){ s.appendChild(opt(x[0],x[1])); }); }
 var i,D=[],Y=[],cy=new Date().getFullYear(); for(i=1;i<32;i++) D.push([i,i]); for(i=cy-8;i>=1920;i--) Y.push([i,i]);
 sel('d','دن',D); sel('y','سال',Y); sel('m','مہینہ',['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'].map(function(x,i){return [i+1,x];}));
-sel('dist','ضلع چنیں',[]); DS.forEach(function(p){ var g=document.createElement('optgroup'); g.label=p[0]; p[1].forEach(function(x){ g.appendChild(opt(x[0],x[1]?x[0]+' — '+x[1]:x[0])); }); $('dist').appendChild(g); });
+function lab(x){ return x[1]?x[0]+' — '+x[1]:x[0]; }
+function allDist(){ sel('dist','ضلع چنیں',[]); DS.forEach(function(p){ var g=document.createElement('optgroup'); g.label=p[0]; p[1].forEach(function(x){ g.appendChild(opt(x[0],lab(x))); }); $('dist').appendChild(g); }); }
+allDist();
+/* MCS#834 (#864): ضلع لکھ کر تلاش — انگلش (ly = Layyah) یا اردو */
+function rank(x,q){ var u=x[0], e=String(x[1]||'').toLowerCase().replace(/[^a-z]/g,''), k=q.replace(/[^a-z]/g,'');
+  if(!/[a-z]/.test(q)) return u.indexOf(q)===0?1:(u.indexOf(q)>0?3:0);
+  if(!k||!e) return 0; if(e.indexOf(k)===0) return 1;
+  if(String(x[1]).toLowerCase().split(/\s+/).map(function(w){return w.charAt(0);}).join('').indexOf(k)===0) return 2;
+  if(e.indexOf(k)>0) return 3;
+  if(e.charAt(0)!==k.charAt(0)) return 0; for(var i=0,j=0;i<e.length&&j<k.length;i++) if(e.charAt(i)===k.charAt(j)) j++; return j===k.length?4:0; }
+$('dq').addEventListener('input',function(){ var q=this.value.trim().toLowerCase(), was=$('dist').value;
+  if(!q){ allDist(); $('dist').value=was; return; }
+  var R=[]; DS.forEach(function(p){ p[1].forEach(function(x){ var r=rank(x,q); if(r) R.push([r,x]); }); }); R.sort(function(a,b){ return a[0]-b[0]; });
+  sel('dist',R.length?'ضلع چنیں':'کوئی ضلع نہیں ملا',R.map(function(a){ return [a[1][0],lab(a[1])]; }));
+  if(R.length) $('dist').value=R[0][1][0]; clr($('dist')); });
+$('dq').addEventListener('keydown',function(e){ if(e.key==='Enter') e.preventDefault(); });
+/* Super Admin کی جوڑی ہوئی قسمیں (لنک کے &c= سے) */
+try{ JSON.parse(Q.get('c')||'[]').forEach(function(a){ var cat=String(a[0]||''), nm=String(a[1]||'').replace(/[<>"]/g,'').slice(0,60); if(!nm) return;
+  var c=CT.find(function(c){return c[0]===(cat||nm);});
+  if(!cat){ if(!c) CT.push([nm,nm,[]]); return; }
+  if(c&&!c[2].some(function(s){return s[0]===nm;})) c[2].push([nm,nm]); }); }catch(e){}
 sel('ty','قسم چنیں',CT.map(function(c){return [c[0],c[1]];})); function subs(){ var c=CT.find(function(c){return c[0]===$('ty').value;}); sel('su',c?'کام چنیں':'پہلے اوپر قسم چنیں',(c?c[2]:[]).map(function(s){return [s[0],s[1]];})); } subs();
 function dig(s){ return String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/\D/g,''); }
 function mob(s){ var d=dig(s).replace(/^(0092|92)(?=3\d{9}$)/,'0').replace(/^(?=3\d{9}$)/,'0'); return /^03\d{9}$/.test(d)?d:''; }
