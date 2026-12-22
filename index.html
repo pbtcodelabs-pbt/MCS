@@ -4928,10 +4928,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#823";
+const APP_VERSION = "MCS#824";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#824":"📒 Business Tools: «Khata & Loan Manager» چالو — Khata Members (KM-001…)، Rec'd / Paid / Given / Cleared، کل Payables / Receivables / Balance، Transaction Report (فلٹر، Preview، A4 PDF، WhatsApp، Print) اور Due Date کی یاد دہانی (#833)",
   "MCS#823":"🕌 Business Tools: «Universal Zakat Calculator» چالو — ENG / اردو، سادہ اور اعلیٰ موڈ، سونے / چاندی کا نصاب، ہر ملک کی کرنسی، تازہ یا اپنا ریٹ، قمری سال، پورا نتیجہ، شیئر اور اسلامی رہنمائی (#843)",
   "MCS#822":"🧢 ہوم کا مددگار اب پورے قد کا انسان: سر پر MCS ٹوپی، قمیص پر HELP، دونوں ہاتھ، ٹانگیں اور جوتے؛ ہر 5 سیکنڈ آگے جھک کر سر جھکائے «ASK ME» والا بڑا شیشہ دکھاتا اور دوسرا ہاتھ ہلاتا ہے (#842)",
   "MCS#821":"🧢 ہوم پر MCS ٹوپی والا مددگار اب بزنس کارڈ کے دائیں نیچے کونے میں — ہوم پر آتے ہی دائیں سے سلائیڈ ہو کر آتا ہے، ہر 5 سیکنڈ «ASK ME» شیشہ اٹھا کر دوسرا ہاتھ ہلاتا ہے، دبائیں تو Help Desk؛ لمبی «Other Apps» پٹی ہٹا دی (دیوار والا چھوٹا بٹن ویسا ہی)۔",
@@ -41062,6 +41063,423 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     load();bind();show('zkRes');show('zkGd');paint();openModal('zkModal');$('zkSc').scrollTop=0;
     if(!LV||Date.now()-(LV.t||0)>6*36e5)fetchLive(false);
   };
+})();
+</script>
+<!-- MCS#824 (ہیلپ ڈیسک #833 — Admin 2 کی درخواست، مالک نے پیڈ گٹھڑی دے کر منظور کی؛ ڈیزائن = ساتھ آئی تصویر): Business Tools → Khata & Loan Manager (window.bt_khata, #khModal) —
+     Dashboard، Khata Members (KM-001…)، Transactions (Rec'd / Paid / Given / Cleared)، Transaction Report (Preview، WhatsApp پر PDF، Print / Save PDF)۔
+     Rec'd / Cleared = + (آپ کو ملا)، Paid / Given = − (آپ نے دیا)؛ رکن کا کل + ہو تو Payable (آپ نے دینا ہے)، − ہو تو Receivable (آپ نے لینا ہے)۔
+     ڈیٹا صرف فون میں، ہر لاگ اِن اکاؤنٹ کی الگ کلید mcsKhata_v1_<موبائل یا guest> -->
+<style id="mcsKhata824">
+#khModal.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}
+#khModal .kh-page{width:100%;max-width:860px;margin:0 auto;height:100%;background:#f4f8ff;color:#0a1a5c;position:relative;overflow:hidden;display:flex;flex-direction:column;text-align:left;direction:ltr;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#khModal .kh-page *{box-sizing:border-box}
+#khModal button{cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#khModal svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#khModal input,#khModal select{color:#0a1a5c!important;-webkit-text-fill-color:#0a1a5c;background-color:#fff!important;color-scheme:light;font-family:inherit}
+#khModal input::placeholder{color:#7583a8!important;-webkit-text-fill-color:#7583a8}
+#khModal .kh-hd{flex:none;position:relative;z-index:99985;background:linear-gradient(180deg,#022f7a,#011f5c);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px 14px}
+#khModal .kh-wv{position:absolute;left:0;right:0;bottom:-11px;width:100%;height:20px;stroke:none!important;pointer-events:none}
+#khModal .kh-ib{position:relative;width:38px;height:38px;border:0;background:transparent;color:#fff;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+#khModal .kh-ib svg{width:26px;height:26px}
+#khModal .kh-ib.us{background:#0b4fd8;border-radius:50%}
+#khModal .kh-ib.us svg{width:22px;height:22px;fill:#fff;stroke:none}
+#khModal .kh-ib i{position:absolute;right:0;top:0;min-width:18px;height:18px;border-radius:9px;background:#e11010;color:#fff;font:800 11px/18px Arial,sans-serif;text-align:center;padding:0 4px}
+#khModal .kh-lg{width:42px;height:42px;border-radius:11px;border:1.5px solid #cfe0ff;background:#0b3b93;padding:3px;flex:none;stroke:none!important}
+#khModal .kh-ti{flex:1;min-width:0;line-height:1.2}
+#khModal .kh-ti b{display:block;font-size:clamp(13px,4.35vw,24px);font-weight:800;white-space:nowrap}
+#khModal .kh-ti b s{color:#ffd60a;text-decoration:none}
+#khModal .kh-ti small{display:block;font-size:clamp(11.5px,3.2vw,15px);font-weight:600}
+#khModal .kh-sc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
+#khModal .kh-sc.sub{z-index:99980}   /* mcsNavTop سب سے اونچی تہہ چنتا ہے — پاپ اپ (1000+) سے اوپر ہو تب ہی فون کا Back پہلے اندر کا صفحہ بند کرتا ہے */
+#khModal .kh-in{zoom:var(--ui-zoom,1);padding:16px 8px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#khModal .kh-tb{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#f0f6ff,#d6e6ff);border-radius:12px;padding:7px 12px;color:#0a1a5c}
+#khModal .kh-tb>i{width:36px;height:36px;border-radius:50%;background:#0b4fd8;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+#khModal .kh-tb>i svg{width:20px;height:20px;stroke-width:3}
+#khModal .kh-tb b{flex:1;min-width:0;font-size:clamp(17px,5vw,24px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+#khModal .kh-tb>svg{width:26px;height:26px;color:#0b4fd8}
+#khModal .kh-tb button{border:0;background:#fff;color:#0b4fd8;border-radius:9px;font-size:13px;font-weight:800;padding:8px 12px;box-shadow:0 1px 3px rgba(10,26,92,.2)}
+#khModal .kh-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#khModal .kh-c{border-radius:14px;padding:9px 4px;text-align:center;box-shadow:0 2px 5px rgba(10,26,92,.16);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+#khModal .kh-c svg{width:24px;height:24px;stroke-width:3}
+#khModal .kh-c span{font-size:clamp(10.5px,3vw,15px);font-weight:700;line-height:1.2}
+#khModal .kh-c b{font-size:clamp(13px,4vw,22px);font-weight:800;line-height:1.25;white-space:nowrap}
+#khModal .kh-c b.m{font-size:clamp(11px,3.3vw,18px)}#khModal .kh-c b.s{font-size:clamp(9px,2.6vw,14px)}
+#khModal .kh-c small{font-size:clamp(10.5px,3vw,14px);line-height:1.1;font-weight:600}
+#khModal .kh-c.p{background:linear-gradient(180deg,#fff0f1,#ffd9dd)}#khModal .kh-c.r{background:linear-gradient(180deg,#effbef,#d3f3d3)}#khModal .kh-c.b{background:linear-gradient(180deg,#e6f0ff,#c6dcff)}
+#khModal .kh-c.b svg{color:#0b4fd8;stroke-width:2.2}
+#khModal .rd,#khModal .kh-t td.rd{color:#d30b0b}#khModal .gn,#khModal .kh-t td.gn{color:#075e07}#khModal .bl{color:#0b2fd0}
+#khModal .kh-ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#khModal .kh-b{border:0;border-radius:11px;color:#fff;font-size:clamp(12px,3.4vw,17px);font-weight:800;line-height:1.2;min-height:46px;padding:6px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 5px rgba(10,26,92,.28);min-width:0}
+#khModal .kh-b svg{width:20px;height:20px}
+#khModal .kh-b.nv{background:linear-gradient(180deg,#0b46c4,#032a80)}#khModal .kh-b.gr{background:linear-gradient(180deg,#0a9410,#046307)}#khModal .kh-b.re{background:linear-gradient(180deg,#e01616,#a80404)}
+#khModal .kh-b.lt{background:linear-gradient(180deg,#f4f8ff,#d3e3ff);color:#0a1a5c}
+#khModal .kh-b:disabled{opacity:.55}
+#khModal .kh-bx{background:#fff;border:1.5px solid #cbdaf7;border-radius:14px;overflow:hidden;box-shadow:0 2px 5px rgba(10,26,92,.1)}
+#khModal .kh-bh{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:clamp(14.5px,4.2vw,20px);font-weight:800;background:linear-gradient(180deg,#eef4ff,#d9e7ff)}
+#khModal .kh-bh svg{width:20px;height:20px}
+#khModal .kh-bh span{flex:1;min-width:0;line-height:1.25}
+#khModal .kh-bh small{font-size:clamp(10px,2.8vw,14px);font-weight:700;text-align:right}
+#khModal .kh-bh.nv{background:linear-gradient(180deg,#033188,#011f5c);color:#fff}
+#khModal .kh-bh button{border:0;background:#fff;color:#0b4fd8;border-radius:8px;font-size:12px;font-weight:800;padding:6px 10px}
+#khModal .kh-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px}
+#khModal .kh-fl label{grid-column:span 2;display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;min-width:0}
+#khModal .kh-fl label.w{grid-column:1/-1}
+#khModal .kh-fl input,#khModal .kh-fl select,#khModal .kh-sh input,#khModal .kh-sh select,#khModal .kh-q{width:100%;min-width:0;height:42px;border:1.5px solid #9db4e4!important;border-radius:9px;font-size:15px;font-weight:600;padding:0 9px;margin:0}
+#khModal .kh-fb{grid-column:1/-1;display:grid;grid-template-columns:1.45fr 1fr;gap:9px}
+#khModal .kh-q{padding-left:12px}
+#khModal .kh-m{width:100%;border:0;border-top:1px solid #e1e9fa;background:#fff;color:#0a1a5c;display:flex;align-items:center;gap:9px;padding:9px 10px;text-align:left}
+#khModal .kh-m:active{background:#eef4ff}
+#khModal .kh-m>i{width:36px;height:36px;border-radius:50%;background:#dbe8ff;color:#0b2fd0;font-style:normal;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex:none}
+#khModal .kh-m>div{flex:1;min-width:0}
+#khModal .kh-m b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#khModal .kh-m small{display:block;font-size:11.5px;color:#4b5b88;line-height:1.35}
+#khModal .kh-m em{font-style:normal;font-weight:800;font-size:14.5px;text-align:right;white-space:nowrap;line-height:1.3}
+#khModal .kh-m em small{color:inherit;font-weight:600}
+#khModal .kh-no{padding:18px 12px;text-align:center;color:#4b5b88;font-size:13.5px;line-height:1.5}
+#khModal .kh-t{width:100%;border-collapse:separate;border-spacing:0 2px;table-layout:fixed;font-size:clamp(10.3px,2.9vw,15px);padding:0 3px;margin:0}
+#khModal .kh-t th{background:#e3edff;color:#0a1a5c;font-weight:800;font-size:clamp(9.6px,2.65vw,14.5px);padding:7px 1px;text-align:center;line-height:1.15;border:0}
+#khModal .kh-t td{padding:6px 1px;text-align:center;line-height:1.2;border:0;overflow-wrap:anywhere;color:#0a1a5c}
+#khModal .kh-t td.d,#khModal .kh-t th.d{text-align:left;padding-left:4px}
+#khModal .kh-t td.a,#khModal .kh-t th.a{text-align:right;padding-right:5px}
+#khModal .kh-t td.a{font-weight:800;font-size:clamp(10.6px,3.05vw,16px);overflow-wrap:normal;white-space:nowrap}
+#khModal .kh-t td.a.l{font-size:clamp(8.5px,2.4vw,13px)}
+#khModal .kh-t td small{display:block;font-size:.9em;color:#4b5b88}
+#khModal .kh-t tr.pl td{background:#ffe6e8}#khModal .kh-t tr.mn td{background:#def6de}
+#khModal .kh-t tr[data-tx]{cursor:pointer}
+#khModal .kh-t td:first-child{border-radius:7px 0 0 7px}#khModal .kh-t td:last-child{border-radius:0 7px 7px 0}
+#khModal .kh-ty{display:inline-block;min-width:44px;border-radius:999px;font-weight:800;font-size:.95em;padding:3px 5px;box-shadow:0 1px 3px rgba(10,26,92,.22);white-space:nowrap}
+#khModal .kh-ty.rec,#khModal .kh-ty.giv{background:#dbe9ff;color:#0b2fd0}#khModal .kh-ty.pay{background:#ffd3d6;color:#d30b0b}#khModal .kh-ty.clr{background:#d6f5cf;color:#075e07}
+#khModal .kh-ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:linear-gradient(180deg,#edf4ff,#d6e6ff);border-radius:9px;margin:5px;padding:8px 0}
+#khModal .kh-ft div{text-align:center;border-left:1.5px solid #6f8fce;padding:0 2px;font-size:clamp(9.6px,2.6vw,14px);font-weight:700;line-height:1.3;min-width:0}
+#khModal .kh-ft div:first-child{border:0}
+#khModal .kh-ft b{display:block;font-size:clamp(10.5px,3vw,18px);font-weight:800;white-space:nowrap}
+#khModal .kh-ft b.s{font-size:clamp(8px,2.2vw,13px)}
+#khModal .kh-nt{margin:0 8px 8px;font-size:11.5px;color:#4b5b88;text-align:center;line-height:1.4}
+#khSheet,#khPrev{display:none;position:absolute;inset:0;z-index:99990}
+#khSheet.on{display:flex;align-items:flex-end;justify-content:center;background:rgba(1,20,66,.55)}
+#khModal .kh-sh{width:100%;max-width:540px;max-height:94%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;border-top:5px solid #ffd60a;padding:12px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#khModal .kh-sh h4{margin:0;font-size:18px;font-weight:800;color:#0a1a5c;display:flex;align-items:center;justify-content:space-between}
+#khModal .kh-sh h4 button{width:34px;height:34px;border:0;border-radius:50%;background:#e3edff;color:#0a1a5c;font-size:16px;padding:0}
+#khModal .kh-sh label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:#0a1a5c}
+#khModal .kh-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#khModal .kh-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#khModal .kh-ts button{border:1.5px solid #9db4e4;border-radius:11px;background:#fff;color:#0a1a5c;font-size:14px;font-weight:800;padding:10px 2px}
+#khModal .kh-ts button.on{background:linear-gradient(180deg,#0b46c4,#032a80);color:#fff;border-color:#032a80}
+#khModal .kh-hn{margin:0;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;background:#eef4ff;color:#0a1a5c;font-weight:600}
+#khPrev.on{display:flex;flex-direction:column;background:#33415f}
+#khModal .kh-pv{flex:1;min-height:0;overflow:auto;padding:16px 8px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#khModal .kh-pv img{width:100%;max-width:760px;height:auto;display:block;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#khModal .kh-pb{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff}
+@media (min-width:640px){
+  #khModal .kh-fl label{grid-column:span 1}#khModal .kh-fl label.w{grid-column:span 2}
+  #khModal .kh-fb{justify-self:center;width:78%}
+  #khModal .kh-in{padding:20px 12px 24px;gap:12px}#khModal .kh-c{padding:12px 6px}#khModal .kh-t td{padding:8px 2px}
+}
+</style>
+<div class="modal-overlay" id="khModal" data-noen="1"><div class="kh-page" id="khPage">
+  <div class="kh-hd"><button type="button" class="kh-ib" data-x="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M21 12H4M11 5l-7 7 7 7"/></svg></button>
+    <svg class="kh-lg" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="27" height="36" rx="4" fill="#fff"/><g fill="#ffd60a"><rect x="5.500" y="11" width="7" height="3" rx="1.500"/><rect x="5.500" y="19" width="7" height="3" rx="1.500"/><rect x="5.500" y="27" width="7" height="3" rx="1.500"/><rect x="5.500" y="35" width="7" height="3" rx="1.500"/></g><g fill="none" stroke="#0b2f7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l1.500 1.500 3-3M15 22l1.500 1.500 3-3M15 30l1.500 1.500 3-3M23 14h9M23 22h9M23 30h4"/></g><g fill="#ffc400" stroke="#a86a00" stroke-width="1"><ellipse cx="35" cy="40" rx="8" ry="3"/><ellipse cx="35" cy="36.500" rx="8" ry="3"/><ellipse cx="35" cy="33" rx="8" ry="3"/></g></svg>
+    <div class="kh-ti"><b>MCS<s>★</s>Loan Manager</b><small>My Digital Khata</small></div>
+    <button type="button" class="kh-ib" data-x="bell" aria-label="Due reminders"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4"/></svg><i id="khBell" hidden></i></button>
+    <button type="button" class="kh-ib us" data-x="members" aria-label="Khata Members"><svg viewBox="0 0 24 24"><circle cx="9.500" cy="8" r="4"/><path d="M2 20c0-4.500 3-7 7.500-7s7.500 2.500 7.500 7z"/><path d="M15 4.600a3.600 3.600 0 0 1 0 6.900 6 6 0 0 0 .7-3.500 6 6 0 0 0-.7-3.400zM18.600 20h3.400c0-3.800-1.600-6-4.700-6.700 1 1.700 1.400 4 1.300 6.700z"/></svg></button>
+    <svg class="kh-wv" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V13C78 0 62 5 42 10S12 9 0 18Z" fill="#ffd60a"/><path d="M0 0H100V8C78 -3 62 1 42 6S12 5 0 12Z" fill="#011f5c"/></svg></div>
+  <div class="kh-sc" id="khSc"><div class="kh-in" id="khIn"></div></div>
+  <div id="khSheet"></div>
+  <div id="khPrev"></div>
+</div></div>
+<script id="mcsKhata824js">
+(function(){
+  'use strict';
+  var P='mcsKhata_v1_',MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /* s: +1 = آپ کو ملا، −1 = آپ نے دیا */
+  var TY={rec:{n:'Rec\'d',s:1,h:'You received goods or a loan from this member — you have to pay it back.',e:'e.g. Goods Received'},
+    pay:{n:'Paid',s:-1,h:'You paid this member what you owed.',e:'e.g. Payment to Supplier'},
+    giv:{n:'Given',s:-1,h:'You gave goods or a loan to this member — they have to pay you.',e:'e.g. Goods Given (Credit)'},
+    clr:{n:'Cleared',s:1,h:'This member paid you back.',e:'e.g. Payment Received'}},TK=['rec','pay','giv','clr'];
+  var D=null,KEY='',V={v:'dash',id:'',from:'dash'},F=null,R=null,bound=false,busy=false,q='';
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toast(m,ms){try{showToast(m,ms);}catch(e){}}
+  function p2(n){return n<10?'0'+n:''+n;}
+  function r2(n){return Math.round((Number(n)||0)*100)/100;}
+  function lat(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x06F0;}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x0660;});}
+  function num(v){v=lat(v).replace(/[,\s]/g,'');if(!/^\d*\.?\d*$/.test(v))return 0;var n=parseFloat(v);return isFinite(n)&&n>0&&n<1e11?r2(n):0;}
+  function plain(n){return Math.abs(r2(n)).toLocaleString('en-US',{maximumFractionDigits:2});}
+  function rs(n){return 'Rs. '+plain(n);}
+  function sg(t){return (TY[t.ty].s>0?'+':'-')+plain(t.amt);}
+  function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+  function today(){return iso(new Date());}
+  function isD(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00'));}
+  function fd(s){var a=s.split('-');return a[2]+'-'+MN[+a[1]-1].slice(0,3)+'-'+a[0];}
+  function fdS(s){var a=s.split('-');return a[2]+'-'+MN[+a[1]-1].slice(0,3)+(innerWidth<640?'-'+a[0].slice(2):'-'+a[0]);}
+  function kid(n){return 'KM-'+('00'+n).slice(-Math.max(3,String(n).length));}
+  function nid(){return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+  function auth(){try{var a=JSON.parse(localStorage.getItem('mcsAuth')||'null');return a&&a.user||null;}catch(e){return null;}}
+  function uid(){var u=auth();return u&&String(u.mobile||'').replace(/\D/g,'').slice(-10)||'guest';}
+
+  function read(k){
+    var raw=localStorage.getItem(k),d=null;try{d=JSON.parse(raw||'null');}catch(e){try{localStorage.setItem(k+'__bad',raw);}catch(x){}}
+    var o={v:1,seq:0,m:[],t:[]},ids={};
+    if(d&&typeof d==='object'){
+      (Array.isArray(d.m)?d.m:[]).forEach(function(m){if(!m||!m.id||ids[m.id])return;var n=parseInt(m.n,10)||0;ids[m.id]=1;o.m.push({id:String(m.id),n:n,nm:String(m.nm||''),mo:String(m.mo||''),ad:String(m.ad||''),at:+m.at||0});o.seq=Math.max(o.seq,n);});
+      o.seq=Math.max(o.seq,parseInt(d.seq,10)||0);
+      (Array.isArray(d.t)?d.t:[]).forEach(function(t){if(!t||!TY[t.ty]||!ids[t.mid]||!isD(t.dt)||!(num(t.amt)>0))return;o.t.push({id:String(t.id||nid()),mid:String(t.mid),ty:t.ty,dt:t.dt,det:String(t.det||''),amt:num(t.amt),due:isD(t.due)?t.due:'',at:+t.at||0});});
+    }
+    return o;
+  }
+  function load(){
+    var u=uid();KEY=P+u;D=read(KEY);
+    if(u!=='guest'&&!D.m.length){var g=read(P+'guest');   /* لاگ اِن سے پہلے (guest) بنایا کھاتہ — پوچھ کر اسی اکاؤنٹ میں */
+      if(g.m.length&&!localStorage.getItem(KEY+'_ask')){try{localStorage.setItem(KEY+'_ask','1');}catch(e){}
+        if(confirm('This phone has a khata saved before sign-in ('+g.m.length+' members). Move it to your account?')){D=g;if(save())try{localStorage.removeItem(P+'guest');}catch(e){}}}}
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true;}catch(e){D=read(KEY);toast('⚠️ Could not save — phone storage is full',5000);return false;}}
+  function M(id){for(var i=0;i<D.m.length;i++)if(D.m[i].id===id)return D.m[i];return null;}
+  function newest(a){return a.slice().sort(function(x,y){return x.dt<y.dt?1:x.dt>y.dt?-1:(y.at||0)-(x.at||0);});}
+  /* to تک ہر رکن کا کھاتہ؛ + = Payable، − = Receivable */
+  function bals(to,mid){var b={};D.t.forEach(function(t){if((to&&t.dt>to)||(mid&&t.mid!==mid))return;b[t.mid]=r2((b[t.mid]||0)+TY[t.ty].s*t.amt);});return b;}
+  function tot(b){var p=0,r=0;Object.keys(b).forEach(function(k){if(b[k]>0)p+=b[k];else r-=b[k];});p=r2(p);r=r2(r);return {p:p,r:r,b:r2(p-r)};}
+  /* ادھار جو ابھی ادا نہیں ہوا — پرانا پہلے کٹتا ہے؛ اس کی سب سے پہلی Due Date */
+  function dueOf(mid){
+    var b=bals('',mid)[mid]||0;if(!b)return null;var s=b>0?1:-1,off=0,cr=[];
+    D.t.forEach(function(t){if(t.mid!==mid)return;if(TY[t.ty].s===s)cr.push(t);else off+=t.amt;});
+    cr=newest(cr).reverse();var best='';
+    cr.forEach(function(t){if(off>=t.amt-0.004){off-=t.amt;return;}off=0;if(t.due&&(!best||t.due<best))best=t.due;});
+    return best?{mid:mid,due:best,b:b}:null;
+  }
+  function dues(){return D.m.map(function(m){return dueOf(m.id);}).filter(Boolean).sort(function(a,b){return a.due<b.due?-1:1;});}
+
+  var I={
+    up:'<svg viewBox="0 0 24 24"><path d="M5 19L19 5M8 5h11v11"/></svg>',dn:'<svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg>',
+    sc:'<svg viewBox="0 0 24 24"><path d="M12 3v17M7 20h10M4 6h16M4 6l-2.500 7a3 3 0 0 0 5 0zM20 6l-2.500 7a3 3 0 0 0 5 0z"/></svg>',
+    bar:'<svg viewBox="0 0 24 24"><path d="M6 19v-5M12 19V9M18 19V5"/></svg>',doc:'<svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h6"/></svg>',
+    fun:'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>',se:'<svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>',
+    rl:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    wa:'<svg viewBox="0 0 24 24"><path d="M3.500 20.500l1.200-4.300A8.500 8.500 0 1 1 8 19.400z"/><path d="M9 8.300c-.6 3 3.200 7 6.500 6.500l.6-1.700-2.100-1-1 1c-1.200-.5-2-1.400-2.400-2.500l.9-1-.8-2z" style="fill:currentColor;stroke-width:.6"/></svg>',
+    pr:'<svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>',us:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>',
+    ad:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',tx:'<svg viewBox="0 0 24 24"><path d="M4 8h15l-3.500-3.500M20 16H5l3.500 3.500"/></svg>'};
+  function amt(v,c){var s=rs(v);return '<b'+(s.length>16?' class="s '+c+'"':s.length>11?' class="m '+c+'"':' class="'+c+'"')+'>'+s+'</b>';}
+  function side(b){return b>0?'(Payable)':b<0?'(Receivable)':'';}
+  function cards(T){return '<div class="kh-cs"><div class="kh-c p"><span class="rd" style="line-height:0">'+I.up+'</span><span>Total Payables</span>'+amt(T.p,'rd')+'</div><div class="kh-c r"><span class="gn" style="line-height:0">'+I.dn+'</span><span>Total Receivables</span>'+amt(T.r,'gn')+'</div><div class="kh-c b">'+I.sc+'<span>Total Balance</span>'+amt(T.b,T.b<0?'gn':'rd')+(T.b?'<small class="'+(T.b<0?'gn':'rd')+'">'+side(T.b)+'</small>':'')+'</div></div>';}
+  function mrow(m,b){return '<button type="button" class="kh-m" data-m="'+esc(m.id)+'"><i>'+esc((m.nm.trim().charAt(0)||'?').toUpperCase())+'</i><div><b>'+esc(m.nm)+'</b><small>'+kid(m.n)+(m.mo?' · '+esc(m.mo):'')+'</small></div><em class="'+(b>0?'rd':b<0?'gn':'')+'">'+rs(b)+'<small>'+(b>0?'Payable':b<0?'Receivable':'Clear')+'</small></em></button>';}
+  function table(L){
+    return '<table class="kh-t"><colgroup><col style="width:9%"><col style="width:19%"><col style="width:17%"><col style="width:16%"><col style="width:20%"><col style="width:19%"></colgroup><thead><tr><th>S.No.</th><th>Date</th><th>Member ID</th><th>Txn Type</th><th class="d">Txn Details</th><th class="a">Txn Amount (Rs.)</th></tr></thead><tbody>'+
+      L.map(function(t,i){var m=M(t.mid),k=TY[t.ty],a=sg(t);return '<tr class="'+(k.s>0?'pl':'mn')+'" data-tx="'+esc(t.id)+'"><td>'+(i+1)+'</td><td>'+fdS(t.dt)+'</td><td>'+kid(m.n)+'<small>'+esc(m.nm.length>16?m.nm.slice(0,15)+'…':m.nm)+'</small></td><td><span class="kh-ty '+t.ty+'">'+k.n+'</span></td><td class="d">'+esc(t.det||'—')+'</td><td class="a '+(k.s>0?'rd':'gn')+(a.length>10?' l':'')+'">'+a+'</td></tr>';}).join('')+'</tbody></table>';
+  }
+  function bar(ic,t,x){return '<div class="kh-tb"><i>'+ic+'</i><b>'+t+'</b>'+(x||'')+'</div>';}
+
+  /* ---- صفحے ---- */
+  function dash(){
+    var b=bals(),ms=D.m.slice().sort(function(x,y){return Math.abs(b[y.id]||0)-Math.abs(b[x.id]||0)||x.n-y.n;}),tx=newest(D.t);
+    return cards(tot(b))+
+      '<div class="kh-ac"><button type="button" class="kh-b nv" data-x="addM">'+I.ad+'<span>Add New Member</span></button><button type="button" class="kh-b gr" data-x="addT">'+I.tx+'<span>Add New Transaction</span></button><button type="button" class="kh-b re" data-x="report">'+I.doc+'<span>Report Generation</span></button></div>'+
+      '<div class="kh-bx"><div class="kh-bh">'+I.us+'<span>Khata Members ('+D.m.length+')</span>'+(D.m.length>5?'<button type="button" data-x="members">View All</button>':'')+'</div>'+(ms.length?ms.slice(0,5).map(function(m){return mrow(m,b[m.id]||0);}).join(''):'<div class="kh-no">No member yet — tap «Add New Member» to open the first khata.'+(uid()==='guest'?'<br>Sign in to My City Shines to keep this khata under your own account.':'')+'</div>')+'</div>'+
+      '<div class="kh-bx"><div class="kh-bh nv">'+I.doc+'<span>Transaction History</span>'+(tx.length>10?'<button type="button" data-x="report">View All</button>':'')+'</div>'+(tx.length?table(tx.slice(0,10)):'<div class="kh-no">No transaction yet</div>')+'</div>';
+  }
+  function mlist(){var b=bals(),s=lat(q).trim().toLowerCase();
+    var L=D.m.filter(function(m){return !s||(m.nm+' '+kid(m.n)+' '+m.mo).toLowerCase().indexOf(s)>=0;});
+    return L.length?L.map(function(m){return mrow(m,b[m.id]||0);}).join(''):'<div class="kh-no">'+(D.m.length?'No member found':'No member yet')+'</div>';}
+  function members(){return bar(I.us,'Khata Members','<button type="button" data-x="addM">+ Add</button>')+'<input class="kh-q" id="khQ" placeholder="🔍 Search name, ID or mobile" value="'+esc(q)+'"><div class="kh-bx" id="khML">'+mlist()+'</div>';}
+  function member(){
+    var m=M(V.id),b=bals('',m.id)[m.id]||0,L=newest(D.t.filter(function(t){return t.mid===m.id;})),du=dueOf(m.id);
+    return bar(I.us,esc(m.nm),'<button type="button" data-x="editM">Edit</button>')+
+      '<div class="kh-cs" style="grid-template-columns:1fr"><div class="kh-c '+(b>0?'p':b<0?'r':'b')+'"><span>'+kid(m.n)+(m.mo?' · '+esc(m.mo):'')+(m.ad?' · '+esc(m.ad):'')+'</span>'+amt(b,b>0?'rd':b<0?'gn':'')+'<small>'+(b>0?'Payable — you have to pay':b<0?'Receivable — you have to receive':'Clear')+(du?' · Due '+fd(du.due):'')+'</small></div></div>'+
+      '<div class="kh-ac" style="grid-template-columns:1fr 1fr"><button type="button" class="kh-b gr" data-x="addT">'+I.tx+'<span>Add New Transaction</span></button><button type="button" class="kh-b re" data-x="mrep">'+I.doc+'<span>Report</span></button></div>'+
+      '<div class="kh-bx"><div class="kh-bh nv">'+I.doc+'<span>Transaction History</span><small>'+L.length+' entries</small></div>'+(L.length?table(L):'<div class="kh-no">No transaction yet</div>')+'</div>';
+  }
+  function setMonth(f){var y=+f.y,m=f.m===''?-1:+f.m;f.a=m<0?y+'-01-01':y+'-'+p2(m+1)+'-01';f.z=m<0?y+'-12-31':iso(new Date(y,m+1,0));}
+  function blankF(){var n=new Date(),f={m:n.getMonth(),y:n.getFullYear(),mid:'',ty:'',s:''};setMonth(f);return f;}
+  function make(){
+    var s=F.s.trim().toLowerCase(),L=newest(D.t.filter(function(t){return t.dt>=F.a&&t.dt<=F.z&&(!F.mid||t.mid===F.mid)&&(!F.ty||t.ty===F.ty)&&(!s||t.det.toLowerCase().indexOf(s)>=0);}));
+    R={L:L,T:tot(bals(F.z,F.mid)),a:F.a,z:F.z,mid:F.mid,ty:F.ty,s:F.s.trim()};
+  }
+  function report(){
+    function op(v,n,c){return '<option value="'+esc(v)+'"'+(String(v)===String(c)?' selected':'')+'>'+esc(n)+'</option>';}
+    var T=R.T,ft=function(n,v,c){var s=rs(v);return '<div>'+n+'<b class="'+c+(s.length>12?' s':'')+'">'+s+'</b></div>';};
+    return bar(I.bar,'Transaction Report',I.doc)+cards(T)+
+      '<div class="kh-bx"><div class="kh-bh">'+I.fun+'<span>Report Filters</span></div><div class="kh-fl">'+
+      '<label>Month<select id="khFm">'+op('','All Months',F.m)+MN.map(function(n,i){return op(i,n,F.m);}).join('')+(F.m==='c'?op('c','Custom','c'):'')+'</select></label><label>Year<input id="khFy" inputmode="numeric" maxlength="4" value="'+F.y+'"></label>'+
+      '<label>From Date<input type="date" id="khFa" value="'+F.a+'"></label><label>To Date<input type="date" id="khFz" value="'+F.z+'"></label>'+
+      '<label>Member ID<select id="khFi">'+op('','All Members',F.mid)+D.m.map(function(m){return op(m.id,kid(m.n)+' · '+m.nm,F.mid);}).join('')+'</select></label><label>Txn Type<select id="khFt">'+op('','All Types',F.ty)+TK.map(function(k){return op(k,TY[k].n,F.ty);}).join('')+'</select></label>'+
+      '<label class="w">Txn Details<input id="khFs" maxlength="60" placeholder="Search in Details..." value="'+esc(F.s)+'"></label>'+
+      '<div class="kh-fb"><button type="button" class="kh-b gr" data-x="gen">'+I.se+'Generate Report</button><button type="button" class="kh-b lt" data-x="clrF">'+I.rl+'Clear Filters</button></div></div></div>'+
+      '<div class="kh-bx" id="khRep"><div class="kh-bh nv">'+I.doc+'<span>Transaction Report</span><small>Period: '+fd(R.a)+' to '+fd(R.z)+'</small></div>'+(R.L.length?table(R.L):'<div class="kh-no">No transaction in this report</div>')+
+      '<div class="kh-ft"><div>Total Transactions:<b>'+R.L.length+'</b></div>'+ft('Total Payables:',T.p,'rd')+ft('Total Receivables:',T.r,'gn')+ft('Total Balance:',T.b,T.b<0?'gn':'rd')+'</div><p class="kh-nt">Payables, receivables and balance are the full khata position on '+fd(R.z)+'.</p></div>'+
+      '<div class="kh-ac"><button type="button" class="kh-b nv" data-x="prev">'+I.eye+'<span>View / Preview</span></button><button type="button" class="kh-b gr" data-x="wa">'+I.wa+'<span>Share on WhatsApp</span></button><button type="button" class="kh-b re" data-x="print">'+I.pr+'<span>Print / Save PDF</span></button></div>';
+  }
+  function paint(top){
+    if(V.v==='member'&&!M(V.id))V={v:'members',id:'',from:'dash'};
+    if(V.v==='report'&&(!F||(F.mid&&!M(F.mid)))){F=blankF();}
+    if(V.v==='report'){make();if(rtl(JSON.stringify(D)))try{document.fonts.load('24px "Jameel Noori Nastaleeq Kasheeda"','کھاتہ').catch(function(){});}catch(e){}}   /* PDF کا اردو فونٹ پہلے سے تیار */
+    $('khIn').innerHTML=V.v==='members'?members():V.v==='member'?member():V.v==='report'?report():dash();
+    $('khSc').classList.toggle('sub',V.v!=='dash');if(top)$('khSc').scrollTop=0;
+    var n=dues().filter(function(x){return x.due<=today();}).length,b=$('khBell');b.hidden=!n;b.textContent=n>99?'99+':n;
+  }
+  function go(v,id){V={v:v,id:id||V.id,from:V.v===v?V.from:V.v};paint(true);}
+  function back(){
+    if($('khPrev').classList.contains('on')){hide('khPrev');return;}if($('khSheet').classList.contains('on')){hide('khSheet');return;}
+    if(V.v==='dash'){closeModal('khModal');return;}
+    var f=V.v==='members'?'dash':V.from;if(f==='member'&&!M(V.id))f='dash';
+    V={v:f,id:V.id,from:f==='member'?'members':'dash'};paint(true);
+  }
+  function hide(i){var e=$(i);e.classList.remove('on');e.innerHTML='';}
+  function sheet(h){var s=$('khSheet');s.innerHTML='<div class="kh-sh" role="dialog">'+h+'</div>';s.classList.add('on');}
+  function h4(t){return '<h4>'+t+'<button type="button" data-x="x" aria-label="Close">✕</button></h4>';}
+
+  /* ---- فارم ---- */
+  function formM(m){
+    sheet(h4(m?'Edit Member · '+kid(m.n):'Add New Member')+'<label>Member Name *<input id="khMn" maxlength="60" value="'+esc(m?m.nm:'')+'"></label>'+
+      '<label>Mobile Number<input id="khMo" type="tel" inputmode="tel" maxlength="20" value="'+esc(m?m.mo:'')+'"></label><label>Address<input id="khMa" maxlength="80" value="'+esc(m?m.ad:'')+'"></label>'+
+      (m?'':'<div class="kh-g2"><label>Previous Balance (Rs.)<input id="khMb" inputmode="decimal" placeholder="0"></label><label>Balance Type<select id="khMt"><option value="giv">Receivable (they owe you)</option><option value="rec">Payable (you owe)</option></select></label></div>')+
+      '<div class="kh-g2">'+(m?'<button type="button" class="kh-b re" data-x="delM">Delete</button>':'<button type="button" class="kh-b lt" data-x="x">Cancel</button>')+'<button type="button" class="kh-b gr" data-x="saveM">Save</button></div>');
+    $('khSheet').dataset.id=m?m.id:'';if(!m)setTimeout(function(){var e=$('khMn');if(e)e.focus();},200);
+  }
+  function saveM(){
+    var id=$('khSheet').dataset.id,nm=$('khMn').value.trim(),mo=lat($('khMo').value).replace(/[^\d+\- ]/g,'').trim(),ad=$('khMa').value.trim();
+    if(!nm){toast('Please write the member name');$('khMn').focus();return;}
+    if(D.m.some(function(m){return m.id!==id&&m.nm.toLowerCase()===nm.toLowerCase()&&m.mo===mo;})){toast('This member is already in your khata');return;}
+    if(id){var m=M(id);m.nm=nm;m.mo=mo;m.ad=ad;if(!save())return;hide('khSheet');paint();toast('✅ Member saved');return;}
+    var raw=$('khMb').value.trim(),b=num(raw);if(raw&&!b&&!/^0*\.?0*$/.test(lat(raw))){toast('Please write a correct amount');$('khMb').focus();return;}
+    D.seq++;var n={id:nid(),n:D.seq,nm:nm,mo:mo,ad:ad,at:Date.now()};D.m.push(n);
+    if(b)D.t.push({id:nid(),mid:n.id,ty:$('khMt').value,dt:today(),det:'Previous Balance',amt:b,due:'',at:Date.now()});
+    if(!save())return;hide('khSheet');go('member',n.id);V.from=V.from==='member'?'members':V.from;toast('✅ '+kid(n.n)+' added');
+  }
+  function delM(){
+    var id=$('khSheet').dataset.id,m=M(id);if(!m)return;
+    if(D.t.some(function(t){return t.mid===id;})){toast('This member has transactions — delete them first, so no record is lost by mistake.',5000);return;}
+    if(!confirm('Delete '+m.nm+' ('+kid(m.n)+')?'))return;D.m=D.m.filter(function(x){return x.id!==id;});if(!save())return;hide('khSheet');V={v:'members',id:'',from:'dash'};paint(true);toast('Deleted');
+  }
+  function formT(t){
+    if(!D.m.length){toast('First add a member');formM(null);return;}
+    var mid=t?t.mid:V.v==='member'?V.id:'',ty=t?t.ty:'giv';
+    sheet(h4(t?'Edit Transaction':'Add New Transaction')+'<label>Member *<select id="khTm">'+(mid?'':'<option value="">Select member</option>')+D.m.map(function(m){return '<option value="'+esc(m.id)+'"'+(m.id===mid?' selected':'')+'>'+kid(m.n)+' · '+esc(m.nm)+'</option>';}).join('')+'</select></label>'+
+      '<div class="kh-ts">'+TK.map(function(k){return '<button type="button" data-ty="'+k+'">'+TY[k].n+'</button>';}).join('')+'</div><p class="kh-hn" id="khTh"></p>'+
+      '<div class="kh-g2"><label>Amount (Rs.) *<input id="khTa" inputmode="decimal" placeholder="0" value="'+(t?t.amt:'')+'"></label><label>Date<input id="khTd" type="date" max="'+today()+'" value="'+(t?t.dt:today())+'"></label></div>'+
+      '<label>Details<input id="khTx" maxlength="80" value="'+esc(t?t.det:'')+'"></label><label id="khTul">Due Date (optional)<input id="khTu" type="date" value="'+(t?t.due:'')+'"></label>'+
+      '<div class="kh-g2">'+(t?'<button type="button" class="kh-b re" data-x="delT">Delete</button>':'<button type="button" class="kh-b lt" data-x="x">Cancel</button>')+'<button type="button" class="kh-b gr" data-x="saveT">Save</button></div>');
+    $('khSheet').dataset.id=t?t.id:'';setTy(ty);
+  }
+  function setTy(k){var s=$('khSheet');s.dataset.ty=k;s.querySelectorAll('[data-ty]').forEach(function(b){b.classList.toggle('on',b.dataset.ty===k);});$('khTh').textContent=TY[k].h;$('khTx').placeholder=TY[k].e;$('khTul').style.display=k==='rec'||k==='giv'?'':'none';}
+  function saveT(){
+    var s=$('khSheet'),id=s.dataset.id,ty=s.dataset.ty,mid=$('khTm').value,a=num($('khTa').value),dt=$('khTd').value,due=ty==='rec'||ty==='giv'?$('khTu').value:'';
+    if(!M(mid)){toast('Please select a member');return;}
+    if(!a){toast('Please write a correct amount');$('khTa').focus();return;}
+    if(!isD(dt)||dt>today()){toast('Please choose a correct date (not in the future)');return;}
+    if(due&&due<dt){toast('Due Date cannot be before the transaction date');return;}
+    var o={id:id||nid(),mid:mid,ty:ty,dt:dt,det:$('khTx').value.trim(),amt:a,due:due,at:Date.now()};
+    if(id)D.t=D.t.map(function(t){if(t.id!==id)return t;o.at=t.at;return o;});else D.t.push(o);
+    if(!save())return;hide('khSheet');paint();toast('✅ Transaction saved');
+  }
+  function delT(){var id=$('khSheet').dataset.id;if(!confirm('Delete this transaction?'))return;D.t=D.t.filter(function(t){return t.id!==id;});if(!save())return;hide('khSheet');paint();toast('Deleted');}
+  function bell(){
+    var L=dues(),n=today();
+    sheet(h4('Due Reminders')+(L.length?'<div class="kh-bx">'+L.map(function(x){var m=M(x.mid),d=x.due<n?'Overdue since ':x.due===n?'Due today · ':'Due ';return '<button type="button" class="kh-m" data-m="'+esc(m.id)+'"><div><b>'+esc(m.nm)+'</b><small'+(x.due<=n?' class="rd"':'')+'>'+kid(m.n)+' · '+d+fd(x.due)+'</small></div><em class="'+(x.b>0?'rd':'gn')+'">'+rs(x.b)+'<small>'+(x.b>0?'Payable':'Receivable')+'</small></em></button>';}).join('')+'</div>':'<div class="kh-no">No due date yet. Write a «Due Date» on a Rec\'d or Given transaction and it will show here.</div>'));
+  }
+
+  /* ---- A4 رپورٹ (کینوس) — Preview، PDF اور Print تینوں یہی صفحے ---- */
+  var FN='"Segoe UI",Roboto,Arial,sans-serif',FU='"Jameel Noori Nastaleeq Kasheeda","Noto Nastaleeq Urdu","Segoe UI",Tahoma,Arial,sans-serif';
+  function rtl(t){return /[\u0600-\u06FF]/.test(t);}
+  function fnt(t,s,b){return (b&&!rtl(t)?'bold ':'')+s+'px '+(rtl(t)?FU:FN);}
+  function tx(c,t,x,y,w,o){o=o||{};t=String(t);var s=o.s||22,mn=o.mn||12;c.font=fnt(t,s,o.b);while(c.measureText(t).width>w&&s>mn){s--;c.font=fnt(t,s,o.b);}
+    if(c.measureText(t).width>w){while(t.length>1&&c.measureText(t+'…').width>w)t=t.slice(0,-1);t+='…';}
+    c.fillStyle=o.c||'#0a1a5c';c.textBaseline='middle';c.direction=rtl(t)?'rtl':'ltr';var a=o.a||'l';c.textAlign=a==='l'?'left':a==='r'?'right':'center';c.fillText(t,a==='l'?x:a==='r'?x+w:x+w/2,y);}
+  function wrap(c,t,w,s){c.font=fnt(t,s);if(c.measureText(t).width<=w)return [t];var L=[],u='';
+    t.split(/\s+/).forEach(function(d){while(c.measureText(d).width>w&&d.length>1){var k=d.length;while(k>1&&c.measureText(d.slice(0,k)).width>w)k--;if(u){L.push(u);u='';}L.push(d.slice(0,k));d=d.slice(k);}var n=u?u+' '+d:d;if(c.measureText(n).width<=w)u=n;else{L.push(u);u=d;}});if(u)L.push(u);return L;}
+  function rr(c,x,y,w,h,r,f){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=f;c.fill();}
+  function shop(){var n='';try{(typeof mpListReal==='function'?mpListReal():[]).some(function(x){var r=x.rec||{};n=String(r.nameEn||r.nameUr||r.name||'').trim();return n;});}catch(e){}var u=auth()||{};return {n:n||String(u.name||'').trim(),m:String(u.mobile||'')};}
+  function logo(){return new Promise(function(ok){var i=new Image(),d=0;function f(v){if(!d){d=1;ok(v);}}i.onload=function(){f(i);};i.onerror=function(){f(null);};setTimeout(function(){f(null);},1500);i.src='icons/icon-192.png';});}
+  async function build(){
+    var W=1240,H=1754,G=50,CW=[70,170,190,130,350,230],LIM=H-90,pages=[],c,y,r=R,S=shop(),T=r.T,lg=await logo();
+    if(rtl(S.n+r.L.map(function(t){return t.det+M(t.mid).nm;}).join('')))try{await Promise.race([document.fonts.load('24px "Jameel Noori Nastaleeq Kasheeda"','کھاتہ'),new Promise(function(k){setTimeout(k,4000);})]);}catch(e){}
+    function head(){y+=4;rr(c,G,y,W-2*G,50,8,'#dbe8ff');var x=G;['S.No.','Date','Member ID','Txn Type','Txn Details','Txn Amount (Rs.)'].forEach(function(h,i){tx(c,h,x+8,y+25,CW[i]-16,{s:21,b:1,a:i===4?'l':i===5?'r':'c'});x+=CW[i];});y+=54;}
+    function page(first){
+      var v=document.createElement('canvas');v.width=W;v.height=H;c=v.getContext('2d');pages.push(v);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+      c.fillStyle='#ffd60a';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,136);c.bezierCurveTo(W*.7,100,W*.4,160,0,152);c.fill();
+      c.fillStyle='#022a70';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,124);c.bezierCurveTo(W*.7,88,W*.4,148,0,138);c.fill();
+      if(lg)c.drawImage(lg,G,20,84,84);tx(c,'MCS★Loan Manager',G+104,44,560,{s:42,b:1,c:'#fff'});tx(c,'My Digital Khata',G+104,86,560,{s:24,c:'#fff'});
+      if(S.n)tx(c,S.n,W-G-460,40,460,{s:30,b:1,c:'#fff',a:'r'});if(S.m)tx(c,S.m,W-G-460,80,460,{s:22,c:'#fff',a:'r'});
+      y=172;if(!first){head();return;}
+      rr(c,G,y,W-2*G,66,12,'#dbe8ff');tx(c,'Transaction Report',G+22,y+34,520,{s:34,b:1});tx(c,'Period: '+fd(r.a)+' to '+fd(r.z),W-G-540,y+34,518,{s:23,b:1,a:'r'});y+=80;
+      var f=[];if(r.mid){var m=M(r.mid);f.push('Member: '+kid(m.n)+' · '+m.nm);}if(r.ty)f.push('Type: '+TY[r.ty].n);if(r.s)f.push('Details: '+r.s);if(f.length){tx(c,f.join('   |   '),G+4,y+14,W-2*G-8,{s:22,b:1});y+=42;}
+      var w=(W-2*G-40)/3;[['Total Payables',T.p,'#ffe1e4','#d30b0b',''],['Total Receivables',T.r,'#dcf6dc','#075e07',''],['Total Balance',T.b,'#cfe1ff',T.b<0?'#075e07':'#d30b0b',side(T.b)]].forEach(function(k,i){var x=G+i*(w+20);rr(c,x,y,w,118,16,k[2]);tx(c,k[0],x+10,y+28,w-20,{s:24,b:1,a:'c'});tx(c,rs(k[1]),x+10,y+66,w-20,{s:36,b:1,a:'c',c:k[3]});if(k[4])tx(c,k[4],x+10,y+99,w-20,{s:20,a:'c',c:k[3]});});y+=130;
+      head();
+    }
+    page(true);
+    r.L.forEach(function(t,i){
+      var m=M(t.mid),k=TY[t.ty],u=rtl(t.det),lh=u?40:27,L=wrap(c,t.det||'—',CW[4]-16,21),h=Math.max(rtl(m.nm)?72:58,L.length*lh+14);if(y+h>LIM)page(false);
+      rr(c,G,y,W-2*G,h-3,8,k.s>0?'#ffe9eb':'#e3f8e3');var x=G,cy=y+h/2-1;
+      tx(c,i+1,x+4,cy,CW[0]-8,{a:'c'});x+=CW[0];tx(c,fd(t.dt),x+4,cy,CW[1]-8,{a:'c'});x+=CW[1];tx(c,kid(m.n),x+4,cy-13,CW[2]-8,{a:'c',b:1});tx(c,m.nm,x+4,cy+14,CW[2]-8,{a:'c',s:rtl(m.nm)?22:17,mn:14,c:'#4b5b88'});x+=CW[2];
+      var pc={rec:['#cfe1ff','#0b2fd0'],giv:['#cfe1ff','#0b2fd0'],pay:['#ffc9cd','#d30b0b'],clr:['#c6efbd','#075e07']}[t.ty];rr(c,x+12,cy-18,CW[3]-24,36,18,pc[0]);tx(c,k.n,x+14,cy+1,CW[3]-28,{a:'c',b:1,s:20,c:pc[1]});x+=CW[3];
+      L.forEach(function(l,j){tx(c,l,x+8,cy+(j-(L.length-1)/2)*lh,CW[4]-16,{s:21,mn:21,a:u?'r':'l'});});x+=CW[4];tx(c,sg(t),x+4,cy,CW[5]-16,{s:25,b:1,a:'r',c:k.s>0?'#d30b0b':'#075e07'});y+=h;
+    });
+    if(!r.L.length){tx(c,'No transaction in this report',G,y+40,W-2*G,{a:'c'});y+=80;}
+    if(y+130>LIM){page(false);}
+    y+=8;rr(c,G,y,W-2*G,84,12,'#dbe8ff');[['Total Transactions:',r.L.length,'#0a1a5c'],['Total Payables:',rs(T.p),'#d30b0b'],['Total Receivables:',rs(T.r),'#075e07'],['Total Balance:',rs(T.b)+' '+side(T.b),T.b<0?'#075e07':'#d30b0b']].forEach(function(k,i){var w=(W-2*G)/4,x=G+i*w;if(i){c.fillStyle='#6f8fce';c.fillRect(x,y+12,2,60);}tx(c,k[0],x+8,y+25,w-16,{s:21,b:1,a:'c'});tx(c,k[1],x+8,y+57,w-16,{s:27,b:1,a:'c',c:k[2]});});
+    y+=106;tx(c,'Payables, receivables and balance are the full khata position on '+fd(r.z)+'.',G,y,W-2*G,{s:18,a:'c',c:'#4b5b88'});
+    pages.forEach(function(v,i){var g=v.getContext('2d');g.fillStyle='#ffd60a';g.fillRect(G,H-62,W-2*G,4);tx(g,'My City Shines — Khata & Loan Manager',G,H-36,600,{s:19,b:1});tx(g,'Generated: '+fd(today())+'   ·   Page '+(i+1)+' of '+pages.length,W-G-560,H-36,560,{s:19,a:'r'});});
+    return pages;
+  }
+  function pdf(pages){
+    var en=new TextEncoder(),pt=[],off=[],len=0,N=pages.length;
+    function add(x){if(typeof x==='string')x=en.encode(x);pt.push(x);len+=x.length;}
+    function obj(n,b,s){off[n]=len;add(n+' 0 obj\n'+b);if(s!=null){add('\nstream\n');add(s);add('\nendstream');}add('\nendobj\n');}
+    add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids ['+pages.map(function(_,i){return (3+i*3)+' 0 R';}).join(' ')+'] /Count '+N+' >>');
+    pages.forEach(function(v,i){var p=3+i*3,ct='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q',s=atob(v.toDataURL('image/jpeg',0.9).split(',')[1]),u=new Uint8Array(s.length);for(var j=0;j<s.length;j++)u[j]=s.charCodeAt(j);
+      obj(p,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(p+2)+' 0 R >> >> /Contents '+(p+1)+' 0 R >>');obj(p+1,'<< /Length '+ct.length+' >>',ct);
+      obj(p+2,'<< /Type /XObject /Subtype /Image /Width '+v.width+' /Height '+v.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+u.length+' >>',u);});
+    var xo=len,n=2+N*3,x='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';for(var k=1;k<=n;k++)x+=('0000000000'+off[k]).slice(-10)+' 00000 n \n';
+    add(x+'trailer\n<< /Size '+(n+1)+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');return new Blob(pt,{type:'application/pdf'});
+  }
+  async function out(mode){
+    if(busy)return;busy=true;
+    try{
+      var pg=await build(),nm='MCS-Khata-Report-'+R.a+'-to-'+R.z+(R.mid?'-'+kid(M(R.mid).n):'')+'.pdf';
+      if(mode==='prev'){var e=$('khPrev');e.innerHTML='<div class="kh-pv">'+pg.map(function(v,i){return '<img alt="Page '+(i+1)+'" src="'+v.toDataURL('image/jpeg',0.9)+'">';}).join('')+'</div><div class="kh-pb"><button type="button" class="kh-b gr" data-x="wa">'+I.wa+'<span>Share on WhatsApp</span></button><button type="button" class="kh-b re" data-x="print">'+I.pr+'<span>Print / Save PDF</span></button></div>';e.classList.add('on');}
+      else if(mode==='print'){
+        var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);var w=f.contentWindow;w.document.open();
+        w.document.write('<!doctype html><html><head><title>'+nm.replace('.pdf','')+'</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:296.8mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>'+pg.map(function(v){return '<img src="'+v.toDataURL('image/jpeg',0.92)+'">';}).join('')+'</body></html>');w.document.close();
+        await Promise.all([].map.call(w.document.images,function(i){return i.decode?i.decode().catch(function(){}):0;}));w.focus();w.print();setTimeout(function(){f.remove();},60000);}
+      else{
+        var b=pdf(pg),fl=null;try{fl=new File([b],nm,{type:'application/pdf'});}catch(x){}
+        if(fl&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],title:'Transaction Report'});busy=false;return;}catch(x){if(x&&x.name==='AbortError'){busy=false;return;}}}
+        downloadBlob(b,nm);toast('📥 PDF saved on this phone — attach it in WhatsApp 📎',5000);
+      }
+    }catch(e){toast('⚠️ Could not create the report — please try again');}
+    busy=false;
+  }
+
+  function bind(){
+    if(bound)return;bound=true;var pg=$('khPage');
+    try{window.mcsNavPush('khSc',back,'sub');window.mcsNavPush('khSheet',back,'on');window.mcsNavPush('khPrev',back,'on');}catch(e){}   /* فون کا Back: پیش منظر → فارم → اندر کا صفحہ → ٹول */
+    window.addEventListener('storage',function(e){if(e.key===KEY&&$('khModal').classList.contains('active')){D=read(KEY);paint();}});
+    pg.addEventListener('click',function(e){
+      if(e.target.id==='khSheet'){hide('khSheet');return;}
+      var b=e.target.closest('button,tr[data-tx]');if(!b)return;var d=b.dataset;
+      if(d.tx){var t=D.t.filter(function(x){return x.id===d.tx;})[0];if(t)formT(t);return;}
+      if(d.m){hide('khSheet');if(V.v==='member'){V.id=d.m;paint(true);}else go('member',d.m);return;}
+      if(d.ty){setTy(d.ty);return;}
+      switch(d.x){
+        case 'back':back();break;case 'x':hide('khSheet');break;case 'bell':bell();break;
+        case 'members':if(V.v!=='members'){q='';V={v:'members',id:'',from:'dash'};paint(true);}break;
+        case 'addM':formM(null);break;case 'editM':formM(M(V.id));break;case 'saveM':saveM();break;case 'delM':delM();break;
+        case 'addT':formT(null);break;case 'saveT':saveT();break;case 'delT':delT();break;
+        case 'report':F=blankF();go('report');break;
+        case 'mrep':F=blankF();F.mid=V.id;var L=newest(D.t.filter(function(t){return t.mid===V.id;}));if(L.length&&L[L.length-1].dt<F.a){F.a=L[L.length-1].dt;F.m='c';}go('report');break;
+        case 'gen':if(!readF())break;paint();$('khRep').scrollIntoView({block:'start'});toast('✅ '+R.L.length+' transactions');break;
+        case 'clrF':F=blankF();paint();break;
+        case 'prev':case 'wa':case 'print':out(d.x);break;
+      }
+    });
+    pg.addEventListener('input',function(e){if(e.target.id==='khQ'){q=e.target.value;$('khML').innerHTML=mlist();}});
+    pg.addEventListener('change',function(e){var i=e.target.id;
+      if(i==='khFm'||i==='khFy'){var y=parseInt(lat($('khFy').value),10);if(!(y>=1990&&y<=2100)){toast('Please write a correct year');$('khFy').value=F.y;return;}var f={m:$('khFm').value,y:y};if(f.m==='c')f.m='';setMonth(f);$('khFy').value=y;$('khFa').value=f.a;$('khFz').value=f.z;}
+      else if(i==='khFa'||i==='khFz'){var s=$('khFm');if(!s.querySelector('[value=c]'))s.insertAdjacentHTML('beforeend','<option value="c">Custom</option>');s.value='c';}});
+  }
+  function readF(){
+    var a=$('khFa').value,z=$('khFz').value;if(!isD(a)||!isD(z)){toast('Please choose From Date and To Date');return false;}if(a>z){toast('From Date must be before To Date');return false;}
+    F={m:$('khFm').value,y:parseInt(lat($('khFy').value),10)||new Date().getFullYear(),a:a,z:z,mid:$('khFi').value,ty:$('khFt').value,s:$('khFs').value};return true;
+  }
+  window.bt_khata=function(){load();bind();hide('khSheet');hide('khPrev');q='';F=null;V={v:'dash',id:'',from:'dash'};paint();openModal('khModal');$('khSc').scrollTop=0;};
 })();
 </script>
 </body>
