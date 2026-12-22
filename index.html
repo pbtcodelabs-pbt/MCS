@@ -159,13 +159,13 @@
     if(op === 'delete'){ var id = s.u.id; delete S.u[id]; Object.keys(S.m).forEach(function(k){ if(S.m[k] === id) delete S.m[k]; }); save(); return { ok: true }; }
     return { ok: false, reason: 'bad_op' };
   }
+  function nextSub(S, rec, sd){ var used = {}, n = 1; Object.keys(S.prof).forEach(function(k){ var m = k !== rec && recMob(k) === recMob(rec) && /M(\d+)$/.exec(S.prof[k].subid || ''); if(m) used[m[1]] = 1; }); while(used[n]) n++; return sd.replace(/-/g, '') + 'M' + n; }   /* MCS#825 */
   function pstat(rec){ var S = srv(), r = S.prof[rec]; return r ? { since: r.since, until: r.until, ts: r.ts } : null; }
   function prof(path, b){
     var S = srv(), now = Date.now(), rec = String(b.rec || ''), r = S.prof[rec], sd = sidOf(recMob(rec));
     var subOf = function(){ return r && r.subid || ''; };
     if(path === '/pclaim'){ if(r && r.key && !b.admin) return [409, { error: 'taken' }];
-      if(!r){ var mob = recMob(rec); if(mob && Object.keys(S.prof).some(function(x){ return x !== rec && recMob(x) === mob && (S.prof[x].until || 0) > now; })) return [409, { error: 'one_biz' }];
-        r = S.prof[rec] = { data: {}, since: now, until: now, ts: now, pend: 0 }; }
+      if(!r){ /* MCS#825 */ r = S.prof[rec] = { data: {}, since: now, until: now, ts: now, pend: 0 }; }
       r.key = rnd(18); save(); return [200, { key: r.key, since: r.since, until: r.until, pend: 0, sid: sd, subid: subOf() }]; }
     if(path === '/pget'){ if(!r) return [200, { none: true }]; return [200, { rec: rec, data: r.data || {}, since: r.since, until: r.until, ts: r.ts, imgs: Object.keys(S.img).filter(function(k){ return k.indexOf(rec + '_') === 0; }).map(function(k){ return { id: k, ts: r.ts }; }), pend: 0 }]; }
     if(path === '/psave'){ if(!r) return [404, { error: 'no_profile' }]; if(!b.admin && (!b.key || b.key !== r.key)) return [403, { error: 'bad_key' }];
@@ -174,8 +174,8 @@
       return [200, { ok: true, exists: true, active: act, kind: kind, until: r.until || 0, days: days, sid: sd, subid: subOf(), gpa: r.gpa || '', pend: 0, steps: [{ k: 'pay', ok: !!kind, v: kind }, { k: 'gpa', ok: !!r.gpa, v: r.gpa || '' }, { k: 'biz', ok: true }, { k: 'active', ok: act, v: days }, { k: 'id', ok: !!sd && !!subOf(), v: subOf() || sd }] }]; }
     if(path === '/pcode'){ var c = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), e = S.codes[c];
       if(!e) return [200, { ok: false, reason: 'none' }]; if(e.used && e.biz !== rec) return [200, { ok: false, reason: 'used' }]; if(e.mob && recMob(rec) !== e.mob) return [200, { ok: false, reason: 'other_biz' }];
-      if(!e.used){ if(!r){ var mb = recMob(rec); if(mb && Object.keys(S.prof).some(function(x){ return x !== rec && recMob(x) === mb && (S.prof[x].until || 0) > now; })) return [200, { ok: false, reason: 'one_biz' }]; r = S.prof[rec] = { data: {}, key: '', since: now, until: now, ts: now, pend: 0 }; }
-        r.until = Math.max(r.until || 0, now) + 365 * 864e5; r.kind = 'code'; if(!r.subid && sd) r.subid = sd.replace(/-/g, '') + 'M1'; e.used = now; e.biz = rec; }
+      if(!e.used){ if(!r){ r = S.prof[rec] = { data: {}, key: '', since: now, until: now, ts: now, pend: 0 }; }
+        r.until = Math.max(r.until || 0, now) + 365 * 864e5; r.kind = 'code'; if(!r.subid && sd) r.subid = nextSub(S, rec, sd); e.used = now; e.biz = rec; }
       save(); return [200, { ok: true, since: r.since, until: r.until, sid: sd, subid: subOf() }]; }
     if(path === '/preq'){ var o = b.op; if(o === 'add'){ S.preq[rec] = { st: 'new', ts: now, data: b.data || {} }; save(); return [200, { ok: true }]; }
       if(o === 'mine'){ var q = S.preq[rec]; if(r && (r.until || 0) > now && r.kind) return [200, { ok: true, st: 'done', note: '', ts: q ? q.ts : 0, upd: q ? q.ts : 0 }]; return [200, q ? { ok: true, st: q.st, note: '', ts: q.ts, upd: q.ts } : { ok: true, st: '' }]; }
@@ -188,7 +188,7 @@
     if(b.probe) return { ok: true, linked: !!S.buys[b.purchaseToken], rec: S.buys[b.purchaseToken] || '' };
     var rec = String(b.rec || ''), r = S.prof[rec]; if(!rec) return { ok: false, error: 'no_rec' }; if(!r) return { ok: false, error: 'no_prof' };
     var first = !S.buys[b.purchaseToken], sd = sidOf(recMob(rec));
-    if(first){ S.buys[b.purchaseToken] = rec; r.until = Math.max(r.until || 0, now) + 365 * 864e5; r.kind = 'paid'; r.gpa = 'GPA.TEST-' + rnd(4, '0123456789') + '-' + rnd(4, '0123456789') + '-' + rnd(5, '0123456789'); if(!r.subid && sd) r.subid = sd.replace(/-/g, '') + 'M1'; }
+    if(first){ S.buys[b.purchaseToken] = rec; r.until = Math.max(r.until || 0, now) + 365 * 864e5; r.kind = 'paid'; r.gpa = 'GPA.TEST-' + rnd(4, '0123456789') + '-' + rnd(4, '0123456789') + '-' + rnd(5, '0123456789'); if(!r.subid && sd) r.subid = nextSub(S, rec, sd); }
     if(b.fs && b.fs.col && b.fs.id) fsWrite(b.fs.col + '/' + b.fs.id, { approved: true, mcsLive: true }, true);
     save(); var ut = new Date(r.until + 5 * 3600e3).toISOString().slice(0, 10);
     return { ok: true, rec: rec, until: r.until, sku: b.sku || '', subid: r.subid || '', sid: sd, first: first, free: false, access: true, approved: true, gpa: r.gpa, gpaFixed: false, ack: true, state: 'SUBSCRIPTION_STATE_ACTIVE', test: false, promo: false,
@@ -4928,10 +4928,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#824";
+const APP_VERSION = "MCS#825";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#825":"🏪 اب ایک بندہ کئی کاروبار جوڑ سکتا ہے: «Add New» ← My Businesses ← Add New Business؛ ہر کاروبار کی اپنی ممبرشپ (M1، M2…) اور Google Play کے پانچوں پیکج ایپ میں سامنے • AG نمبر ختم — ہر بندے کا MCS نمبر ہی اس کا ایجنٹ / ریفرل کوڈ (#851)",
   "MCS#824":"📒 Business Tools: «Khata & Loan Manager» چالو — Khata Members (KM-001…)، Rec'd / Paid / Given / Cleared، کل Payables / Receivables / Balance، Transaction Report (فلٹر، Preview، A4 PDF، WhatsApp، Print) اور Due Date کی یاد دہانی (#833)",
   "MCS#823":"🕌 Business Tools: «Universal Zakat Calculator» چالو — ENG / اردو، سادہ اور اعلیٰ موڈ، سونے / چاندی کا نصاب، ہر ملک کی کرنسی، تازہ یا اپنا ریٹ، قمری سال، پورا نتیجہ، شیئر اور اسلامی رہنمائی (#843)",
   "MCS#822":"🧢 ہوم کا مددگار اب پورے قد کا انسان: سر پر MCS ٹوپی، قمیص پر HELP، دونوں ہاتھ، ٹانگیں اور جوتے؛ ہر 5 سیکنڈ آگے جھک کر سر جھکائے «ASK ME» والا بڑا شیشہ دکھاتا اور دوسرا ہاتھ ہلاتا ہے (#842)",
@@ -6203,7 +6204,10 @@ let pfFeat = {}; try{ pfFeat = JSON.parse(localStorage.getItem('mcsPfFeat')||'{}
 function pfPhotosOn(){ return true; }   /* MCS0711SA194: دو تصویروں کی سہولت ہمیشہ چالو */
 function pfCatTag(kind, rec){ const c = kind==='doctor' || !rec.category ? 'doctor' : String(rec.category); let h = 0; for(let i=0;i<c.length;i++) h = (h*31 + c.charCodeAt(i)) >>> 0; return h.toString(36).slice(0, 7); }
 function pfKindOf(rec){ return rec && rec.category ? 'service' : 'doctor'; }
-function pfKeyOf(rec, kind){ const k = rec ? stKey(rec.whatsapp) : ''; return k ? k + '_' + pfCatTag(kind || pfKindOf(rec), rec) : ''; }
+/* MCS#825 (مالک کا حکم — ایک بندے کے کئی کاروبار): دوسرے / تیسرے کاروبار پر اپنا پکا نشان more.bk («z» + 8 حروف) — چابی اسی سے، کیٹگری بدلنے سے نہیں بدلتی؛ پرانے کارڈوں کی چابی بالکل ویسی */
+function mcsBk(rec){ const b = rec && rec.more && rec.more.bk; return /^z[a-z0-9]{8}$/.test(String(b || '')) ? b : ''; }
+function mcsBkNew(){ const A = 'abcdefghijklmnopqrstuvwxyz0123456789', u = new Uint32Array(8); try{ crypto.getRandomValues(u); }catch(e){ for(let i = 0; i < 8; i++) u[i] = Math.random() * 4e9; } return 'z' + Array.from(u, n => A[n % 36]).join(''); }
+function pfKeyOf(rec, kind){ const k = rec ? stKey(rec.whatsapp) : ''; return k ? k + '_' + (mcsBk(rec) || pfCatTag(kind || pfKindOf(rec), rec)) : ''; }
 /* اس فون کی ممبرشپس — store.myProfiles = [{kind,id,fsId,rk,key,since,until,taken}] */
 function mpAll(){
   if(store.myProfile && !store.myProfiles){ const o = store.myProfile; store.myProfiles = [{kind:o.kind, id:o.id, fsId:o.fsId||''}]; delete store.myProfile; try{ saveStore(); }catch(e){} }
@@ -6218,7 +6222,7 @@ function mpListReal(){
     const sc = x => (x.p.pend ? 0 : (x.p.until > Date.now() ? 4 : (x.p.until ? 2 : 0))) + (x.p.key ? 1 : 0);
     const z = t => String(t || '').replace(/[\s\u200c\u200e\u200f]+/g, '').toLowerCase();
     const d = r => String(r.whatsapp || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g, '').slice(-10);
-    const kf = x => d(x.rec).length === 10 ? x.p.kind + '|' + d(x.rec) + '|' + z(x.rec.nameUr || x.rec.name || x.rec.nameEn) : '';
+    const kf = x => d(x.rec).length === 10 ? x.p.kind + '|' + d(x.rec) + '|' + z(x.rec.nameUr || x.rec.name || x.rec.nameEn) + '|' + mcsBk(x.rec) : '';
     const best = {}; L.forEach(x=>{ const k = kf(x); if(k && (!best[k] || sc(x) > sc(best[k]))) best[k] = x; });
     return L.filter(x=>{ const k = kf(x); return !k || best[k] === x; }).map((x, i)=>[x, i]).sort((a, b)=> sc(b[0]) - sc(a[0]) || a[1] - b[1]).map(a=>a[0]);
   }catch(e){ return L; }
@@ -6240,15 +6244,15 @@ function pfIdx(){
     const ns = (store.services||[]).length, nd = (store.doctors||[]).length, now = Date.now();
     if(_pfIx && _pfIxA === pfAct && _pfIxS === ns && _pfIxD === nd && now - _pfIxT < 1500) return _pfIx;
     const cnt = {}, act = {};
-    (store.services||[]).concat(store.doctors||[]).forEach(r=>{ const k = r ? stKey(r.whatsapp) : ''; if(k) cnt[k] = (cnt[k]||0) + 1; });
-    Object.keys(pfAct||{}).forEach(rk=>{ const m = /^(p\d{10})_/.exec(rk); const x = pfAct[rk]; if(!m || !x || !x.until) return; if(!act[m[1]] || x.until > act[m[1]].until) act[m[1]] = x; });
+    (store.services||[]).concat(store.doctors||[]).forEach(r=>{ const k = r && !mcsBk(r) ? stKey(r.whatsapp) : ''; if(k) cnt[k] = (cnt[k]||0) + 1; });
+    Object.keys(pfAct||{}).forEach(rk=>{ const m = /^(p\d{10})_(?!z[a-z0-9]{8}$)/.exec(rk); const x = pfAct[rk]; if(!m || !x || !x.until) return; if(!act[m[1]] || x.until > act[m[1]].until) act[m[1]] = x; });
     _pfIx = {cnt, act}; _pfIxT = now; _pfIxA = pfAct; _pfIxS = ns; _pfIxD = nd; return _pfIx;
   }catch(e){ return {cnt:{}, act:{}}; }
 }
 function pfActEntry(rec, kind){
   const k = rec ? pfKeyOf(rec, kind) : ''; const x = k ? pfAct[k] : null;
   if(x && (x.until||0) > Date.now()) return x;
-  try{ const ph = rec ? stKey(rec.whatsapp) : ''; if(ph){ const ix = pfIdx(); if(ix.cnt[ph] === 1){ const y = ix.act[ph]; if(y && (y.until||0) > Date.now()) return y; } } }catch(e){}
+  try{ const ph = rec && !mcsBk(rec) ? stKey(rec.whatsapp) : ''; if(ph){ const ix = pfIdx(); if(ix.cnt[ph] === 1){ const y = ix.act[ph]; if(y && (y.until||0) > Date.now()) return y; } } }catch(e){}
   return x || null;
 }
 function pfActive(rec){
@@ -6304,7 +6308,6 @@ async function pfEnsureKey(kind, rec){
     if(!j.pend && j.until && j.until <= Date.now() + 5*60e3) setTimeout(()=>alert('⭐ یہ آپ کا اگلا کاروبار / پروفیشن ہے — ہر کاروبار کی اپنی الگ ایک سال کی رجسٹریشن ہوتی ہے۔\nسادہ کارڈ ہمیشہ مفت دکھتا رہے گا۔ ⭐ پوری ممبرشپ (تفصیل، ریٹ، تصویریں) سب کو دکھانے کے لیے «📨 ایک سال کے لیے جاری رکھیں» دبائیں۔'), 600);
     return {key:j.key}; }
   if(j.error === 'taken'){ e.taken = true; saveStore(); throw new Error('taken'); }
-  if(j.error === 'one_biz'){ try{ alert('⛔ One business per person — this mobile number already has an active business.'); }catch(_){} throw new Error('one_biz'); }   /* MCS1511SU454 */
   throw new Error(j.error || 'net');
 }
 const pfImgCache = {};
@@ -6856,7 +6859,7 @@ function mpAdd(kind, rec, silent){
   const list = mpAll(); if(!store.myProfiles) store.myProfiles = list;
   if(!mpEntry(rec)){
     if(list.filter(p => mpGroupOf(p.kind) === mpGroupOf(kind)).length >= MP_MAX_PER_KIND){
-      alert(`⚠️ ایک فون پر ${mpGroupOf(kind) === 'prof' ? 'پروفیشن' : 'کاروبار'} کی زیادہ سے زیادہ ${MP_MAX_PER_KIND} (5 تک — My Business + 4 مزید) ہو سکتی ہیں۔\nآپ کا ریکارڈ ایپ میں محفوظ ہے، مگر «میرا کاروبار / پروفیشن» میں نہیں جڑا۔`);
+      alert(`⚠️ ایک فون پر ${mpGroupOf(kind) === 'prof' ? 'پروفیشن' : 'کاروبار'} کی زیادہ سے زیادہ ${MP_MAX_PER_KIND} ہو سکتی ہیں۔\nآپ کا ریکارڈ ایپ میں محفوظ ہے، مگر «میرا کاروبار / پروفیشن» میں نہیں جڑا۔`);
       return;
     }
     list.push({kind, id:rec.id, fsId:rec.fsId||'', rk: pfKeyOf(rec, kind)});
@@ -6906,13 +6909,13 @@ async function mcsPlayPackages(){
   const det = await mcsPlayDetails(); let owned = [];
   if(mcsPlayOk()){ try{ const svc = await mcsPlaySvc(); owned = ((await svc.listPurchases()) || []).map(x => x.itemId); }catch(e){} }
   const next = MCS_PLAY_SKUS.find(k => !owned.includes(k));   /* MCS1311FR391: صرف اگلا پیکج کھلا؛ لیا ہوا اور باقی بند */
-  const rows = [MCS_PLAY_SKUS.find(k => owned.includes(k)) || next || MCS_PLAY_SKUS[0]].map((k, i)=>{ const d = det && det[k];   /* MCS1511SU455: صرف ایک پیکج دکھے */
+  const rows = MCS_PLAY_SKUS.map((k, i)=>{ const d = det && det[k];   /* MCS#825 (مالک کا حکم): پانچوں پیکج — لیا ہوا ✅، اگلا کھلا، باقی 🔒 */
     const c = MCS_PLAY_CLR[k] || ['#94a3b8', '#475569', '#e2e8f0', '#1e293b'], pr = d ? mcsPlayPrice(d.p) : '';
     const own = owned.includes(k), isNext = k === next;
     const bd = own ? '<span class="mpc-bd">✅</span>' : isNext ? '' : '<span class="mpc-bd l">🔒</span>';
-    const act = isNext ? `<div class="mpc-a"><button type="button" class="mpc-btn" style="color:${c[3]}" onclick="mcsPlayGo()">سبسکرائب کریں</button></div>` : '';
-    return `<div class="mpc ${own ? 'done' : isNext ? 'on' : 'lk'}" style="--c0:${c[0]};--c1:${c[1]};--bd:${c[2]};--dk:${c[3]}"><div class="mpc-t">${bd}<div class="mpc-l"><b>⭐ Membership — 1 year</b><small dir="ltr">${k}</small></div><div class="mpc-r">${d ? `<span class="mpc-p" dir="ltr">${escapeHtml(pr)}</span><small>${mcsPlayPer(d.per)}</small>` : '<span class="mpc-w">قیمت Play سے نہیں آئی</span>'}</div></div>${act}</div>`; }).join('');
-  agModal(`<div class="ag-hd"><div class="mpg-t">${MCS_GP_SVG}<span>Google Play پیکج پلانز</span></div></div>${rows}${det ? '' : `<div class="cp-hint" dir="auto" style="font-size:12.5px;line-height:1.9;margin:4px 8px">ℹ️ اس فون پر Google Play سے پیکج کی قیمت نہیں آئی۔ عام وجوہات: ایپ Play Store (ٹیسٹ لنک) سے انسٹال نہ ہو؛ فون میں وہ Gmail نہ ہو جو Play Console میں ٹیسٹر ہے؛ یا Play Console میں سبسکرپشن کی ID (اوپر لکھی) Active نہ ہو۔<br><small style="opacity:.75">${escapeHtml(mcsPlayDiag || '—')}</small></div>`}`);
+    const act = isNext ? `<div class="mpc-a"><button type="button" class="mpc-btn" style="color:${c[3]}" onclick="mcsPlayGo()">Subscribe</button></div>` : '';
+    return `<div class="mpc ${own ? 'done' : isNext ? 'on' : 'lk'}" style="--c0:${c[0]};--c1:${c[1]};--bd:${c[2]};--dk:${c[3]}"><div class="mpc-t">${bd}<div class="mpc-l"><b>⭐ Business ${i + 1} — 1 year</b><small dir="ltr">${own ? 'Purchased' : isNext ? 'Available now' : 'Opens after the one above'}</small></div><div class="mpc-r">${d ? `<span class="mpc-p" dir="ltr">${escapeHtml(pr)}</span><small>${mcsPlayPer(d.per)}</small>` : '<span class="mpc-w">قیمت Play سے نہیں آئی</span>'}</div></div>${act}</div>`; }).join('');
+  agModal(`<div class="ag-hd"><div class="mpg-t">${MCS_GP_SVG}<span>Google Play packages</span></div></div><div class="cp-hint" style="text-align:center;margin:0 8px 8px">One package for each business — ${owned.filter(k => MCS_PLAY_SKUS.includes(k)).length} of ${MCS_PLAY_SKUS.length} in use on this Google account</div>${rows}${det ? '' : `<div class="cp-hint" dir="auto" style="font-size:12.5px;line-height:1.9;margin:4px 8px">ℹ️ اس فون پر Google Play سے پیکج کی قیمت نہیں آئی۔ عام وجوہات: ایپ Play Store (ٹیسٹ لنک) سے انسٹال نہ ہو؛ فون میں وہ Gmail نہ ہو جو Play Console میں ٹیسٹر ہے؛ یا Play Console میں سبسکرپشن کی ID (اوپر لکھی) Active نہ ہو۔<br><small style="opacity:.75">${escapeHtml(mcsPlayDiag || '—')}</small></div>`}`);
 }
 /* MCS1311FR391: سبسکرائب کریں — کاروبار چن کر وہی ممبرشپ کا راستہ؛ SKU خود اگلا خالی (mcsPlayBuy) */
 function mcsPlayGo(){
@@ -7121,7 +7124,7 @@ function mcsPlayPrep(force){
   if(!force && P && Date.now() - P.at < 120000) return Promise.resolve(P);
   if(window._mcsPrepBusy) return window._mcsPrepBusy;
   window._mcsPrepBusy = (async () => {
-    const out = {at: Date.now(), sku: '', owned: [], orphan: null, ok: false};
+    const out = {at: Date.now(), sku: '', owned: [], orphan: null, ok: false, recs: {}};
     try{
       if(!mcsPlayOk()) return out;
       let ownedL = [];
@@ -7132,6 +7135,7 @@ function mcsPlayPrep(force){
       try{
         for(const x of ownedL){ if(!x || !MCS_PLAY_SKUS.includes(x.itemId) || !x.purchaseToken) continue;
           const pj = await mcsPlayProbe(x.purchaseToken);
+          if(pj && pj.ok && pj.linked && pj.rec) out.recs[pj.rec] = 1;   /* MCS#825: کون سا کاروبار پہلے سے خریدا ہوا */
           if(pj && pj.ok && pj.linked === false){ out.orphan = {token: x.purchaseToken, sku: x.itemId}; break; } }
       }catch(e){}
       out.sku = MCS_PLAY_SKUS.find(k => !out.owned.includes(k)) || '';
@@ -7161,14 +7165,20 @@ async function mcsPlayBuy(rk){
   const hold = mcsGpaHoldGet(); if(hold && hold.token && hold.rk === rk){ await mcsPlayFinish(hold.token, hold.sku, rk); window._mcsPrep = null; return; }   /* پرانی رکی ہوئی خریداری — اب خود مکمل */
   const pend = (() => { try{ return JSON.parse(localStorage.getItem('mcsPlayPending') || 'null'); }catch(e){ return null; } })();
   if(pend && pend.token && pend.rk === rk){ await mcsPlayFinish(pend.token, pend.sku, rk); window._mcsPrep = null; return; }
+  if(pend && pend.token && pend.rk){   /* MCS#825: پچھلے کاروبار کی ادائیگی کی تصدیق باقی ہے — پہلے وہ اپنے ہی کاروبار سے جڑے، ورنہ اس کی خریداری اس نئے کاروبار پر لگ جاتی */
+    try{ showToast('⏳ Finishing the previous payment first…', 3000); }catch(e){}
+    try{ await mcsPlaySync(true); }catch(e){} window._mcsPrep = null;
+    if(localStorage.getItem('mcsPlayPending')){ alert('⏳ A payment for your other business is still being verified. Please try again in a minute.'); return; }
+  }
   let P = window._mcsPrep;
   if(!(P && Date.now() - P.at < 120000)){   /* تیاری نہیں ہوئی — ابھی کرتے ہیں */
     try{ showToast('⏳ Google Play تیار ہو رہا ہے…', 3000); }catch(e){}
     P = await mcsPlayPrep(true);
   }
   if(P.orphan){ const o = P.orphan; window._mcsPrep = null; try{ showToast('🎁 Play Store میں پہلے سے لی ہوئی ممبرشپ ملی — اسی کاروبار سے جوڑ رہے ہیں…', 5000); }catch(e){} await mcsPlayFinish(o.token, o.sku, rk); return; }
+  if(P.recs && P.recs[rk]){ window._mcsPrep = null; try{ await mcsPlaySync(true); }catch(e){} alert('✅ This business already has an active Google Play membership.'); return; }   /* MCS#825: ایک کاروبار کی دو بار خریداری نہیں */
   const owned = P.owned || [], sku = P.sku;
-  if(!sku){ alert('⚠️ اس گوگل اکاؤنٹ پر 5 ممبرشپس پہلے سے فعال ہیں — زیادہ سے زیادہ یہی۔ نئی ممبرشپ کسی دوسرے گوگل اکاؤنٹ سے لیں، یا Help Desk پر بتائیں۔'); return; }
+  if(!sku){ alert('⚠️ اس گوگل اکاؤنٹ پر پانچوں ممبرشپس پہلے سے فعال ہیں۔ نئی ممبرشپ کسی دوسرے گوگل اکاؤنٹ سے لیں، یا Help Desk پر بتائیں۔'); return; }
   if(Date.now() - t0 > 3500){ try{ alert('✅ Google Play تیار ہے — اب ایک بار پھر وہی بٹن دبائیں۔'); }catch(e){} return; }   /* بٹن کی اجازت ختم ہو چکی — دوبارہ دبانا ہوگا، اب تیاری ہو چکی */
   let token = '';
   try{
@@ -7280,7 +7290,7 @@ function mpSendDetails(rk){
 /* اگلی ممبرشپ: پہلے بتا دیں کہ 7 دن مفت صرف پہلی پر */
 function mpNewMore(){
   agModal(`<div class="ag-hd">➕ ایک اور کاروبار / پروفیشن <small>(کاروبار / پروفیشن)</small></div>
-    <div class="ag-need" style="text-align:right;font-weight:600">ہر کاروبار کی اپنی الگ ممبرشپ اور اپنی الگ مدت ہوتی ہے۔<br>• کاروبار 5 تک (My Business + 4 مزید)، اور پروفیشن بھی ایک (ڈیفالٹ) + 4 مزید۔<br>• سادہ کارڈ (نام، نمبر، پتہ) ہمیشہ مفت۔<br>• ⭐ پوری رجسٹریشن (تفصیل، ریٹ، تصویریں): ایک سال کی، گوگل پلے سے ادائیگی کے بعد چالو ہوتی ہے۔</div>
+    <div class="ag-need" style="text-align:right;font-weight:600">ہر کاروبار کی اپنی الگ ممبرشپ اور اپنی الگ مدت ہوتی ہے۔<br>• جتنے چاہیں کاروبار / پروفیشن جوڑیں۔<br>• سادہ کارڈ (نام، نمبر، پتہ) ہمیشہ مفت۔<br>• ⭐ پوری رجسٹریشن (تفصیل، ریٹ، تصویریں): ایک سال کی، گوگل پلے سے ادائیگی کے بعد چالو ہوتی ہے۔</div>
     <button type="button" class="btn block" onclick="closeModal('agModal'); mpStartNew()">➕ ٹھیک ہے — نیا کاروبار / پروفیشن جوڑیں</button>`);
 }
 /* ---- 📢 اشتہار کی درخواست (MCS0411WE133، پلے اسٹور: قیمت / واٹس ایپ نہیں — ہیلپ ڈیسک سے) ---- */
@@ -7390,7 +7400,7 @@ function mpWarnDue(p, left){
 }
 function mpRemindDue(rk){ try{ const k = 'mcsMpRemind_' + rk, d = new Date().toDateString(); if(localStorage.getItem(k) === d) return false; localStorage.setItem(k, d); return true; }catch(e){ return false; } }
 /* MCS0511TH156 (مالک کا حکم): «پروفائل» کی جگہ «ممبرشپ» — ہر بندے کی کاروبار میں ایک Membership default + 4 مزید (Mem 1–4)، پروفیشن میں بھی یہی؛ پلے کنسول میں 5 ہی پیکج دونوں کے لیے */
-const MP_MAX_PER_KIND = 5;
+const MP_MAX_PER_KIND = 50;   /* MCS#825 (مالک کا حکم): کاروبار کی حد ختم (50 صرف حفاظتی)؛ ممبرشپ ایک گوگل اکاؤنٹ پر 5 — Play کے 5 پیکج */
 const mpGroupOf = kind => kind === 'doctor' ? 'prof' : 'biz';
 function mpSlotLabel(list, i){
   const g = mpGroupOf(list[i].p.kind), j = list.slice(0, i).filter(x => mpGroupOf(x.p.kind) === g).length;
@@ -7914,13 +7924,13 @@ function dupMap(){
   const n = (store.services || []).length + (store.doctors || []).length, now = Date.now();
   if(_dupC.m && _dupC.n === n && _dupC.v === _storeVer && now - _dupC.t < 12000) return _dupC.m;   /* MCS2011FR584: ہر ڈیڑھ سیکنڈ پر سب ریکارڈ دوبارہ جانچنا — سکرول اٹکنے کی وجہ؛ اب ڈیٹا بدلے تو ہی */
   const has = {}, old = new Set(), all = [];
-  const add = (k, r) => { if(!r) return; const d = String(r.whatsapp || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g, '').slice(-10); if(d.length < 10) return; let m = false; try{ m = !!pfActive(r) && /^MCS\d/i.test(String(shortRecordId(k, r) || '')); }catch(e){}   /* MCS1411SA408: نئی ID میں ڈیش نہیں (MCS002M1) تھا اس لیے پرانا کارڈ کبھی چھپتا ہی نہیں تھا؛ اب پیکج لے کر لائیو ہونے والا MCS کارڈ ہی اصل */ all.push([d, r, m]); if(m) has[d] = 1; };
+  const add = (k, r) => { if(!r) return; const d = String(r.whatsapp || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g, '').slice(-10); if(d.length < 10) return; let m = false; try{ m = !!pfActive(r) && /^MCS\d/i.test(String(shortRecordId(k, r) || '')); }catch(e){}   /* MCS1411SA408: نئی ID میں ڈیش نہیں (MCS002M1) تھا اس لیے پرانا کارڈ کبھی چھپتا ہی نہیں تھا؛ اب پیکج لے کر لائیو ہونے والا MCS کارڈ ہی اصل */ all.push([d, r, m]); if(m && !mcsBk(r)) has[d] = 1; };
   (store.services || []).forEach(r => add('service', r)); (store.doctors || []).forEach(r => add('doctor', r));
-  all.forEach(a => { if(has[a[0]] && !a[2]) old.add(a[1]); });
+  all.forEach(a => { if(has[a[0]] && !a[2] && !mcsBk(a[1])) old.add(a[1]); });   /* MCS#825: اسی بندے کا دوسرا کاروبار «پرانا کارڈ» نہیں */
   /* MCS1711TU488: ایک ہی موبائل + قسم + نام کے کئی رجسٹرڈ کارڈ — ایک اصل (جو میرے فون سے جڑا ہو)، باقی «پرانا کارڈ» */
   try{ const z = t => String(t || '').replace(/[\s\u200c\u200e\u200f]+/g, '').toLowerCase(), grp = {}, mine = new Set();
     mpAll().forEach(q => { if(q.id) mine.add(q.id); if(q.fsId) mine.add(q.fsId); });
-    all.forEach(a => { if(!a[2]) return; const r = a[1], k = a[0] + '|' + (r.category || 'doctor') + '|' + z(r.nameUr || r.name || r.nameEn); (grp[k] = grp[k] || []).push(r); });
+    all.forEach(a => { if(!a[2]) return; const r = a[1], k = a[0] + '|' + (r.category || 'doctor') + '|' + z(r.nameUr || r.name || r.nameEn) + '|' + mcsBk(r); (grp[k] = grp[k] || []).push(r); });
     Object.keys(grp).forEach(k => { const g = grp[k]; if(g.length < 2) return; const keep = g.find(r => mine.has(r.id) || (r.fsId && mine.has(r.fsId))) || g.find(r => r.more && r.more.selfie) || g[0]; g.forEach(r => { if(r !== keep) old.add(r); }); }); }catch(e){}
   _dupC = { t: now, n, v: _storeVer, m: old }; return old;
 }
@@ -9509,7 +9519,7 @@ function deleteFromFirebase(col, item){
   if(item.fsId) ids.add(item.fsId);
   const findDupes = (item.whatsapp && FB.getDocs)
     ? FB.getDocs(FB.query(FB.collection(FB.db, col), FB.where('whatsapp','==', item.whatsapp)))
-        .then(snap=>{ snap.forEach(d=>{ const x=d.data()||{}; if((x.nameUr||'')===(item.nameUr||'') && (x.nameEn||'')===(item.nameEn||'')) ids.add(d.id); }); })
+        .then(snap=>{ snap.forEach(d=>{ const x=d.data()||{}; if((x.nameUr||'')===(item.nameUr||'') && (x.nameEn||'')===(item.nameEn||'') && mcsBk(x)===mcsBk(item)) ids.add(d.id); }); })
         .catch(()=>{})
     : Promise.resolve();
   return findDupes.then(()=>{
@@ -11944,7 +11954,7 @@ function clsBrowseCopy(){
 let svcStage = 'full', svcRegFlag = false;
 function svcMyBasic(){ try{ return JSON.parse(localStorage.getItem('mcsMyBasic')||'[]'); }catch(e){ return []; } }
 function svcMyBasicAdd(id){ try{ const a = svcMyBasic(); if(!a.includes(id)){ a.push(id); localStorage.setItem('mcsMyBasic', JSON.stringify(a)); } }catch(e){} }
-function agOwnsRec(rec){ try{ const me = agMe(); if(!me || !me.code || !rec || !rec.more) return false; return agNormCode(rec.more.ref) === agNormCode(me.code); }catch(e){ return false; } }   /* MCS0711SA187: ایجنٹ کے کوڈ سے درج کاروبار */
+function agOwnsRec(rec){ try{ const me = agMe(); if(!me || !me.code || !rec || !rec.more) return false; return agRefKey(rec.more.ref) === agNormCode(me.code); }catch(e){ return false; } }   /* MCS0711SA187: ایجنٹ کے کوڈ سے درج کاروبار */
 /* MCS0811SU241: بنیادی (غیر رجسٹرڈ) کارڈ پر زرد پٹی / اضافی تفصیل نہیں — صرف «رجسٹریشن مکمل کریں» */
 function svcHideIntro(kind, id){
   try{
@@ -12217,6 +12227,7 @@ function moveServiceToDoctors(){
     dept:'', specialty: g('svcType') || s.type || '', hospital:'',
     country: loc.country, province: loc.province || s.province || '', district: loc.district || s.district || '', city: loc.city || s.city || '', area: loc.area || s.area || '',
     approved: s.approved !== false, createdAt: Date.now(), updatedAt: Date.now()};
+  if(mcsBk(s)){ d.more = Object.assign({}, s.more); setTimeout(()=>pushMoreToFirebase('doctors', d.fsId || d.id, d.more), 2500); }   /* MCS#825 */
   deleteFromFirebase('services', s).then(ok=>{
     if(!ok) return;
     store.services = store.services.filter(x=>x.id!==s.id);
@@ -12286,6 +12297,7 @@ function saveService(approve){
   if(!document.getElementById('svcCity').value){ showToast('شہر منتخب کریں'); return; }
   const loc = readLocationFormValues('svc');
   const more = svcMoreRead();
+  if(editingServiceId){ const _o = store.services.find(x=>x.id===editingServiceId), _b = mcsBk(_o); if(_b) more.bk = _b; }   /* MCS#825 */
   if(!svcMoreValid(more)){ const b = document.getElementById('svcMoreBox'); if(b) b.open = true; return; }
   /* MCS0311TU119: 🟥 ضروری خانے — صرف نئے اندراج میں اور کاروبار / پروفیشنل کیٹگری (ایمرجنسی / سرکاری نہیں) */
   if(!editingServiceId && !anyNum){
@@ -14791,9 +14803,16 @@ function refN(v){ const raw = String(v || '').trim().toUpperCase().replace(/\s+/
 const OWN_REF_RX = /^(PBT|PBT-[DC]|ADMIN1|ADMIN2|DEV|CODEV)$/i;
 function agNormCode(v){ const t = String(v||'').trim().replace(/\s+/g,''); const m2 = /^([A-Za-z]{2})[-.]?0*(\d{1,5})$/.exec(t); if(m2) return m2[1].toUpperCase() + m2[2].padStart(3,'0');   /* MCS1511SU430: ms1 / AG 1 → AG001 (ڈیش نہیں) */
   { const c13 = t.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g,''); if(c13.length === 13) return c13.slice(0,5) + '-' + c13.slice(5,12) + '-' + c13.slice(12); }   /* MCS0511TH144: ایجنٹ کا شناختی کارڈ نمبر بھی */ if(/^p\d{10}_[a-z0-9]{2,12}$/i.test(t)) return t.toLowerCase(); const d = t.replace(/\D/g,''); if(d.length >= 10) return '0' + d.slice(-10); if(/^MCS-?AG/i.test(t) && d) return 'MCS-AG-' + String(parseInt(d,10)).padStart(4,'0'); return t; }
+/* MCS#825 (مالک کا حکم — AG نمبر ختم، ہر بندے کا MCS نمبر ہی ایجنٹ / ریفرل کوڈ): اندر سرور کے حساب کی چابی AG… ویسی (پرانا حساب نہ ٹوٹے)، دکھنے میں ہر جگہ MCS نمبر — نقشہ سرور /agmap سے */
+let mcsAgM = {AG001:'MCS001', AG002:'MCS002'}; try{ Object.assign(mcsAgM, JSON.parse(localStorage.getItem('mcsAgMap') || '{}') || {}); }catch(e){}
+function mcsAgMapLoad(){ return fetch(AG_API + '/agmap').then(r=>r.json()).then(j=>{ if(j && j.ok && j.map){ mcsAgM = Object.assign({AG001:'MCS001', AG002:'MCS002'}, j.map); try{ localStorage.setItem('mcsAgMap', JSON.stringify(mcsAgM)); }catch(e){} } }).catch(()=>{}); }
+setTimeout(mcsAgMapLoad, 2500);
+function mcsOfAg(c){ const m = /^AG-?0*(\d+)$/i.exec(String(c || '').trim()); return m ? (mcsAgM['AG' + m[1].padStart(3, '0')] || 'MCS Agent') : String(c == null ? '' : c); }
+function agOfMcs(v){ const m = /^MCS0*(\d{1,5})(?:M\d+)?$/i.exec(String(v || '').replace(/[\s_-]+/g, '')); if(!m) return v; const sid = 'MCS' + m[1].padStart(3, '0'); return Object.keys(mcsAgM).find(k => mcsAgM[k] === sid) || v; }
+function agRefKey(v){ return agNormCode(agOfMcs(v)); }   /* ملانے کے لیے: «MCS006» اور اسی بندے کا پرانا کوڈ ایک ہی */
 function agRefPost(rec){
   try{ const ref = rec && rec.more && rec.more.ref; if(!ref || OWN_REF_RX.test(String(ref).replace(/\s+/g,''))) return; const rk = pfKeyOf(rec, 'service'); if(!rk) return;
-    fetch(AG_API + '/agref', {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({code: ref, rk, name: rec.nameUr||rec.name||'', phone: rec.whatsapp||'', cat: (ubCatMeta(rec.category)||{}).ur||'', city: rec.city||''})}).then(r=>r.json()).then(j=>{ if(j && j.ok === false && j.reason === 'bad_code') showToast('⚠️ ایجنٹ کا ریفرل کوڈ «' + ref + '» درست نہیں — دوبارہ دیکھیں', 5000);
+    fetch(AG_API + '/agref', {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({code: ref, rk, name: rec.nameUr||rec.name||'', phone: rec.whatsapp||'', cat: (ubCatMeta(rec.category)||{}).ur||'', city: rec.city||''})}).then(r=>r.json()).then(j=>{ if(j && j.ok === false && j.reason === 'bad_code' && !/^MCS\d+/i.test(ref)) showToast('⚠️ ایجنٹ کا ریفرل کوڈ «' + ref + '» درست نہیں — دوبارہ دیکھیں', 5000);
       if(j && j.ok && j.code && j.code !== ref && rec.more){ rec.more.ref = j.code; try{ saveStore(); if(rec.fsId) pushMoreToFirebase('services', rec.fsId, rec.more); }catch(e){} }   /* MCS0511TH142: موبائل لکھا ہو تو بھی ریکارڈ میں اصل کوڈ */
     }).catch(()=>{});
   }catch(e){}
@@ -15003,8 +15022,8 @@ function ptOpen(editProf, prev){
 const AP_SLOW_DAYS = 3;
 function apCreated(r){ const c = r && r.createdAt; if(!c) return 0; if(typeof c === 'number') return c; if(typeof c.seconds === 'number') return c.seconds*1000; if(typeof c.toMillis === 'function'){ try{ return c.toMillis(); }catch(e){} } const t = Date.parse(c); return isNaN(t) ? 0 : t; }
 function apRecs(code){ const out = []; if(!code) return out;
-  (store.services||[]).forEach(r=>{ if(r && r.more && agNormCode(r.more.ref) === code) out.push({kind:'service', rec:r}); });
-  (store.doctors||[]).forEach(r=>{ if(r && r.more && agNormCode(r.more.ref) === code) out.push({kind:'doctor', rec:r}); });
+  (store.services||[]).forEach(r=>{ if(r && r.more && agRefKey(r.more.ref) === code) out.push({kind:'service', rec:r}); });
+  (store.doctors||[]).forEach(r=>{ if(r && r.more && agRefKey(r.more.ref) === code) out.push({kind:'doctor', rec:r}); });
   return out; }
 function apInfo(x){
   let a = null; try{ a = pfAct[pfKeyOf(x.rec, x.kind)] || null; }catch(e){}
@@ -15137,7 +15156,7 @@ function agFullForm(){
         <div class="agx-f"><label class="agx-l" for="agxRef">🤝 Referral Code <span>ریفرل کوڈ — فہرست سے چنیں (خالی = کمپنی)</span></label><input id="agxRef"><div id="agxRefOk" class="cp-hint"></div></div>
         <div class="ag-err" id="agErr"></div>
         ${staffF ? `<button type="button" class="btn block ag-send" id="agSendBtn" onclick="agxStaffSend()">✅ ایجنٹ بنائیں — فوراً منظور</button>` : `<button type="button" class="btn block ag-send" id="agSendBtn" onclick="agFullSend()">📨 Add Request for MCS Agent <small style="display:block;font-size:12px">ایجنٹ کی درخواست بھیجیں</small></button>`}
-        <div class="cp-hint" style="text-align:center">🔒 آپ کا شناختی کارڈ اور تصویریں صرف MCS انتظامیہ دیکھتی ہے۔ منظوری کے بعد آپ کو ریفرل کوڈ اور ایجنٹ ID (AG001 جیسی) ملے گی۔</div>
+        <div class="cp-hint" style="text-align:center">🔒 آپ کا شناختی کارڈ اور تصویریں صرف MCS انتظامیہ دیکھتی ہے۔ منظوری کے بعد آپ کو ریفرل کوڈ اور ایجنٹ کا درجہ ملے گا؛ آپ کا MCS نمبر ہی آپ کا ریفرل کوڈ ہے۔</div>
         <button type="button" class="link-btn ag-have" onclick="agPinLogin()">🔑 میں پہلے سے ایجنٹ ہوں — موبائل اور PIN لکھیں</button>
       </div>
     </div>`);
@@ -15781,7 +15800,7 @@ async function agAdminCall(body){
   }catch(e){}
   return r;
 }
-function agRefRecs(code){ return code ? (store.services||[]).filter(x=> x.more && agNormCode(x.more.ref) === code) : []; }
+function agRefRecs(code){ return code ? (store.services||[]).filter(x=> x.more && agRefKey(x.more.ref) === code) : []; }
 /* ===== MCS0511TH136 (مالک کا حکم): 👥 ایڈمن جانچ موڈ — مانی بھائی / عمران بھائی اپنے کاروبار کے بغیر ہر چیز کھول کر دیکھ سکیں
    (ممبرشپ، پوسٹر / تفصیل، ایجنٹ فارم، اشتہار، فارم بھرنا)؛ کچھ محفوظ / منظور / بھیجا نہیں جاتا؛ ادائیگی، Account Access، منظوری صرف مالک (ایڈمن)۔
    ان کا ہر مسئلہ / تجویز ہیلپ ڈیسک سے مالک کے پاس۔ لاگ اِن: موبائل + PIN (سرور `/codev`، مالک ایڈمن پینل `/codevadmin` سے بناتا / ہٹاتا ہے) */
@@ -20865,7 +20884,7 @@ html.mcs-dark #pbPage .pb-av{background:#334155;border-color:#475569}
       if(u === 'ADMIN1'){ add('ADMIN1', r, isPend); return; }
       if(u === 'ADMIN2' || m.cdBy){ add('ADMIN2:' + ph10(m.cdBy), r, isPend); return; }
       if(!raw || u === 'PBT'){ add('PBT', r, isPend); return; }
-      add('A:' + agNormCode(raw), r, isPend);
+      add('A:' + agRefKey(raw), r, isPend);
     });
     if(typeof store !== 'undefined'){ each(store.services, false, 'service'); each(store.doctors, false, 'doctor'); }
     try{ each(typeof pendingApprovals !== 'undefined' ? pendingApprovals : [], true, 'service'); }catch(e){}
@@ -21847,7 +21866,7 @@ function bzWorkSet(a){ try{ localStorage.setItem(BZ_WORK_K, JSON.stringify(a.sli
 function bzWorkAdd(x){ const a = bzWorkGet().filter(w => !(w.kind === x.kind && String(w.id) === String(x.rec.id))); a.unshift({kind: x.kind, id: x.rec.id, at: Date.now()}); bzWorkSet(a); }
 function bzWorkDel(kind, id){ bzWorkSet(bzWorkGet().filter(w => !(w.kind === kind && String(w.id) === String(id)))); }
 function bzInfo(x){ try{ return apInfo(x); }catch(e){ return {mode:'none', left:null}; } }
-function bzMine(x){ const ref = bzRef(), r = (x.rec.more && x.rec.more.ref) || ''; if(bzRole() === 'dev') return true; return !!ref && agNormCode(r) === agNormCode(ref); }
+function bzMine(x){ const ref = bzRef(), r = (x.rec.more && x.rec.more.ref) || ''; if(bzRole() === 'dev') return true; return !!ref && agRefKey(r) === agNormCode(ref); }
 function bzIsLive(x){ const i = bzInfo(x); return (i.mode === 'paid' || i.mode === 'free') && i.left > 0; }
 function bzSets(){
   const all = (window._bzAll = bzAll()); all.forEach(x => { x.st = bzStage(x); });
@@ -23756,7 +23775,7 @@ html.zoom-up body .doc-card,html body.zoom-up .doc-card,body.zoom-up .doc-card{h
     var own = L.map(function(x){ var r = sf(function(){ return recOf(x); }, x.rec) || x.rec; return { sub: subOf(x.rec, x.p.kind, x.p), nm: r.nameEn || r.name || r.nameUr || '', ur: r.nameUr || '', on: sf(function(){ return pfActive(x.rec); }, false) }; });
     var ownMob = {}; L.forEach(function(x){ var d = String((x.rec && x.rec.whatsapp) || '').replace(/\D/g, '').slice(-10); if(d) ownMob[d] = 1; }); { var um = String(mob || '').replace(/\D/g, '').slice(-10); if(um) ownMob[um] = 1; }
     var myRefs = (function(){ var mine = rlNow === 'dev' ? ['ADMIN1', 'AG001'] : rlNow === 'codev' ? ['ADMIN2', 'AG002'] : (agId ? [agId] : []); if(!mine.length) return [];
-      var seen = {}; return ((store.services || []).concat(store.doctors || [])).filter(function(r){ if(!r || !r.more || !r.more.ref) return false; var a = sf(function(){ return refN(r.more.ref); }, ''), b = sf(function(){ return agNormCode(r.more.ref); }, '');
+      var seen = {}; return ((store.services || []).concat(store.doctors || [])).filter(function(r){ if(!r || !r.more || !r.more.ref) return false; var a = sf(function(){ return refN(r.more.ref); }, ''), b = sf(function(){ return agRefKey(r.more.ref); }, '');
         if(mine.indexOf(a) < 0 && mine.indexOf(b) < 0) return false; if(ownMob[String(r.whatsapp || '').replace(/\D/g, '').slice(-10)]) return false; var reg = r.mcsLive === true || r.stage === 'registered' || sf(function(){ return pfActive(r); }, false); if(!reg) return false; var k = (r.fsId || r.id); if(seen[k]) return false; seen[k] = 1; return true; })
         .map(function(r){ var kd = store.doctors && store.doctors.indexOf(r) >= 0 ? 'doctor' : 'service'; return { sub: subOf(r, kd), nm: r.nameEn || r.name || r.nameUr || '', ur: r.nameUr || '', on: sf(function(){ return pfActive(r); }, false) }; }); })();
     var tbl = function(cls, ic, title, rows, empty){ return '<div class="mi-box ' + cls + '"><div class="mi-bh"><i>' + ic + '</i><b>' + title + '</b><span>Total: ' + rows.length + '</span></div>'
@@ -26067,12 +26086,13 @@ html body .fm-body .cbx .field>input,html body .fm-body .cbx .field>select,html 
     }catch(e){ err('📶 انٹرنیٹ نہیں'); }
   };
   /* MCS1211TH352 (مالک کا حکم): ایجنٹ کوڈ دکھنے میں بغیر ڈیش — AG001، AG002 (اندر سرور پر AG-001 ہی؛ لکھا ہوا AG001 خود پہچانا جاتا ہے) */
-  const AGRX = /\bAG-(\d{3,5})\b/g, SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
-  function agFix(root){ try{ const w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const v = n.nodeValue; if(v && v.indexOf('AG-') >= 0 && !(n.parentNode && SKIP[n.parentNode.nodeName])){ const t = v.replace(AGRX, 'AG$1'); if(t !== v) n.nodeValue = t; } } }catch(e){} }
+  /* MCS#825 (مالک کا حکم): AG نمبر کہیں نظر نہیں آنا — دکھنے والا ہر AG… اسی بندے کے MCS نمبر میں */
+  const AGRX = /\bAG-?(\d{3,5})\b/g, SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 }, agTx = v => v.replace(AGRX, m => mcsOfAg(m));
+  function agFix(root){ try{ const w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const v = n.nodeValue; if(v && v.indexOf('AG') >= 0 && !(n.parentNode && SKIP[n.parentNode.nodeName])){ const t = agTx(v); if(t !== v) n.nodeValue = t; } } }catch(e){} }
   let agT = 0; const agMo = new MutationObserver(() => { if(agT) return; agT = setTimeout(function go(){ if(window.mcsUiBusy && mcsUiBusy()){ agT = setTimeout(go, 600); return; } agT = 0; agFix(document.body); }, 400); });
   const agBoot = () => { agFix(document.body); agMo.observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if(document.body) agBoot(); else document.addEventListener('DOMContentLoaded', agBoot);
-  ['agCopy'].forEach(fn => { const o = window[fn]; if(typeof o === 'function') window[fn] = function(v){ return o.call(this, typeof v === 'string' ? v.replace(AGRX, 'AG$1') : v); }; });
+  ['agCopy', 'agShare'].forEach(fn => { const o = window[fn]; if(typeof o === 'function') window[fn] = function(v){ return o.call(this, typeof v === 'string' ? agTx(v) : v); }; });
   /* ایڈمن کے فون پر ایک بار خود */
   /* MCS1211TH353: یہ پاپ اپ اب خود نہیں کھلتا — سرور نے IDs خود لگا دیں (sidFix353) */
   let tries = 99; const t = setInterval(() => { tries++; if(tries > 60){ clearInterval(t); return; }
@@ -26670,7 +26690,7 @@ html body #secModal .sec-ti .ur{font-size:19px !important;line-height:1.8 !impor
       <button type="button" class="mem-play" onclick="mcsPlayBuy('${E(x.p.rk)}')">▶️ Get membership on Google Play</button>`);   /* MCS1211TH380: Play کے ساتھ کوئی متبادل بٹن نہیں */
     (async () => { try{ const det = await mcsPlayDetails(); let owned = []; try{ const svc = await mcsPlaySvc(); owned = ((await svc.listPurchases()) || []).map(y => y.itemId); }catch(_){}
       const k = MCS_PLAY_SKUS.find(z => !owned.includes(z)), d = det && k && det[k], n = document.getElementById('memPkN'), pp = document.getElementById('memPkP');
-      if(n) n.textContent = k ? '⭐ Membership — 1 year' : '✅ This Google account already has an active membership';   /* MCS1511SU455 */
+      if(n) n.textContent = k ? '⭐ Membership — 1 year' : '✅ All 5 packages are already in use on this Google account';   /* MCS1511SU455 */
       if(pp) pp.textContent = d && d.p ? mcsPlayPrice(d.p).replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,') + (/^P1Y$/i.test(d.per || '') ? ' / year' : '') : (k ? '—' : ''); }catch(e){} })();
   };
   window.memCode = function(rk){
@@ -27078,12 +27098,13 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
   const sidNow = () => { try{ const X = window.mcsMyShow && window.mcsMyShow(); if(X && X.adm && X.mcs) return X.mcs; }catch(e){}   /* MCS1811WE533: ایڈمن کا اپنا MCS نمبر */
     const m = me(); const u = m && m.user; const s = (u && (u.sid || u.id)) || S.sid || ''; return s ? (typeof mcsSidFmt === 'function' ? mcsSidFmt(s) : s) : ''; };
   const admMob = () => { try{ return (typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) ? DEFAULT_CONTACT.whatsapp : ''; }catch(e){ return ''; } };   /* MCS1611MO485: ایڈمن = مالک — اپنا کاروبار 0320 والا */
-  const myCard0 = () => { try{ const mob = d10(admMob() || (me() && me().user && me().user.mobile) || S.a.mobile); if(!mob) return null;   /* MCS1811WE533: ایڈمن ہو تو اپنا کاروبار، پرانا ٹیسٹ اکاؤنٹ نہیں */
+  const myCard0 = () => { try{ if(S.cur){ const cu = (store.services || []).find(x => x.id === S.cur); if(cu && (pfAcctOwns(cu) || d10(cu.whatsapp) === d10(admMob()))) return cu; }   /* MCS#825: کئی کاروبار — چنا ہوا کاروبار */
+    const mob = d10(admMob() || (me() && me().user && me().user.mobile) || S.a.mobile); if(!mob) return null;   /* MCS1811WE533: ایڈمن ہو تو اپنا کاروبار، پرانا ٹیسٹ اکاؤنٹ نہیں */
     let L = (store.services || []).filter(x => d10(x.whatsapp) === mob); if(!L.length) L = (store.doctors || []).filter(x => d10(x.whatsapp) === mob); if(!L.length) return null;   /* MCS2111SA600: ایڈمن نے پروفیشنل میں بدلا ہو تو بھی وہی کارڈ */
     L.sort((a, b) => (((b.more || {}).ptype ? 1 : 0) - ((a.more || {}).ptype ? 1 : 0)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));   /* MCS1411SA399: سب سے مکمل / تازہ کارڈ */
     return L[0]; }catch(e){ return null; } };
   let _mcK = '', _mcT = 0, _mcV = null;   /* MCS1511SU448: ہر ڈرائنگ میں دسیوں بار ہزاروں ریکارڈ چھانتا تھا — اب مختصر یادداشت */
-  const myCard = () => { try{ const k = d10(admMob() || (me() && me().user && me().user.mobile) || S.a.mobile) + '|' + (store.services || []).length; if(k === _mcK && Date.now() - _mcT < 400) return _mcV; _mcV = myCard0(); _mcK = k; _mcT = Date.now(); return _mcV; }catch(e){ return myCard0(); } };
+  const myCard = () => { try{ const k = d10(admMob() || (me() && me().user && me().user.mobile) || S.a.mobile) + '|' + (store.services || []).length + '|' + (S.cur || ''); if(k === _mcK && Date.now() - _mcT < 400) return _mcV; _mcV = myCard0(); _mcK = k; _mcT = Date.now(); return _mcV; }catch(e){ return myCard0(); } };
   const ensureCard = () => { let c = myCard(); if(c) return c;   /* MCS1511SU448: کارڈ فون میں نہ ہو تو (سرور ہم وقتی میں ہٹ گیا ہو) اکاؤنٹ سے وہیں بنا لو — «کارڈ نہیں ملا» کی اصل وجہ */
     try{ const m = me(), u = m && m.user; if(u && (u.mobile || S.a.mobile)){ uaAutoCard(Object.assign({}, u, { name: u.name || S.a.name || '', mobile: u.mobile || S.a.mobile, district: u.district || S.a.dist || '', sid: u.sid || u.id || S.sid || '' })); } }catch(e){}
     _mcT = 0; return myCard(); };
@@ -27150,7 +27171,9 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
       if(Math.abs(r.top) > 1 || r.height < vh - 2 || Math.abs(r.left) > 1){ o.style.top = '0'; o.style.left = '0'; o.style.height = '100%'; window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
     }catch(e){} }, 400); }
   window.mcsWizClose = function(){ try{ if(S.edit2){ S.edit2 = 0; save(); } }catch(e){} wzGuard(0); const o = $('wzOv'); if(o) o.classList.remove('on'); document.body.style.overflow = ''; document.body.classList.remove('wz-on'); if(wzDirty){ wzDirty = 0; setTimeout(() => { try{ renderServiceList('list'); mpRender(); }catch(e){} }, 80); } };
-  window.mcsWizOpen = function(step){
+  window.mcsWizFor = function(id){ if(S.cur !== id){ S.cur = id; S.p = {}; } S.edit2 = 0; _mcT = 0; save(); window.mcsWizOpen(0, 1); };   /* MCS#825: اسی ایک کاروبار کی رجسٹریشن / سبسکرپشن */
+  window.mcsWizOpen = function(step, keep){
+    if(!keep && S.cur){ S.cur = ''; S.p = {}; _mcT = 0; }
     const m = me(); if(m && !S.sid) S.sid = (m.user.sid || m.user.id || '');
     /* MCS2211SU610 (مالک کا حکم): ایک ہی راستہ — کارڈ کا «رجسٹریشن مکمل کریں»، My Portal، ➕ سب یہیں آتے ہیں؛ مرحلہ باہر سے نہیں، اصل حالت سے طے ہوتا ہے: اکاؤنٹ نہیں → ۱، کارڈ نہیں → ۲، کارڈ مکمل → ۳ (پلے اسٹور) */
     let st = !m ? 1 : (myCard() && ((myCard().more || {}).ptype || S.cardDone) ? 3 : 2);
@@ -27158,6 +27181,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     if(m && st === 1) st = myCard() && ((myCard().more || {}).ptype || S.cardDone) ? 3 : 2;
     if(m && st === 2 && S.cardDone && myCard()) st = 3;   /* MCS2211SU609: کارڈ مکمل ہو چکا — پلے اسٹور مرحلہ */   /* MCS1511SU447: لاگ اِن ہے تو اکاؤنٹ بنانے کا صفحہ کبھی دوبارہ نہیں کھلتا */
     try{ if(!doneOf(4)) agAdminSelfLink().then(ok => { try{ if(ok && $('wzOv') && $('wzOv').classList.contains('on')) draw(); }catch(e){} }); }catch(e){}   /* MCS1711TU490 */
+    if(m && S.cur && myCard()) st = (myCard().more || {}).ptype ? 3 : 2;   /* MCS#825 */
     S.step = st; S.edit2 = 0; lastStep = 0; save(); $('wzOv').classList.add('on'); document.body.classList.add('wz-on'); document.body.style.overflow = 'hidden'; try{ window.scrollTo(0, 0); }catch(e){} draw(); wzGuard(1);
   };
   function sLive(){   /* MCS1811WE533 (مالک کا حکم): مکمل کاروبار / ایجنٹ — سب سے اوپر تصویر، نام، MCS نمبر، AG نمبر؛ مبارکباد؛ پھر Earn with MCS */
@@ -27174,11 +27198,13 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
         : `<button class="wzBtn bG wzBig4" onclick="wzGo(4)" style="background:#b45309">🤝 Be an MCS Agent<small class="u">ایم سی ایس ایجنٹ بنیں — یہاں دبائیں</small></button>`}
       ${c ? `<button class="wzBtn bW" onclick="mcsWizClose();setTimeout(function(){try{pfOpen('service','${esc(c.id)}')}catch(e){}},120)">🪪 View my card</button>
       <button class="wzBtn bW" onclick="wzEditMine()">✏️ Edit my business</button>` : ''}
+      <button class="wzBtn bB" onclick="mcsWizClose();setTimeout(function(){try{mcsAddNewProfile()}catch(e){}},80)">➕ Add another business / My businesses</button>
       <button class="wzBtn bW" onclick="mcsWizClose()">Close</button></div>`);
   }
   window.wzEditMine = function(){ if(wzHelpSent()) return; const c0 = myCard(); if(c0 && typeof epOpen === 'function'){ epOpen('service', c0.id, {from: 'wz'}); return; } S.step = 2; S.edit2 = 1; save(); draw(); };   /* MCS0212WE733 (#516): مرکزی Edit Profile صفحہ */   /* صرف بٹن دبانے پر ترمیم */
   const draw = () => { if(S.step > 3) S.step = 3;
     const admX = (() => { try{ const X = window.mcsMyShow && window.mcsMyShow(); return !!(X && X.adm); }catch(e){ return false; } })();   /* MCS1811WE533: ایڈمن کو مرحلے نہیں، اپنا خلاصہ */
+    { const cu = S.cur && myCard(); if(S.step === 3 && cu && cu.id === S.cur && (cu.more || {}).ptype && !doneOf(3)) return s3(); }   /* MCS#825: چنا ہوا کاروبار ابھی لائیو نہیں — سیدھا سبسکرپشن (ایجنٹ / ایڈمن کو بھی) */
     if(S.step > 1 && !S.edit2 && (admX || doneOf(3) || (doneOf(2) && doneOf(4)))) return sLive();   /* MCS1711TU503: کاروبار مکمل (لائیو، یا رجسٹرڈ + ایجنٹ) — فارم نہیں، صرف خلاصہ؛ ترمیم صرف «✏️ Edit» سے */
     if(S.step === 1 && doneOf(1)){ if(admX || doneOf(3) || (doneOf(2) && doneOf(4))) return sLive(); return s1done(); }                         /* MCS1511SU447: مکمل مرحلہ = «مکمل» صفحہ، پرانا فارم نہیں */
     if(S.step === 1 && !S.newAcct && !me()){ let pk = null; try{ pk = JSON.parse(localStorage.getItem('mcsMyPk') || 'null'); }catch(e){}   /* MCS1511SU450: اس فون پر اکاؤنٹ بن چکا — نیا فارم نہیں، صرف لاگ اِن */
@@ -27472,7 +27498,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
   function s3(){
     const rec = myCard(), p = S.p, st = statusOf(rec);
     /* MCS2211SU609 (مالک کا حکم): فارم مکمل ہو چکا ہو تو دوبارہ کھولنے پر خالی فارم نہیں — سیدھا پلے اسٹور کا مرحلہ؛ کارڈ میں ptype نہ بھی ہو تو محفوظ مسودے سے دوبارہ بھر دیں */
-    if(rec && !(rec.more || {}).ptype && S.c && chk2() === ''){ try{ const c = S.c; rec.nameUr = c.nameUr.trim(); rec.nameEn = (c.nameEn || '').trim(); rec.city = c.city.trim(); rec.address = c.addr.trim(); rec.more = rec.more || {}; const mm = rec.more; mm.ptype = c.ptype; mm.mcat = c.mcat; mm.subs = c.subs.slice(); mm.prods = (c.prods || []).slice(); mm.services = (c.prods || []).join('، '); if(c.org) mm.org = c.org; const oe = String(c.ownEn || '').trim(); if(oe) mm.ownerEn = oe; const pr0 = c.subs.length ? (subUr(c.subs[0]) || c.subs[0]) : ''; if(pr0) rec.type = pr0; rec.updatedAt = Date.now(); saveStore(); try{ mpAdd('service', rec, true); }catch(e){} }catch(e){} }
+    if(rec && !S.cur && !(rec.more || {}).ptype && S.c && chk2() === ''){ try{ const c = S.c; rec.nameUr = c.nameUr.trim(); rec.nameEn = (c.nameEn || '').trim(); rec.city = c.city.trim(); rec.address = c.addr.trim(); rec.more = rec.more || {}; const mm = rec.more; mm.ptype = c.ptype; mm.mcat = c.mcat; mm.subs = c.subs.slice(); mm.prods = (c.prods || []).slice(); mm.services = (c.prods || []).join('، '); if(c.org) mm.org = c.org; const oe = String(c.ownEn || '').trim(); if(oe) mm.ownerEn = oe; const pr0 = c.subs.length ? (subUr(c.subs[0]) || c.subs[0]) : ''; if(pr0) rec.type = pr0; rec.updatedAt = Date.now(); saveStore(); try{ mpAdd('service', rec, true); }catch(e){} }catch(e){} }
     if(!rec || !(rec.more || {}).ptype){ S.step = 2; save(); return s2(); }
     if(!p.email) p.email = ((rec.more || {}).email) || (me() && me().user && me().user.email) || '';
     if(!p.ref){ const r0 = (rec.more || {}).ref || ''; p.ref = agvIsAg(r0) ? '' : r0; }   /* MCS1711TU487: پرانا ایجنٹ خود نہیں لگتا — ایجنٹ دوبارہ چنیں */
@@ -27496,11 +27522,11 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
       ${st === 'pend' ? `<div class="wzGreen" style="text-align:center"><div class="wzSpin"></div><b class="u" style="font-size:18px">تصدیق ہو رہی ہے</b><div id="wzPendT" dir="ltr" style="font:800 22px/1.4 Arial,sans-serif;color:#166534">0:00</div></div>` : ''}
       ${st === 'act' ? `<div class="wzGreen"><b>🎉 Payment Successful! Your Business is Now Public!</b></div><button class="wzBtn bG" onclick="mcsWizClose()">Finish</button>` : ''}
       ${(function(){ try{ return mcsGpaHeld(null, pfKeyOf(rec, 'service')) ? `<div class="wzGreen"><b>⏳ Payment done — finishing verification</b></div><button class="wzBtn bB" onclick="mcsPlayBuy(pfKeyOf(myCard(), 'service'))">✅ Finish verification</button>` : ''; }catch(e){ return ''; } })()}
-      ${st === 'none' ? `<div class="bt"><button type="button" class="cn" onclick="mcsWizClose()">Cancel</button><button type="button" class="go" id="wzPay" onclick="wzDo3()"><i>${typeof MCS_GP_SVG === 'string' ? MCS_GP_SVG : '▶'}</i><span><b>Subscribe via Google Play</b><small>1 Year</small></span></button></div><div id="wzPlans" hidden></div>` : ''}
+      ${st === 'none' ? `<div class="bt"><button type="button" class="cn" onclick="mcsWizClose()">Cancel</button><button type="button" class="go" id="wzPay" onclick="wzDo3()"><i>${typeof MCS_GP_SVG === 'string' ? MCS_GP_SVG : '▶'}</i><span><b>Subscribe via Google Play</b><small>1 Year</small></span></button></div><div id="wzPlans" class="u825"></div>` : ''}
       ${st !== 'act' ? `<label id="wzHelpL" class="hl"><input type="checkbox" id="wzHelpC" onchange="wzHelpToggle(this)"><span>🙋 Need assistance</span></label><div id="wzHelpM" class="u" style="font-size:14px;font-weight:700;color:#047857;margin:2px 4px"></div>` : ''}
       <div id="wzAlt"></div></div></div>`);
     try{ $('wzOv').classList.add('s780'); }catch(e){}
-    if(st === 'none'){ plansLoad(); let k = 0; const cp = () => { try{ const pr = document.querySelector('#wzPlans .wzPl .pr'), own = document.querySelector('#wzPlans .wzPl.ok'), o = $('s780pr'); if(o && pr && pr.textContent.trim()) o.textContent = pr.textContent.trim(); if(own){ const b0 = $('wzPay'); if(b0){ b0.disabled = true; b0.querySelector('b').textContent = '✓ Purchased'; } } if(!(pr || own) && ++k < 20) setTimeout(cp, 500); }catch(e){} }; setTimeout(cp, 300); }
+    if(st === 'none'){ plansLoad(); let k = 0; const cp = () => { try{ const pr = document.querySelector('#wzPlans .wzPl.on .pr') || document.querySelector('#wzPlans .wzPl .pr'), own = document.querySelector('#wzPlans .wzPl.ok') && !document.querySelector('#wzPlans .wzPl.on'),   /* MCS#825: بٹن صرف تب بند جب پانچوں پیکج لگ چکے ہوں */ o = $('s780pr'); if(o && pr && pr.textContent.trim()) o.textContent = pr.textContent.trim(); if(own){ const b0 = $('wzPay'); if(b0){ b0.disabled = true; b0.querySelector('b').textContent = '✓ All 5 packages in use'; } } if(!(pr || own) && ++k < 20) setTimeout(cp, 500); }catch(e){} }; setTimeout(cp, 300); }
     try{ wzHelpInit(); }catch(e){}
     /* MCS1611MO478: زیرِ تصدیق — گھومتا نشان + گزرا وقت؛ ہر 20 سیکنڈ سرور سے دوبارہ جانچ، تصدیق ہوتے ہی صفحہ خود اگلا */
     if(st === 'pend'){ let at = Date.now(); try{ at = (JSON.parse(lsG('mcsPlayPending') || 'null') || {}).at || at; }catch(e){}
@@ -27515,9 +27541,9 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     if(mcsPlayOk()){ try{ const svc = await mcsPlaySvc(); owned = ((await svc.listPurchases()) || []).map(x => x.itemId); }catch(e){} }
     const box = $('wzPlans'); if(!box) return;
     const next = MCS_PLAY_SKUS.find(k => !owned.includes(k));
-    box.innerHTML = [MCS_PLAY_SKUS.find(k => owned.includes(k)) || next || MCS_PLAY_SKUS[0]].map((k, i) => { const d = det && det[k], own = owned.includes(k), on = k === next;   /* MCS1511SU455 */
+    box.innerHTML = `<div class="wzPlH">Google Play packages — one for each business</div>` + MCS_PLAY_SKUS.map((k, i) => { const d = det && det[k], own = owned.includes(k), on = k === next;   /* MCS#825: پانچوں */
       const pr = d ? esc(mcsPlayPrice(d.p)) + (typeof mcsPlayPer === 'function' ? mcsPlayPer(d.per) : '') : '';
-      return `<div class="wzPl ${own ? 'ok' : on ? 'on' : 'lk'}"><div class="n"><b>Membership — 1 year</b><small dir="ltr">${k}</small></div>${pr ? `<span class="pr">${pr}</span>` : ''}${own ? '<span class="tg">✓ Purchased · <span class="u">خرید لیا</span></span>' : on ? '<button type="button" id="wzPay" onclick="wzDo3()">Subscribe <span class="u">سبسکرائب</span></button>' : '<span class="tg">🔒 Locked · <span class="u">مقفل</span></span>'}</div>`; }).join('')
+      return `<div class="wzPl ${own ? 'ok' : on ? 'on' : 'lk'}"><div class="n"><b>Business ${i + 1} — 1 year</b><small dir="ltr">${own ? 'Purchased' : on ? 'This one will be used now' : 'For your next business'}</small></div>${pr ? `<span class="pr">${pr}</span>` : ''}<span class="tg">${own ? '✅' : on ? '▶' : '🔒'}</span></div>`; }).join('')
       + (!mcsPlayOk() ? '<div class="wzNote">Google Play payment could not open right now. Please update the Play Store and Chrome (Android System WebView), fully close My City Shines and open it again.</div>' : (det ? '' : '<div class="wzNote u">قیمت Play سے نہیں آئی — انٹرنیٹ / ٹیسٹر Gmail چیک کریں۔</div>'));
   }
   function ok3(rec, tries){
@@ -27573,7 +27599,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
   function saveP(rec){   /* نجی معلومات: شناختی کارڈ + میعاد + ای میل + ریفرل */
     const p = S.p, cn = dg(p.cnic).replace(/\D/g, ''); rec.more = rec.more || {}; if(String(p.email || '').trim()) rec.more.email = p.email.trim();
     if(p.ref) p.ref = String(p.ref).toUpperCase().replace(/[\s-]/g, '');
-    if(p.ref){ rec.more.ref = p.ref; try{ rec.more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(p.ref) : '') || ''; }catch(e){} }
+    if(p.ref){ rec.more.ref = p.ref; try{ rec.more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(p.ref) : '') || ''; }catch(e){} try{ agRefPost(rec); }catch(e){} }   /* MCS#825: ریفرل خریداری سے پہلے سرور پر — ورنہ فروخت کمپنی کے نام لگ جاتی */
     else if(agvIsAg(rec.more.ref) && statusOf(rec) !== 'act'){ rec.more.ref = ''; rec.more.refName = ''; }   /* MCS1711TU487: نئی سبسکرپشن میں پرانے ایجنٹ کا نمبر ختم */
     if(cn.length === 13){ try{ svcSaveCnic(rec, cn); }catch(e){}
     try{ const m = JSON.parse(lsG('mcsRegCnicExp') || '{}'); m[rec.id] = p.exp; lsS('mcsRegCnicExp', JSON.stringify(m)); }catch(e){}
@@ -27592,7 +27618,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
     }catch(e){ err('ادائیگی مکمل نہیں ہوئی — دوبارہ کوشش کریں'); }
     busy = false; if(b) b.disabled = false;
     try{ const rk2 = pfKeyOf(rec, 'service'), e2 = mpAll().find(x => x.rk === rk2); if(S.step === 3 && ((e2 && (e2.until || 0) > Date.now()) || (S.p.paid && Date.now() - S.p.paid < 90000))){ ok3(myCard() || rec); return; } }catch(e){}
-    if(S.step === 3 && statusOf(rec) !== 'none' && !$('wzAlt').innerHTML) s3();
+    if(S.step === 3 && statusOf(rec) !== 'none' && $('wzAlt') && !$('wzAlt').innerHTML) s3();
   };
   async function wzGoLive(rec){   /* ادائیگی ہوتے ہی منظور: فون پر فوراً، اور سرور پر (اجازت ہو تو) */
     try{ rec.approved = true; saveStore(); }catch(e){}
@@ -27707,6 +27733,7 @@ body.wz-on .screen,body.wz-on .bnav{display:none!important}   /* MCS1411SA418: �
       return o.apply(this, arguments); };   /* MCS1611MO464 (مالک کا حکم): سائن اپ لاگ اِن صفحے پر ہی مکمل → Welcome → Enter = ہوم؛ رجسٹریشن ویزرڈ نہیں */
     const rc = window.svcRegClick;   /* MCS1411SA398: اپنے کارڈ پر «رجسٹریشن مکمل کریں» = نیا ویزرڈ */
     if(typeof rc === 'function') window.svcRegClick = function(id){
+      try{ const r8 = (store.services || []).find(x => x.id === id); if(r8 && me() && pfAcctOwns(r8)){ try{ closeModal('agModal'); }catch(e){} mcsWizFor(id); return; } }catch(e){}   /* MCS#825 */
       try{ const r = (store.services || []).find(x => x.id === id); const mc9 = (typeof myCard === 'function') ? myCard() : null; if(r && me() && (pfAcctOwns(r) || (mc9 && mc9.id === r.id))){ try{ closeModal('agModal'); }catch(e){} mcsWizOpen(((r.more || {}).ptype || S.cardDone) ? 3 : 2); return; } }catch(e){}
       return rc.apply(this, arguments); };
     /* MCS2211SU611 (مالک کا حکم): My Portal سے «رجسٹریشن کے مراحل» بٹن ہٹا دیا — رجسٹریشن کا راستہ صرف کارڈ کا «رجسٹریشن مکمل کریں» */
@@ -27827,7 +27854,7 @@ html body .doc-card.rc .rc-l .ag-corner{position:static !important;left:auto !im
           const p = digits.slice(-10); let c = p === '3206793793' ? 'AG001' : p === '3138469706' ? 'AG002' : '';
           if(!c && !agIsRec(kind, s)) return '';
           if(!c){ const k = String(agKnownOf(kind, s.id) || ''); if(/^AG-?\d+$/i.test(k)) c = 'AG' + k.replace(/\D/g, '').padStart(3, '0'); }
-          return `<div class="rc-agx">${agBadgeHtml(kind, Object.assign({}, s, { mcsAgent: true })).replace(/url\(#agBg\)/g, '#fde047').replace(/url\(#agBd\)/g, '#f59e0b')}${c ? `<span class="rc-ag">${c}</span>` : ''}</div>`; }catch(e){ return ''; } })()}
+          return `<div class="rc-agx">${agBadgeHtml(kind, Object.assign({}, s, { mcsAgent: true })).replace(/url\(#agBg\)/g, '#fde047').replace(/url\(#agBd\)/g, '#f59e0b')}${c && /^MCS\d/.test(mcsOfAg(c)) ? `<span class="rc-ag">${mcsOfAg(c)}</span>` : ''}</div>`; }catch(e){ return ''; } })()}
           <div class="rc-dp">${m.selfie ? `<img src="${escapeAttr(m.selfie)}" alt="">` : emoji}</div>
           ${until ? `<div class="rc-exp${trial ? ' tr' : ''}"><small>${trial ? 'Trial' : 'Expiry'}</small><b dir="ltr">${fmt(until)}</b><i>${left} days left</i></div>` : ''}
         </div>
@@ -27884,7 +27911,7 @@ html body .doc-card.rc .rc-l .ag-corner{width:30px !important;height:30px !impor
 <script id="mcsFix409js">
 /* MCS1411SA410 (مالک کا حکم): سب کے لیے (ایڈمن، ایجنٹ، عام صارف) نیا رجسٹریشن ویزرڈ — نیا اندراج کہیں سے بھی پرانے فارم میں نہیں کھلتا؛ کو-ڈویلپر کا کردار ختم */
 (function(){
-  const goWiz = step => { try{ if(window.mcsInvBypass) return false; if(typeof window.mcsWizOpen === 'function'){ window.mcsWizOpen(step); return true; } }catch(e){} return false; };
+  const goWiz = step => { try{ if(window.mcsInvBypass) return false; if(!step && window.mcsOwnBiz && mcsOwnBiz().length && window.mcsAddNewProfile){ mcsAddNewProfile(); return true; }   /* MCS#825 */ if(typeof window.mcsWizOpen === 'function'){ window.mcsWizOpen(step); return true; } }catch(e){} return false; };
   const mineOf = id => { try{ const r = (store.services || []).find(x => String(x.id) === String(id)); return (r && typeof pfAcctOwns === 'function' && uaMe() && pfAcctOwns(r)) ? r : null; }catch(e){ return null; } };
   const oD = window.d2AddOpen;
   if(typeof oD === 'function') window.d2AddOpen = function(){ if(goWiz()) return; return oD.apply(this, arguments); };
@@ -27892,7 +27919,7 @@ html body .doc-card.rc .rc-l .ag-corner{width:30px !important;height:30px !impor
   if(typeof oT === 'function') window.toggleAddStrip = function(g){ if(goWiz()) return; return oT.apply(this, arguments); };
   const oS = window.openServiceForm;
   if(typeof oS === 'function') window.openServiceForm = function(id, pending){
-    if(!pending){ if(!id){ if(goWiz()) return; } else { const r = mineOf(id); if(r && goWiz(((r.more || {}).ptype) ? 3 : 2)) return; } }
+    if(!pending){ if(!id){ if(goWiz()) return; } else { const r = mineOf(id); if(r && !window.mcsInvBypass && window.mcsWizFor){ mcsWizFor(r.id); return; } } }
     return oS.apply(this, arguments); };
   const oDoc = window.openDoctorForm;
   if(typeof oDoc === 'function') window.openDoctorForm = function(id, pending){ if(!pending && !id && goWiz()) return; return oDoc.apply(this, arguments); };
@@ -28488,7 +28515,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
   const oneBiz = () => false;   /* MCS#805 (مالک کا حکم، 18 دسمبر 2026): ایک اکاؤنٹ کے کئی کاروبار — پرانی «ایک ہی کاروبار» پابندی ختم؛ سبسکرپشن / Play کا نظام ویسا */
   function mark(){ try{ document.body.classList.toggle('mcs1biz', oneBiz()); }catch(e){} }
   setInterval(mark, 2500); setTimeout(mark, 600);
-  const toPortal = () => { try{ showToast('✅ One business per account — here is yours'); }catch(e){} try{ const x = mine()[0]; if(x && typeof pfOpen === 'function') return pfOpen(x.p.kind === 'doctor' ? 'doctor' : 'service', x.rec.id); }catch(e){} try{ mpoOpen(); }catch(e){} };
+  const toPortal = () => { try{ const x = mine()[0]; if(x && typeof pfOpen === 'function') return pfOpen(x.p.kind === 'doctor' ? 'doctor' : 'service', x.rec.id); }catch(e){} try{ mpoOpen(); }catch(e){} };
   ['d2AddOpen', 'mpNewMore', 'mpStartNew', 'toggleAddStrip'].forEach(n => { const o = window[n]; if(typeof o !== 'function') return;
     window[n] = function(){ if(oneBiz()) return toPortal(); return o.apply(this, arguments); }; });
 
@@ -28604,43 +28631,7 @@ html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew, html 
 })();
 </script>
 
-<script id="mcsOne454">
-/* MCS1511SU454 (مالک کا حکم — «فی الحال ایک بندہ ایک کاروبار»): ایڈمن 1 / ایڈمن 2 / ایجنٹ کے پاس «Add New» رہتا ہے (دوسروں کے کاروبار درج کرنے کو)،
-   مگر جس موبائل نمبر کا ایک کاروبار رجسٹر ہو چکا (stage registered / ممبرشپ / فعال) اس نمبر پر نیا کاروبار کوئی بھی نہیں بنا سکتا — نہ وہ خود، نہ ایڈمن، نہ ایجنٹ۔
-   صرف نیا اندراج روکا جاتا ہے؛ اسی کاروبار کی ترمیم / رجسٹریشن ویسی۔ ایمرجنسی / سرکاری نمبر اس سے باہر۔ پانچ ممبرشپ والا نظام اندر محفوظ — کھولنا ہو تو یہ اسکرپٹ ہٹا دیں۔ */
-(function(){
-  const d10 = v => String(v || '').replace(/\D/g, '').slice(-10);
-  const regd = r => { try{ if(!r) return false; if(r.stage === 'registered') return true; if(typeof pfActive === 'function' && pfActive(r)) return true; const m = r.more || {}; return !!(m.subid || m.ptype); }catch(e){ return false; } };
-  window.mcsBizOfMobile = function(mob, exceptId){
-    const k = d10(mob); if(k.length !== 10) return null;
-    const all = [].concat((store.services || []).map(r => ['service', r]), (store.doctors || []).map(r => ['doctor', r]));
-    const hit = all.find(([kd, r]) => r && r.id !== exceptId && r.category !== 'emergencyNumbers' && r.category !== 'govOffices'
-      && [r.whatsapp, r.phone, r.mobile, r.more && r.more.wa2].some(x => d10(x) === k) && regd(r));
-    return hit ? { kind: hit[0], rec: hit[1] } : null;
-  };
-  function stop(hit){
-    const r = hit.rec, nm = r.nameUr || r.nameEn || r.name || '';
-    try{ agModal(`<div style="text-align:center;font-size:46px">⛔</div><div class="ag-hd" style="text-align:center">One business per person</div>
-      <div class="cp-hint" style="text-align:center;margin:8px 0">This mobile number already has a registered business:<br><b data-noen="1" style="font-size:18px">${escapeHtml(nm)}</b><br>A second business on the same number is not allowed for now.</div>
-      <button type="button" class="btn block" onclick="closeModal('agModal');try{pfOpen('${hit.kind}','${escapeAttr(r.id)}')}catch(e){}">🏪 Open that business</button>
-      <button type="button" class="mem-alt" onclick="closeModal('agModal')">OK</button>`); }catch(e){ try{ showToast('⛔ This mobile number already has a business'); }catch(_){} }
-  }
-  const wrap = (fn, field, idVar, col) => { const o = window[fn]; if(typeof o !== 'function' || o.__one454) return;
-    window[fn] = function(){
-      try{
-        const editing = (idVar === 'svc' ? (typeof editingServiceId !== 'undefined' && editingServiceId) : (typeof editingDoctorId !== 'undefined' && editingDoctorId));
-        const pend = typeof pendingFormCtx !== 'undefined' && pendingFormCtx && pendingFormCtx.col === col;
-        const cat = typeof currentServiceCategory !== 'undefined' ? currentServiceCategory : '';
-        if(!editing && !pend && !(idVar === 'svc' && (cat === 'emergencyNumbers' || cat === 'govOffices'))){
-          const el = document.getElementById(field), hit = el && mcsBizOfMobile(el.value);
-          if(hit){ stop(hit); return; }
-        }
-      }catch(e){}
-      return o.apply(this, arguments); }; window[fn].__one454 = 1; };
-  const all = () => { wrap('saveService', 'svcWhatsapp', 'svc', 'services'); wrap('saveDoctor', 'docWhatsapp', 'doc', 'doctors'); };
-  all(); setInterval(all, 1500);   /* بعد میں کوئی اور لپیٹ دے (uaGuard وغیرہ) تو پھر سب سے باہر یہ روک */
-})();
-</script>
+<!-- MCS#825 (مالک کا حکم، 22 دسمبر 2026): «ایک بندہ ایک کاروبار» والی روک (mcsOne454) ختم — ہر کاروبار کی اپنی چابی (more.bk) اور اپنی ممبرشپ -->
 
 <style id="mcsPortal457css">#mcsPortalOv{position:fixed;inset:0;z-index:2147482000;background:#fff;display:none;flex-direction:column}#mcsPortalOv.on{display:flex}#mcsPortalOv .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0b3d91;color:#fff;font:800 16px 'Segoe UI',Selawik,Arial,sans-serif}#mcsPortalOv .bar button{border:0;border-radius:10px;padding:8px 14px;font:800 15px Arial;background:#fff;color:#0b3d91;cursor:pointer}#mcsPortalOv iframe{flex:1;border:0;width:100%}</style>
 <div id="mcsPortalOv"><div class="bar"><button type="button" onclick="mcsPortalClose()">‹ Back</button><span id="mcsPortalT">📊 Accounts Portal</span></div><iframe id="mcsPortalFr" title="Accounts Portal"></iframe></div>
@@ -29145,6 +29136,7 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = c => { const m = /^AG-?0*(\d+)$/i.exec(String(c || '').trim()); return m ? +m[1] : 0; };
   const agc = n => 'AG' + String(n).padStart(3, '0');
+  const show = c => mcsOfAg(c);   /* MCS#825: فہرست میں MCS نمبر */
   const ADM = [{ v: 'ADMIN1', c: 'AG001', n: 'Super Admin', p: '3206793793' }, { v: 'ADMIN2', c: 'AG002', n: 'Admin', p: '3138469706' }];
   const VLBL = 'Vacant — خالی، الاٹمنٹ کے لیے دستیاب';
   const last10 = s => String(s || '').replace(/\D/g, '').slice(-10);
@@ -29171,14 +29163,13 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
     ADM.forEach(a => out.push({ v: a.v, c: a.c, n: a.n, ph: photo(a.p) }));
     const seen = new Set([1, 2]), rows = [];
     agents().forEach(a => { const k = num(a.c); if(seen.has(k)) return; seen.add(k); rows.push({ v: a.v, c: a.c, n: a.n || '—', ph: photo(a.p, a.rk), k }); });
-    let V = []; try{ V = (window.mcsAgVacant ? window.mcsAgVacant() : []) || []; }catch(e){}
-    V.forEach(c => { const k = num(c); if(!k || seen.has(k)) return; seen.add(k); rows.push({ v: c, c: agc(k), n: VLBL, vac: 1, k }); });
-    rows.sort((x, y) => x.k - y.k); return out.concat(rows);
+    /* MCS#825: خالی (Vacant) AG نمبر ختم — کوڈ بندے کا اپنا MCS نمبر ہے */
+    rows.sort((x, y) => x.k - y.k); return out.concat(rows).map(x => Object.assign(x, { c: show(x.c), ag: x.c }));
   }
   const ini = n => { const t = String(n || '').trim(); return t ? E(t[0].toUpperCase()) : '?'; };
   const phHtml = x => x.co ? '<i class="ph">🏢</i>' : `<i class="ph">${x.ph ? `<img src="${E(x.ph)}" alt="">` : ini(x.vac ? '' : x.n)}</i>`;
   function find(v){ v = String(v || ''); if(!v) return null; const L = list(), r = refN(v);
-    return L.find(x => x.v === v) || L.find(x => x.v === r) || (num(v) ? L.find(x => num(x.c) === num(v)) : null) || { v, c: v, n: '' }; }
+    return L.find(x => x.v === v) || L.find(x => x.v === r) || (num(v) ? L.find(x => num(x.ag) === num(v)) : null) || L.find(x => x.c === String(v).toUpperCase()) || { v, c: show(v), n: '' }; }
   /* پرانی select ویسی (value = ADMIN1 / ADMIN2 / PBT / AG… — سرور کا حساب نہیں بدلتا)؛ صرف دکھنے والا نام AG001 / AG002 */
   const oF = window.rpkFill;
   window.rpkFill = rpkFill = function(sel){
@@ -29186,7 +29177,7 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
     sel.innerHTML = '<option value="">— Choose referral code —</option>' + list().map(x => `<option value="${E(x.v)}" data-n="${E(x.n)}" data-noen="1"${x.vac ? ' disabled' : ''}>${E(x.c)} · ${E(x.n)}</option>`).join('');
     sel.setAttribute('dir', 'ltr'); rpkSetVal(sel, keep); try{ paint(sel); }catch(e){}
   };
-  window.rpkNameOf = rpkNameOf = function(code){ const x = find(code); return x ? (x.c === x.v ? x.n : x.c + ' · ' + x.n) : ''; };
+  window.rpkNameOf = rpkNameOf = function(code){ const x = find(code); return x ? (x.c === x.v || !x.n ? x.n : x.c + ' · ' + x.n) : ''; };
   function label(sel){ const x = find(sel.value); if(!x) return '<i class="ph">🤝</i><span><em>Choose referral code</em></span><b class="dd">▾</b>';
     return phHtml(x) + `<b>${E(x.c)}</b><span dir="auto">${E(x.n)}</span><b class="dd">▾</b>`; }
   function paint(sel){ let b = sel.parentNode && sel.parentNode.querySelector('.rpk2[data-for="' + sel.id + '"]');
@@ -29332,15 +29323,16 @@ html body select.rpk-sel ~ .rpk-btn{display:none !important}
     const agc = agNum(a.code) ? 'AG' + String(agNum(a.code)).padStart(3, '0') : (adm ? adm[1] : '');
     let ph = ''; try{ ph = (card && card.more && card.more.selfie) || ''; if(!ph && typeof ptSelfieGet === 'function') ph = ptSelfieGet('agent') || (adm ? ptSelfieGet('dev') : '') || ptSelfieGet(''); if(!ph) ph = (window.sfMem && window.sfMem.mcsSelfie) || localStorage.getItem('mcsSelfie') || ''; }catch(e){}
     let nm = String(a.name || '').trim() || String(u.name || '').trim(); if(!nm && card) nm = String(card.name || card.nameUr || '').trim(); if(!nm && adm) nm = adm[2];
-    return { adm: !!adm, mcs: full || (adm ? adm[0] : acct), base: adm ? adm[0] : acct, full: full, ag: agc, name: nm, photo: ph, mob: mob };
+    const agShow = agc ? (adm ? adm[0] : (acct || mcsOfAg(agc))) : '';   /* MCS#825: ایجنٹ کوڈ = اپنا MCS نمبر */
+    return { adm: !!adm, mcs: full || (adm ? adm[0] : acct), base: adm ? adm[0] : acct, full: full, ag: agShow, name: nm, photo: ph, mob: mob };
   };
   window.mcsAgDone = function(a){
-    a = a || (typeof agMe === 'function' ? agMe() : null) || {}; const X = window.mcsMyShow(a), code = X.ag || a.code || '', nm = X.name;
+    a = a || (typeof agMe === 'function' ? agMe() : null) || {}; const X = window.mcsMyShow(a), code = X.ag || mcsOfAg(a.code) || '', nm = X.name;
     const ini = nm ? E(nm.trim()[0].toUpperCase()) : '🤝';
     agModal(`<div class="mcsAgDone">
       <div class="who"><span class="ph">${X.photo ? `<img src="${E(X.photo)}" alt="">` : ini}</span>
         <span class="ag">${E(code)}</span><span class="role">🏅 MCS Agent · ایم سی ایس ایجنٹ</span>
-        ${nm ? `<span class="nm" data-noen="1">${E(nm)}</span>` : ''}${X.mcs ? `<span class="mc">${E(X.mcs)}</span>` : ''}</div>
+        ${nm ? `<span class="nm" data-noen="1">${E(nm)}</span>` : ''}${X.mcs && X.mcs !== code ? `<span class="mc">${E(X.mcs)}</span>` : ''}</div>
       <div class="big">🎉</div><h3>Congratulations${nm ? ', ' + E(nm) : ''}!</h3>
       <p>You are now an MCS Agent — find new businesses, do business and grow your earnings.</p>
       <p class="ur">مبارک ہو! آپ ایجنٹ بن چکے ہیں — نئے کاروبار تلاش کریں، بزنس کریں اور اپنی کمائی بڑھائیں۔</p>
@@ -32596,49 +32588,81 @@ html body #screen-home #hdr2.h229 .xm{position:relative}
 </style>
 <div id="mcsAnp663"></div>
 <script id="mcsAnp663js">
-/* MCS2311MO663 (ہیلپ ڈیسک #387، مالک کا حکم): جس کا اپنا کاروبار پہلے سے ہے وہ «Add New» دبائے تو پرانا «Registration & Activation» پینل نہیں —
-   نیا «Add New Profile» صفحہ: اوپر Already Subscribed / Registered + کاروبار کا نام، نیلا عنوان، دو ٹیب (Business Card | Subscription)؛
-   «ایک بندہ ایک کاروبار» (mcsOne454) ابھی ویسا — دوسرے کاروبار کی جگہ «Coming Soon — محبت اور صبر سے انتظار فرمائیں»۔
-   کوئی قیمت / ادائیگی نہیں (پلے اسٹور پالیسی)۔ ایڈمن / ایجنٹ کو «➕ Invite & Register New Businesses» (دوسروں کے کاروبار) ویسا۔
-   جس کا کوئی کاروبار نہیں — پرانا راستہ (ویزرڈ) بالکل ویسا۔ */
+/* MCS#825 (مالک کا حکم، 22 دسمبر 2026 — «ایک کاروبار والا تالا ہٹاؤ، پانچوں پیکج چلاؤ»): «Add New» = میرے سب کاروبار + نیا کاروبار + پانچ Google Play پیکج۔
+   پہلے یہاں «Coming Soon» تھا (MCS2311MO663)۔ ہر کاروبار کا اپنا کارڈ، اپنی چابی (more.bk)، اپنی ممبرشپ (MCS005M1، M2…)۔ کوئی قیمت یہاں نہیں (پلے اسٹور پالیسی)۔
+   جس کا کوئی کاروبار نہیں — پرانا راستہ (ویزرڈ) ویسا۔ */
 (function(){
   function $(i){ return document.getElementById(i); }
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function mine(){ try{ return typeof mpListReal === 'function' ? mpListReal() : []; }catch(e){ return []; } }
-  function staff(){ try{ return !!(typeof bzRole === 'function' && bzRole()); }catch(e){ return false; } }
-  var tab = 'card';
-  function draw(){
-    var x = mine()[0], r = (x && x.rec) || {}, p = (x && x.p) || {}, live = p.until && p.until > Date.now() && !p.pend;
-    var nm = r.name || r.nameEn || r.nameUr || 'My Business';
-    var soon = '<div class="ic">🚀</div><h3>Coming Soon</h3><p>' + (tab === 'card' ? 'Adding another business profile to the same account' : 'A separate subscription for each new business') + ' is coming very soon.<br>Please wait with love and patience. 💚</p><p class="ur">یہ سہولت عنقریب آ رہی ہے — محبت اور صبر سے انتظار فرمائیں</p>';
-    $('mcsAnp663').innerHTML = '<div class="hd"><button type="button" data-a="x" aria-label="Back">←</button><b>🏙️ My City Shines (MCS)</b></div><div class="wr">'
-      + '<div class="sub"><span class="bd' + (live ? '' : ' r') + '">✔ ' + (live ? 'Already Subscribed' : 'Registered') + '</span><i>🏪</i><div><span>Business Name:</span><b data-noen>' + E(nm) + '</b></div></div>'
-      + '<div class="ttl"><i>🏪➕</i><div><b>Add New Profile</b><small>Register a new business and get a separate subscription</small></div></div>'
-      + '<div class="tabs"><button type="button" data-t="card" class="' + (tab === 'card' ? 'on' : '') + '">🏪 Business Card</button><button type="button" data-t="sub" class="' + (tab === 'sub' ? 'on' : '') + '">📚 Subscription</button></div>'
-      + '<div class="cs">' + soon + '</div>'
-      + (staff() ? '<button type="button" class="bt" data-a="inv">➕ Invite &amp; Register New Businesses<br><small style="font-weight:600;font-size:12.5px">For other people — as Admin / Agent</small></button>' : '')
-      + '<button type="button" class="bt w" data-a="my">🏪 Open My Business</button><button type="button" class="bt w" data-a="x">✕ Close</button></div>';
+  var l10 = function(v){ return String(v || '').replace(/\D/g, '').slice(-10); };
+  function myMob(){ try{ if(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) return l10(DEFAULT_CONTACT.whatsapp); }catch(e){} try{ return l10(((uaMe() || {}).user || {}).mobile); }catch(e){ return ''; } }
+  function live(k, r){ try{ return !!pfActive(r); }catch(e){ return false; } }
+  /* اپنے مکمل کاروبار: فون میں جڑے (My Business) + اسی موبائل کے (نیا فون ہو تب بھی) */
+  function own(){
+    var out = [], seen = {}, m = myMob();
+    var add = function(k, r){ if(!r || seen[r.id] || /^(emergencyNumbers|govOffices)$/.test(r.category || '')) return; seen[r.id] = 1; out.push({ kind: k, rec: r, live: live(k, r) }); };
+    try{ mpListReal().forEach(function(x){ add(x.p.kind === 'doctor' ? 'doctor' : 'service', x.rec); }); }catch(e){}
+    if(m) try{ (store.services || []).forEach(function(r){ if(r && l10(r.whatsapp) === m && ((r.more && r.more.ptype) || r.stage === 'registered' || live('service', r)) && !(typeof dupOld === 'function' && dupOld(r))) add('service', r); });
+      (store.doctors || []).forEach(function(r){ if(r && l10(r.whatsapp) === m) add('doctor', r); }); }catch(e){}
+    return out;
   }
-  function open(){ tab = 'card'; draw(); $('mcsAnp663').style.display = 'block'; $('mcsAnp663').scrollTop = 0; }
+  window.mcsOwnBiz = own;
+  function staff(){ try{ return !!(typeof bzRole === 'function' && bzRole()); }catch(e){ return false; } }
+  function draw(){
+    var L = own(), n = L.filter(function(x){ return x.live; }).length;
+    var rows = L.map(function(x, i){ var r = x.rec, p = null, id = ''; try{ p = pfActEntry(r, x.kind) || mpEntry(r); id = shortRecordId(x.kind, r) || ''; }catch(e){}
+      var till = x.live && p && p.until ? new Date(p.until).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      return '<div class="b825"><div class="t"><i>' + (i + 1) + '</i><div class="n"><b data-noen dir="auto">' + E(r.nameUr || r.name || r.nameEn || 'My Business') + '</b><small dir="ltr">' + E(id) + '</small></div><span class="st ' + (x.live ? 'on' : '') + '">' + (x.live ? '✅ Active' : 'Not subscribed') + '</span></div>'
+        + (till ? '<div class="u">Membership until ' + E(till) + '</div>' : '')
+        + '<div class="a"><button type="button" data-a="open" data-k="' + x.kind + '" data-id="' + E(r.id) + '">Open</button>' + (x.live ? '' : '<button type="button" class="g" data-a="sub" data-k="' + x.kind + '" data-id="' + E(r.id) + '">Subscribe</button>') + '</div></div>'; }).join('');
+    $('mcsAnp663').innerHTML = '<div class="hd"><button type="button" data-a="x" aria-label="Back">←</button><b>🏙️ My City Shines (MCS)</b></div><div class="wr">'
+      + '<div class="ttl"><i>🏪</i><div><b>My Businesses</b><small>' + L.length + ' added · ' + n + ' active — each business has its own membership</small></div></div>' + rows
+      + '<button type="button" class="bt" data-a="new">➕ Add New Business / Professional</button>'
+      + '<button type="button" class="bt w" data-a="pk">⭐ Google Play packages (' + MCS_PLAY_SKUS.length + ')</button>'
+      + (staff() ? '<button type="button" class="bt w" data-a="inv">🤝 Invite &amp; Register New Businesses<br><small style="font-weight:600;font-size:12.5px">For other people — as Admin / Agent</small></button>' : '')
+      + '<button type="button" class="bt w" data-a="x">✕ Close</button></div>';
+  }
+  function open(){ draw(); $('mcsAnp663').style.display = 'block'; $('mcsAnp663').scrollTop = 0; }
   function close(){ $('mcsAnp663').style.display = 'none'; }
   window.mcsAddNewProfile = open;
+  /* نیا کاروبار: خالی مسودہ — «Save» دبانے تک کہیں محفوظ نہیں ہوتا */
+  window.mcsBizNew = function(){
+    var u = {}; try{ u = (uaMe() || {}).user || {}; }catch(e){} var m = myMob(); if(m.length !== 10){ try{ uaLogin(); }catch(e){} return; }
+    var now = Date.now(), sid = ''; try{ sid = (typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) ? 'MCS001' : (u.sid || u.id || ''); }catch(e){}
+    var f = own()[0], o = (f && f.rec) || {}, more = { bk: mcsBkNew() }; if(sid) more.sid = sid;
+    var rec = { id: 'svc_' + now + '_' + Math.floor(Math.random() * 1000), category: UNASSIGNED_KEY, nameUr: '', nameEn: '', type: '', address: '', intro: '', whatsapp: '0' + m, country: 'پاکستان', province: o.province || '', district: o.district || u.district || '', city: o.city || '', area: '', stage: 'basic', more: more, createdAt: now, updatedAt: now, approved: true, localOnly: true };
+    bzOpen('', { fresh: rec, from: 'wz' });
+  };
   document.addEventListener('click', function(e){
     var el = $('mcsAnp663'); if(!el || !el.contains(e.target)) return; var b = e.target.closest('button'); if(!b) return; e.stopPropagation();
-    if(b.dataset.t){ tab = b.dataset.t; draw(); return; }
-    var a = b.dataset.a;
-    if(a === 'x'){ close(); return; }
-    if(a === 'inv'){ close(); setTimeout(function(){ try{ (window.mcsInviteOpen || agEarnOpen)(); }catch(x){} }, 80); return; }
-    if(a === 'my'){ close(); setTimeout(function(){ try{ var x = mine()[0]; if(x && typeof pfOpen === 'function') pfOpen(x.p.kind === 'doctor' ? 'doctor' : 'service', x.rec.id); }catch(q){} }, 80); return; }
+    var a = b.dataset.a, id = b.dataset.id, k = b.dataset.k, go = function(f){ close(); setTimeout(function(){ try{ f(); }catch(x){} }, 80); };
+    if(a === 'x') close();
+    else if(a === 'inv') go(function(){ (window.mcsInviteOpen || agEarnOpen)(); });
+    else if(a === 'new') go(window.mcsBizNew);
+    else if(a === 'pk') go(mcsPlayPackages);
+    else if(a === 'open') go(function(){ pfOpen(k, id); });
+    else if(a === 'sub') go(function(){ if(k === 'doctor'){ var r = store.doctors.find(function(x){ return x.id === id; }); mpAdd('doctor', r, true); memFlowRk(pfKeyOf(r, 'doctor')); } else mcsWizFor(id); });
   }, true);
   /* «Add New» — اپنا کاروبار ہو تو یہ صفحہ (سب سے باہر والا لپیٹ، اس لیے پہلے یہی چلے) */
   function wrap(){
     var o = window.d2AddOpen; if(typeof o !== 'function' || o.__anp) return;
-    window.d2AddOpen = function(){ if(!window.mcsInvBypass && mine().length >= 1){ open(); return; } return o.apply(this, arguments); };
+    window.d2AddOpen = function(){ if(!window.mcsInvBypass && own().length){ open(); return; } return o.apply(this, arguments); };
     window.d2AddOpen.__anp = 1;
   }
   wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 5000);
 })();
 </script>
+<style id="mcs825css">
+#mcsAnp663 .b825{background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
+#mcsAnp663 .wr{padding-bottom:120px}
+#mcsAnp663 .b825 .t{display:flex;align-items:center;gap:10px}#mcsAnp663 .b825 .t i{flex:none;width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#0b3d91;font:800 15px/30px 'Segoe UI',Arial,sans-serif;text-align:center}
+#mcsAnp663 .b825 .n{flex:1;min-width:0}#mcsAnp663 .b825 .n b{display:block;font-size:17px;color:#0b3d91;overflow-wrap:anywhere}#mcsAnp663 .b825 .n small{color:#64748b;font-size:13px}
+#mcsAnp663 .b825 .st{flex:none;font-size:12.5px;font-weight:700;color:#9a3412;background:#ffedd5;border-radius:999px;padding:4px 9px}#mcsAnp663 .b825 .st.on{color:#166534;background:#dcfce7}
+#mcsAnp663 .b825 .u{font-size:13px;color:#475569;margin:6px 0 0 40px}
+#mcsAnp663 .b825 .a{display:flex;gap:8px;margin-top:10px}#mcsAnp663 .b825 .a button{flex:1;border:1.5px solid #93c5fd;background:#fff;color:#0b3d91;border-radius:10px;padding:9px;font:700 15px 'Segoe UI',Arial,sans-serif}#mcsAnp663 .b825 .a button.g{background:#15803d;border-color:#15803d;color:#fff}
+#wzOv #wzPlans.u825{margin-top:14px;text-align:left;direction:ltr}#wzOv #wzPlans .wzPlH{font-weight:800;color:#0b3d91;font-size:15px;margin:4px 0}
+#wzOv #wzPlans .wzPl .n{flex:1;min-width:0}#wzOv #wzPlans .wzPl .n b{display:block;font-size:15px}#wzOv #wzPlans .wzPl .n small{display:block;font-size:12.5px;color:#64748b}#wzOv #wzPlans .wzPl.ok{background:#f0fdf4;border-color:#86efac}
+</style>
 <style id="mcsAnp663show">
 /* اپنا کاروبار ہو تب بھی «Add New» نظر آئے — دبانے پر «Coming Soon» والا صفحہ */
 html body.d2.mcs1biz .bnav #d2nAddNew, html body.mcs1biz .bnav #d2nAddNew{display:flex !important}
@@ -37238,7 +37262,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
         pfGet(rk).then(function(j){ if(pfCur && pfCur.rk === rk){ pfCur.prof = j; try{ pfRender(); }catch(x){} } }).catch(function(){ try{ pfRender(); }catch(x){} });
       }
     }catch(x){}
-    if(from === 'wz'){ try{ if($('wzOv') && $('wzOv').classList.contains('on')) mcsWizOpen(); }catch(x){} }
+    if(from === 'wz'){ try{ if($('wzOv') && $('wzOv').classList.contains('on')) mcsWizOpen(0, 1); }catch(x){} }
   };
 
   /* ---------- پوری ایپ کے ✏️ / Edit Profile بٹن اب اسی صفحے پر ---------- */
@@ -38282,6 +38306,8 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
     if(!di) return bad('bzDi', 'Select district');
     if(ci.length < 2) return bad('bzCi', 'Enter city / town / village');
     if(wb && !/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(wb)) return bad('bzWb', 'Website / link is not correct (or leave it empty)');
+    if(B.fresh){ const z = t => String(t || '').replace(/\s+/g, '').toLowerCase(), tw = (store.services || []).find(x => x && nd(x.whatsapp).slice(-10) === nd(r.whatsapp).slice(-10) && [x.nameUr, x.nameEn].some(q => q && z(q) === z(nm)));   /* MCS#825: وہی کاروبار دو بار نہیں */
+      if(tw) return bad('bzNm', 'You already have a business with this name'); }
     B.busy = true; const sv = $('bzSv'); if(sv) sv.disabled = true;
     try{
       r.nameUr = nm; if(r.nameEn && r.nameEn.replace(/\s+/g, '').toLowerCase() !== nm.replace(/\s+/g, '').toLowerCase()) r.nameEn = '';
@@ -38298,6 +38324,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
       if(B.photo){ try{ m.selfie = await pfSquare(B.photo, 120, .7); }catch(x){} } else if(B.phClr) delete m.selfie;
       r.updatedAt = Date.now(); if(!B.adm) r.stage = r.stage || 'basic';   /* MCS#782: ایڈمن کی درستی سے کارڈ کا مرحلہ نہیں بدلتا */
       try{ if((store.cities || []).indexOf(ci) < 0) store.cities.push(ci); }catch(x){}
+      if(B.fresh){ B.fresh = false; store.services.push(r); }   /* MCS#825: نیا کاروبار صرف Save پر بنتا ہے — ادھورا خالی کارڈ نہیں */
       saveStore();
       if(!B.adm){ try{ svcMyBasicAdd(r.id); }catch(x){} try{ mpAdd('service', r, true); }catch(x){} }   /* MCS#782: ایڈمن کسی اور کا کارڈ درست کرے تو اپنی فہرست / ممبرشپ میں نہیں */
       try{ syncServiceUpdateToFirebase(r); }catch(x){} try{ if(r.fsId && (B.photo || B.phClr)) pushMoreToFirebase('services', r.fsId, r.more); }catch(x){}
@@ -38305,7 +38332,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
     const from = B.from; close();
     try{ showToast('✅ Business information saved'); }catch(x){}
     try{ renderServiceList('list'); }catch(x){} try{ mpRender(); }catch(x){}
-    if(from === 'wz'){ setTimeout(() => { try{ mcsWizOpen(); }catch(x){} }, 80); }
+    if(from === 'wz'){ setTimeout(() => { try{ mcsWizFor(r.id); }catch(x){} }, 80); }
     if(from === 'orc'){ setTimeout(() => { try{ orcOpen(); }catch(x){} }, 80); }
     try{ if(typeof pfCur !== 'undefined' && pfCur && pfCur.rec && pfCur.rec.id === r.id) pfRender(); }catch(x){}
   };
@@ -38313,11 +38340,11 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
   window.bzClose = function(){ const from = B && B.from; close(); if(from === 'wz'){ try{ mcsWizClose(); }catch(x){} } if(from === 'orc'){ try{ orcOpen(); }catch(x){} } };
   /* کھولنا: id = کارڈ؛ from = 'wz' (رجسٹریشن ویزرڈ) */
   window.bzOpen = function(id, o){ o = o || {};
-    let r = null; try{ r = (store.services || []).find(x => String(x.id) === String(id)); }catch(e){}
+    let r = o.fresh || null; if(!r) try{ r = (store.services || []).find(x => String(x.id) === String(id)); }catch(e){}
     if(!r) return false;
     const m = r.more || {}, pt = m.ptype === 'professional' ? 'professional' : 'business';
     let sid = ''; try{ sid = shortRecordId('service', r) || ''; }catch(e){} if(!sid){ try{ const u = (uaMe() || {}).user || {}; sid = mcsSidFmt(u.sid || u.id || ''); }catch(e){} }
-    B = { rec: r, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '', edit: !!m.ptype, sid: sid };
+    B = { rec: r, fresh: !!o.fresh, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '', edit: !!m.ptype, sid: sid };
     if(o.adm){ /* MCS#782 (مالک کا حکم — پرانے ریکارڈ نئے نظام میں): ایڈمن 1 کسی کا بھی کارڈ؛ صرف 12 والا شعبہ / اسی کا ذیلی پہلے سے چنا */
       let sd = ''; try{ sd = shortRecordId('service', r) || ''; }catch(e){}
       const c = cats(pt).find(x => x.en === m.mcat), okSub = c && c.titles.some(t => t.en === ((m.subs || [])[0] || ''));
@@ -38691,10 +38718,10 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     const typ = s.ur || c.ur || d.nbSub || d.nbCat;
     let key = ''; try{ key = agWaGuessCat(typ + ' ' + (c.ur || '')); }catch(x){} if(!key || !CATEGORY_META[key]) key = 'otherShop';
     let dup = null; try{ dup = findDupPhone('services', key, ph, null, null); }catch(x){}
-    if(dup) return er('nb', 'nbPhone', 'This number is already registered as «' + (dup.nameUr || dup.name || '') + '» — not saved');
+    const sameN = q => String(q || '').replace(/\s+/g, '').toLowerCase() === String(d.nbName || '').replace(/\s+/g, '').toLowerCase(); if(dup && (sameN(dup.nameUr) || sameN(dup.name) || sameN(dup.nameEn))) return er('nb', 'nbPhone', 'This number is already registered as «' + (dup.nameUr || dup.name || '') + '» — not saved');
     busy = true;
     try{
-      const more = {ptype: d.type === 'Professional' ? 'professional' : 'business', mcat: d.nbCat, subs: [d.nbSub]};
+      const more = {ptype: d.type === 'Professional' ? 'professional' : 'business', mcat: d.nbCat, subs: [d.nbSub]}; if(dup) more.bk = mcsBkNew();   /* MCS#825: اسی بندے کا دوسرا کاروبار */
       if(wa) more.wa2 = wa; if(d.nbEmail) more.email = d.nbEmail; if(d.nbWeb) more.web = /^https?:\/\//i.test(d.nbWeb) ? d.nbWeb : 'https://' + d.nbWeb;
       const f = ($('nbPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
@@ -38994,7 +39021,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     if(!mine.length) return 0;
     const seen = {};
     sf(() => store.services.concat(store.doctors || []), []).forEach(r => { if(!r || !r.more || !r.more.ref) return;
-      if(mine.indexOf(sf(() => refN(r.more.ref), '')) < 0 && mine.indexOf(sf(() => agNormCode(r.more.ref), '')) < 0) return;
+      if(mine.indexOf(sf(() => refN(r.more.ref), '')) < 0 && mine.indexOf(sf(() => agRefKey(r.more.ref), '')) < 0) return;
       if(r.mcsLive === true || r.stage === 'registered' || sf(() => pfActive(r), false)) seen[r.fsId || r.id] = 1; });
     return Object.keys(seen).length;
   }
@@ -39028,7 +39055,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function portal(w){
     const kind = w.adm ? 'Admin Portal' : w.agent ? 'Agent Portal' : 'Member Portal';
     let h = header('My Portal', kind, w.adm ? 'adm' : w.agent ? 'ag' : '') + '<div class="n788-in">';
-    h += '<div class="n788-card n788-who">' + avatar(w) + '<span class="n788-wi"><b data-noen="1">' + esc(w.name) + '</b><small><span data-noen="1">' + esc(w.id || '—') + '</span> • ' + w.role + (w.agent ? ' (' + esc(w.agCode || 'Active') + ')' : '') + '</small></span>'
+    h += '<div class="n788-card n788-who">' + avatar(w) + '<span class="n788-wi"><b data-noen="1">' + esc(w.name) + '</b><small><span data-noen="1">' + esc(w.id || '—') + '</span> • ' + w.role + (w.agent ? ' (Active)' : '') + '</small></span>'
       + (w.guest ? '<button type="button" class="n788-vp" data-a="login">Log In ›</button>' : '<button type="button" class="n788-vp" data-a="account">View Profile ›</button>') + '</div>';
     if(w.adm){
       const t = totals(), a1 = w.rl === 'dev';
@@ -39144,7 +39171,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const reg = ts ? sf(() => new Date(ts).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}), '') : '';
     let h = subBack('Account Information', 'Account ID, role & status');
     h += '<div class="n788-card n788-kvs">' + kv('Account ID', w.id, 1) + kv('Full Name', w.name, 1) + kv('Role', w.role)
-      + (w.agCode ? kv('Agent ID', w.agCode, 1) : '') + kv('Account Status', w.guest ? 'Not logged in' : '✅ Active')
+      + (w.agCode ? kv('Referral code', mcsOfAg(w.agCode), 1) : '') + kv('Account Status', w.guest ? 'Not logged in' : '✅ Active')
       + kv('Mobile Number', w.phone, 1) + kv('Email', w.email, 1) + kv('Registered On', reg, 1) + kv('Subscription', sub[0]) + '</div>';
     h += viewNote() + '<div class="n788-card n788-list" style="margin-top:12px">' + row('help', 'amber', 'Request a Correction', 'Contact Admin through the Help Desk', 'helpdesk') + '</div>';
     return h + '</div>';
