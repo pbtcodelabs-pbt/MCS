@@ -99,6 +99,7 @@ $('dq').addEventListener('input',function(){ var q=this.value.trim().toLowerCase
 $('dq').addEventListener('keydown',function(e){ if(e.key==='Enter') e.preventDefault(); });
 /* Super Admin کی جوڑی ہوئی قسمیں (لنک کے &c= سے) */
 try{ JSON.parse(Q.get('c')||'[]').forEach(function(a){ var cat=String(a[0]||''), nm=String(a[1]||'').replace(/[<>"]/g,'').slice(0,60); if(!nm) return;
+  if(/[\u0600-\u06ff]/.test(cat+nm)) return;   /* MCS#837 (#869): فارم مکمل انگلش — اردو نام والی قسم نہ دکھائیں */
   var c=CT.find(function(c){return c[0]===(cat||nm);});
   if(!cat){ if(!c) CT.push([nm,nm,[]]); return; }
   if(c&&!c[2].some(function(s){return s[0]===nm;})) c[2].push([nm,nm]); }); }catch(e){}
