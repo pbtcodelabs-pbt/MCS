@@ -4938,10 +4938,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#832";
+const APP_VERSION = "MCS#833";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#833":"🔗 فارم اور فہرست کے لنک اب My City Shines کے اپنے پتے سے جاتے ہیں — دبانے پر کوئی دوسری ایپ (GG Khatabook وغیرہ) نہیں کھلتی",
   "MCS#832":"🧢 مددگار کارٹون اب بڑا ہے، پلکیں جھپکتا ہے اور ہر 5 سیکنڈ بعد جھک کر «ASK ME» دکھاتا ہے؛ فون کا بیک ایک قدم پیچھے، ہوم پر پہلے پوچھتا ہے",
   "MCS#831":"🔗 دور بیٹھے بندے کو اب لنک جاتا ہے: وہ خانوں والا اردو فارم بھر کر سبز بٹن دبائے تو بھرا ہوا جواب WhatsApp پر آپ کو آ جائے؛ لنک نہ کھلے تو سیدھا سادہ لکھا جواب بھی چلے گا (دو ڈاٹ کی ضرورت نہیں)",
   "MCS#830":"📝 دور بیٹھے بندے کی معلومات WhatsApp فارم سے: Create Referral Message ← (1) فارم بھیجیں (2) اس کا بھرا ہوا جواب پیسٹ کریں، خانے خود بھریں، رہ جانے والے سرخ (3) تیار پیغام بھیجیں",
@@ -9587,6 +9588,8 @@ async function deleteDoctor(id){
 /* ---------- Share own profile card (image) to WhatsApp/friends — also promotes
    the app itself, so the app spreads through the people who list themselves. ---------- */
 const MCS_APP_URL = 'https://pbtcodelabs-pbt.github.io/MCS/';
+/* MCS#833 (#863): لوگوں کو بھیجے جانے والے صفحے (form.html، list.html) ہمیشہ اس الگ گھر سے — github.io والا پتہ کئی ایپس کا مشترکہ ہے، فون لنک کسی اور ایپ (GG Khatabook) میں کھول دیتا تھا */
+const MCS_PAGE_URL = 'https://pbt-mycityshines.pages.dev/';
 /* MCS2310FR041: ایپ پلے اسٹور پر شائع — شیئر پیغام اور پوسٹر میں اب پلے اسٹور کا لنک (list.html والے لنک ویب سائٹ ہی پر رہیں گے) */
 const MCS_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines';
 
@@ -11076,7 +11079,7 @@ async function lsListLink(list){
       part = 'z=' + lsB64(new Uint8Array(await new Response(cs).arrayBuffer()));
     }
   }catch(e){}
-  return MCS_APP_URL + 'list.html#' + part;
+  return MCS_PAGE_URL + 'list.html#' + part;
 }
 async function lsTextFor(list){
   const loc = lsWithLoc();
@@ -42152,7 +42155,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   }
   /* ---------- MCS#830 (مالک کا حکم، 22 دسمبر 2026): دور بیٹھے بندے کا فارم — سادہ لکھا ہوا پیغام؛ لائن کے نام سے پہچان، ترتیب سے نہیں؛ PIN کبھی نہیں اٹھتا ---------- */
   /* MCS#831 (مالک کا حکم): دو ڈاٹ والا طریقہ ختم — لنک والا فارم (form.html)؛ نیچے لکھی فہرست صرف لنک نہ کھلے تو (سیدھا سادہ لکھا جواب بھی پڑھا جاتا ہے) */
-  const formLink = ref => { const w = sf(() => uaMe().user, null) || {}, n = mob(w.wa) || mob(w.mobile); return 'https://pbtcodelabs-pbt.github.io/MCS/form.html?r=' + ref + (n ? '&w=92' + n.slice(1) : ''); };
+  const formLink = ref => { const w = sf(() => uaMe().user, null) || {}, n = mob(w.wa) || mob(w.mobile); return MCS_PAGE_URL + 'form.html?r=' + ref + (n ? '&w=92' + n.slice(1) : ''); };
   const formText = ref => '📝 *My City Shines — فارم*\n\nالسلام علیکم! نیچے والا لنک دبائیں، اپنی معلومات لکھیں اور آخر میں سبز بٹن دبا دیں:\n' + formLink(ref) + '\n\n⚠️ اپنا PIN کسی کو نہ بھیجیں۔\n\nاگر لنک نہ کھلے تو یہ باتیں لکھ کر بھیج دیں:\n1) نام\n2) موبائل نمبر\n3) واٹس ایپ نمبر\n4) تاریخ پیدائش\n5) ضلع\n6) کاروبار کا نام\n7) کیا کام ہے\n8) شہر / علاقہ\n9) مکمل پتہ';
   const FE = '(?=[\\s:：؛=(\\/.\\-–—]|$)', FL = [
     ['x', '(?:mcs\\s*)?(?:pin|password|پن\\s*کوڈ|پن|پاس\\s*ورڈ)'], ['ref', 'referrer(?:\\s*(?:account\\s*)?id)?'],
