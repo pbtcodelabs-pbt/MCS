@@ -4938,10 +4938,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#830";
+const APP_VERSION = "MCS#831";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#831":"🔗 دور بیٹھے بندے کو اب لنک جاتا ہے: وہ خانوں والا اردو فارم بھر کر سبز بٹن دبائے تو بھرا ہوا جواب WhatsApp پر آپ کو آ جائے؛ لنک نہ کھلے تو سیدھا سادہ لکھا جواب بھی چلے گا (دو ڈاٹ کی ضرورت نہیں)",
   "MCS#830":"📝 دور بیٹھے بندے کی معلومات WhatsApp فارم سے: Create Referral Message ← (1) فارم بھیجیں (2) اس کا بھرا ہوا جواب پیسٹ کریں، خانے خود بھریں، رہ جانے والے سرخ (3) تیار پیغام بھیجیں",
   "MCS#829":"🤝 ریفرل سائن اپ: My Portal ← «Create Referral Signup Message» سے نئے ممبر کی معلومات والا پیغام بنا کر WhatsApp پر بھیجیں؛ وہ سائن اپ پر REFERRAL SIGNUP میں پیسٹ کرے، صرف PIN لگائے اور اکاؤنٹ تیار — دونوں کو مبارکباد (#857)",
   "MCS#828":"🧰 Business Tools کا نیا ڈیزائن: سبز سنہرا سر، تمام ٹول ایک ساتھ، اور نیچے زکوٰۃ اور اسلامی کیلنڈر کے دو نمایاں کارڈ",
@@ -42126,11 +42127,13 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     try{
       const s = atob(c[1]), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, x => x.charCodeAt(0)))), p = o.p || {}, b = o.b || {}, z = (v, n) => String(v == null ? '' : v).replace(/[<>"]/g, '').slice(0, n).trim();
       if(!/^MCS\d{3,}$/.test(String(o.r || ''))) return bad;
-      return {d: {mid: z(o.id, 24), ref: o.r, name: z(p.n, 60), mobile: mob(p.m), wa: mob(p.w), dob: /^\d{4}-\d{2}-\d{2}$/.test(p.d || '') ? p.d : '', district: z(p.s, 60), en: z(b.e, 80), ur: z(b.u, 80), kind: b.k === 'p' ? 'professional' : 'business', type: z(b.t, 60), sub: z(b.s, 60), city: z(b.c, 60), addr: z(b.a, 200)}};
+      return {d: {mid: z(o.id, 24), ref: o.r, name: z(p.n, 60), mobile: mob(p.m), wa: mob(p.w), dob: /^\d{4}-\d{2}-\d{2}$/.test(p.d || '') ? p.d : '', district: z(p.s, 60), en: z(b.e, 80), ur: z(b.u, 80), kind: b.k === 'p' ? 'professional' : 'business', type: z(b.t, 60), sub: z(b.s, 60), city: z(b.c, 60), addr: z(b.a, 200), h: !b.e && b.u ? {en: z(b.u, 80)} : {}}};
     }catch(e){ return bad; }
   }
   /* ---------- MCS#830 (مالک کا حکم، 22 دسمبر 2026): دور بیٹھے بندے کا فارم — سادہ لکھا ہوا پیغام؛ لائن کے نام سے پہچان، ترتیب سے نہیں؛ PIN کبھی نہیں اٹھتا ---------- */
-  const formText = ref => '📝 *فارم — My City Shines*\nہر لائن میں ( : ) کے بعد اپنی معلومات لکھیں اور یہی پورا پیغام واپس بھیج دیں۔\n⚠️ اپنا PIN کسی کو نہ بھیجیں۔\n\n1) نام : \n2) موبائل نمبر : \n3) واٹس ایپ نمبر : \n4) تاریخ پیدائش (دن-مہینہ-سال) : \n5) ضلع : \n6) کاروبار کا نام : \n7) کیا کام ہے : \n8) شہر / علاقہ : \n9) مکمل پتہ : \n\nReferrer ID: ' + ref + '\n[MCS-FORM:v1]';
+  /* MCS#831 (مالک کا حکم): دو ڈاٹ والا طریقہ ختم — لنک والا فارم (form.html)؛ نیچے لکھی فہرست صرف لنک نہ کھلے تو (سیدھا سادہ لکھا جواب بھی پڑھا جاتا ہے) */
+  const formLink = ref => { const w = sf(() => uaMe().user, null) || {}, n = mob(w.wa) || mob(w.mobile); return 'https://pbtcodelabs-pbt.github.io/MCS/form.html?r=' + ref + (n ? '&w=92' + n.slice(1) : ''); };
+  const formText = ref => '📝 *My City Shines — فارم*\n\nالسلام علیکم! نیچے والا لنک دبائیں، اپنی معلومات لکھیں اور آخر میں سبز بٹن دبا دیں:\n' + formLink(ref) + '\n\n⚠️ اپنا PIN کسی کو نہ بھیجیں۔\n\nاگر لنک نہ کھلے تو یہ باتیں لکھ کر بھیج دیں:\n1) نام\n2) موبائل نمبر\n3) واٹس ایپ نمبر\n4) تاریخ پیدائش\n5) ضلع\n6) کاروبار کا نام\n7) کیا کام ہے\n8) شہر / علاقہ\n9) مکمل پتہ';
   const FE = '(?=[\\s:：؛=(\\/.\\-–—]|$)', FL = [
     ['x', '(?:mcs\\s*)?(?:pin|password|پن\\s*کوڈ|پن|پاس\\s*ورڈ)'], ['ref', 'referrer(?:\\s*(?:account\\s*)?id)?'],
     ['bn', '(?:کاروبار|دکان|دوکان)\\s*کا\\s*نام|(?:business|shop)\\s*name'], ['work', 'کیا\\s*کام(?:\\s*ہے|\\s*کرتے\\s*ہیں)?|کام|پیشہ|work|profession|business\\s*type'],
@@ -42157,32 +42160,44 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     const a = L.find(x => N(x).some(n => n.replace(/ /g, '') === j)); if(a) return a;
     const h = L.filter(x => N(x).some(n => (' ' + t + ' ').includes(' ' + n + ' '))); return h.length === 1 ? h[0] : '';
   }
-  function formDec(txt){   /* null = یہ فارم نہیں */
+  /* بغیر نام / نمبر کے سیدھی لائنیں: موبائل نمبر سے اندازہ، باقی اسی ترتیب سے */
+  function plain(L){
+    if(L.length < 3) L = L.join('،').split(/[،,]/).map(x => x.trim()).filter(Boolean);
+    const isM = x => /^[+\d۰-۹٠-٩\s\-]+$/.test(x) && mob(x), i = L.findIndex(isM); if(i < 0 || L.length < 3 || L.length > 25) return null;
+    const o = {mobile: L[i], name: i ? L[i - 1] : ''}, r = L.slice(i + 1).filter(x => !/^(?:pin|پن|password)/i.test(x));
+    if(r[0] && (isM(r[0]) || /^(?:یہی|وہی|same|نہیں|no)(?:\s|$)/i.test(r[0]))) o.wa = r.shift();
+    if(r[0] && (dobOf(r[0]) || /^[\d۰-۹\s\/.\-]+$/.test(r[0]))) o.dob = r.shift();
+    if(r[0] && (distOf(r[0]) || r.length >= 5)) o.district = r.shift();
+    o.bn = r[0]; o.work = r[1]; o.city = r[2]; o.addr = r.slice(3).join(', '); return o;
+  }
+  function formDec(txt, free){   /* null = یہ فارم نہیں */
     let t = String(txt || '').slice(0, 30000).replace(/[\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff*]/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\u00a0/g, ' ').replace(/\r/g, '');
     const mark = /\[\s*MCS-FORM/i.test(t); t = t.replace(/([^\n])[ \t]+(?=[1-9۱-۹]\s*[).۔]\s*(?:نام|موبائل|واٹس|تاریخ|ضلع|کاروبار|کیا|شہر|مکمل))/g, '$1\n');
-    const o = {}; let cur = '', n = 0, ref = '';
+    let o = {}, cur = '', n = 0, ref = (/form\.html\?r=(MCS\d{3,5})/i.exec(t) || [])[1] || '', guess = 0; const P = [];
     for(let l of t.split('\n')){
       l = l.trim().replace(/^\[?\d{1,4}[\/.]\d{1,2}[^\]:]{0,14},?[^\]]{0,16}(?:\]| - )\s*[^:]{1,40}:\s*/, ''); if(!l) continue; if(/^\[\s*MCS-FORM/i.test(l)){ cur = ''; continue; }
-      const q = /^[^0-9A-Za-z\u0600-\u06ff]*(?:([1-9۱-۹])\s*[).۔\-:]\s*)?/.exec(l), num = +dig(q[1] || 0), r = l.slice(q[0].length); let b = label(r), k = '', v = '';
+      const q = /^[^0-9A-Za-z\u0600-\u06ff]*(?:([1-9۱-۹])\s*[).۔\-:]\s*)?/.exec(l), num = +dig(q[1] || 0), r = l.slice(q[0].length); P.push(r); let b = label(r), k = '', v = '';
       if(b && (num || cur !== 'addr' || /^\s*(?:\([^)]*\))?\s*[:：=]/.test(b[1]) || b[0] === 'x' || b[0] === 'ref')){ k = b[0]; v = b[1].replace(/^\s*\([^)0-9۰-۹]*\)/, '').replace(/^[\s:：؛=\-–—.]+/, '').replace(/[\s:：]+$/, ''); n++; }
-      else if(num && !o[FK[num]] && /[).۔]/.test(q[0])){ k = FK[num]; v = r; }
+      else if(num && !o[FK[num]] && /[).۔]/.test(q[0])){ k = FK[num]; v = r; n++; }
       if(k === 'x'){ cur = ''; continue; }
       if(k === 'ref'){ const m = /MCS[\s-]*(\d{3,5})/i.exec(dig(v)); if(m) ref = 'MCS' + m[1]; cur = ''; continue; }
       if(k){ cur = k; if(v && !o[k]) o[k] = v; continue; }
       if(cur) o[cur] = o[cur] ? (cur === 'addr' ? o[cur] + ', ' + l : o[cur]) : l;   /* نیچے والی لائن میں لکھا ہو */
     }
+    const vals = FK.filter(k => k && o[k]);
+    if(free && ((!mark && n < 3) || (vals.length === 1 && vals[0] === 'addr'))){ const g = plain(n < 3 ? P : o.addr.split(', ')); if(g){ o = g; guess = 1; n = 9; } }
     if(!mark && n < 3) return null;
-    if(!FK.some(k => k && o[k])) return {er: 'This form is still empty. The new member must write the details after each ( : ) and send it back.'};
+    if(!FK.some(k => k && o[k])) return {er: 'This form is still empty. Send it to the new member; when they send it back filled, paste that here.'};
     const z = (v, m) => String(v || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').slice(0, m).trim(), h = {}, d = {mid: rid(), ref: ref, name: z(o.name, 60), city: z(o.city, 60), addr: z(o.addr, 200), kind: 'business', type: '', sub: ''};
     d.mobile = first(o.mobile) || z(dig(o.mobile), 16);
     const w = z(dig(o.wa), 16); d.wa = first(o.wa) || (/^(?:یہی|وہی|same|اوپر|ایک ہی)/i.test(w) ? d.mobile : /\d/.test(w) ? w : '');
     d.dob = dobOf(o.dob); if(o.dob && !d.dob) h.dob = z(o.dob, 40); d.district = distOf(o.district); if(o.district && !d.district) h.district = z(o.district, 60);
     const bn = z(o.bn, 80), la = /[A-Za-z]/.test(bn), ub = /[\u0600-\u06ff]/.test(bn), cl = x => x.replace(/\s+/g, ' ').replace(/^[\s()\-\/,،]+|[\s()\-\/,،]+$/g, '');
     d.en = la ? (ub ? cl(bn.replace(/[\u0600-\u06ff]+/g, ' ')) : bn) : ub ? '' : bn; d.ur = ub ? (la ? cl(bn.replace(/[A-Za-z]+/g, ' ')) : bn) : ''; if(bn && !d.en) h.en = bn;
-    if(o.work) h.type = z(o.work, 80); d.h = h; return {d: d, form: 1};
+    if(o.work) h.type = z(o.work, 80); d.h = h; return {d: d, form: 1, guess: guess};
   }
   /* ایک ہی پیسٹ والا خانہ: تیار پیغام ہو یا بھرا ہوا فارم — دونوں پہچانتا ہے */
-  const smart = t => { const a = /\[\s*MCS-REFERRAL/i.test(t) ? null : formDec(t); return a || dec(t); };
+  const smart = (t, free) => { const a = /\[\s*MCS-REFERRAL/i.test(t) ? null : formDec(t, free); return a || dec(t); };
   window.mcsRef829 = {enc: enc, dec: dec, form: formDec, smart: smart, text: formText};
 
   /* ---------- فارم (دونوں صفحوں کا ایک ہی) ---------- */
@@ -42259,8 +42274,8 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     if(mode === 'msg'){
       D = D || {name:'', mobile:'', wa:'', dob:'', district:'', en:'', ur:'', kind:'business', type:'', sub:'', city:'', addr:''};
       o.innerHTML = hdr(1) + '<div class="in"><div class="bn">' + I.ban + '<div><b>Create Referral Message</b><span>Invite a new member and share a pre-filled registration message</span></div></div>'
-        + '<div class="rsc"><h3>' + I.wa + 'Is the new member far away?</h3><div class="bd"><div class="st"><i>1</i><span>Ask for details<small>Sends a simple form to fill in WhatsApp</small></span></div><div class="tw"><button type="button" class="b3" data-r="fwa">' + I.wa + 'Send Form</button><button type="button" class="b2" data-r="fcp">' + I.copy + 'Copy Form</button></div>'
-        + '<div class="st"><i>2</i><span>Paste the reply<small>The boxes below fill by themselves</small></span></div><div class="f"><textarea class="px" id="rfTx" placeholder="Paste the filled form here..." autocomplete="off" spellcheck="false" dir="auto" aria-label="Filled form"></textarea><button type="button" class="ey" data-r="paste" aria-label="Paste">' + I.copy + '</button></div>'
+        + '<div class="rsc"><h3>' + I.wa + 'Is the new member far away?</h3><div class="bd"><div class="st"><i>1</i><span>Send the form link<small>They open it, fill the boxes and tap one green button</small></span></div><div class="tw"><button type="button" class="b3" data-r="fwa">' + I.wa + 'Send Form</button><button type="button" class="b2" data-r="fcp">' + I.copy + 'Copy Link</button></div>'
+        + '<div class="st"><i>2</i><span>Paste the reply<small>The boxes below fill by themselves</small></span></div><div class="f"><textarea class="px" id="rfTx" placeholder="Paste their WhatsApp reply here..." autocomplete="off" spellcheck="false" dir="auto" aria-label="Filled form"></textarea><button type="button" class="ey" data-r="paste" aria-label="Paste">' + I.copy + '</button></div>'
         + '<div class="er pe" id="rfPe" role="alert"></div><button type="button" class="b1" data-r="imp" style="margin-top:10px">' + I.down + 'Fill the Boxes</button></div></div>'
         + '<div class="st" id="rfSt3"><i>3</i><span>Check the details and send the ready message<small>If the member is with you, start from here</small></span></div><div id="rfFm">' + form(D) + '</div>'
         + refBox('Referral Information', 'Referrer Account ID <small>(Auto)</small>', myId()) + '<div class="er" id="rfEr" role="alert"></div><div id="rfOut"></div>'
@@ -42308,7 +42323,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     if(r === 'eye'){ const i = $(b.dataset.i), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.classList.toggle('on', sh); return; }
     if(r === 'gen'){ if(gen()){ const w = $('rfOut'); try{ w.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(x){} toast('✅ Referral message is ready — copy or share it'); } return; }
     if(r === 'fwa' || r === 'fcp'){ const id = myId(); if(!id) return toast('Your Account ID was not found. Please log in again.'); const t = formText(id);
-      if(r === 'fwa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); else toast(await copy(t) ? '📋 Form copied — send it to the new member' : 'Could not copy — use Send Form'); return; }
+      if(r === 'fwa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); else toast(await copy(t) ? '📋 Copied — send it to the new member' : 'Could not copy — use Send Form'); return; }
     if(r === 'clr'){ D = null; G = null; draw(); $('rf829').scrollTop = 0; toast('Cleared — ready for a new person'); return; }
     if(r === 'no'){ $('rfAsk829').remove(); return; }
     if((r === 'copy' || r === 'wa')){ const g = G || gen(); if(g) ask(r); return; }
@@ -42328,14 +42343,14 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   const RE = {bad_ref: 'The Referrer Account ID was not found. Ask for a new referral message.', self_ref: 'You cannot use your own referral message', wait: 'Too many tries — please try again after 15 minutes', name: 'Enter the full name', mobile: 'Contact No is not correct', wa: 'WhatsApp No is not correct', dob: 'Enter a valid date of birth', district: 'Select the district', biz_name: 'Enter the business name in English', biz_type: 'Select the business type', biz_sub: 'Select the business subtype', biz_city: 'Enter the city, locality or area', biz_addr: 'Enter the complete address', pw6: 'PIN must be exactly 4 digits', net: 'No internet — please check your connection and try again', bad_op: 'This service is being updated — please try again in a few minutes'};
   const RI = {name: 'rfName', mobile: 'rfMob', mobile_taken: 'rfMob', self_ref: 'rfMob', wa: 'rfWa', dob: 'rfDob', district: 'rfDist', biz_name: 'rfEn', biz_type: 'rfType', biz_sub: 'rfSub', biz_city: 'rfCity', biz_addr: 'rfAddr', pw6: 'rfP1'};
   async function imp(){
-    const p = $('rfPe'), r = smart($('rfTx').value); p.classList.remove('gd');
+    const p = $('rfPe'), r = smart($('rfTx').value, mode === 'msg'); p.classList.remove('gd');
     if(r.er){ p.textContent = r.er; return; }
     if(mode === 'msg'){   /* نیا جواب = پرانے خانے پہلے صاف؛ بلانے والا ہمیشہ یہی ممبر */
       const from = r.d.ref; D = r.d; G = null; outBox(); $('rfFm').innerHTML = form(D); err('', ''); const c = mark(read()); p.classList.add('gd');
-      p.textContent = '✅ Details filled' + (c ? ' — complete the ' + c + ' red box' + (c > 1 ? 'es' : '') + ' below' : ' — check them, then press Generate') + (from && from !== myId() ? '. Note: this came from ' + from + '; your message will use your own ID.' : '');
+      p.textContent = '✅ Details filled' + (c ? ' — complete the ' + c + ' red box' + (c > 1 ? 'es' : '') + ' below' : ' — check them, then press Generate') + (r.guess ? '. Please check every box once.' : '') + (from && from !== myId() ? '. Note: this came from ' + from + '; your message will use your own ID.' : '');
       try{ $('rfSt3').scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){} return; }
-    if(!r.d.ref){ p.textContent = 'The Referrer ID line is missing from this form. Send the filled form back to the person who invited you.'; return; }
-    X = r.d; body(); const rd = r.form ? mark(read()) : 0; p.classList.add('gd'); p.textContent = rd ? '✅ Information imported — complete the ' + rd + ' red box' + (rd > 1 ? 'es' : '') + ', then set your PIN' : '✅ Information imported — please check it, then set your PIN';
+    if(!r.d.ref){ p.textContent = 'This form does not show who invited you. Send it back to the person who invited you.'; return; }
+    X = r.d; body(); const rd = mark(read()); p.classList.add('gd'); p.textContent = rd ? '✅ Information imported — complete the ' + rd + ' red box' + (rd > 1 ? 'es' : '') + ', then set your PIN' : '✅ Information imported — please check it, then set your PIN';
     try{ $('rfBody').scrollIntoView({block: 'start', behavior: 'smooth'}); }catch(e){}
     const me = X, c = await sf(() => mcsUaCall829({op: 'refcheck', ref: X.ref}), null);
     if(c && !c.ok && c.reason === 'bad_ref' && X === me && $('rfPe')){ p.classList.remove('gd'); p.textContent = RE.bad_ref; err('', RE.bad_ref); }
