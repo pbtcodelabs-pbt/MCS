@@ -4928,10 +4928,12 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#825";
+const APP_VERSION = "MCS#827";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#827":"📍 جگہ / کاروبار جوڑتے وقت نقشے کی لوکیشن: My Location (GPS)، Pick on Map (پن) یا Google Maps کا لنک",
+  "MCS#826":"📷 جگہ / کاروبار کی تصویر: Camera یا Gallery، ساتھ کراپ، زوم، روشنی، گول / چورس کونے اور خوبصورت بنانے کے بٹن؛ 🔍 ضلع کی فہرست میں اوپر Search",
   "MCS#825":"🏪 اب ایک بندہ کئی کاروبار جوڑ سکتا ہے: «Add New» ← My Businesses ← Add New Business؛ ہر کاروبار کی اپنی ممبرشپ (M1، M2…) اور Google Play کے پانچوں پیکج ایپ میں سامنے • AG نمبر ختم — ہر بندے کا MCS نمبر ہی اس کا ایجنٹ / ریفرل کوڈ (#851)",
   "MCS#824":"📒 Business Tools: «Khata & Loan Manager» چالو — Khata Members (KM-001…)، Rec'd / Paid / Given / Cleared، کل Payables / Receivables / Balance، Transaction Report (فلٹر، Preview، A4 PDF، WhatsApp، Print) اور Due Date کی یاد دہانی (#833)",
   "MCS#823":"🕌 Business Tools: «Universal Zakat Calculator» چالو — ENG / اردو، سادہ اور اعلیٰ موڈ، سونے / چاندی کا نصاب، ہر ملک کی کرنسی، تازہ یا اپنا ریٹ، قمری سال، پورا نتیجہ، شیئر اور اسلامی رہنمائی (#843)",
@@ -38672,6 +38674,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     const ld = dg(d.npLand); if(d.npLand && (ld.length < 6 || ld.length > 13)) return er('np', 'npLand', 'Landline number is not correct (or leave it empty)');
     if(d.npEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.npEmail)) return er('np', 'npEmail', 'Email address is not correct (or leave it empty)');
     const rf = String(d.npRef || '').toUpperCase().replace(/[\s-]/g, ''); if(rf && !/^MCS\d{3,}$/.test(rf)) return er('np', 'npRef', 'Referral ID must be an MCS number, e.g. MCS001 (or leave it empty)');
+    const loc = window.mcsLoc827 ? mcsLoc827.read('np') : {v: ''}; if(!loc) return er('np', 'npMap', 'Map Location is not correct (or leave it empty)');   /* MCS#827 */
     const nm = String(d.npName || '').trim(), nl = nm.toLowerCase();
     const edId = window.__plEdit793 || '', edRec = edId ? (store.services || []).find(r => r && r.id === edId) : null;   /* MCS#793: ایڈمن کی ترمیم */
     if(edId && !edRec) return er('np', '', 'This place is no longer on this phone — not saved');
@@ -38682,13 +38685,13 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
       let me = {}; try{ me = (typeof uaMe === 'function' && uaMe()) || {}; }catch(x){} const mu = me.user || {};
       const role = (typeof mcsPrivRole === 'function' && mcsPrivRole()) || 'member', now = Date.now();
       const more = {ptype: 'place', pltype: d.npType, plsub: d.npSub, plBy: {role, sid: mu.sid || '', mob: dg(mu.mobile || mu.phone).slice(-10), at: now}};
-      if(ld) more.land = d.npLand.trim(); if(wa) more.wa2 = wa; if(d.npEmail) more.email = d.npEmail;
+      if(ld) more.land = d.npLand.trim(); if(wa) more.wa2 = wa; if(d.npEmail) more.email = d.npEmail; if(loc.v) more.map = loc.v;
       const f = ($('npPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
       if(edRec){   /* MCS#793: ترمیم — بنانے والا (plBy) اور پرانی تصویر ویسے؛ صرف Super Admin / Admin */
         if(!bpPriv() && !(window.mcsMyPlaces791 && mcsMyPlaces791().some(x => x.id === edRec.id))){ busy = false; return er('np', '', '🔒 You can edit only the places you added'); }   /* MCS#805: مالک ممبر بھی؛ منظوری (approved) ممبر نہیں بدل سکتا */
         const om = edRec.more || {}; more.plBy = om.plBy || more.plBy; if(!more.selfie && om.selfie) more.selfie = om.selfie; if(!rf && om.ref){ more.ref = om.ref; more.refName = om.refName || ''; }
-        Object.keys(om).forEach(k => { if(!(k in more) && ['land','wa2','email'].indexOf(k) < 0) more[k] = om[k]; });
+        Object.keys(om).forEach(k => { if(!(k in more) && ['land','wa2','email','map'].indexOf(k) < 0) more[k] = om[k]; });
         Object.assign(edRec, {nameUr: nm, address: d.npAddr, intro: d.npDesc || '', whatsapp: ph, type: d.npSub || d.npType, province: provOf(d.npDist), district: d.npDist, city: d.npCity, more, updatedAt: now});
         saveStore(); try{ syncServiceUpdateToFirebase(edRec); }catch(x){}
         window.__plEdit793 = ''; try{ nrReset('np'); }catch(x){} anrClose(); try{ showToast('✅ Place updated — ' + nm, 2600); }catch(x){} try{ window.mcsPlacesRefresh && mcsPlacesRefresh(edRec.id); }catch(x){}
@@ -38714,6 +38717,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     if(d.nbEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.nbEmail)) return er('nb', 'nbEmail', 'Email address is not correct (or leave it empty)');
     if(d.nbWeb && !/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(d.nbWeb)) return er('nb', 'nbWeb', 'Website / link is not correct (or leave it empty)');
     const rf = String(d.nbRef || '').toUpperCase().replace(/[\s-]/g, ''); if(rf && !/^MCS\d{3,}$/.test(rf)) return er('nb', 'nbRef', 'Referral ID must be an MCS number, e.g. MCS001 (or leave it empty)');
+    const loc = window.mcsLoc827 ? mcsLoc827.read('nb') : {v: ''}; if(!loc) return er('nb', 'nbMap', 'Map Location is not correct (or leave it empty)');   /* MCS#827 */
     const c = MCS_CATS.find(x => x.en === d.nbCat) || {}, s = (c.subs || []).find(x => x.en === d.nbSub) || {};
     const typ = s.ur || c.ur || d.nbSub || d.nbCat;
     let key = ''; try{ key = agWaGuessCat(typ + ' ' + (c.ur || '')); }catch(x){} if(!key || !CATEGORY_META[key]) key = 'otherShop';
@@ -38722,7 +38726,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     busy = true;
     try{
       const more = {ptype: d.type === 'Professional' ? 'professional' : 'business', mcat: d.nbCat, subs: [d.nbSub]}; if(dup) more.bk = mcsBkNew();   /* MCS#825: اسی بندے کا دوسرا کاروبار */
-      if(wa) more.wa2 = wa; if(d.nbEmail) more.email = d.nbEmail; if(d.nbWeb) more.web = /^https?:\/\//i.test(d.nbWeb) ? d.nbWeb : 'https://' + d.nbWeb;
+      if(wa) more.wa2 = wa; if(loc.v) more.map = loc.v; if(d.nbEmail) more.email = d.nbEmail; if(d.nbWeb) more.web = /^https?:\/\//i.test(d.nbWeb) ? d.nbWeb : 'https://' + d.nbWeb;
       const f = ($('nbPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
       const now = Date.now(), data = { id: 'svc_' + now + '_' + Math.floor(Math.random() * 1000), category: key, nameUr: d.nbName, nameEn: '', address: d.nbAddr, intro: d.nbDesc || '', whatsapp: ph,
@@ -39764,7 +39768,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   window.mcsPlaceView = function(id){
     vClose(); const r = sf(() => store.services.find(x => x && x.id === id), null); if(!r) return;
     const m = r.more || {}, t = typeOf(r), tel = telOf(r), wa = waOf(r), A = adm(), O = sf(() => mcsMyPlaces791().some(x => x.id === r.id), false);
-    const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([r.nameUr || r.nameEn, r.address, en(r.city), en(r.district), 'Pakistan'].filter(Boolean).join(', '));
+    const map = /^https?:\/\//i.test(m.map || '') ? m.map : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([r.nameUr || r.nameEn, r.address, en(r.city), en(r.district), 'Pakistan'].filter(Boolean).join(', '));
     const row = (i, v, dir) => v ? '<div class="rw"><i>' + i + '</i><span data-noen="1"' + (dir ? ' dir="ltr"' : '') + '>' + E(v) + '</span></div>' : '';
     const by = m.plBy || {};
     const v = document.createElement('div'); v.id = 'pplv793'; v.setAttribute('data-noen', '1');
@@ -39794,6 +39798,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       if(want) sb.value = want; else if(sb.options.length > 1) sb.selectedIndex = 1; }
     set('npDesc', r.intro); set('npLand', m.land); set('npPhone', r.whatsapp); set('npWa', m.wa2); set('npEmail', m.email); set('npAddr', r.address);
     const ds = $('npDist'); if(ds){ ds.value = r.district || ''; }
+    try{ mcsLoc827.set('np', m.map || ''); }catch(e){}   /* MCS#827 */
     set('npCity', r.city); set('npRef', m.ref && /^MCS/i.test(m.ref) ? m.ref : '');
     { const pv = $('npPv'), up = $('npUp'); if(pv && m.selfie) pv.style.backgroundImage = 'url(' + m.selfie + ')'; if(up){ up.classList.add('has'); up.classList.remove('bad'); } }   /* پرانی جگہ بغیر تصویر بھی ایڈمن بدل سکے */
     try{ showToast('✏️ Editing «' + (r.nameUr || r.nameEn || '') + '» — change and tap Save', 3000); }catch(e){}
@@ -39828,6 +39833,420 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 .mcsBk795 svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .mcsBk795:active{transform:translateY(1px);filter:brightness(.94)}
 </style>
+<style id="mcsPhotoDist826">
+#ph826,#ds826{position:fixed;inset:0;z-index:2147483640;background:rgba(15,23,42,.6);display:flex;justify-content:center;direction:ltr;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;box-sizing:border-box}
+#ph826 *,#ds826 *{box-sizing:border-box}
+#ph826 .sh{align-self:flex-end;width:100%;max-width:460px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 20px}
+#ph826 .sh h4{margin:0 0 12px;text-align:center;font-size:17px;color:#10301c}
+#ph826 .sh button{display:block;width:100%;margin-top:10px;padding:14px;border-radius:13px;border:1.5px solid #12813a;background:#eef8ef;color:#0b5f2a;font-size:17px;font-weight:700;font-family:inherit}
+#ph826 .sh button[data-a=x]{border-color:#cbd5e1;background:#fff;color:#475569}
+#ph826 .ed{width:100%;max-width:460px;height:100%;background:#fff;display:flex;flex-direction:column}
+#ph826 .hd{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#0b6b2e;color:#fff}
+#ph826 .hd b{flex:1;font-size:16px;text-align:center}
+#ph826 .hd button{border:0;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.18);color:#fff}
+#ph826 .hd button[data-a=ok]{background:#fff;color:#0b6b2e}
+#ph826 .bd{flex:1;overflow-y:auto;padding:12px 14px 24px}
+#ph826 canvas{display:block;width:100%;max-width:min(320px,42vh);margin:0 auto;touch-action:none;background:#fff;outline:2px dashed #12813a;outline-offset:2px;cursor:move}
+#ph826 .hint{text-align:center;font-size:12.5px;color:#64748b;margin:8px 0}
+#ph826 .rg{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px;font-weight:700;color:#1f3a29}
+#ph826 .rg span{width:104px;flex:none}
+#ph826 .rg input{flex:1;min-width:0;accent-color:#12813a;height:30px}
+#ph826 .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#ph826 .bt button{flex:1;min-width:92px;padding:11px 6px;border-radius:11px;border:1.5px solid #c7d8cc;background:#fff;color:#1f3a29;font-size:14px;font-weight:700;font-family:inherit}
+#ph826 .bt button.on{background:#12813a;border-color:#12813a;color:#fff}
+#ds826 .bx{width:100%;max-width:460px;height:100%;background:#fff;display:flex;flex-direction:column}
+#ds826 .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b6b2e;color:#fff}
+#ds826 .hd b{flex:1;font-size:17px}
+#ds826 .hd button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 14px;font-size:16px}
+#ds826 .q{margin:10px 12px;padding:13px 14px;border:2px solid #12813a;border-radius:12px;font-size:18px;outline:0;font-family:inherit}
+#ds826 .ls{flex:1;overflow-y:auto;padding:0 12px 40px}
+#ds826 .it{display:flex;justify-content:space-between;gap:10px;width:100%;padding:13px 8px;border:0;border-bottom:1px solid #e5ece7;background:none;font-size:17px;color:#12261a;text-align:left;font-family:inherit}
+#ds826 .it small{font-size:15px;color:#5b6b60}
+#ds826 .it.on{background:#e3f4e6;font-weight:700}
+#ds826 .no{padding:22px 8px;text-align:center;color:#64748b}
+</style>
+<script id="mcsPhotoDist826j">
+/* MCS#826 (ہیلپ ڈیسک #856): ۱) «Add New Record» کی تصویر — Camera / Gallery + سنوارنے والا ایڈیٹر؛ ۲) ضلع کی فہرست میں اوپر Search۔
+   کوئی ڈیٹا کی کلید / سرور نہیں بدلا — ایڈیٹ شدہ تصویر اسی پرانے خانے (#npPhoto / #nbPhoto) میں رکھی جاتی ہے۔ */
+(function(){
+  'use strict';
+  var $ = function(i){ return document.getElementById(i); };
+  var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
+  function layer(id, close){
+    var o = document.createElement('div'); o.id = id; o.setAttribute('data-noen', '1'); document.body.appendChild(o);
+    try{ window.mcsNavPush && window.mcsNavPush(id, close); }catch(e){}   /* فون کا Back = صرف یہی بند */
+    return o;
+  }
+  function drop(id){ var o = $(id); if(o) o.remove(); }
+
+  /* ================= تصویر ================= */
+  function closePh(){ drop('ph826'); }
+  function sheet(p){
+    var inp = $(p + 'Photo'); if(!inp) return; closePh();
+    var has = inp.files && inp.files[0] && inp._src826;
+    var o = layer('ph826', closePh);
+    o.innerHTML = '<div class="sh"><h4>Photo — تصویر</h4><button type="button" data-a="cam">📷 Camera — کیمرہ</button><button type="button" data-a="gal">🖼️ Gallery — گیلری</button>'
+      + (has ? '<button type="button" data-a="edit">✏️ Edit photo — تصویر سنواریں</button>' : '') + '<button type="button" data-a="x">Cancel</button></div>';
+    o.onclick = function(e){
+      var b = e.target.closest('button'); if(!b){ if(e.target === o) closePh(); return; }
+      var a = b.getAttribute('data-a');
+      if(a === 'x') return closePh();
+      if(a === 'edit'){ closePh(); return editor(p, inp._src826, inp._st826); }
+      pick(p, a === 'cam'); closePh();
+    };
+  }
+  function pick(p, cam){
+    var old = $('ph826f'); if(old) old.remove();
+    var f = document.createElement('input'); f.type = 'file'; f.id = 'ph826f'; f.accept = 'image/*'; f.hidden = true;
+    if(cam) f.setAttribute('capture', 'environment');
+    f.onchange = function(){ var file = f.files && f.files[0]; f.remove(); if(file) load(p, file); };
+    document.body.appendChild(f); f.click();
+  }
+  function load(p, file){
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');   /* بڑی کیمرہ تصویر چھوٹی — فون ہلکا رہے */
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); editor(p, c, null);
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); try{ showToast('⚠️ This photo could not be opened'); }catch(e){} };
+    im.src = url;
+  }
+  function fresh(){ return {zoom: 1, x: 0, y: 0, rot: 0, br: 0, ct: 0, sat: 0, auto: false, shape: 'sq'}; }
+  /* تصویر کو چوکور فریم میں بنانا: z = زوم، x / y = فریم کے حساب سے کھسکاؤ (-.. فریم کی چوڑائی کا حصہ) */
+  function render(cv, src, st){
+    var S = cv.width, g = cv.getContext('2d', {willReadFrequently: true}), turned = st.rot % 180 !== 0;
+    var W = turned ? src.height : src.width, H = turned ? src.width : src.height, k = Math.max(S / W, S / H) * st.zoom;
+    var mx = Math.max(0, (W * k - S) / 2) / S, my = Math.max(0, (H * k - S) / 2) / S;
+    st.x = clamp(st.x, -mx, mx); st.y = clamp(st.y, -my, my);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+    g.translate(S / 2 + st.x * S, S / 2 + st.y * S); g.rotate(st.rot * Math.PI / 180);
+    g.drawImage(src, -src.width * k / 2, -src.height * k / 2, src.width * k, src.height * k);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    tune(g, S, st);
+    var r = st.shape === 'round' ? S * .14 : st.shape === 'circle' ? S / 2 : 0;
+    if(r){ g.save(); g.fillStyle = '#fff'; g.beginPath(); g.rect(0, 0, S, S);
+      g.moveTo(r, 0); g.arcTo(0, 0, 0, r, r); g.lineTo(0, S - r); g.arcTo(0, S, r, S, r); g.lineTo(S - r, S); g.arcTo(S, S, S, S - r, r); g.lineTo(S, r); g.arcTo(S, 0, S - r, 0, r); g.closePath();
+      g.fill('evenodd'); g.restore(); }
+  }
+  /* روشنی / کنٹراسٹ / رنگ خود پکسل پر — ہر فون پر یکساں (ctx.filter ہر جگہ نہیں) */
+  function tune(g, S, st){
+    if(!st.br && !st.ct && !st.sat && !st.auto) return;
+    var img = g.getImageData(0, 0, S, S), d = img.data, i, lo = 0, hi = 255;
+    if(st.auto){
+      var h = new Array(256).fill(0), n = 0, acc = 0;
+      for(i = 0; i < d.length; i += 16){ h[(d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8]++; n++; }
+      for(i = 0; i < 256; i++){ acc += h[i]; if(acc >= n * .01){ lo = i; break; } }
+      for(i = 255, acc = 0; i >= 0; i--){ acc += h[i]; if(acc >= n * .01){ hi = i; break; } }
+      lo = Math.min(lo, 40); hi = Math.max(hi, 210);
+    }
+    var gain = 255 / (hi - lo), c = 1 + st.ct / 100, b = st.br * 1.2, s = 1 + st.sat / 100 + (st.auto ? .12 : 0);
+    var lut = new Float32Array(256); for(i = 0; i < 256; i++) lut[i] = ((i - lo) * gain - 128) * c + 128 + b;
+    for(i = 0; i < d.length; i += 4){
+      var R = lut[d[i]], G = lut[d[i+1]], B = lut[d[i+2]], y = R * .299 + G * .587 + B * .114;
+      d[i] = y + (R - y) * s; d[i+1] = y + (G - y) * s; d[i+2] = y + (B - y) * s;
+    }
+    if(st.auto){   /* ہلکی تیزی */
+      var o = new Uint8ClampedArray(d), row = S * 4, a = .25;
+      for(var yy = 1; yy < S - 1; yy++) for(var xx = 1; xx < S - 1; xx++){ var q = yy * row + xx * 4;
+        for(var z = 0; z < 3; z++){ var j = q + z; d[j] = o[j] * (1 + 4 * a) - a * (o[j-4] + o[j+4] + o[j-row] + o[j+row]); } }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  function editor(p, src, prev){
+    closePh();
+    var st = Object.assign(fresh(), prev || {});
+    var o = layer('ph826', closePh);
+    function rg(k, label, min, max, step){ return '<label class="rg"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '"></label>'; }
+    o.innerHTML = '<div class="ed"><div class="hd"><button type="button" data-a="x">✖</button><b>Edit Photo — تصویر سنواریں</b><button type="button" data-a="ok">✔ Done</button></div><div class="bd">'
+      + '<canvas width="600" height="600"></canvas><div class="hint">انگلی سے تصویر کھسکائیں، دو انگلیوں سے زوم کریں — فریم کے اندر والا حصہ کٹ کر لگے گا</div>'
+      + rg('zoom', '🔍 زوم / کراپ', 1, 4, .01) + rg('br', '☀️ روشنی', -60, 60, 1) + rg('ct', '◐ کنٹراسٹ', -50, 60, 1) + rg('sat', '🎨 رنگ', -100, 100, 1)
+      + '<div class="bt"><button type="button" data-a="auto">✨ خوبصورت بنائیں</button><button type="button" data-a="rot">⟳ گھمائیں</button><button type="button" data-a="reset">↺ اصل</button></div>'
+      + '<div class="bt"><button type="button" data-s="sq">⬛ چورس کونے</button><button type="button" data-s="round">▢ گول کونے</button><button type="button" data-s="circle">⚪ دائرہ</button></div>'
+      + '</div></div>';
+    var cv = o.querySelector('canvas'), raf = 0;
+    function draw(){ if(raf) return; raf = requestAnimationFrame(function(){ raf = 0; render(cv, src, st); o.querySelector('[data-k=zoom]').value = st.zoom; }); }
+    function sync(){
+      o.querySelectorAll('input[data-k]').forEach(function(r){ r.value = st[r.getAttribute('data-k')]; });
+      o.querySelectorAll('[data-s]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-s') === st.shape); });
+      o.querySelector('[data-a=auto]').classList.toggle('on', st.auto); draw();
+    }
+    o.oninput = function(e){ var k = e.target.getAttribute('data-k'); if(k){ st[k] = +e.target.value; draw(); } };
+    o.onclick = function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      var s = b.getAttribute('data-s'), a = b.getAttribute('data-a');
+      if(s){ st.shape = s; return sync(); }
+      if(a === 'x') return closePh();
+      if(a === 'auto'){ st.auto = !st.auto; return sync(); }
+      if(a === 'rot'){ st.rot = (st.rot + 90) % 360; st.x = st.y = 0; return sync(); }
+      if(a === 'reset'){ st = fresh(); return sync(); }
+      if(a === 'ok'){ b.disabled = true; b.textContent = '⏳'; render(cv, src, st); done(p, cv, src, st); }
+    };
+    var P = {}, last = 0;
+    function dist(){ var k = Object.keys(P); return k.length < 2 ? 0 : Math.hypot(P[k[0]].x - P[k[1]].x, P[k[0]].y - P[k[1]].y); }
+    cv.onpointerdown = function(e){ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} P[e.pointerId] = {x: e.clientX, y: e.clientY}; last = dist(); };
+    cv.onpointermove = function(e){
+      var q = P[e.pointerId]; if(!q) return;
+      var w = cv.getBoundingClientRect().width || 1, dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
+      if(Object.keys(P).length > 1){ var n = dist(); if(last) st.zoom = clamp(st.zoom * n / last, 1, 4); last = n; }
+      else { st.x += dx / w; st.y += dy / w; }
+      draw();
+    };
+    cv.onpointerup = cv.onpointercancel = function(e){ delete P[e.pointerId]; last = dist(); };
+    sync();
+  }
+  function done(p, cv, src, st){
+    cv.toBlob(function(blob){
+      var inp = $(p + 'Photo');
+      if(!blob || !inp){ closePh(); return; }
+      try{
+        var dt = new DataTransfer(); dt.items.add(new File([blob], 'photo.jpg', {type: 'image/jpeg'}));
+        inp.files = dt.files; inp._src826 = src; inp._st826 = Object.assign({}, st);
+        window.nrPick(inp, p);
+      }catch(e){ try{ showToast('⚠️ Photo could not be added — please try again'); }catch(x){} }
+      closePh();
+    }, 'image/jpeg', .9);
+  }
+  window.addEventListener('click', function(e){
+    var t = e.target; if(!t || !t.closest) return;
+    var up = t.closest('#npUp, #nbUp'); if(!up || t.closest('.x') || t.tagName === 'INPUT') return;
+    e.preventDefault(); e.stopPropagation(); sheet(up.id.slice(0, 2));
+  }, true);
+
+  /* ================= ضلع کی تلاش ================= */
+  var DIST = 'select#npDist, select#nbDist, select#wzDist, select#epDist, select#uaDist, select#bcDist';
+  function closeDs(){ drop('ds826'); }
+  function norm(s){ return String(s || '').toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/[\u064B-\u065F\s.\-]/g, ''); }
+  function openDs(sel){
+    closeDs();
+    var o = layer('ds826', closeDs);
+    o.innerHTML = '<div class="bx"><div class="hd"><b>District — ضلع</b><button type="button" data-x="1">✖</button></div><input class="q" type="search" autocomplete="off" placeholder="🔍 Search — ضلع لکھیں"><div class="ls"></div></div>';
+    var q = o.querySelector('.q'), ls = o.querySelector('.ls');
+    var rows = Array.prototype.map.call(sel.options, function(op, i){
+      var en = op.textContent.trim(), v = op.value, sub = v && v !== '__custom__' && en.indexOf(v) < 0 ? v : '';
+      return {i: i, v: v, t: en, sub: sub, words: (en + ' ' + v).split(/[\s—\-\/()]+/).map(norm).filter(Boolean), all: norm(en + v), dis: op.disabled};
+    });
+    function fill(){
+      var k = norm(q.value), list = rows.filter(function(r){ return !r.dis; });
+      if(k){
+        list = list.filter(function(r){ return r.v && r.all.indexOf(k) >= 0; });
+        var st = function(r){ return r.words.some(function(w){ return w.indexOf(k) === 0; }) ? 0 : 1; };
+        list.sort(function(a, b){ return st(a) - st(b) || a.i - b.i; });
+      }
+      ls.textContent = '';
+      list.forEach(function(r){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'it' + (r.v && r.i === sel.selectedIndex ? ' on' : ''); b.setAttribute('data-i', r.i);
+        var a = document.createElement('span'); a.textContent = r.t; b.appendChild(a);
+        if(r.sub){ var s = document.createElement('small'); s.textContent = r.sub; s.dir = 'rtl'; b.appendChild(s); }
+        ls.appendChild(b);
+      });
+      if(!list.length){ var n = document.createElement('div'); n.className = 'no'; n.textContent = 'No district found — کوئی ضلع نہیں ملا'; ls.appendChild(n); }
+    }
+    function choose(i){
+      closeDs(); if(!sel.isConnected) return;
+      sel.selectedIndex = i; sel.classList.remove('bad');
+      sel.dispatchEvent(new Event('input', {bubbles: true})); sel.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    q.addEventListener('input', function(){ fill(); ls.scrollTop = 0; });
+    q.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); var f = ls.querySelector('.it'); if(f && q.value.trim()) choose(+f.getAttribute('data-i')); } });
+    o.onclick = function(e){
+      var b = e.target.closest('button'); if(!b){ if(e.target === o) closeDs(); return; }
+      if(b.getAttribute('data-x')) return closeDs();
+      choose(+b.getAttribute('data-i'));
+    };
+    fill(); try{ q.focus(); }catch(e){}
+  }
+  function distSel(t){ var s = t && t.closest ? t.closest(DIST) : null; return s && !s.disabled ? s : null; }
+  window.addEventListener('mousedown', function(e){ if(distSel(e.target)) e.preventDefault(); }, true);   /* فون کی اپنی لمبی فہرست نہ کھلے */
+  window.addEventListener('click', function(e){ var s = distSel(e.target); if(!s) return; e.preventDefault(); e.stopPropagation(); openDs(s); }, true);
+  window.addEventListener('keydown', function(e){ var s = distSel(e.target); if(s && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openDs(s); } }, true);
+})();
+</script>
+<style id="mcsLoc827">
+#anr781 .lc827 .bts{display:flex;gap:8px}
+#anr781 .lc827 .bts button{flex:1;min-width:0;padding:11px 4px;border-radius:11px;border:1.5px solid #12813a;background:#eef8ef;color:#0b5f2a;font:700 14px 'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#anr781 .lc827 input.ln{width:100%;box-sizing:border-box;margin-top:8px}
+#anr781 .lc827 .st{margin-top:6px;font-size:13px;color:#475569;line-height:1.45}
+#anr781 .lc827 .st.ok{color:#0b6b2e;font-weight:700}#anr781 .lc827 .st.er{color:#b91c1c;font-weight:700}
+#anr781 .lc827 .st a{color:#1d4ed8;margin-left:8px;white-space:nowrap}
+#anr781 .lc827 .st button{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:3px 9px;margin-left:8px;font-weight:800}
+#mp827{position:fixed;inset:0;z-index:2147483640;background:#fff;display:flex;flex-direction:column;direction:ltr;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#mp827 .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b6b2e;color:#fff}
+#mp827 .hd b{flex:1;font-size:17px}
+#mp827 .hd button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 14px;font-size:16px}
+#mp827 .mw{flex:1;position:relative;min-height:0}
+#mp827 .mp{position:absolute;inset:0;background:#e8efe9}
+#mp827 .msg{padding:30px 18px;text-align:center;color:#475569;line-height:1.7}
+#mp827 .ft{padding:10px 12px 14px;box-shadow:0 -3px 12px rgba(0,0,0,.12)}
+#mp827 .co{text-align:center;font-size:14px;color:#1f3a29;font-weight:700;margin-bottom:8px;min-height:20px}
+#mp827 .ft .bt{display:flex;gap:8px}
+#mp827 .ft button{flex:1;padding:13px 6px;border-radius:12px;border:1.5px solid #12813a;background:#fff;color:#0b5f2a;font-size:15px;font-weight:800;font-family:inherit}
+#mp827 .ft button[data-a=ok]{background:#12813a;color:#fff}
+#mp827 .ft button:disabled{opacity:.45}
+</style>
+<script id="mcsLoc827j">
+/* MCS#827 (مالک کا حکم): «Add New Record» میں نقشے کی لوکیشن — My Location (GPS) / Pick on Map / Google Maps لنک۔
+   محفوظ اسی پرانے خانے more.map میں (Edit Profile والا ہی طریقہ: https://maps.google.com/?q=lat,lng)۔ */
+(function(){
+  'use strict';
+  var $ = function(i){ return document.getElementById(i); };
+  function ok(a, b){ return isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && !(a === 0 && b === 0); }
+  function url(a, b){ return 'https://maps.google.com/?q=' + (+a).toFixed(6) + ',' + (+b).toFixed(6); }
+  /* «30.96, 70.94» یا گوگل میپ کا لمبا لنک ← {lat,lng} */
+  function coords(t){
+    t = String(t || '').trim(); try{ t = decodeURIComponent(t); }catch(e){}
+    var N = '(-?\\d{1,3}(?:\\.\\d+)?)', S = '\\s*,[\\s+]*';
+    var m = new RegExp('!3d' + N + '!4d' + N).exec(t)
+      || new RegExp('[?&](?:q|query|ll|destination)=(?:loc:)?\\s*' + N + S + N).exec(t)
+      || new RegExp('@' + N + ',' + N).exec(t)
+      || new RegExp('^' + N + '(?:\\s*[,،]\\s*|\\s+)' + N + '$').exec(t);
+    return m && ok(+m[1], +m[2]) ? {lat: +m[1], lng: +m[2]} : null;
+  }
+  /* خانے کی قیمت: {v: محفوظ ہونے والا لنک, c: نقطہ} — null = غلط تحریر */
+  function read(p){
+    var el = $(p + 'Map'), t = el ? el.value.trim() : '';
+    if(!t) return {v: '', c: null};
+    var c = coords(t);
+    if(c) return {v: url(c.lat, c.lng), c: c};
+    var u = /https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^\s"'<>]*/i.exec(t);
+    return u ? {v: u[0], c: null} : null;
+  }
+  function status(p){
+    var s = $(p + 'MapSt'); if(!s) return;
+    var r = read(p); s.textContent = ''; s.className = 'st';
+    if(!r){ s.className = 'st er'; s.textContent = '⚠️ This is not a map link or Lat, Long — یہ لوکیشن سمجھ نہیں آئی'; return; }
+    if(!r.v){ s.textContent = 'GPS، نقشہ، یا Google Maps کا لنک — تینوں میں سے کوئی ایک'; return; }
+    s.className = 'st ok';
+    s.appendChild(document.createTextNode(r.c ? '📍 ' + r.c.lat.toFixed(6) + ', ' + r.c.lng.toFixed(6) : '🔗 Link saved (no pin) — لنک محفوظ ہوگا'));
+    var a = document.createElement('a'); a.href = r.v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Check ↗'; s.appendChild(a);
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove location'); x.onclick = function(){ set(p, ''); }; s.appendChild(x);
+  }
+  function set(p, v){ var el = $(p + 'Map'); if(!el) return; el.value = v || ''; el.classList.remove('bad'); status(p); }
+  window.mcsLoc827 = {set: set, read: read, coords: coords};
+  function say(p, cls, t){ var s = $(p + 'MapSt'); if(s){ s.className = 'st ' + cls; s.textContent = t; } }
+
+  /* ---------- GPS: چند سیکنڈ سن کر سب سے درست نقطہ ---------- */
+  function locate(done, fail){
+    if(!navigator.geolocation){ fail('⚠️ This phone does not give location'); return function(){}; }
+    var best = null, id = null, t = 0, over = false;
+    function stop(){ over = true; if(id != null) navigator.geolocation.clearWatch(id); clearTimeout(t); }
+    function end(){ if(over) return; stop(); if(best) done(best, true); else fail('⚠️ Location not found — GPS آن کر کے کھلی جگہ میں دوبارہ کوشش کریں'); }
+    id = navigator.geolocation.watchPosition(function(g){
+      if(over) return; var c = {lat: g.coords.latitude, lng: g.coords.longitude, acc: Math.round(g.coords.accuracy || 0)};
+      if(!ok(c.lat, c.lng)) return;
+      if(!best || c.acc < best.acc){ best = c; done(c, false); }
+      if(best.acc <= 15) end();
+    }, function(err){
+      if(over) return;
+      if(err.code === 1){ stop(); fail('🔒 Location permission is off — فون / براؤزر میں Location کی اجازت دیں'); }
+      else if(!best && err.code === 2){ stop(); fail('⚠️ Location not found — فون کا GPS آن کریں'); }
+    }, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
+    t = setTimeout(end, 12000);
+    return stop;
+  }
+  var gps = {np: null, nb: null};
+  function stopGps(p){ if(gps[p]){ gps[p](); gps[p] = null; } }
+  function myLoc(p){
+    stopGps(p); say(p, '', '📡 Finding your location… لوکیشن لی جا رہی ہے');
+    gps[p] = locate(function(c, fin){
+      var el = $(p + 'Map'); if(!el) return; el.value = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6); status(p);
+      var s = $(p + 'MapSt'); if(s) s.insertBefore(document.createTextNode((fin ? ' ' : ' 📡 … ') + '(±' + c.acc + ' m) '), s.querySelector('a'));
+      if(fin && c.acc > 100) say(p, 'er', '⚠️ Weak GPS (±' + c.acc + ' m) — «Pick on Map» سے پن ٹھیک جگہ رکھیں');
+    }, function(msg){ say(p, 'er', msg); });
+  }
+
+  /* ---------- نقشہ ---------- */
+  var MP = null;
+  function closeMap(){
+    if(MP){ if(MP.stop) MP.stop(); if(MP.map){ try{ MP.map.remove(); }catch(e){} } MP = null; }
+    var o = $('mp827'); if(o) o.remove();
+  }
+  function leaflet(){
+    return new Promise(function(res, rej){
+      if(!$('epLeafCss')){ var l = document.createElement('link'); l.id = 'epLeafCss'; l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l); }
+      if(window.L && window.L.map) return res();
+      var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'; s.onload = function(){ res(); }; s.onerror = function(){ s.remove(); rej(new Error('leaflet')); }; document.head.appendChild(s);
+    });
+  }
+  function openMap(p){
+    closeMap(); stopGps(p);
+    var o = document.createElement('div'); o.id = 'mp827'; o.setAttribute('data-noen', '1');
+    o.innerHTML = '<div class="hd"><b>Pick Location — لوکیشن</b><button type="button" data-a="x">✖</button></div><div class="mw"><div class="mp"><div class="msg">🗺️ Loading map… نقشہ کھل رہا ہے</div></div></div>'
+      + '<div class="ft"><div class="co"></div><div class="bt"><button type="button" data-a="gps">📡 My Location</button><button type="button" data-a="ok" disabled>✔ Use this pin</button></div></div>';
+    document.body.appendChild(o);
+    try{ window.mcsNavPush && window.mcsNavPush('mp827', closeMap); }catch(e){}
+    var me = MP = {pt: null, map: null, mark: null, circle: null, stop: null, touched: false};
+    var co = o.querySelector('.co'), box = o.querySelector('.mp');
+    function pin(lat, lng, acc, fly){
+      if(MP !== me || !ok(lat, lng)) return;
+      me.pt = {lat: lat, lng: lng};
+      co.textContent = '📍 ' + lat.toFixed(6) + ', ' + lng.toFixed(6) + (acc ? '  (±' + acc + ' m)' : '');
+      o.querySelector('[data-a=ok]').disabled = false;
+      if(!me.map) return;
+      if(!me.mark){
+        me.mark = L.marker([lat, lng], {draggable: true, icon: L.divIcon({className: 'ep-pin', html: '<svg viewBox="0 0 24 36" width="30" height="44"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z" fill="#EA4335" stroke="#b3261e"/><circle cx="12" cy="12" r="5" fill="#fff"/></svg>', iconSize: [30, 44], iconAnchor: [15, 44]})}).addTo(me.map);
+        me.mark.on('dragend', function(){ var q = me.mark.getLatLng().wrap(); user(); pin(q.lat, q.lng); });
+      } else me.mark.setLatLng([lat, lng]);
+      if(me.circle){ me.circle.remove(); me.circle = null; }
+      if(acc) me.circle = L.circle([lat, lng], {radius: acc, weight: 1, fillOpacity: .12, interactive: false}).addTo(me.map);
+      if(fly) me.map.setView([lat, lng], Math.max(me.map.getZoom(), 17));
+    }
+    function user(){ me.touched = true; if(me.stop){ me.stop(); me.stop = null; } }   /* ہاتھ سے رکھا پن GPS نہ ہلائے */
+    function gpsGo(){
+      if(me.stop) me.stop(); me.touched = false; co.textContent = '📡 Finding your location…';
+      me.stop = locate(function(c){ if(MP === me && !me.touched) pin(c.lat, c.lng, c.acc, true); }, function(msg){ if(MP === me && !me.touched) co.textContent = msg + (me.pt ? '' : ' — یا نقشے پر ٹچ کریں'); });
+    }
+    o.onclick = function(e){
+      var b = e.target.closest('button[data-a]'); if(!b) return;
+      var a = b.getAttribute('data-a');
+      if(a === 'x') closeMap();
+      else if(a === 'gps') gpsGo();
+      else if(a === 'ok' && me.pt){ var q = me.pt; closeMap(); set(p, q.lat.toFixed(6) + ', ' + q.lng.toFixed(6)); }
+    };
+    var r = read(p), start = r && r.c;
+    leaflet().then(function(){
+      if(MP !== me) return;
+      box.textContent = '';
+      me.map = L.map(box).setView(start ? [start.lat, start.lng] : [30.3753, 69.3451], start ? 17 : 5);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(me.map);
+      me.map.on('click', function(e){ var q = e.latlng.wrap(); user(); pin(q.lat, q.lng); });
+      me.map.on('dragstart', function(){ me.touched = true; });
+      setTimeout(function(){ if(MP === me && me.map) me.map.invalidateSize(); }, 250);
+      if(start) pin(start.lat, start.lng); else gpsGo();
+    }).catch(function(){
+      if(MP !== me) return;
+      box.innerHTML = '<div class="msg">🌐 Map needs internet — «My Location» پھر بھی کام کرتا ہے</div>';
+      if(start) pin(start.lat, start.lng); else gpsGo();
+    });
+  }
+
+  /* ---------- فارم میں خانہ ---------- */
+  function row(p){
+    var city = $(p + 'City'); if(!city || $(p + 'Map')) return;
+    var at = city.closest('.rw'); if(!at) return;
+    var d = document.createElement('div'); d.className = 'rw lc827';
+    d.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>'
+      + '<div class="fl"><label class="lb" for="' + p + 'Map">Map Location <small>(Optional)</small></label><div class="bts"><button type="button" data-l="gps">📡 My Location</button><button type="button" data-l="map">🗺️ Pick on Map</button></div>'
+      + '<input class="ln" id="' + p + 'Map" autocomplete="off" dir="ltr" placeholder="Google Maps link or Lat, Long"><div class="st" id="' + p + 'MapSt"></div></div>';
+    at.after(d);
+    d.querySelector('[data-l=gps]').onclick = function(){ myLoc(p); };
+    d.querySelector('[data-l=map]').onclick = function(){ openMap(p); };
+    $(p + 'Map').addEventListener('input', function(){ stopGps(p); this.classList.remove('bad'); status(p); });
+    status(p);
+  }
+  var open0 = window.anrOpen, close0 = window.anrClose, wrapped = false;
+  window.anrOpen = function(){
+    var r = open0.apply(this, arguments);
+    if($('npCity')){
+      row('np'); row('nb');
+      if(!wrapped && window.nrReset){ wrapped = true; var reset0 = window.nrReset; window.nrReset = function(p){ stopGps(p); var x = reset0.apply(this, arguments); set(p, ''); return x; }; }
+    }
+    return r;
+  };
+  window.anrClose = function(){ stopGps('np'); stopGps('nb'); closeMap(); return close0.apply(this, arguments); };
+})();
+</script>
 <script id="mcsNav795">
 /* MCS#795 (ہیلپ ڈیسک #688، مالک کا حکم): ایک مرکزی Back / نیویگیشن نظام۔
    ایپ کا ◀ (goBack)، فون کا Back اور Back جیسچر (popstate / mcsRootBack) — تینوں اب اسی `mcsNavPop()` سے گزرتے ہیں:
