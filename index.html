@@ -36783,7 +36783,8 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
     var m = rec.more || {}, own = splitOwnerIntro(rec.intro), ownEn = m.ownerEn || '', ownUr = own.owner || '';
     if(!ownEn && /^[A-Za-z]/.test(ownUr)){ ownEn = ownUr; ownUr = ''; }
     var c = coordsOf(m.map);
-    EP = {kind: kind, id: rec.id, rec: rec, rk: pfKeyOf(rec, kind), num: kind !== 'doctor' && !!NUMCAT[rec.category], from: (o && o.from) || '', classified: !!m.ptype,
+    EP = {kind: kind, id: rec.id, rec: rec, rk: pfKeyOf(rec, kind), num: kind !== 'doctor' && !!NUMCAT[rec.category], from: (o && o.from) || '', classified: !!(m.ptype && m.mcat),   /* MCS#838: صرف ptype (پہلے محفوظ کرنے سے خود لگ جاتا تھا) پر باقی خانے لازمی نہیں */
+     
       ptype: m.ptype || clsDefType(rec.category), mcat: m.mcat || '',
       subs: Array.isArray(m.subs) ? m.subs.slice() : ((rec.type && !isBlankVal(rec.type)) ? [rec.type] : []),
       prods: Array.isArray(m.prods) ? m.prods.slice() : (m.services ? String(m.services).split(/[،,\n;؛]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 40) : []),
@@ -36857,7 +36858,7 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
       + '<div class="ep-svs" id="epSvSt">⏳ Loading…</div><fieldset class="ep-fs" id="epSvFs" disabled>'
       + row('📝', 'About', 'تفصیل', 0, '<textarea class="ep-ta u" id="pfEAbout" data-noen="1" rows="3" maxlength="1500" placeholder="What you do / sell"></textarea>')
       + row('🏷️', 'Items &amp; Rates', 'چیزیں اور ریٹ', 0, '<div id="pfEItems" data-noen="1"></div><button type="button" class="ep-addb" onclick="pfAddItem(\'pfE\')">➕ Add item (max 20)</button>')
-      + row('🕘', 'Hours', 'اوقات', 0, '<input class="ep-in u" id="pfEHours" data-noen="1" maxlength="120" placeholder="9 AM – 9 PM">')
+      + row('🕘', 'Hours', 'اوقات', 0, '<input class="ep-in u" id="pfEHours" style="direction:ltr;unicode-bidi:plaintext" data-noen="1" maxlength="120" placeholder="9 AM – 9 PM">')
       + row('🚫', 'Weekly Off', 'چھٹی', 0, '<select class="ep-sel" id="pfEOff">' + [['', 'None'], ['جمعہ', 'Friday'], ['اتوار', 'Sunday'], ['ہفتہ', 'Saturday'], ['پیر', 'Monday'], ['منگل', 'Tuesday'], ['بدھ', 'Wednesday'], ['جمعرات', 'Thursday']].map(function(x){ return '<option value="' + x[0] + '">' + x[1] + (x[0] ? ' — ' + x[0] : '') + '</option>'; }).join('') + '</select>')
       + row('📇', 'Card Photo (tall)', 'کارڈ کی لمبی تصویر', 0, '<button type="button" class="ep-tall" id="epPhCI" onclick="epPhoto(\'card\')"></button>')
       + '<div class="field ep-reff">' + row('🤝', 'Agent Referral', 'ایجنٹ ریفرل', 0, '<input type="text" class="ep-in" id="pfERef" maxlength="20" dir="ltr"><div class="ref-self" data-for="pfERef"></div>') + '</div></fieldset></div>';
@@ -37291,7 +37292,7 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
       if(e.doc){ rec.name = nameUr; rec.dept = e.dept; rec.specialty = e.specialty; rec.hospital = e.hospital; rec.intro = e.note.trim(); }
       else if(!e.num){
         rec.category = catNow();
-        m.ptype = e.ptype; if(e.mcat) m.mcat = e.mcat; else delete m.mcat;
+        if(e.classified || e.mcat) m.ptype = e.ptype; if(e.mcat) m.mcat = e.mcat; else delete m.mcat;
         if(e.subs.length) m.subs = e.subs.slice(); else delete m.subs;
         if(e.prods.length){ m.prods = e.prods.slice(); m.services = e.prods.join('، ').slice(0, 400); } else { delete m.prods; delete m.services; }
         if(e.org) m.org = e.org; else delete m.org;
