@@ -4274,21 +4274,13 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
     <div id="pfBody"></div>
   </div>
 </div>
-<div class="modal-overlay" id="pfEditModal" style="z-index:2147480800">
-  <div class="modal-box pf-box">
-    <button class="modal-close" onclick="closeModal('pfEditModal')">×</button>
-    <h3>⭐ اپنی تفصیل سنواریں</h3>
-    <div style="clear:both;"></div>
+<div hidden>
     <input type="file" accept="image/*" id="pfImgIn" hidden onchange="pfImgPicked(this)">
     <input type="file" accept="image/*" id="pfSelfieIn" hidden onchange="pfSelfiePicked(this)">
     <input type="file" accept="image/*" capture="environment" id="pfImgCam" hidden onchange="pfImgPicked(this)">
     <input type="file" accept="image/*" capture="user" id="pfSelfieCam" hidden onchange="pfSelfiePicked(this)">
     <input type="file" accept="image/*" capture="environment" id="pfSelfieCamB" hidden onchange="pfSelfiePicked(this)">
     <input type="file" accept="image/*" capture="user" id="pfImgCamF" hidden onchange="pfImgPicked(this)">
-    <div id="pfEFields"></div>
-    <button type="button" class="btn block accent" id="pfSaveBtn" onclick="pfSave()">💾 ممبرشپ محفوظ کریں</button>
-    <div class="cp-hint" id="pfSaveMsg" style="margin-top:6px;text-align:center"></div>
-  </div>
 </div>
 <div class="modal-overlay" id="mpAskModal" style="z-index:2147481200">
   <div class="modal-box mp-ask">
@@ -4959,10 +4951,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#837";
+const APP_VERSION = "MCS#838";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#838":"✏️ پرانا پروفائل ایڈٹ والا صفحہ جڑ سے ختم: اب پوری ایپ میں ایڈٹ صرف نئے صفحے پر کھلتا ہے • تفصیل، چیزیں اور ریٹ، اوقات، چھٹی، کارڈ کی لمبی تصویر، ریفرل اور ڈاکٹر کی ایڈٹ بھی اب اسی نئے صفحے میں • ایڈمن وہیں سے نمبر، کیٹگری اور حذف کر سکتا ہے",
   "MCS#837":"🕌 اسلامی کیلنڈر چالو: نماز اور جماعت کے اوقات، اسلامی ایام، رمضان کیلنڈر اور فطرانہ • خالی فارم میں اردو نام والی قسم نہیں آتی",
   "MCS#836":"✏️ لسٹ شیئر میں ہر نام کے ساتھ Edit کا بٹن: نام بدلیں یا انگلش میں لکھیں، سب کے فون پر بدل جاتا ہے",
   "MCS#835":"🔤 Send Form والا پیغام، اس کا فارم، بھرا ہوا جواب اور تیار ریفرل پیغام — سب مکمل انگلش میں",
@@ -6364,7 +6357,7 @@ async function pfGet(rk){ const r = await fetch(PF_API + '/pget', {method:'POST'
 let pfCur = null;   /* {kind, rec, rk, prof, stats} */
 async function pfOpen(kind, id){
   const rec = pfRecById(kind, id); if(!rec) return;
-  const rk = pfKeyOf(rec, kind); pfCur = {kind, rec, rk, prof:null, stats:null}; pfUnlocked = {};
+  const rk = pfKeyOf(rec, kind); pfCur = {kind, rec, rk, prof:null, stats:null};
   closeModal('recViewModal');
   document.getElementById('pfBody').innerHTML = pfHtml(pfCur) + '<div class="cp-hint" style="text-align:center">⏳ تفصیل لوڈ ہو رہی ہے…</div>';
   openModal('pfModal');
@@ -6407,7 +6400,7 @@ function pfHtml(c){
     + ((owner || adm || live) ? `<div class="pf-own" style="gap:6px">${(owner || adm) ? `<button type="button" class="pf-edit" onclick="fpOpen('${c.kind}','${escapeAttr(c.rec.id)}')">📄 مکمل پروفائل — ایک صفحہ (پرنٹ / شیئر)</button>` : ''}<button type="button" class="pf-edit" style="background:linear-gradient(135deg,#f7dd9c,#d4a017);color:#3a2600" onclick="Promise.resolve(fpOpen('${c.kind}','${escapeAttr(c.rec.id)}')).then(function(r){if(r!=='mini')fpPromoOpen()})">📣 بزنس پروفائل شیئر کریں</button></div>` : '')
     + ((owner || adm) ? (()=>{ let mid = ''; try{ mid = shortRecordId(c.kind === 'doctor' ? 'doctor' : 'service', r); }catch(e){} if(!mid && owner){ try{ const u = (uaMe() || {}).user || {}; if(u.sid) mid = mcsSidFmt(u.sid); }catch(e){} } return mid ? `<div class="pf-id">🆔 MCS ID: <b dir="ltr">${escapeHtml(mid)}</b><button type="button" onclick="agCopy('${escapeAttr(mid)}')">📋 Copy</button></div>` : ''; })() : '')   /* MCS1211TH384: پرانی p… ID نہیں — صرف MCS ID */
     + ((owner || adm) ? `<div class="pf-own">${left != null ? `<div class="pf-days${left <= 0 ? ' end' : ''}">${left > 0 ? `⭐ ممبرشپ فعال — ${left} دن باقی` : '⚠️ ممبرشپ کی مدت ختم — جاری رکھنے کے لیے تفصیل بھیجیں'}</div>` : ''}
-        ${(adm || (owner && !c.prof)) ? `<button type="button" class="pf-edit" onclick="pfEditOpen()">✏️ ${c.prof ? 'تفصیل سنواریں' : 'پوری تفصیل بھریں'} — تفصیل، ریٹ، اوقات، دو تصویریں</button>` : ''}
+        ${(adm || (owner && !c.prof)) ? `<button type="button" class="pf-edit" onclick="epSvcOpen('${c.kind}','${escapeAttr(c.rec.id)}')">✏️ ${c.prof ? 'تفصیل سنواریں' : 'پوری تفصیل بھریں'} — تفصیل، ریٹ، اوقات، دو تصویریں</button>` : ''}
         ${owner && left != null && left <= 15 ? `<button type="button" class="mp-sub" onclick="mpSubscribe('${escapeAttr(c.rk)}')">⭐ Renew membership for 1 year — Google Play</button>` : ''}
         ${adm ? (c.prof ? `<button type="button" class="pf-adm" onclick="pfAdmin('free')">🔓 فون سے آزاد کریں (نئے فون پر دوبارہ بنا سکے)</button><button type="button" class="pf-adm red" onclick="pfAdmin('del')">🗑️ ممبرشپ ختم کریں</button>` : '') : ''}
         ${owner ? `<button type="button" class="pf-adm red" onclick="mpRemove('${escapeAttr(c.rk)}')">✖ اس فون کی «میرا کاروبار / پروفیشن» سے ہٹائیں</button>` : ''}</div>` : '')
@@ -6422,7 +6415,7 @@ async function pfClaimMine(thenEdit){
   try{
     await pfEnsureKey(kind, rec);
     showToast(thenEdit ? '✅ جڑ گیا — اب اپنے کاروبار کی پوری تفصیل بھریں' : '✅ «میرا کاروبار / پروفیشن» میں جڑ گیا — ہوم پر دیکھیں', 3500);
-    mpRender(); hlRenderSoon(); await pfOpen(kind, rec.id); if(thenEdit) setTimeout(pfEditOpen, 300);
+    mpRender(); hlRenderSoon(); await pfOpen(kind, rec.id); if(thenEdit) setTimeout(()=>epSvcOpen(kind, rec.id), 300);
   }catch(e){
     if(!had){ const rk = pfKeyOf(rec, kind); store.myProfiles = mpAll().filter(p => p.rk !== rk && p.id !== rec.id); saveStore(); mpRender(); }
     alert(String(e.message) === 'taken' ? '⚠️ یہ کاروبار کسی دوسرے فون سے جڑا ہوا ہے۔\nاپنے نئے فون پر لانے کے لیے Help Desk پر بتائیں — ایڈمن «فون سے آزاد» کر دیں گے، پھر یہی بٹن دبائیں۔' : '❌ ابھی نہیں جڑ سکا — انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔');
@@ -6451,10 +6444,10 @@ async function pfAdmin(act){
     if(act === 'year') setTimeout(()=>{ try{ memDoneShow({name: c.rec.nameUr || c.rec.name || '', prof: c.rec.nameUr || c.rec.name || '', phone: c.rec.whatsapp || '', until}); }catch(e){} }, 500);
   }catch(e){ showToast('نہیں ہو سکا — انٹرنیٹ/ایڈمن لاگ ان دیکھیں'); }
 }
-/* ---- ممبرشپ کے خانے — اندراج فارم کے اندر (svcPf) اور الگ سنوارنے والے پاپ اپ (pfE) دونوں میں ایک جیسے ---- */
+/* ---- ممبرشپ کے خانے — اندراج فارم کے اندر (svcPf)؛ مرکزی Edit Profile صفحے (pfE) کے اپنے خانے #mcsEp733 میں، بھرنا / پڑھنا یہیں سے ---- */
 const pfEd = {};   /* pre → {imgs:[...], del:{}, slot} */
 function pfFieldsHtml(pre){
-  return (pre === 'pfE' ? `<div class="field"><label>🤝 ایجنٹ کا ریفرل کوڈ</label><input type="text" id="pfERef" maxlength="20" dir="ltr" placeholder="MS-001"><div class="ref-self" data-for="pfERef"></div></div>` : '') + `<div class="pf-photos" id="${pre}PhotoBox">
+  return `<div class="pf-photos" id="${pre}PhotoBox">
       <div class="pf-h">📸 دو تصویریں</div>
       <div class="pf-slots2" id="${pre}Slots"></div></div>
     <div class="field"><label>📝 تفصیل — آپ کیا کرتے ہیں، کیا کیا ملتا ہے</label><textarea id="${pre}About" rows="3" maxlength="1500" placeholder="مثلاً: میں ہیئر ڈریسر ہوں — بہترین کٹنگ، شیو، فیشل۔ بچوں کی کٹنگ خاص۔"></textarea></div>
@@ -6677,55 +6670,10 @@ async function pfSubmit(kind, rec, pre){
 }
 
 /* ===== رجسٹرڈ کاروبار: ایک صفحے کی پروفائل، کیپسول، سیف (بلر) خانے، ایڈٹ پر پاس ورڈ ===== */
-let pfUnlocked = {};
 function pfCardTap(ev, kind, id){
   try{ if(ev && ev.target && ev.target.closest && ev.target.closest('a,button,input,select,textarea,.doc-side')) return; }catch(e){}
   try{ const rr = pfRecById(kind, id); if(!rr || !(pfActive(rr) || agIsRec(kind, rr))) return; }catch(e){}   /* MCS1211TH362: فیصلہ دبانے کے وقت — پہلے کارڈ بنتے وقت ہوتا تھا، اس لیے کبھی کھلتا کبھی نہیں */
   pfOpen(kind, id);
-}
-function pfAskPin(msg){
-  return new Promise(res=>{
-    let ov = document.getElementById('pfPinModal');
-    if(!ov){ ov = document.createElement('div'); ov.id = 'pfPinModal'; ov.className = 'modal-overlay'; ov.style.zIndex = '2147482500'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="modal-box adm-pw"><div class="adm-pw-ic">🔐</div><div class="adm-pw-t">اپنا MCS لاگ اِن PIN لکھیں</div><div class="adm-pw-m">${escapeHtml(msg||'')}</div>
-      <div class="adm-pw-row"><input type="password" id="pfPinIn" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="● ● ● ● ● ●"><button type="button" onclick="const i=document.getElementById('pfPinIn');i.type=i.type==='password'?'text':'password'">👁</button></div>
-      <div class="adm-pw-err" id="pfPinErr"></div>
-      <div class="adm-pw-btns"><button type="button" class="adm-pw-cancel">بند</button><button type="button" class="adm-pw-ok">✏️ ایڈٹ کھولیں</button></div></div>`;
-    const done = v=>{ ov.classList.remove('active'); res(v); };
-    const inp = ov.querySelector('#pfPinIn'), err = ov.querySelector('#pfPinErr'), ok = ov.querySelector('.adm-pw-ok');
-    const go = ()=>{ const v = inp.value.replace(/\D/g,''); if(v.length < 4){ err.textContent = 'اپنا PIN لکھیں'; inp.focus(); return; } done(v); };
-    ok.onclick = go; ov.querySelector('.adm-pw-cancel').onclick = ()=>done(null);
-    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
-    ov.classList.add('active'); setTimeout(()=>inp.focus(), 150);
-  });
-}
-async function pfEditAuth(){
-  const c = pfCur; if(!c) return false;
-  if(pfUnlocked[c.rk]) return true;
-  const nm = (c.rec && (c.rec.nameUr || c.rec.name)) || '';
-  let ok = false;
-  if(admUi()){
-    ok = (typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) ? true : await askAdminPassword('🔐 ' + (nm ? '«' + nm + '» — ' : '') + 'یہ کاروبار محفوظ ہے۔ ایڈٹ کھولنے کے لیے ایڈمن پاس ورڈ لکھیں۔', '✏️ ایڈٹ کھولیں');   /* MCS1811WE526 (مالک کا حکم): ایڈمن لاگ اِن ہو تو ہر بار پاس ورڈ نہیں */
-  } else {
-    const m = codevMe();
-    if(m && m.pin){
-      const v = prompt('🔐 یہ کاروبار محفوظ ہے۔\nایڈٹ کے لیے ایڈمن پاس ورڈ لکھیں:');
-      if(v === null) return false;
-      ok = String(v).trim() === String(m.pin).trim();
-      if(!ok) showToast('❌ پاس ورڈ غلط ہے — کچھ نہیں بدلا');
-    } else if(pfIsOwner(c.rec)){   /* MCS1211TH363: مالک — اپنا MCS لاگ اِن PIN */
-      if(!(typeof uaMe === 'function' && uaMe())){ showToast('🔒 پہلے اپنے MCS اکاؤنٹ سے لاگ اِن کریں، پھر ایڈٹ کھلے گا', 4500); }
-      else {
-        const pin = await pfAskPin((nm ? '«' + nm + '» — ' : '') + 'ایڈٹ کھولنے کے لیے اپنے موبائل کا MCS لاگ اِن PIN لکھیں۔');
-        if(pin === null) return false;
-        const r = await uaCheckPin(pin);
-        ok = !!(r && r.ok);
-        if(!ok) showToast(r && r.reason === 'wait' ? '⏳ کئی بار غلط PIN — 15 منٹ بعد کوشش کریں' : r && r.reason === 'net' ? '📡 انٹرنیٹ نہیں — دوبارہ کوشش کریں' : '❌ PIN غلط ہے — کچھ نہیں بدلا', 4000);
-      }
-    } else showToast('🔒 یہ کاروبار محفوظ ہے — ایڈٹ صرف اس کے مالک، ایڈمن کے لیے ہے', 4500);
-  }
-  if(ok){ pfUnlocked[c.rk] = 1; try{ pfRender(); }catch(e){} }
-  return ok;
 }
 /* MCS0112TU728 (#497 + مالک کا حکم): بزنس پروفائل کا نیا ڈیزائن — سب کے لیے ایک ہی صفحہ؛ دیکھنے والے کو صرف پڑھنا، مالک / ایڈمن 1 / ایڈمن 2 کو ایڈٹ کا بٹن */
 function bpCanEdit(rec){ try{ return !!(rec && (admUi() || codevOn() || pfOwnsStrict(rec))); }catch(e){ return false; } }   /* MCS#784: ایجنٹ کسی اور کا کارڈ نہیں بدل سکتا */
@@ -6759,7 +6707,7 @@ function bpvHtml(c, x, map){
   const own2 = (owner || adm || canEdit) ? `<div class="bpv-c bpv-own">
     ${st ? `<div class="bpv-st"><span>👀 ${st.view}</span><span>📞 ${st.call}</span><span>💬 ${st.wa}</span><small>${st.days} دن</small></div>` : ''}
     ${left != null ? `<div class="bpv-st"><span>${left > 0 ? '⭐ ممبرشپ فعال — ' + left + ' دن باقی' : '⚠️ مدت ختم'}</span></div>` : ''}
-    <div class="bpv-eb">${canEdit ? `<button type="button" class="e" onclick="bpEdit('${c.kind}','${A(rec.id)}')">✏️ Edit Profile</button><button type="button" class="s" onclick="pfEditOpen()">🛍️ Services &amp; Hours</button>` : ''}${(owner || adm) ? `<button type="button" class="f" onclick="fpOpen('${c.kind}','${A(rec.id)}')">📄 Full Profile</button>` : ''}</div>
+    <div class="bpv-eb">${canEdit ? `<button type="button" class="e" onclick="bpEdit('${c.kind}','${A(rec.id)}')">✏️ Edit Profile</button><button type="button" class="s" onclick="epSvcOpen('${c.kind}','${A(rec.id)}')">🛍️ Services &amp; Hours</button>` : ''}${(owner || adm) ? `<button type="button" class="f" onclick="fpOpen('${c.kind}','${A(rec.id)}')">📄 Full Profile</button>` : ''}</div>
     ${canEdit ? `<small class="bpv-lk">🔒 MCS ID اور موبائل نمبر نہیں بدلتے — باقی سب کچھ ایڈٹ ہو سکتا ہے</small>` : ''}</div>` : '';
   return `<div class="bpv">
   <div class="bpv-c bpv-hd"><div class="bpv-top">
@@ -6777,20 +6725,6 @@ function bpvHtml(c, x, map){
     <div class="bpv-mp">${q && navigator.onLine ? `<iframe class="bpv-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed"></iframe>` : '<div class="bpv-map nomap">🗺️</div>'}
     ${map ? `<a class="bpv-go" href="${A(map)}" target="_blank" rel="noopener">📍 Open in Google Maps</a>` : ''}</div></div></div>
   ${own2}</div>`;
-}
-/* ایڈٹ: ایڈمن 1 (پاس ورڈ) / ایڈمن 2 (PIN) / خود مالک (اپنا MCS PIN) — کوئی چوتھا نہیں */
-async function bpEdit(kind, id){
-  const rec = pfRecById(kind, id); if(!rec) return;
-  if(!bpCanEdit(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک، سپر ایڈمن اور ایڈمن کے لیے ہے', 4500); return; }
-  if(!pfCur || !pfCur.rec || pfCur.rec.id !== id){ try{ await pfOpen(kind, id); }catch(e){} }
-  if(!(await pfEditAuth())) return;
-  bpOpenForm(kind, id);
-}
-function bpOpenForm(kind, id){
-  const rec = pfRecById(kind, id); if(!rec) return;
-  try{ closeModal('pfModal'); closeModal('recViewModal'); }catch(e){}
-  if(kind === 'doctor') openDoctorForm(id);
-  else { if(rec.category && CATEGORY_META[rec.category]) currentServiceCategory = rec.category; openServiceForm(id); }
 }
 /* موبائل نمبر کا قفل — صرف ایڈمن 1 / ایڈمن 2 بدل سکتے ہیں؛ مالک نہیں */
 function bpFormLock(inputId, kind, id){
@@ -6814,12 +6748,12 @@ function pfOneHtml(c, x){
   const hrs = d.hours ? E(d.hours) : '';
   const items = (d.items || []).slice(0, 20).map(i => `<span class="pf1-it">${E(i.n)}${i.p ? ` <b>Rs ${E(i.p)}</b>` : ''}</span>`).join('');
   const more2 = phones.slice(1).map(t => { const dd = String(t).replace(/[^0-9]/g, ''); return `<a class="pf1-cap" href="tel:${dd}"><i>📞</i><span><small>دوسرا نمبر</small><b dir="ltr">${E(t)}</b></span></a>`; }).join('');
-  const showPriv = owner || adm, locked = showPriv ? false : !pfUnlocked[c.rk];   /* MCS1611MO483 (مالک کا حکم): رجسٹرڈ کاروبار کے مالک / ایڈمن پر «محفوظ — پاس ورڈ» کا قفل ختم؛ ایڈٹ دبانے پر پاس ورڈ پھر بھی پوچھے گا */
+  const showPriv = owner || adm;   /* MCS1611MO483 (مالک کا حکم): رجسٹرڈ کاروبار کے مالک / ایڈمن پر «محفوظ — پاس ورڈ» کا قفل ختم؛ ایڈٹ دبانے پر پاس ورڈ پھر بھی پوچھے گا */
   const priv = showPriv ? `
       ${st ? `<div class="pf1-st"><span>👀 ${st.view}</span><span>📞 ${st.call}</span><span>💬 ${st.wa}</span><small>${st.days} دن</small></div>` : ''}
       ${left != null ? `<div class="pf1-st"><span>${left > 0 ? '⭐ ممبرشپ فعال — ' + left + ' دن باقی' : '⚠️ مدت ختم'}</span></div>` : ''}
       ${(()=>{ let i = ''; try{ i = shortRecordId(c.kind, c.rec) || ''; }catch(e){} return i ? `<div class="pf1-st"><span dir="ltr">🆔 ${E(i)}</span></div>` : ''; })()}
-      <div class="pf1-act">${adm ? `<button type="button" onclick="pfEditOpen()">✏️ ایڈٹ</button>` : ''}<button type="button" onclick="fpOpen('${c.kind}','${A(c.rec.id)}')">📄 مکمل پروفائل</button></div>`
+      <div class="pf1-act">${adm ? `<button type="button" onclick="epEdit('${c.kind}','${A(c.rec.id)}')">✏️ ایڈٹ</button>` : ''}<button type="button" onclick="fpOpen('${c.kind}','${A(c.rec.id)}')">📄 مکمل پروفائل</button></div>`
     : `<div class="pf1-st"><span>🆔 ●●●●●●●</span><span>📞 ●●●</span><span>👀 ●●●</span></div><div class="pf1-st"><span>⭐ ممبرشپ ●●●●●● دن</span></div>`;
   return `<div class="pf1">
     <div class="pf1-hero">${shopImg ? `<img class="pf1-shop" data-pfimg="${A(shopImg.id)}" data-ts="${shopImg.ts}" alt="">` : (showPriv ? `<div class="pf1-shop ph add" onclick="pfHeroAdd(0)"><span class="pf-plus">＋</span><em>یہاں دکان کی تصویر لگانے کے لیے ٹچ کریں</em></div>` : `<div class="pf1-shop ph">${cm.emoji}</div>`)}
@@ -6839,47 +6773,10 @@ function pfOneHtml(c, x){
 }
 /* MCS1211TH365: کارڈ کا پنسل / ڈیلیٹ — پہلے پاس ورڈ؛ پنسل صرف ایڈمن یا اسی کاروبار کے مالک کو */
 function pfOwnsStrict(rec){ try{ if(!rec) return false; if(pfAcctOwns(rec)) return true; const e = mpEntry(rec); return !!(e && e.key); }catch(e){ return false; } }
-async function cardEdit(kind, id){
-  const rec = pfRecById(kind, id); if(!rec) return;
-  const nm = rec.nameUr || rec.name || '';
-  /* MCS1411SA413: ایڈمن کی ڈیوائس پر بٹن ہمیشہ نظر آتے ہیں؛ لاگ اِن ابھی بحال نہ ہو تو صاف بتائے */
-  if(admUi()){
-    if(!(await askAdminPassword('🔐 «' + nm + '» — ایڈٹ کھولنے کے لیے اپنا ایڈمن لاگ اِن پاس ورڈ لکھیں۔', '✏️ ایڈٹ کھولیں'))) return;
-    if(kind === 'doctor') openDoctorForm(id); else openServiceForm(id);
-    return;
-  }
-  if(!pfOwnsStrict(rec)){ showToast('🔒 ایڈٹ صرف اس کاروبار کے مالک یا ایڈمن کے لیے ہے', 4000); return; }
-  if(!(typeof uaMe === 'function' && uaMe())){ showToast('🔒 پہلے اپنے MCS اکاؤنٹ سے لاگ اِن کریں، پھر ایڈٹ کھلے گا', 4500); return; }
-  const pin = await pfAskPin('«' + nm + '» — ایڈٹ کھولنے کے لیے اپنے موبائل کا MCS لاگ اِن PIN لکھیں۔');
-  if(pin === null) return;
-  const r = await uaCheckPin(pin);
-  if(!(r && r.ok)){ showToast(r && r.reason === 'wait' ? '⏳ کئی بار غلط PIN — 15 منٹ بعد کوشش کریں' : r && r.reason === 'net' ? '📡 انٹرنیٹ نہیں — دوبارہ کوشش کریں' : '❌ PIN غلط ہے — کچھ نہیں کھلا', 4000); return; }
-  await pfOpen(kind, id);
-  if(pfCur && pfCur.rec && pfCur.rec.id === id){ pfUnlocked[pfCur.rk] = 1; bpOpenForm(kind, id); }   /* MCS0112TU728: مالک کو پورا ایڈٹ فارم (نام، شہر، علاقہ، لوکیشن…) */
-}
 function cardDel(kind, id){
   if(admUi()){ if(kind === 'doctor') deleteDoctor(id); else deleteService(id); return; }
   const rec = pfRecById(kind, id); if(!rec || !pfOwnsStrict(rec)) return;
   if(confirm('«' + (rec.nameUr || rec.name || '') + '» کو حذف کرنے کی درخواست ایڈمن کو بھیجی جائے گی۔\nایڈمن کی منظوری کے بغیر کچھ حذف نہیں ہوتا۔\n\nدرخواست بھیجیں؟')) requestAdminAction(kind, id, 'del');
-}
-async function pfHeroAdd(i){
-  const c = pfCur; if(!c) return;
-  if(!(await pfEditAuth())) return;
-  await pfEditOpen(); if(document.getElementById('pfEditModal').classList.contains('active')) pfPickSlot('pfE', i);
-}
-async function pfEditOpen(){
-  const c = pfCur; if(!c) return;
-  if(!(await pfEditAuth())) return;   /* مالک کا حکم: ایڈٹ صرف ایڈمن پاس ورڈ کے بعد */
-  pfFieldsFill('pfE', c.prof, c.rec); document.getElementById('pfSaveMsg').textContent = '';
-  openModal('pfEditModal');
-}
-async function pfSave(){
-  const c = pfCur; if(!c) return; if(codevBlock()) return;
-  const btn = document.getElementById('pfSaveBtn'), msg = document.getElementById('pfSaveMsg');
-  btn.disabled = true; msg.textContent = '⏳ محفوظ ہو رہا ہے…';
-  try{ await pfSubmit(c.kind, c.rec, 'pfE'); msg.textContent = ''; closeModal('pfEditModal'); const pe = mpEntry(c.rec); showToast(pe && pe.pend && !isAdminSignedIn ? '✅ تفصیل محفوظ — سب کے فون پر' : '✅ تفصیل محفوظ — سب کے فون پر', 5000); mpRender(); hlRenderSoon(); pfOpen(c.kind, c.rec.id); }
-  catch(e){ msg.textContent = '❌ محفوظ نہیں ہوا — ' + (String(e.message) === 'taken' ? 'یہ کاروبار کسی دوسرے فون سے جڑا ہے، ہم سے رابطہ کریں' : String(e.message) === 'bad_key' ? 'یہ کاروبار اس فون سے نہیں جڑا' : 'انٹرنیٹ چیک کر کے دوبارہ دبائیں'); }
-  btn.disabled = false;
 }
 /* اندراج فارم کھلنے پر ممبرشپ حصہ بھریں (ترمیم میں سرور سے موجودہ ممبرشپ) */
 async function pfFormLoad(kind, rec){
@@ -12324,16 +12221,20 @@ function moveServiceToDoctors(){
     country: loc.country, province: loc.province || s.province || '', district: loc.district || s.district || '', city: loc.city || s.city || '', area: loc.area || s.area || '',
     approved: s.approved !== false, createdAt: Date.now(), updatedAt: Date.now()};
   if(mcsBk(s)){ d.more = Object.assign({}, s.more); setTimeout(()=>pushMoreToFirebase('doctors', d.fsId || d.id, d.more), 2500); }   /* MCS#825 */
-  deleteFromFirebase('services', s).then(ok=>{
-    if(!ok) return;
+  svcToDoctor(s, d).then(ok=>{ if(ok) closeModal('serviceFormModal'); });
+}
+/* پرانا ریکارڈ ہٹا کر ڈاکٹرز میں (پرانا فارم اور مرکزی Edit Profile دونوں یہی) */
+function svcToDoctor(s, d){
+  return deleteFromFirebase('services', s).then(ok=>{
+    if(!ok) return false;
     store.services = store.services.filter(x=>x.id!==s.id);
     store.doctors.push(d);
     syncDoctorCreateToFirebase(d);
     saveStore();
-    closeModal('serviceFormModal');
     try{ renderServiceList('list'); }catch(e){}
     try{ catRefreshSearches(); }catch(e){}
-    showToast('✅ "' + nameUr + '" ڈاکٹرز میں منتقل ہو گیا', 3000);
+    showToast('✅ "' + d.nameUr + '" ڈاکٹرز میں منتقل ہو گیا', 3000);
+    return true;
   });
 }
 function svcQuickMove(s, k){
@@ -14976,7 +14877,7 @@ function ptT(ic, lb, sub, fn, n, cls){ return `<button type="button" class="pt-t
 function ptHelp(){ const m = ptRole(); const a = (typeof uaMe === 'function' && uaMe()) || null, me = agMe() || {}; const text = '(' + PT_META[m][2] + ' پورٹل سے)\n';
   try{ if(window.PBTHelp){ window.PBTHelp.open({app:'MCS', ver: APP_VERSION, phone: me.phone ? '0' + String(me.phone).slice(2) : '', name: me.name || (a && a.user && a.user.name) || '', text, type:'ask'}); return; } }catch(e){} showToast('Help Desk ابھی دستیاب نہیں'); }
 function ptDevSave(){ const g = id => (document.getElementById(id)||{}).value || ''; localStorage.setItem('mcsDevProfile', JSON.stringify({name: g('ptN').trim(), phone: g('ptP').trim(), city: g('ptC').trim(), at: Date.now()})); showToast('✅ پروفائل محفوظ'); ptOpen(); }
-function ptEdit(i){ const x = mpListReal()[i]; if(!x) return; closeModal('portalModal'); setTimeout(()=>{ pfOpen(x.p.kind, x.rec.id); setTimeout(()=>{ try{ pfEditOpen(); }catch(e){} }, 900); }, 160); }
+function ptEdit(i){ const x = mpListReal()[i]; if(!x) return; closeModal('portalModal'); setTimeout(()=>epEdit(x.p.kind, x.rec.id), 160); }
 function ptView(i){ const x = mpListReal()[i]; if(!x) return; closeModal('portalModal'); setTimeout(()=>pfOpen(x.p.kind, x.rec.id), 160); }
 function ptSub(i){ const x = mpListReal()[i]; if(!x) return; closeModal('portalModal'); setTimeout(()=>mpSubscribe(x.p.rk), 160); }
 /* ===== MCS0811SU220 (مالک کا حکم): ہر پورٹل (ایڈمن / ایجنٹ / پروفیشن / بزنس / یوزر) کی گول سیلفی — اوپر کے دائرے کو دبائیں، کیمرہ یا گیلری، کاٹیں، لگ جائے ===== */
@@ -15707,7 +15608,7 @@ function refSelfFill(){
       showToast('✅ ' + x.dataset.c + ' لگ گیا'); };
   });
 }
-window.addEventListener('load', ()=> setTimeout(()=>{ ['openServiceForm','pfEditOpen'].forEach(fn=>{ const o = window[fn]; if(typeof o !== 'function' || o._rs) return; const w = function(){ const r = o.apply(this, arguments); setTimeout(refSelfFill, 250); return r; }; w._rs = 1; window[fn] = w; }); }, 0));
+window.addEventListener('load', ()=> setTimeout(()=>{ ['openServiceForm'].forEach(fn=>{ const o = window[fn]; if(typeof o !== 'function' || o._rs) return; const w = function(){ const r = o.apply(this, arguments); setTimeout(refSelfFill, 250); return r; }; w._rs = 1; window[fn] = w; }); }, 0));
 function refCopy(){ const v = (document.getElementById('svcRef').value || '').trim(); if(v) agCopy(v); else showToast('خانہ خالی ہے'); }
 /* MCS0511TH142 (مالک کا حکم): موبائل یا چھوٹا لکھا کوڈ (ms1) لکھیں تو خانے میں ایجنٹ کا اصل ریفرل کوڈ (MS-001) آ جائے + نام */
 async function refResolve(){
@@ -18540,7 +18441,7 @@ function ccInit(){
   setTimeout(()=>{ if(ccPickValid()) ccCityWeather(); ccLocate(false); ccFetchRates(); }, 1500);
 }
 try{ ccInit(); }catch(e){}
-try{ document.getElementById('svcPfFields').innerHTML = pfFieldsHtml('svcPf'); document.getElementById('pfEFields').innerHTML = pfFieldsHtml('pfE'); pfFieldsFill('svcPf', null, null); const pbx = document.getElementById('svcPfPhotoBox'), bx0 = document.getElementById('svcPfBox'); if(pbx && bx0) bx0.parentNode.insertBefore(pbx, bx0); }catch(e){}   /* MCS0711SA194: دو تصویریں رجسٹریشن فارم میں سامنے */
+try{ document.getElementById('svcPfFields').innerHTML = pfFieldsHtml('svcPf'); pfFieldsFill('svcPf', null, null); const pbx = document.getElementById('svcPfPhotoBox'), bx0 = document.getElementById('svcPfBox'); if(pbx && bx0) bx0.parentNode.insertBefore(pbx, bx0); }catch(e){}   /* MCS0711SA194: دو تصویریں رجسٹریشن فارم میں سامنے */
 try{ mpRender(); hlRender(); setTimeout(pfLoadList, 2000); }catch(e){}
 try{ oaInit(); }catch(e){}
 ubInit();
@@ -19084,11 +18985,7 @@ body.d2 #homeAds .ad-ribbon{display:none}
     catch(e){ return { ok:false, reason:'net' }; } finally { clearTimeout(tm); }
   }
   /* MCS1211TH363: کاروبار ایڈٹ — مالک کا اپنا MCS لاگ اِن PIN سرور سے جانچنا (لاگ اِن بدلے بغیر) */
-  window.uaCheckPin = async function(pin){
-    const a = uaMe(), u = a && a.user; if(!u) return { ok:false, reason:'nologin' };
-    const r = await api({ op:'login', id: u.mobile || u.sid, pw: String(pin) });
-    return r || { ok:false, reason:'net' };
-  };
+
   function setErr(r){ const e = $('uaErr'); if(e) e.textContent = r ? (ERR[r] || ('خرابی: ' + r)) : ''; }
   function busy(b){ document.querySelectorAll('#uaOv .uaBtn').forEach(x => x.disabled = !!b); }
   function done(r, msg){ ls.set('mcsFreshOut', null);
@@ -19562,7 +19459,7 @@ function pkLoginBox(){ try{ const o = JSON.parse(ls.get('mcsMyPk') || 'null'); i
   function uaDrop(){ setErr('session'); try{ showToast('🔑 یہ کام کرنے کے لیے ایک بار «لاگ آؤٹ» کر کے PIN سے دوبارہ لاگ اِن کریں', 4500); }catch(e){} }   /* MCS1411SA422: لاگ اِن مٹاتے نہیں — ورنہ پوری ایپ میں لاگ اِن صفحہ آ جاتا */
   /* Guest روک: ہر «کام» سے پہلے */
   window.uaGuard = function(next, msg){ if(uaOk()) return true; uaPending = next || null; uaEnter(msg || 'یہ کام کرنے کے لیے پہلے Sign In یا Sign Up کریں — Guest صرف دیکھ سکتا ہے'); return false; };
-  const GUARD = ['mpStartNew', 'd2AddOpen', 'pickAddCategory', 'openServiceForm', 'openDoctorForm', 'agOpen', 'agEarnOpen', 'pfEditOpen', 'pfClaimMine', 'pfClaimPlain', 'svcRegClaim', 'mpSubscribe', 'adRequestOpen', 'toggleAddStrip', 'mpNewMore', 'saveService', 'saveDoctor', 'pfSave', 'agPinLogin'];
+  const GUARD = ['mpStartNew', 'd2AddOpen', 'pickAddCategory', 'openServiceForm', 'openDoctorForm', 'agOpen', 'agEarnOpen', 'epSvcOpen', 'pfClaimMine', 'pfClaimPlain', 'svcRegClaim', 'mpSubscribe', 'adRequestOpen', 'toggleAddStrip', 'mpNewMore', 'saveService', 'saveDoctor', 'agPinLogin'];
   function wrapAll(){
     GUARD.forEach(n => { const f = window[n]; if(typeof f !== 'function' || f.__ua) return;
       const g = function(...a){ if(!uaOk()){ const self = this; uaGuard(() => g.apply(self, a)); return; } return f.apply(this, a); };
@@ -21190,17 +21087,6 @@ html.mcs-dark #pbPage .pb-av{background:#334155;border-color:#475569}
       return {items:L, stage: st==='reg' ? 2 : 1, save(){ saveService(false); }};
     },
     doctorFormModal(){ return {items:formItems('doctorFormModal'), stage:1, save(){ saveDoctor(false); }}; },
-    pfEditModal(){
-      const S = (typeof pfEd !== 'undefined' && pfEd.pfE) || {imgs:[]};
-      const rows = document.querySelectorAll('#pfEItems .pf-irow input:first-child'), n = Array.from(rows).filter(x=>x.value.trim()).length;
-      return {stage:3, items:[
-        it('pfEAbout', '📝 تفصیل', val($('pfEAbout')), !!val($('pfEAbout')), true),
-        it('pfEHours', '🕘 اوقات', val($('pfEHours')), !!val($('pfEHours')), true),
-        it('pfEItems', '💰 چیزیں / ریٹ', n ? n + ' چیزیں' : '', n > 0, true),
-        it('pfESlots', '🏪 دکان کی تصویر', S.imgs[0] ? '✓ لگی ہوئی' : '', !!S.imgs[0], true),
-        it('pfESlots', '🤳 اپنی سیلفی', S.imgs[1] ? '✓ لگی ہوئی' : '', !!S.imgs[1], true)],
-        save(){ pfSave(); }};
-    },
     ag(){
       const im = (typeof agImgs !== 'undefined') ? agImgs : {};
       return {stage:5, items:[
@@ -21231,11 +21117,11 @@ html.mcs-dark #pbPage .pb-av{background:#334155;border-color:#475569}
   };
   const STEPS = ['① کارڈ', '② رجسٹریشن', '③ ممبرشپ — تفصیل', '④ منظوری', '⑤ Earn with MCS'];
   function active(){
-    const c = ['serviceFormModal','doctorFormModal','pfEditModal','agModal'].map($).filter(m=> m && m.classList.contains('active'));
+    const c = ['serviceFormModal','doctorFormModal','agModal'].map($).filter(m=> m && m.classList.contains('active'));
     if(!c.length) return null;
     c.sort((a,b)=> (parseInt(b.style.zIndex,10)||0) - (parseInt(a.style.zIndex,10)||0));
     const m = c[0];
-    if(m.id !== 'agModal') return {key:m.id, m, host: m.id==='pfEditModal' ? $('pfEFields') : m.querySelector('.fm-body'), before: m.id==='pfEditModal'};
+    if(m.id !== 'agModal') return {key:m.id, m, host: m.querySelector('.fm-body')};
     const f = m.querySelector('#agBody .ag-f'); if(!f) return null;
     const key = $('agCnic') ? 'ag' : $('msName') ? 'ms' : $('drCnic') ? 'dr' : ''; if(!key) return null;
     return {key, m, host:f};
@@ -21523,10 +21409,10 @@ function mpoModal(id, hdCls, ic, title, sub, body){
 function mpoT(id, ic, lb, sub, fn, cls){ return `<button type="button" class="pt-t ${cls||''}" onclick="mpoDo('${id}', ${JSON.stringify(fn).replace(/"/g, '&quot;')})"><i>${ic}</i>${lb}${sub ? `<small>${sub}</small>` : ''}</button>`; }
 function mpoDo(id, fn){ try{ closeModal(id); }catch(e){} setTimeout(()=>{ try{ if(typeof fn === 'string'){ const f = window[fn]; if(typeof f === 'function') f(); else showToast('⚠️ یہ سہولت ابھی دستیاب نہیں'); } }catch(e){ showToast('⚠️ ' + (e.message||'')); } }, 160); }
 function mpoRole(){ try{ return ptRole(); }catch(e){ return 'user'; } }
-function mpoEdit(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(!x) return; if(typeof window.epEdit === 'function') return window.epEdit(x.p.kind, x.rec.id); if(typeof window.epOpen === 'function') return window.epOpen(x.p.kind, x.rec.id, {}); pfOpen(x.p.kind, x.rec.id); setTimeout(()=>{ try{ pfEditOpen(); }catch(e){} }, 900); }catch(e){} }, 160); }   /* MCS0312TH739 (#524 / #527): My Portal کا ✏️ = مرکزی Edit Profile */
+function mpoEdit(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(x) epEdit(x.p.kind, x.rec.id); }catch(e){} }, 160); }   /* MCS0312TH739 (#524 / #527): My Portal کا ✏️ = مرکزی Edit Profile */
 function mpoView(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(x) pfOpen(x.p.kind, x.rec.id); }catch(e){} }, 160); }
 function mpoSub(i){ closeModal('myPortalModal'); setTimeout(()=>{ try{ const x = mpListReal()[i]; if(x) mpSubscribe(x.p.rk); }catch(e){} }, 160); }
-function mpoServices(){ const L = (typeof mpListReal === 'function') ? mpListReal() : []; if(L.length) return mpoEdit(0); mpoDo('myPortalModal', 'mpNewMore'); }
+function mpoServices(){ const L = (typeof mpListReal === 'function') ? mpListReal() : []; if(L.length){ closeModal('myPortalModal'); setTimeout(()=>epSvcOpen(L[0].p.kind, L[0].rec.id), 160); return; } mpoDo('myPortalModal', 'mpNewMore'); }
 function mpoOpen(){
   const rl = mpoRole(), L = (typeof mpListReal === 'function') ? mpListReal() : [], ID = 'myPortalModal';
   let b = ``;
@@ -23454,9 +23340,9 @@ function rpkPrep(id){
 }
 function rpkFillAll(){ ['svcRef', 'pfERef', 'rpkSel'].forEach(id=>{ const e = document.getElementById(id); if(e && e.tagName === 'SELECT') rpkFill(e); }); }
 (function(){
-  ['openServiceForm', 'pfEditOpen'].forEach(fn=>{
+  ['openServiceForm'].forEach(fn=>{
     const o = window[fn]; if(typeof o !== 'function' || o._rpk) return;
-    const w = function(){ if(fn === 'openServiceForm') rpkPrep('svcRef'); const r = o.apply(this, arguments); if(fn === 'pfEditOpen'){ setTimeout(()=>rpkPrep('pfERef'), 350); setTimeout(()=>rpkPrep('pfERef'), 1500); } return r; };
+    const w = function(){ rpkPrep('svcRef'); return o.apply(this, arguments); };
     w._rpk = 1; window[fn] = w;
   });
 })();
@@ -25932,7 +25818,6 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
 .cbx-blue{background:linear-gradient(180deg,#9cc3ff 0%,#80b0f7 100%)}.cbx-green{background:linear-gradient(180deg,#8fdcaa 0%,#6fcb92 100%)}.cbx-red{background:linear-gradient(180deg,#f7a8a8 0%,#f08c8c 100%)}
 .cbx-hd{color:#0b2545!important}.cbx-hd>span:first-child{text-shadow:0 1px 0 rgba(255,255,255,.6)}
 #serviceFormModal .fm-body,#doctorFormModal .fm-body{background:linear-gradient(180deg,#b9e2ec 0%,#c4e9d6 100%)!important}
-#pfEditModal .modal-box{background:linear-gradient(180deg,#b9e2ec 0%,#c4e9d6 100%)!important}
 .cbx-red.cbx-earn .cbx-bt{display:none}
 .cbx-earnbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#dc2626,#b91c1c);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(127,29,29,.35);text-align:start}
 .cbx-earnbtn b{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:#b91c1c;font:900 30px/40px Arial,sans-serif;text-align:center}
@@ -25942,7 +25827,7 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
 .cbx input,.cbx select,.cbx textarea,.cbx .csel-btn{border-radius:14px!important}
 .cbx #pkRegBox{border-radius:18px!important;background:rgba(255,255,255,.55)!important}
 .cbx-bt button{border-radius:16px}
-#serviceFormModal .fp-bar,#doctorFormModal .fp-bar,#pfEditModal .fp-bar,#agModal .fp-bar,#serviceFormModal #svcStageBar.cbx-dup{display:none!important}
+#serviceFormModal .fp-bar,#doctorFormModal .fp-bar,#agModal .fp-bar,#serviceFormModal #svcStageBar.cbx-dup{display:none!important}
 .cbx-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;padding:2px 4px 6px;color:#0f1f45}
 .cbx-blue .cbx-hd{color:#1d4ed8}.cbx-green .cbx-hd{color:#15803d}.cbx-red .cbx-hd{color:#b91c1c}
 .cbx-st{font-size:12px;font-weight:800;border-radius:999px;padding:0 10px;background:#fff;border:1px solid #e5e7eb;white-space:nowrap}
@@ -25989,15 +25874,12 @@ html body .fm-body .cbx .field>input,html body .fm-body .cbx .field>select,html 
       save: () => { try{ saveService(false); }catch(e){ console.error(e); } }, draft: 'mcsFormDraft_svc', editing: () => typeof editingServiceId !== 'undefined' && editingServiceId },
     doctorFormModal: { body: () => document.querySelector('#doctorFormModal .fm-body'),
       blue: () => [fld('docNameUr'), $('docNameEn'), fld('docDept')], red: () => [],
-      save: () => { try{ saveDoctor(false); }catch(e){ console.error(e); } }, draft: 'mcsFormDraft_doc', editing: () => typeof editingDoctorId !== 'undefined' && editingDoctorId },
-    pfEditModal: { body: () => document.querySelector('#pfEditModal .modal-box'), inner: () => $('pfEFields'),
-      blue: () => [], red: () => [fld('pfERef')],
-      save: () => { try{ pfSave(); }catch(e){ console.error(e); } } }
+      save: () => { try{ saveDoctor(false); }catch(e){ console.error(e); } }, draft: 'mcsFormDraft_doc', editing: () => typeof editingDoctorId !== 'undefined' && editingDoctorId }
   };
   const SKIP = el => !el || el.nodeType !== 1 || el.classList.contains('cbx-wrap') || el.classList.contains('fp-bar') || el.id === 'svcStageBar' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE';
   function mk(mid, k){
     const b = document.createElement('div'); b.className = 'cbx cbx-' + k; b.dataset.k = k; b.dataset.m = mid; b.setAttribute('data-noen', '');
-    const sv = k === 'blue' ? '💾 Save<small>محفوظ / لاک</small>' : '💾 Save<small>' + (mid === 'pfEditModal' ? 'ممبرشپ محفوظ' : 'منظوری کے لیے ایڈمن کو') + '</small>';
+    const sv = k === 'blue' ? '💾 Save<small>محفوظ / لاک</small>' : '💾 Save<small>' + 'منظوری کے لیے ایڈمن کو' + '</small>';
     b.innerHTML = `<div class="cbx-hd"><span>${T[k][0]} <small style="font:600 11px Arial,sans-serif;opacity:.7">${T[k][1]}</small></span><span class="cbx-st">✍️ لکھیں</span></div><div class="cbx-in"></div>
       <div class="cbx-bt"><button type="button" class="cbx-edit">✏️ Edit<small>ترمیم</small></button><button type="button" class="cbx-view">👁️ View<small>دیکھیں</small></button><button type="button" class="cbx-save">${sv}</button></div>`;
     b.querySelector('.cbx-edit').onclick = () => lock(b, false);
@@ -26024,7 +25906,6 @@ html body .fm-body .cbx .field>input,html body .fm-body .cbx .field>select,html 
       if(!rb.querySelector('.cbx-earnbtn')){ const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'cbx-earnbtn'; eb.innerHTML = '<b>+</b><span>Earn with MCS — Be an Agent</span>';
         eb.onclick = () => { try{ agEarnOpen(); }catch(e){ try{ agOpen(); }catch(_){} } }; rb.appendChild(eb); } }
     /* MCS2011FR592 (مالک کا حکم): Save ہر وقت نیچے نظر آئے — فارم کے آخر تک اسکرول نہیں؛ ہر Save اصل میں محفوظ کرے اور غلطی پر سیدھا وہی خانہ کھولے */
-    if(mid === 'pfEditModal'){ const sb = $('pfSaveBtn'); if(sb){ sb.style.display = ''; sb.classList.add('fm-pin'); sb.onclick = () => realSave(mid); } }
     if(mid === 'serviceFormModal' || mid === 'doctorFormModal'){ const m = $(mid); m.querySelectorAll('.fm-save-btn').forEach(x => { x.style.display = ''; x.onclick = () => realSave(mid); }); }
   }
   document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('.cbx .field.cbx-bad'); if(f) f.classList.remove('cbx-bad'); }, true);
@@ -26066,8 +25947,7 @@ html body .fm-body .cbx .field>input,html body .fm-body .cbx .field>select,html 
   /* خانوں کی شناخت: محفوظ کرتے وقت جو غلطی کا پیغام آئے، اسی خانے پر لے جائیں */
   const ERR_MAP = {
     serviceFormModal: [[/③|ذیلی قسم|ٹائٹل/, 'svcSubIn'], [/مالک|پروفیشنل کا نام/, 'svcOwner'], [/نام اردو|نام لکھیں/, 'svcNameUr'], [/واٹس ایپ|نمبر درست|11 ہندسوں/, 'svcWhatsapp'], [/شہر/, 'svcCity'], [/صوبہ/, 'svcProvince'], [/ضلع/, 'svcDistrict'], [/شناختی/, 'svcCnic'], [/ای میل/, 'svcEmail'], [/نقشے/, 'svcMap']],
-    doctorFormModal: [[/نام اردو|نام لکھیں/, 'docNameUr'], [/واٹس ایپ|نمبر درست|11 ہندسوں/, 'docWhatsapp'], [/شہر/, 'docCity'], [/صوبہ/, 'docProvince'], [/ضلع/, 'docDistrict']],
-    pfEditModal: []
+    doctorFormModal: [[/نام اردو|نام لکھیں/, 'docNameUr'], [/واٹس ایپ|نمبر درست|11 ہندسوں/, 'docWhatsapp'], [/شہر/, 'docCity'], [/صوبہ/, 'docProvince'], [/ضلع/, 'docDistrict']]
   };
   function focusErr(mid, msg){
     const hit = (ERR_MAP[mid] || []).find(x => x[0].test(msg)); if(!hit) return false;
@@ -26144,7 +26024,6 @@ html body .fm-body .cbx .field>input,html body .fm-body .cbx .field>select,html 
 <style id="mcsPinSave">
 /* MCS2011FR592 (مالک کا حکم): Save ہر وقت نیچے نظر آئے */
 #serviceFormModal .fsb-row .fm-save-btn,#doctorFormModal .fsb-row .fm-save-btn{display:inline-block!important;flex:1 1 48%;order:-1;font-size:16px;font-weight:800;padding:10px 14px!important;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#pfEditModal #pfSaveBtn.fm-pin{position:sticky;bottom:0;z-index:6;margin-top:10px;box-shadow:0 -6px 14px rgba(0,0,0,.18)}
 .cbx .field.cbx-bad{outline:3px solid #dc2626;outline-offset:2px;border-radius:12px}
 </style>
 
@@ -26875,7 +26754,7 @@ html body #secModal .sec-ti .ur{font-size:19px !important;line-height:1.8 !impor
 </script>
 <style id="mcsForm384css">
 /* MCS1211TH384 (مالک کا حکم): فارم کی لکھائی موٹی اور صاف */
-#serviceFormModal .cbx input,#serviceFormModal .cbx select,#serviceFormModal .cbx textarea,#doctorFormModal .cbx input,#doctorFormModal .cbx select,#doctorFormModal .cbx textarea,#pfEditModal input,#pfEditModal textarea{font-weight:700 !important;font-size:16px !important;color:#0b1f1c !important}
+#serviceFormModal .cbx input,#serviceFormModal .cbx select,#serviceFormModal .cbx textarea,#doctorFormModal .cbx input,#doctorFormModal .cbx select,#doctorFormModal .cbx textarea{font-weight:700 !important;font-size:16px !important;color:#0b1f1c !important}
 #serviceFormModal .cbx .field>label,#doctorFormModal .cbx .field>label{font-weight:800 !important;color:#0b3b33 !important}
 #serviceFormModal .cbx input::placeholder,#serviceFormModal .cbx textarea::placeholder{font-weight:500 !important;color:#94a3b8 !important}
 #selfIdBox{margin:2px 0 10px;padding:10px 12px;border:2px solid #1d4ed8;border-radius:16px;background:#eff6ff;display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr}
@@ -28483,22 +28362,6 @@ html body .ur-cap{display:none !important}
   });
 })();
 </script>
-<script id="mcsEdit440">
-/* MCS1511SU440 (مالک کا حکم): ایڈٹ پر ایڈمن پاس ورڈ / PIN ختم — ایڈمن (لاگ اِن) اور اسی موبائل کا مالک (اپنے اکاؤنٹ سے لاگ اِن) سیدھا ایڈٹ کریں، کوئی منظوری نہیں؛
-   کوئی اور ایڈٹ نہیں کر سکتا (📩 سے ایڈمن کو درخواست)؛ حذف: مالک کی طرف سے صرف ایڈمن کو درخواست، ایڈمن خود حذف کرے */
-(function(){
-  const owns = r => { try{ return typeof pfOwnsStrict === 'function' && pfOwnsStrict(r) && typeof uaMe === 'function' && !!uaMe(); }catch(e){ return false; } };
-  const _a = window.pfEditAuth;
-  window.pfEditAuth = pfEditAuth = async function(){ const c = pfCur; if(!c) return false; if(admUi() || owns(c.rec)){ pfUnlocked[c.rk] = 1; return true; } return _a ? _a.apply(this, arguments) : false; };
-  window.cardEdit = cardEdit = async function(kind, id){
-    const rec = pfRecById(kind, id); if(!rec) return;
-    if(admUi()){ if(kind === 'doctor') openDoctorForm(id); else openServiceForm(id); return; }
-    if(!owns(rec)){ showToast(pfOwnsStrict(rec) ? '🔒 First log in with your own MCS account' : '🔒 Only the owner of this business (or admin) can edit — use 📩 to request a change', 4500); return; }
-    await pfOpen(kind, id);
-    if(pfCur && pfCur.rec && pfCur.rec.id === id){ pfUnlocked[pfCur.rk] = 1; await pfEditOpen(); }
-  };
-})();
-</script>
 <style id="mcsWiz440">
 /* MCS1511SU440: ویزرڈ — چار مرحلے کی پٹی اور نیچے سبز ✅ حالت (تصویر جیسا) */
 #wzW .wzSteps{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
@@ -29505,7 +29368,7 @@ html body .ag-pic:not(.has) span::before{content:'＋';display:block;font:900 28
     document.body.appendChild(m);
   }, true);
   /* ===== (۲) فارم میں: ہر خالی لازمی خانے کے نام کے ساتھ سرخ «?» — دبائیں تو وہی خانہ ===== */
-  const FORMS = ['serviceFormModal', 'doctorFormModal', 'pfEditModal', 'agModal', 'uaOv', 'wzW'];
+  const FORMS = ['serviceFormModal', 'doctorFormModal', 'agModal', 'uaOv', 'wzW'];
   const isReq = lb => lb.classList.contains('req') || !!lb.querySelector(':scope > i, :scope > .rq, :scope > span.rq') && /\*/.test((lb.querySelector(':scope > i, :scope > .rq') || {}).textContent || '');
   function ctrlOf(lb){
     if(lb.htmlFor){ const c = document.getElementById(lb.htmlFor); if(c) return c; }
@@ -29545,15 +29408,6 @@ html body .ag-pic:not(.has) span::before{content:'＋';display:block;font:900 28
     ['map', 'Map location', r => !(r.more && r.more.map), /map|نقشہ|location|لوکیشن/i]
   ];
   function missing(kind, rec){ return FIX.filter(f => { try{ return f[2](rec, kind); }catch(e){ return false; } }); }
-  window.mcsFixPhoto = async function(kind, id, slot){ try{ await pfOpen(kind, id); }catch(e){} setTimeout(() => { try{ pfHeroAdd(slot); }catch(e){} }, 450); };
-  window.mcsFixField = async function(kind, id, key){
-    const f = FIX.find(x => x[0] === key); if(!f) return;
-    if(key === 'selfie' || key === 'shop') return window.mcsFixPhoto(kind, id, key === 'selfie' ? 1 : 0);
-    try{ await cardEdit(kind, id); }catch(e){}
-    let n = 0; const t = setInterval(() => { n++; const M = ['serviceFormModal', 'doctorFormModal', 'pfEditModal'].map(x => document.getElementById(x)).find(x => x && x.classList.contains('active'));
-      if(M){ const lb = Array.from(M.querySelectorAll('label')).find(l => l.offsetParent && f[3].test(l.textContent || '')); if(lb){ clearInterval(t); const c = ctrlOf(lb); if(c) go(c); else { try{ lb.scrollIntoView({ block: 'center' }); }catch(e){} lb.classList.add('fl495'); } return; } }
-      if(n > 20) clearInterval(t); }, 200);
-  };
   const chips = (kind, id, L) => L.length ? `<div class="qr495" data-noen>${L.map(f => `<button type="button" onclick="event.stopPropagation();mcsFixField('${kind}','${E(id)}','${f[0]}')"><b class="q495">?</b>${E(f[1])}</button>`).join('')}</div>` : '';
   const own = rec => { try{ return admUi() || pfOwnsStrict(rec); }catch(e){ return false; } };
   function deco(){
@@ -29798,10 +29652,10 @@ html body .ag-pic:not(.has) span::before{content:'＋';display:block;font:900 28
 </script>
 <style id="mcsClean505">
 /* MCS1711TU505 (مالک کا حکم): فارم صاف — لیبل پر دہری انگلش / دھندلا چھوٹا اردو ہنٹ نہیں؛ ضروری وضاحت (fm-opt) گہری اور صاف */
-:is(#serviceFormModal,#doctorFormModal,#pfEditModal,#agModal) label .ur-cap{display:none!important}
-:is(#serviceFormModal,#doctorFormModal,#pfEditModal) label > small:not(.fm-opt){display:none!important}
-:is(#serviceFormModal,#doctorFormModal,#pfEditModal,#agModal) label .fm-opt{display:block;opacity:1!important;filter:none!important;color:#7a2e0e!important;font-weight:700!important;font-size:12.5px!important;margin-top:2px}
-:is(#serviceFormModal,#doctorFormModal,#pfEditModal,#agModal) label{opacity:1!important;filter:none!important;text-shadow:none!important;color:#0b2545!important;font-weight:800!important}
+:is(#serviceFormModal,#doctorFormModal,#agModal) label .ur-cap{display:none!important}
+:is(#serviceFormModal,#doctorFormModal) label > small:not(.fm-opt){display:none!important}
+:is(#serviceFormModal,#doctorFormModal,#agModal) label .fm-opt{display:block;opacity:1!important;filter:none!important;color:#7a2e0e!important;font-weight:700!important;font-size:12.5px!important;margin-top:2px}
+:is(#serviceFormModal,#doctorFormModal,#agModal) label{opacity:1!important;filter:none!important;text-shadow:none!important;color:#0b2545!important;font-weight:800!important}
 #wzOv label.wzL .u{color:#0b2545!important;font-weight:700!important;opacity:1!important;filter:none!important;text-shadow:none!important;font-size:16px!important}
 </style>
 <script id="mcsTestBtn507">
@@ -30134,9 +29988,6 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     o.innerHTML = `<div class="abe-box"><div class="abe-hd"><b>🏪 Edit any business</b><button type="button" onclick="document.getElementById('abeSheet').remove()">✖</button></div>
       <input id="abeQ" type="search" placeholder="Name / mobile / MCS ID" oninput="abeFind()" autocomplete="off"><div id="abeL" class="abe-l"></div></div>`;
     document.body.appendChild(o); abeFind(); };
-  window.abeGo = async function(kind, id){ const o = document.getElementById('abeSheet'); if(o) o.remove();
-    try{ await pfOpen(kind, id); if(pfCur && pfCur.rec && pfCur.rec.id === id){ pfUnlocked[pfCur.rk] = 1; await pfEditOpen(); return; } }catch(e){}
-    try{ if(kind === 'doctor') openDoctorForm(id); else openServiceForm(id); }catch(e){ showToast('⚠️ ' + (e.message || '')); } };
 })();
 </script>
 <style id="mcsAnyBiz527css">
@@ -31748,14 +31599,6 @@ html body .screen-head .mcsAdd588{flex:1 0 100%;border:0;border-radius:99px;padd
   const fs = window.svcCardHtml; if(typeof fs === 'function' && !fs.__rn588){ const g = function(s){ const h = fs.apply(this, arguments); return need('service', s) ? mark(h) : h; }; g.__rn588 = 1; window.svcCardHtml = g; }
   const fd = window.docCardHtml; if(typeof fd === 'function' && !fd.__rn588){ const g = function(d){ const h = fd.apply(this, arguments); return need('doctor', d) ? mark(h) : h; }; g.__rn588 = 1; window.docCardHtml = g; }
   const fu = window.userResultCard; if(typeof fu === 'function' && !fu.__rn588){ const g = function(item){ const h = fu.apply(this, arguments); try{ const rr = item && item.id ? (item.kind === 'doctor' ? store.doctors : store.services).find(x => x.id === item.id) : null; if(rr && need(item.kind, rr)) return String(h).replace(/^(\s*<div[^>]*>)/, '$1<i class="rn588" data-noen="1"><b>Register Now</b></i>').replace('class="ub-row', 'class="mcsRn588 ub-row'); }catch(e){} return h; }; g.__rn588 = 1; window.userResultCard = g; }
-  /* فل فائل کا نیچے والا «ایڈٹ» (ایڈمن) — اب اسی سے پورا فارم (نام، موبائل، پتہ، تفصیل، تصویریں، سب کچھ) کھلتا ہے؛ الگ بٹن نہیں */
-  const fe = window.pfEditOpen; if(typeof fe === 'function' && !fe.__rn588){ const g = async function(){
-      const c = pfCur; if(!c || !c.rec || !c.rec.id || !(typeof admUi === 'function' && admUi())) return fe.apply(this, arguments);
-      if(!(await pfEditAuth())) return;
-      const k = c.kind, id = c.rec.id; try{ closeModal('pfModal'); }catch(e){}
-      setTimeout(() => { try{ if(k === 'doctor') openDoctorForm(id); else openServiceForm(id);
-        setTimeout(() => { try{ const bx = document.getElementById('svcPfBox'); if(bx && k !== 'doctor'){ bx.hidden = false; bx.style.display = ''; bx.open = true; } }catch(e){} }, 400); }catch(e){} }, 150);
-    }; g.__rn588 = 1; window.pfEditOpen = g; }
 })();
 </script>
 
@@ -33840,7 +33683,8 @@ html body.d2 #bnav .d2n{flex:1 1 0 !important}
       var w = WAIT[col], i = w.findIndex(function(x){ return x && x.id === id; }); if(i < 0) return;
       var rec = w.splice(i, 1)[0]; arr.push(rec); WAIT.ver++; }catch(e){}
   }
-  ['pfCardTap', 'pfOpen', 'hlOpen', 'shareProfileCardById', 'openReportChoice', 'toggleFav', 'cardEdit', 'cardDel'].forEach(function(n){
+  window.mcsWaitPromote = promote;
+  ['pfCardTap', 'pfOpen', 'hlOpen', 'shareProfileCardById', 'openReportChoice', 'toggleFav', 'cardDel'].forEach(function(n){
     var f = window[n]; if(typeof f !== 'function') return;
     window[n] = function(){ var a = arguments, ev = n === 'pfCardTap'; promote(a[ev ? 1 : 0], a[ev ? 2 : 1]); return f.apply(this, a); };
   });
@@ -36878,6 +36722,21 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
 #epModal .ep-sb{width:100%;max-width:560px;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;text-align:center}
 #epModal .ep-sb b{font-size:16px}#epModal .ep-sb small{color:#557;font-size:12px;margin-top:-4px}
 #epModal .ep-sb button{border:0;border-radius:11px;padding:12px;font:800 15px/1.2 'Segoe UI',Arial,sans-serif;background:#0f7a2e;color:#fff;cursor:pointer}
+#epModal .ep-sb button.del{background:#fee2e2;color:#b91c1c}
+#epModal .ep-hint{font-size:11.5px;color:#92400e;margin-top:3px}
+#epModal [hidden]{display:none!important}
+#epModal .ep-fs{border:0;margin:0;padding:0;min-width:0}#epModal .ep-fs:disabled{opacity:.45}
+#epModal .ep-svs{padding:10px 12px;font-size:13px;line-height:1.6;color:#4a5a4c;background:#fffbe6}
+#epModal .ep-ct{min-width:0}#epModal .ep-row{grid-template-columns:24px minmax(90px,35%) minmax(0,1fr)}
+#epModal .ep-reff{margin:0;padding:0;border-top:1px solid #e3eee4}#epModal .ep-reff .ref-self button{margin-top:6px}
+#epModal .pf-irow{grid-template-columns:minmax(0,1fr) 78px 32px}
+#epModal .ep-tall{width:76px;height:auto;aspect-ratio:.42;border:2px dashed #0f7a2e;border-radius:10px;background:#f1fbf2;color:#0b5a21;font:700 11px/1.5 'Segoe UI',Arial,sans-serif;padding:0;overflow:hidden;cursor:pointer}
+#epModal .ep-tall img{width:100%;height:100%;object-fit:cover;display:block}
+#epModal .ep-hides{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px}
+#epModal .ep-hides button{border:1.5px solid #87cf93;background:#e1f6e4;color:#0b4a1b;border-radius:18px;min-height:36px;padding:6px 12px;font:700 13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#epModal .ep-hides button.off{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+#epModal .ep-delw{padding:10px 12px}#epModal .ep-del{width:100%;border:1.5px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:10px;padding:10px;font:800 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
 #epModal .ep-sb button.x{background:#e9eee9;color:#333}
 #epModal .ep-sb button span{font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq',serif;font-weight:600;font-size:16px;margin-left:6px}
 </style>
@@ -36900,7 +36759,8 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     return m ? {lat: +m[1], lng: +m[2]} : null;
   }
   function allDistricts(){
-    var S = new Set(); try{ Object.keys(DISTRICTS).forEach(function(p){ (DISTRICTS[p] || []).forEach(function(d){ S.add(d); }); }); }catch(e){}
+    var S = new Set(); if(EP && EP.province && DISTRICTS[EP.province]){ DISTRICTS[EP.province].forEach(function(d){ S.add(d); }); }
+    else try{ Object.keys(DISTRICTS).forEach(function(p){ (DISTRICTS[p] || []).forEach(function(d){ S.add(d); }); }); }catch(e){}
     if(EP && EP.district) S.add(EP.district);
     try{ return sortOptionValues(Array.from(S)); }catch(e){ return Array.from(S); }
   }
@@ -36923,7 +36783,8 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var m = rec.more || {}, own = splitOwnerIntro(rec.intro), ownEn = m.ownerEn || '', ownUr = own.owner || '';
     if(!ownEn && /^[A-Za-z]/.test(ownUr)){ ownEn = ownUr; ownUr = ''; }
     var c = coordsOf(m.map);
-    EP = {kind: kind, id: rec.id, rec: rec, rk: pfKeyOf(rec, kind), num: !!NUMCAT[rec.category], from: (o && o.from) || '', classified: !!m.ptype,
+    EP = {kind: kind, id: rec.id, rec: rec, rk: pfKeyOf(rec, kind), num: kind !== 'doctor' && !!NUMCAT[rec.category], from: (o && o.from) || '', classified: !!(m.ptype && m.mcat),   /* MCS#838: صرف ptype (پہلے محفوظ کرنے سے خود لگ جاتا تھا) پر باقی خانے لازمی نہیں */
+     
       ptype: m.ptype || clsDefType(rec.category), mcat: m.mcat || '',
       subs: Array.isArray(m.subs) ? m.subs.slice() : ((rec.type && !isBlankVal(rec.type)) ? [rec.type] : []),
       prods: Array.isArray(m.prods) ? m.prods.slice() : (m.services ? String(m.services).split(/[،,\n;؛]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 40) : []),
@@ -36931,6 +36792,10 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       district: rec.district || '', city: rec.city || '', area: rec.area || '', addr: rec.address || '', mapUrl: m.map || '',
       email: m.email || '', postal: m.postal || '', wa2: m.wa2 || '', type: rec.type || '',
       lat: c ? c.lat : null, lng: c ? c.lng : null,
+      doc: kind === 'doctor', dept: rec.dept || '', specialty: rec.specialty || '', hospital: rec.hospital || '',
+      country: rec.country || 'پاکستان', province: rec.province || '', phone: rec.whatsapp || '', cat: rec.category || '',
+      note: kind === 'doctor' ? String(rec.intro || '').trim() : own.rest, hide: new Set(Array.isArray(rec.hide) ? rec.hide : []),
+      phLock: !bpPriv() && bpIsReg(rec), d0: null, rm: {}, cardNew: false,
       acct: '', biz: '', acctNew: false, bizNew: false, profReady: false, profBad: false, pickW: '', busy: false, ddOpen: false};
   }
 
@@ -36949,7 +36814,9 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var sid = ''; try{ sid = shortRecordId(EP.kind, r) || ''; }catch(e){}
     if(!sid){ try{ var u0 = (uaMe() || {}).user || {}; if(u0.sid) sid = mcsSidFmt(u0.sid); }catch(e){} }
     h += row('🆔', 'Subscription ID', 'سبسکرپشن آئی ڈی', 0, '<input class="ep-in" dir="ltr" readonly value="' + A(sid) + '" placeholder="—">');
-    if(EP.num){
+    if(EP.doc){
+      h += pickRow('🩺', 'Department', 'شعبہ', 1, 'dept') + pickRow('🎓', 'Specialty', 'اسپیشلٹی', 0, 'specialty') + pickRow('🏥', 'Hospital', 'ہسپتال', 0, 'hospital');
+    } else if(EP.num){
       h += row('🏷️', 'Type', 'قسم', 0, '<input class="ep-in u" id="epType" data-noen="1" value="' + A(EP.type) + '" oninput="epC()">');
     } else {
       h += row('👤', 'Profile Category', 'پروفائل کیٹگری', 1, '<select class="ep-sel" id="epPt" onchange="epPtChg()">' + optsHtml(ptList().map(function(t){ return t[0]; }), EP.ptype, null, function(k){ var t = ptList().filter(function(x){ return x[0] === k; })[0]; return t ? t[2] + ' — ' + String(t[1]).replace(/^\S+\s/, '') : k; }) + '</select>');
@@ -36960,12 +36827,14 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       h += row('👤', 'Owner Name (English)', 'مالک کا نام (انگریزی)', 1, '<input class="ep-in" id="epOwnEn" dir="ltr" autocapitalize="words" value="' + A(EP.ownEn) + '" placeholder="Exactly as on CNIC" oninput="epC()">');
       h += row('👤', 'Owner Name (Urdu)', 'مالک کا نام (اردو)', 1, '<input class="ep-in u" id="epOwnUr" data-noen="1" value="' + A(EP.ownUr) + '" placeholder="شناختی کارڈ جیسا" oninput="epC()">');
     }
-    h += row('🏪', 'Business Name (English)', 'کاروباری نام (انگریزی)', 0, '<input class="ep-in" id="epNameEn" dir="ltr" autocapitalize="words" value="' + A(EP.nameEn) + '" oninput="epC()">');
-    h += row('🏪', 'Business Name (Urdu)', 'کاروباری نام (اردو)', 1, '<input class="ep-in u" id="epNameUr" data-noen="1" value="' + A(EP.nameUr) + '" oninput="epC()">');
+    h += row('🏪', EP.doc ? 'Name (English)' : 'Business Name (English)', EP.doc ? 'نام (انگریزی)' : 'کاروباری نام (انگریزی)', 0, '<input class="ep-in" id="epNameEn" dir="ltr" autocapitalize="words" value="' + A(EP.nameEn) + '" oninput="epC()">');
+    h += row('🏪', EP.doc ? 'Name (Urdu)' : 'Business Name (Urdu)', EP.doc ? 'نام (اردو)' : 'کاروباری نام (اردو)', 1, '<input class="ep-in u" id="epNameUr" data-noen="1" value="' + A(EP.nameUr) + '" oninput="epC()">');
     h += '</div>';
     /* ---- مقام ---- */
     h += '<div class="ep-card"><div class="ep-hd"><span>📍</span><span>Location</span><span class="u">/ مقام کی معلومات</span></div>';
-    h += row('🏛️', 'District', 'ضلع', 1, '<select class="ep-sel" id="epDist" onchange="epDistChg()"></select>');
+    h += row('🌍', 'Country', 'ملک', 1, '<select class="ep-sel" id="epCountry" data-noen="1" onchange="epCountryChg()"></select>');
+    h += row('🗺️', 'Province', 'صوبہ', 0, '<select class="ep-sel" id="epProv" onchange="epProvChg()"></select><input class="ep-in u" id="epProvIn" data-noen="1" placeholder="Province / State" oninput="epC()" hidden>');
+    h += row('🏛️', 'District', 'ضلع', 1, '<select class="ep-sel" id="epDist" onchange="epDistChg()"></select><input class="ep-in u" id="epDistIn" data-noen="1" placeholder="District" oninput="epC()" hidden>');
     h += row('🏙️', 'City', 'شہر', 1, '<div class="ep-wa"><select class="ep-sel" id="epCity" onchange="epC()"></select><button type="button" class="ep-plus" onclick="epAddOpen(\'city\')" aria-label="Add">＋</button></div><div id="epAs_city"></div>');
     h += row('🏠', 'Locality Area', 'مقامی علاقہ', 0, '<div class="ep-wa"><select class="ep-sel" id="epArea" onchange="epC()"></select><button type="button" class="ep-plus" onclick="epAddOpen(\'area\')" aria-label="Add">＋</button></div><div id="epAs_area"></div>');
     h += row('📌', 'Full Address', 'مکمل پتہ', 0, '<textarea class="ep-ta u" id="epAddr" data-noen="1" rows="2" oninput="epC()">' + H(EP.addr) + '</textarea>');
@@ -36978,15 +36847,48 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     h += '</div>';
     /* ---- مزید تفصیل ---- */
     h += '<div class="ep-card"><div class="ep-hd"><span>📇</span><span>More Details</span><span class="u">/ مزید تفصیل</span></div>';
-    h += row('📱', 'WhatsApp / Mobile', 'واٹس ایپ / موبائل', 0, '<input class="ep-in" dir="ltr" readonly value="' + A(r.whatsapp || '') + '">');
+    h += row('📱', 'WhatsApp / Mobile', 'واٹس ایپ / موبائل', 0, '<input class="ep-in" id="epPhone" dir="ltr" inputmode="tel" maxlength="16" ' + (EP.phLock ? 'readonly ' : '') + 'value="' + A(EP.phone) + '" oninput="epC()">' + (EP.phLock ? '<div class="ep-hint">🔒 Only an admin can change this number</div>' : ''));
     h += row('💬', 'Second WhatsApp', 'دوسرا واٹس ایپ', 0, '<input class="ep-in" id="epWa2" dir="ltr" inputmode="tel" placeholder="03xx-xxxxxxx" value="' + A(EP.wa2) + '" oninput="epC()">');
     h += row('✉️', 'Email', 'ای میل', 0, '<input class="ep-in" id="epEmail" type="email" dir="ltr" placeholder="name@gmail.com" value="' + A(EP.email) + '" oninput="epC()">');
     h += row('📮', 'Postal Code', 'پوسٹل کوڈ', 0, '<input class="ep-in" id="epPostal" dir="ltr" inputmode="numeric" maxlength="8" value="' + A(EP.postal) + '" oninput="epC()">');
+    if(EP.doc || EP.note || priv()) h += row('🗒️', 'Card Note', 'کارڈ کا نوٹ', 0, '<textarea class="ep-ta u" id="epNote" data-noen="1" rows="2" maxlength="600" oninput="epC()">' + H(EP.note) + '</textarea>');
     h += '</div>';
+    /* ---- خدمات، ریٹ، اوقات (MCS#838: پہلے یہ الگ پرانا پاپ اپ تھا) ---- */
+    if(!EP.num) h += '<div class="ep-card" id="epSvc"><div class="ep-hd"><span>🛍️</span><span>Services, Rates &amp; Hours</span><span class="u">/ خدمات، ریٹ، اوقات</span></div>'
+      + '<div class="ep-svs" id="epSvSt">⏳ Loading…</div><fieldset class="ep-fs" id="epSvFs" disabled>'
+      + row('📝', 'About', 'تفصیل', 0, '<textarea class="ep-ta u" id="pfEAbout" data-noen="1" rows="3" maxlength="1500" placeholder="What you do / sell"></textarea>')
+      + row('🏷️', 'Items &amp; Rates', 'چیزیں اور ریٹ', 0, '<div id="pfEItems" data-noen="1"></div><button type="button" class="ep-addb" onclick="pfAddItem(\'pfE\')">➕ Add item (max 20)</button>')
+      + row('🕘', 'Hours', 'اوقات', 0, '<input class="ep-in u" id="pfEHours" style="direction:ltr;unicode-bidi:plaintext" data-noen="1" maxlength="120" placeholder="9 AM – 9 PM">')
+      + row('🚫', 'Weekly Off', 'چھٹی', 0, '<select class="ep-sel" id="pfEOff">' + [['', 'None'], ['جمعہ', 'Friday'], ['اتوار', 'Sunday'], ['ہفتہ', 'Saturday'], ['پیر', 'Monday'], ['منگل', 'Tuesday'], ['بدھ', 'Wednesday'], ['جمعرات', 'Thursday']].map(function(x){ return '<option value="' + x[0] + '">' + x[1] + (x[0] ? ' — ' + x[0] : '') + '</option>'; }).join('') + '</select>')
+      + row('📇', 'Card Photo (tall)', 'کارڈ کی لمبی تصویر', 0, '<button type="button" class="ep-tall" id="epPhCI" onclick="epPhoto(\'card\')"></button>')
+      + '<div class="field ep-reff">' + row('🤝', 'Agent Referral', 'ایجنٹ ریفرل', 0, '<input type="text" class="ep-in" id="pfERef" maxlength="20" dir="ltr"><div class="ref-self" data-for="pfERef"></div>') + '</div></fieldset></div>';
+    /* ---- ایڈمن: کیٹگری، کارڈ پر کیا چھپانا ہے، حذف ---- */
+    h += '<div class="ep-card"><div class="ep-hd"><span>👁</span><span>Show on Card</span><span class="u">/ کارڈ پر کیا دکھے</span></div><div class="ep-hides" id="epHides"></div></div>';
+    if(adm()){
+      h += '<div class="ep-card"><div class="ep-hd"><span>🛡️</span><span>Admin</span></div>'
+        + (EP.doc ? '' : row('🗂️', 'Listing Category', 'فہرست کی کیٹگری', 0, '<select class="ep-sel" id="epCat"></select>'))
+        + '<div class="ep-delw"><button type="button" class="ep-del" onclick="epDel()">🗑️ Delete this record</button></div></div>';
+    }
     h += '</div>';
     h += '<div class="ep-foot"><button type="button" class="ep-save" id="epSaveBtn" onclick="epSave()">💾 Save</button><button type="button" class="ep-cancel" onclick="epCancel()">✖ Cancel</button></div>';
     return h;
   }
+
+  /* ---------- MCS#838: پرانے صفحے کے باقی کام ---------- */
+  function priv(){ try{ return !!bpPriv(); }catch(e){ return false; } }
+  function adm(){ try{ return !!isAdminSignedIn; }catch(e){ return false; } }
+  var PICK = {dept: ['departments', 'شعبہ'], specialty: ['specialties', 'اسپیشلٹی'], hospital: ['hospitals', 'ہسپتال']};
+  function pickRow(ic, en, ur, req, k){ return row(ic, en, ur, req, '<div class="ep-wa"><select class="ep-sel" id="epPk_' + k + '" onchange="epC()"></select><button type="button" class="ep-plus" onclick="epAddOpen(\'' + k + '\')" aria-label="Add">＋</button></div><div id="epAs_' + k + '"></div>'); }
+  function refPicks(){ Object.keys(PICK).forEach(function(k){ var e = $('epPk_' + k); if(!e) return; e.innerHTML = optsHtml(sortUr(store[PICK[k][0]] || []), EP[k], '---', function(v){ var n = ''; try{ n = (MCS_EN && MCS_EN[v]) || ''; }catch(x){} return n ? n + ' — ' + v : v; }); }); }
+  var HIDE = {svc: [['owner', 'Owner'], ['type', 'Type'], ['address', 'Address'], ['province', 'Province'], ['district', 'District'], ['city', 'City'], ['area', 'Area']],
+    doc: [['dept', 'Department'], ['specialty', 'Specialty'], ['hospital', 'Hospital'], ['address', 'Address'], ['province', 'Province'], ['district', 'District'], ['city', 'City'], ['area', 'Area']]};
+  function refHides(){ var b = $('epHides'); if(!b) return; b.innerHTML = HIDE[EP.doc ? 'doc' : 'svc'].map(function(x){ var off = EP.hide.has(x[0]); return '<button type="button" class="' + (off ? 'off' : 'on') + '" aria-pressed="' + !off + '" onclick="epHide(\'' + x[0] + '\')">' + (off ? '🚫' : '👁') + ' ' + x[1] + '</button>'; }).join(''); }
+  window.epHide = function(k){ if(!EP) return; if(EP.hide.has(k)) EP.hide.delete(k); else EP.hide.add(k); refHides(); };
+  function refCat(){ var c = $('epCat'); if(!c) return; try{ catPickGrp = ''; }catch(e){} c.innerHTML = categoryOptionsHtml(EP.cat); if(c.value !== EP.cat && EP.cat && !CATEGORY_META[EP.cat]) c.insertAdjacentHTML('afterbegin', '<option value="' + A(EP.cat) + '" selected>—</option>'); c.value = EP.cat; }
+  window.epDel = function(){ if(!EP) return; var k = EP.kind, id = EP.id; close(); EP = null; cardDel(k, id); };
+  /* تفصیل کے خانے بدلے یا نہیں — نہ بدلے ہوں تو سرور پر کچھ نہیں جاتا */
+  function svSnap(){ if(!$('pfEItems')) return ''; var d = pfFieldsRead('pfE').data; delete d.refName; return JSON.stringify(d); }
+  function svDirty(){ return !!(EP.d0 && svSnap() !== EP.d0); }
 
   /* ---------- تازہ کاری کے ٹکڑے ---------- */
   function refType(){
@@ -37021,12 +36923,18 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   }
   function refOrg(){ var s = $('epOrg'); if(!s) return; var L = orgs(); if(EP.org && L.indexOf(EP.org) < 0) L.push(EP.org); s.innerHTML = '<option value="">' + H(typeof CLS_NOORG !== 'undefined' ? CLS_NOORG : 'Independent') + '</option>' + L.map(function(v){ return '<option value="' + A(v) + '"' + (v === EP.org ? ' selected' : '') + '>' + H(v) + '</option>'; }).join(''); }
   function refLoc(){
+    var pk = EP.country === 'پاکستان', K = $('epCountry');
+    if(K){ var kl = countryList().map(function(c){ return c.ur; }); K.innerHTML = optsHtml(kl, EP.country, null, function(v){ var c = countryList().filter(function(y){ return y.ur === v; })[0]; return c && c.en ? c.en + ' — ' + v : v; }); }
+    var P = $('epProv'); if(P){ P.innerHTML = optsHtml(sortOptionValues((PROVINCES['پاکستان'] || []).slice()), EP.province, '---', function(v){ var e = enOf(v); return e ? e + ' — ' + v : v; }); P.hidden = !pk; $('epProvIn').hidden = pk; $('epProvIn').value = EP.province; }
+    if($('epDist')){ $('epDist').hidden = !pk; $('epDistIn').hidden = pk; $('epDistIn').value = EP.district; }
     var d = $('epDist'); if(d) d.innerHTML = optsHtml(allDistricts(), EP.district, 'Select District — ضلع منتخب کریں', function(v){ var e = enOf(v); return e ? e + ' — ' + v : v; });
     var c = $('epCity'); if(c){ var cl = sortUr(Array.from(new Set((store.cities || []).concat(EP.city ? [EP.city] : [])))); c.innerHTML = optsHtml(cl, EP.city, 'Select City — شہر منتخب کریں'); }
     var a = $('epArea'); if(a){ var al = sortUr(Array.from(new Set((store.areas || []).concat(EP.area ? [EP.area] : [])))); a.innerHTML = optsHtml(al, EP.area, '---'); }
   }
   function phSrc(w){
     var S = (typeof pfEd !== 'undefined' && pfEd.pfE) || null, m = (EP.rec && EP.rec.more) || {};
+    if(w === 'card') return EP.cardNew ? ((S && S.card) || '') : (m.card || '');
+    if(EP.rm[w]) return '';
     if(w === 'acct') return EP.acct || (S && S.imgs && S.imgs[1] && S.imgs[1].src) || m.selfie || '';
     return EP.biz || (S && S.imgs && S.imgs[0] && S.imgs[0].src) || m.shop || '';
   }
@@ -37036,17 +36944,19 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       var el = $(x[1]); if(!el) return; var s = phSrc(x[0]);
       el.innerHTML = s ? '<img src="' + A(s) + '" alt="">' : '<div class="ep-pe"><span>📷</span><em>' + x[2] + '</em></div>';
     });
+    var t = $('epPhCI'); if(t){ var c = phSrc('card'); t.innerHTML = c ? '<img src="' + A(c) + '" alt="">' : '📷<br>420×1000'; }
   }
 
   /* ---------- کھولنا ---------- */
   async function open(kind, id, o){
     o = o || {};
-    var rec = pfRecById(kind, id); if(!rec) return;
-    if(kind === 'doctor'){ try{ openDoctorForm(id); }catch(e){ toast('⚠️ ' + (e.message || '')); } return; }
+    try{ mcsWaitPromote(kind, id); }catch(e){}
+    var rec = pfRecById(kind, id); if(!rec){ toast('⚠️ This record was not found — refresh and try again'); return; }
+    try{ closeModal('pfModal'); closeModal('recViewModal'); }catch(e){}
     load(rec, kind, o);
     var tok = ++TOK;
     var pg = $('epPage'); pg.innerHTML = html();
-    refType(); refSubs(); refProds(); refOrg(); refLoc(); phRefresh();
+    refType(); refSubs(); refProds(); refOrg(); refPicks(); refLoc(); refHides(); refCat(); phRefresh();
     LL = null;
     try{ var ms = $('epModal'); openModal('epModal'); var z = 0; document.querySelectorAll('.modal-overlay.active').forEach(function(x){ if(x !== ms) z = Math.max(z, modalZ(x)); }); ms.style.zIndex = String(Math.max(2147483500, z + 1)); }catch(e){}
     var b = $('epBody'); if(b) b.scrollTop = 0;
@@ -37058,22 +36968,30 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var prof = null;
     try{ if(had) prof = await pfGet(EP.rk); }catch(e){ EP.profBad = true; }
     if(tok !== TOK) return;
-    try{ pfFieldsFill('pfE', prof, rec); }catch(e){ EP.profBad = true; }
+    try{ pfFieldsFill('pfE', prof, rec); }catch(e){ if(!EP.num) EP.profBad = true; }
     EP.profReady = true; phRefresh();
+    if(!EP.num){
+      var st = $('epSvSt'), fs = $('epSvFs');
+      if(EP.profBad){ if(st) st.innerHTML = '📡 Could not load these details — check your internet, then open this page again. Everything above can still be saved.'; }
+      else { try{ rpkPrep('pfERef'); refSelfFill(); }catch(e){} EP.d0 = svSnap(); if(fs) fs.disabled = false; if(st) st.remove(); }
+    }
     if(o.focus) setTimeout(function(){ focusOn(o.focus); }, 350);
   }
   function focusOn(w){
     if(!EP) return;
-    var map = {selfie: 'acct', shop: 'biz', nameEn: 'epNameEn', type: 'epRowSub', addr: 'epAddr', map: 'epMapUrl'};
+    var map = {selfie: 'acct', shop: 'biz', nameEn: 'epNameEn', type: 'epRowSub', addr: 'epAddr', map: 'epMapUrl', svc: 'epSvc'};
     var k = map[w] || w;
     if(k === 'acct' || k === 'biz'){ var bt = $(k === 'acct' ? 'epPhAB' : 'epPhBB'); if(bt){ bt.classList.add('flash'); try{ bt.scrollIntoView({block: 'center'}); }catch(e){} setTimeout(function(){ try{ window.epPhoto(k); }catch(e){} }, 300); } return; }
-    var el = $(k); if(!el) return; var rw = el.closest ? (el.closest('.ep-row') || el) : el; rw.classList.add('flash');
+    var el = $(k); if(!el) return; if(w === 'svc'){ try{ el.scrollIntoView({block: 'start'}); }catch(e){} return; } var rw = el.closest ? (el.closest('.ep-row') || el) : el; rw.classList.add('flash');
     try{ el.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){}
     try{ if(el.focus && el.tagName !== 'DIV') el.focus({preventScroll: true}); }catch(e){}
   }
   window.epOpen = function(kind, id, o){ return open(kind, id, o); };
-  window.epEdit = async function(kind, id, o){
-    var rec = pfRecById(kind, id); if(!rec) return;
+  window.epSvcOpen = function(kind, id){ return edit(kind, id, {focus: 'svc'}); };
+  window.epEdit = function(kind, id, o){ return edit(kind, id, o); };
+  async function edit(kind, id, o){
+    try{ mcsWaitPromote(kind, id); }catch(e){}
+    var rec = pfRecById(kind, id); if(!rec){ toast('⚠️ This record was not found — refresh and try again'); return; }
     var adm = false; try{ adm = !!admUi(); }catch(e){}
     if(!adm){
       var cd = false; try{ cd = !!codevOn(); }catch(e){}
@@ -37084,7 +37002,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       }
     }
     return open(kind, id, o);
-  };
+  }
 
   /* ---------- نقشہ ---------- */
   function loadLeaflet(){
@@ -37149,11 +37067,16 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     if($('epOwnEn')) EP.ownEn = g('epOwnEn'); if($('epOwnUr')) EP.ownUr = g('epOwnUr');
     if($('epOrg')) EP.org = g('epOrg'); if($('epType')) EP.type = g('epType');
     if($('epCity')) EP.city = g('epCity'); if($('epArea')) EP.area = g('epArea'); if($('epAddr')) EP.addr = g('epAddr');
+    if(EP.country !== 'پاکستان'){ if($('epProvIn')) EP.province = g('epProvIn'); if($('epDistIn')) EP.district = g('epDistIn'); }
+    Object.keys(PICK).forEach(function(k){ if($('epPk_' + k)) EP[k] = g('epPk_' + k); });
+    if($('epPhone') && !EP.phLock) EP.phone = g('epPhone'); if($('epNote')) EP.note = g('epNote');
     if($('epWa2')) EP.wa2 = g('epWa2'); if($('epEmail')) EP.email = g('epEmail'); if($('epPostal')) EP.postal = g('epPostal');
   };
   window.epPtChg = function(){ EP.ptype = g('epPt'); EP.mcat = ''; EP.subs = []; refType(); refSubs(); };
   window.epMcChg = function(){ EP.mcat = g('epMc'); EP.subs = []; refSubs(); };
-  window.epDistChg = function(){ EP.district = g('epDist'); };
+  window.epDistChg = function(){ EP.district = g('epDist'); if(!EP.province){ EP.province = provOf(EP.district); refLoc(); } };
+  window.epProvChg = function(){ EP.province = g('epProv'); if(EP.province && provOf(EP.district) !== EP.province) EP.district = ''; refLoc(); };
+  window.epCountryChg = function(){ EP.country = g('epCountry') || 'پاکستان'; EP.province = ''; EP.district = ''; refLoc(); };
   window.epSubToggle = function(){ var p = $('epSubPn'); if(!p) return; EP.ddOpen = p.hidden; p.hidden = !EP.ddOpen; if(EP.ddOpen){ var q = $('epSubQ'); if(q) setTimeout(function(){ try{ q.focus({preventScroll: true}); }catch(e){} }, 50); } };
   window.epSubChk = function(el){ var v = el.dataset.v, k = String(v).toLowerCase(), i = EP.subs.findIndex(function(x){ return String(x).toLowerCase() === k; }); if(i < 0){ if(EP.subs.length < 30) EP.subs.push(v); } else EP.subs.splice(i, 1); refSubsChips(); };
   function refSubsChips(){ var ch = $('epSubChips'); if(!ch) return; var keep = $('epSubRows') ? $('epSubRows').scrollTop : 0; var rw = $('epSubRows'); var sv = rw ? rw.innerHTML : ''; refSubs(); if($('epSubRows')) $('epSubRows').scrollTop = keep; }
@@ -37184,7 +37107,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   window.epPrDel = function(i){ EP.prods.splice(i, 1); refProds(); };
 
   /* ---------- «＋» نیا اندراج ---------- */
-  var ADD = {mcat: ['New Profile Type — نئی پروفائل ٹائپ', 'epAs_mcat'], org: ['New Organization / Brand — نیا ادارہ / برانڈ', 'epAs_org'], city: ['New City — نیا شہر', 'epAs_city'], area: ['New Area — نیا علاقہ', 'epAs_area']};
+  var ADD = {mcat: ['New Profile Type — نئی پروفائل ٹائپ', 'epAs_mcat'], org: ['New Organization / Brand — نیا ادارہ / برانڈ', 'epAs_org'], city: ['New City — نیا شہر', 'epAs_city'], area: ['New Area — نیا علاقہ', 'epAs_area'], dept: ['New Department — نیا شعبہ', 'epAs_dept'], specialty: ['New Specialty — نئی اسپیشلٹی', 'epAs_specialty'], hospital: ['New Hospital — نیا ہسپتال', 'epAs_hospital']};
   window.epAddOpen = function(k){
     Object.keys(ADD).forEach(function(x){ var s = $(ADD[x][1]); if(s && x !== k) s.innerHTML = ''; });
     var s = $(ADD[k][1]); if(!s) return;
@@ -37207,23 +37130,33 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       store.cities = store.cities || []; if(store.cities.indexOf(v) < 0) store.cities.push(v); saveStore(); fbList('cities', store.cities); EP.city = v; refLoc();
     } else if(k === 'area'){
       store.areas = store.areas || []; if(store.areas.indexOf(v) < 0) store.areas.push(v); saveStore(); try{ rememberArea(v); }catch(e){} fbList('areas', store.areas); EP.area = v; refLoc();
+    } else if(PICK[k]){
+      var L = PICK[k][0]; store[L] = store[L] || []; if(store[L].indexOf(v) < 0) store[L].push(v); saveStore(); fbList(L, store[L]); EP[k] = v; refPicks();
     }
     epAddNo(k); toast('شامل کر دیا گیا — آئندہ سب کے لیے محفوظ ✓');
   };
 
   /* ---------- تصویر: کیمرہ / گیلری ---------- */
+  var SZ = {acct: ['Account Photo — اکاؤنٹ فوٹو', '350 × 350', 1, 350], biz: ['Business / Professional Photo — کاروبار / پروفیشنل فوٹو', '730 × 350', 730 / 350, 730], card: ['Card Photo (tall) — کارڈ کی لمبی تصویر', '420 × 1000', .42, 1000]};
   window.epPhoto = function(w){
     if(!EP) return;
     if(!EP.profReady){ toast('⏳ Loading… — لوڈ ہو رہا ہے، لمحہ رکیں'); return; }
     if(EP.profBad){ toast('📡 Internet needed to change photos — تصویر بدلنے کے لیے انٹرنیٹ چاہیے', 4000); return; }
     var old = $('epSheet'); if(old) old.remove();
     var d = document.createElement('div'); d.className = 'ep-sheet'; d.id = 'epSheet';
-    d.innerHTML = '<div class="ep-sb"><b>' + (w === 'acct' ? 'Account Photo — اکاؤنٹ فوٹو' : 'Business / Professional Photo — کاروبار / پروفیشنل فوٹو') + '</b><small>' + (w === 'acct' ? '350 × 350 px' : '730 × 350 px') + '</small>'
+    d.innerHTML = '<div class="ep-sb"><b>' + SZ[w][0] + '</b><small>' + SZ[w][1] + ' px</small>'
       + '<button type="button" onclick="epPhPick(\'' + w + '\',\'cam\')">📷 Open Camera<span>کیمرہ کھولیں</span></button>'
       + '<button type="button" onclick="epPhPick(\'' + w + '\',\'gal\')">🖼️ Upload from Gallery<span>گیلری سے اپلوڈ کریں</span></button>'
+      + (phSrc(w) ? '<button type="button" class="del" onclick="epPhRemove(\'' + w + '\')">🗑️ Remove Photo<span>تصویر ہٹائیں</span></button>' : '')
       + '<button type="button" class="x" onclick="epSheetX()">Cancel</button></div>';
     d.addEventListener('click', function(e){ if(e.target === d) d.remove(); });
     $('epModal').appendChild(d);
+  };
+  window.epPhRemove = function(w){
+    epSheetX(); if(!EP) return; var S = pfEd.pfE; if(!S) return;
+    if(w === 'card'){ S.card = ''; S.cardChanged = true; EP.cardNew = true; }
+    else { pfDelSlot('pfE', w === 'acct' ? 1 : 0); EP.rm[w] = 1; EP[w] = ''; EP[w + 'New'] = false; }
+    phRefresh(); toast('🗑️ Removed — press Save');
   };
   window.epSheetX = function(){ var s = $('epSheet'); if(s) s.remove(); };
   window.epPhPick = function(w, how){
@@ -37245,14 +37178,14 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   };
   function openCrop(c, w){
     phOpen(c, 'shop');
-    PH.ar = w === 'acct' ? 1 : 730 / 350; PH.enh = (w === 'biz'); PH.round = false; PH.frame = '';
+    PH.ar = SZ[w][2]; PH.enh = (w !== 'acct'); PH.round = false; PH.frame = '';
     window.__epPh = {w: w, img: c};
     var m = $('phCropModal');
     if(m){
       var chip = m.querySelector('.ph-chip'); if(chip){ var r1 = chip.closest('.agc-row'); if(r1) r1.remove(); }
       var rr = $('phR'); if(rr){ var r2 = rr.closest('.agc-row'); if(r2) r2.remove(); }
       var e = $('phE'); if(e) e.checked = PH.enh;
-      var hd = m.querySelector('.ag-hd'); if(hd) hd.innerHTML = '✂️ ' + (w === 'acct' ? 'Account Photo — 350 × 350' : 'Business Photo — 730 × 350') + ' <small>انگلی سے کھسکائیں، دو انگلیوں سے بڑا / چھوٹا کریں</small>';
+      var hd = m.querySelector('.ag-hd'); if(hd) hd.innerHTML = '✂️ ' + SZ[w][0].split(' — ')[0] + ' — ' + SZ[w][1] + ' <small>انگلی سے کھسکائیں، دو انگلیوں سے بڑا / چھوٹا کریں</small>';
       var fb = Array.prototype.slice.call(m.querySelectorAll('button')).filter(function(b){ return /دائرہ بھر/.test(b.textContent); })[0]; if(fb) fb.textContent = '⤡ فریم بھر دیں';
       var cv = $('phCv'); if(cv){ cv.style.borderRadius = '10px'; cv.classList.remove('ph-round'); }
     }
@@ -37263,14 +37196,15 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var x = window.__epPh;
     if(!x || !PH || PH.img !== x.img || !EP){ window.__epPh = null; return _phDone.apply(this, arguments); }
     window.__epPh = null;
-    var W = x.w === 'acct' ? 350 : 730, out = document.createElement('canvas');
-    PH.ar = x.w === 'acct' ? 1 : 730 / 350;
+    var W = SZ[x.w][3], out = document.createElement('canvas');
+    PH.ar = SZ[x.w][2];
     phPaint(out, W);
     if(PH.br !== 100 || PH.enh){ try{ phBake(out); }catch(e){} }
     if(PH.enh){ try{ agcEnhance(out); }catch(e){} }
     closeModal('phCropModal');
     var d = out.toDataURL('image/jpeg', .85);
-    if(x.w === 'acct'){ EP.acct = d; EP.acctNew = true; } else { EP.biz = d; EP.bizNew = true; }
+    if(x.w === 'card'){ var St = pfEd.pfE; if(St){ St.card = out.toDataURL('image/jpeg', .75); St.cardChanged = true; EP.cardNew = true; } }
+    else { EP[x.w] = d; EP[x.w + 'New'] = true; delete EP.rm[x.w]; }
     phRefresh(); toast('✅ Photo selected — press Save · تصویر چن لی، Save دبائیں');
   };
   var _psr = window.pfSlotsRender;
@@ -37283,11 +37217,21 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   }
   window.epCancel = function(){ if(EP && EP.busy) return; close(); EP = null; };
   function bad(id, m){ toast('⚠️ ' + m, 4000); var el = $(id); if(el){ var rw = el.closest ? (el.closest('.ep-row') || el) : el; rw.classList.add('flash'); try{ el.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){} setTimeout(function(){ rw.classList.remove('flash'); }, 2400); } return false; }
+  function renderLists(){ try{ renderServiceList('list'); }catch(x){} try{ renderDoctorList('list'); }catch(x){} }
+  function catNow(){ var c = $('epCat'), v = c ? c.value : ''; return v && CATEGORY_META[v] ? v : EP.cat; }
   function validate(){
     epPrAdd(); epC();
     var e = EP;
     if(!e.nameUr.trim()) return bad('epNameUr', 'کاروبار کا نام اردو میں لکھیں — Business Name (Urdu)');
-    if(!e.num && e.classified){
+    if(e.doc && !e.dept) return bad('epPk_dept', 'شعبہ منتخب کریں — Department');
+    if(!e.phLock){
+      var ph = normalizePkNumber(e.phone.trim());
+      if(e.num ? !/^[0-9][0-9-]{1,15}$/.test(ph) : !/^03\d{2}-\d{7}$/.test(ph)) return bad('epPhone', 'موبائل نمبر درست نہیں — 03xx-xxxxxxx');
+      var dup = ph !== e.rec.whatsapp || e.cat !== catNow() ? findDupPhone(e.doc ? 'doctors' : 'services', e.doc ? 'doctor' : catNow(), ph, e.rec.id, e.rec.fsId || null) : null;
+      if(dup) return bad('epPhone', 'یہ نمبر اسی کیٹگری میں پہلے سے «' + (dup.nameUr || dup.name || '') + '» کے نام سے موجود ہے');
+      e.phone = ph;
+    }
+    if(!e.doc && !e.num && e.classified){
       if(!e.ptype) return bad('epPt', 'پروفائل کیٹگری منتخب کریں');
       if(!e.mcat) return bad('epMc', 'پروفائل ٹائپ منتخب کریں');
       if(!e.subs.length) return bad('epSubBox', 'کم از کم ایک سب ٹائپ منتخب کریں');
@@ -37295,7 +37239,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     var oe = e.ownEn.trim(), ou = e.ownUr.trim();
     if(oe && !/^[A-Za-z][A-Za-z .'\-]*$/.test(oe)) return bad('epOwnEn', 'انگلش نام میں صرف انگلش حروف (A–Z)');
     if(ou && !/[؀-ۿ]/.test(ou)) return bad('epOwnUr', 'اردو نام اردو حروف میں لکھیں');
-    if(!e.num && e.classified){ if(!oe) return bad('epOwnEn', 'مالک کا نام انگلش میں لکھیں'); if(!ou) return bad('epOwnUr', 'مالک کا نام اردو میں لکھیں'); }
+    if(!e.doc && !e.num && e.classified){ if(!oe) return bad('epOwnEn', 'مالک کا نام انگلش میں لکھیں'); if(!ou) return bad('epOwnUr', 'مالک کا نام اردو میں لکھیں'); }
     if(!e.city.trim()) return bad('epCity', 'شہر منتخب کریں');
     if(e.classified && !e.addr.trim()) return bad('epAddr', 'مکمل پتہ لکھیں');
     var mu = (($('epMapUrl') || {}).value || '').trim();
@@ -37305,18 +37249,28 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     return true;
   }
   async function savePhotos(){
-    if(!EP.acctNew && !EP.bizNew) return;
+    var dirty = svDirty(), rmA = EP.rm.acct, rmB = EP.rm.biz;
+    if(!EP.acctNew && !EP.bizNew && !EP.cardNew && !rmA && !rmB && !dirty) return;
     var rec = EP.rec, S = pfEd.pfE; if(!S) throw new Error('state');
     if(EP.acctNew){ S.imgs[1] = {src: EP.acct, changed: true}; delete S.del[1]; S.thumb = await pfSquare(EP.acct, 120, .7); S.thumbChanged = true; try{ sfPut('mcsSelfie', EP.acct); }catch(e){} }
     if(EP.bizNew){ S.imgs[0] = {src: EP.biz, changed: true}; delete S.del[0]; S.shopThumb = await pfShopThumb(EP.biz); S.shopThumbChanged = true; }
     var had = false; try{ had = !!(pfAct[EP.rk] || (mpEntry(rec) || {}).key); }catch(e){}
-    if(had){ await pfSubmit(EP.kind, rec, 'pfE'); }
+    var D = dirty ? pfFieldsRead('pfE').data : null;
+    if(had || (D && (D.about || D.hours || D.off || D.items.length))){ await pfSubmit(EP.kind, rec, 'pfE'); }
     else {   /* ابھی ممبرشپ نہیں: صرف کارڈ کی چھوٹی تصویریں؛ کوئی ممبرشپ / سبسکرپشن شروع نہیں ہوتی */
       rec.more = rec.more || {};
       if(EP.acctNew && S.thumb) rec.more.selfie = S.thumb; if(EP.bizNew && S.shopThumb) rec.more.shop = S.shopThumb;
-      saveStore(); try{ pushMoreToFirebase('services', rec.fsId || rec.id, rec.more); }catch(e){}
+      if(rmA) delete rec.more.selfie; if(rmB) delete rec.more.shop; if(EP.cardNew){ if(S.card) rec.more.card = S.card; else delete rec.more.card; }
+      saveStore(); try{ pushMoreToFirebase(EP.doc ? 'doctors' : 'services', rec.fsId || rec.id, rec.more); }catch(e){}
     }
-    EP.acctNew = false; EP.bizNew = false;
+    EP.acctNew = false; EP.bizNew = false; EP.cardNew = false; EP.rm = {}; EP.d0 = svSnap();
+  }
+  function toDoctor(){
+    var e = EP, s = e.rec, n = e.nameUr.replace(/\s+/g, ' ').trim();
+    var d = {id: 'doc_' + Date.now() + '_' + Math.floor(Math.random() * 1000), nameUr: n, name: n, nameEn: e.nameEn.trim(), whatsapp: e.phLock ? (s.whatsapp || '') : e.phone, address: e.addr.trim(), intro: s.intro || '',
+      dept: '', specialty: s.type || '', hospital: '', country: e.country, province: e.province, district: e.district, city: e.city, area: e.area, approved: s.approved !== false, createdAt: Date.now(), updatedAt: Date.now()};
+    if(mcsBk(s)){ d.more = Object.assign({}, s.more); setTimeout(function(){ pushMoreToFirebase('doctors', d.fsId || d.id, d.more); }, 2500); }
+    return svcToDoctor(s, d).then(function(ok){ if(ok){ close(); EP = null; } });
   }
   window.epSave = async function(){
     if(!EP || EP.busy) return;
@@ -37324,24 +37278,29 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     try{ if(codevOn() && typeof codevBlock === 'function' && codevBlock()) return; }catch(e){}
     try{ if(!bpPriv() && bpIsReg(rec) && !pfOwnsStrict(rec)){ toast('🔒 یہ کاروبار آپ کا نہیں — ایڈٹ صرف مالک، سپر ایڈمن اور ایڈمن کر سکتے ہیں', 4500); return; } }catch(e){}
     if(!validate()) return;
+    if($('epCat') && $('epCat').value === '__doctor__'){ if(!confirm('Move this record to Doctors?')) return; return toDoctor(); }
     EP.busy = true; var btn = $('epSaveBtn'); if(btn){ btn.disabled = true; btn.textContent = '⏳ Saving…'; }
     var e = EP;
     try{
       var nameUr = e.nameUr.replace(/\s+/g, ' ').trim(), nameEn = e.nameEn.replace(/\s+/g, ' ').trim();
       rec.nameUr = nameUr; rec.nameEn = (nameEn.replace(/\s+/g, '').toLowerCase() === nameUr.replace(/\s+/g, '').toLowerCase()) ? '' : nameEn;
-      var dist = e.district; rec.district = dist; var pv = provOf(dist); if(pv) rec.province = pv; if(!rec.country) rec.country = 'پاکستان';
+      rec.country = e.country; rec.district = e.district.trim(); rec.province = e.province.trim() || provOf(e.district) || '';
+      if(!e.phLock) rec.whatsapp = e.phone;
+      rec.hide = Array.from(e.hide);
       rec.city = e.city.trim(); rec.area = e.area.trim(); rec.address = e.addr.trim();
       rec.more = rec.more || {}; var m = rec.more;
-      if(!e.num){
-        m.ptype = e.ptype; if(e.mcat) m.mcat = e.mcat; else delete m.mcat;
+      if(e.doc){ rec.name = nameUr; rec.dept = e.dept; rec.specialty = e.specialty; rec.hospital = e.hospital; rec.intro = e.note.trim(); }
+      else if(!e.num){
+        rec.category = catNow();
+        if(e.classified || e.mcat) m.ptype = e.ptype; if(e.mcat) m.mcat = e.mcat; else delete m.mcat;
         if(e.subs.length) m.subs = e.subs.slice(); else delete m.subs;
         if(e.prods.length){ m.prods = e.prods.slice(); m.services = e.prods.join('، ').slice(0, 400); } else { delete m.prods; delete m.services; }
         if(e.org) m.org = e.org; else delete m.org;
         var prim = e.subs.length ? (subUr(e.subs[0]) || e.subs[0]) : ''; if(prim) rec.type = prim;
         var oe = e.ownEn.replace(/\s+/g, ' ').trim(), ou = e.ownUr.replace(/\s+/g, ' ').trim();
         if(oe) m.ownerEn = oe; else delete m.ownerEn;
-        var rest = splitOwnerIntro(rec.intro).rest; if(ou) rec.intro = 'دکاندار: ' + ou + (rest ? '\n' + rest : ''); else if(splitOwnerIntro(rec.intro).owner) rec.intro = rest;
-      } else { rec.type = e.type.trim(); }
+        var rest = $('epNote') ? e.note.trim() : splitOwnerIntro(rec.intro).rest; if(ou) rec.intro = 'دکاندار: ' + ou + (rest ? '\n' + rest : ''); else rec.intro = rest;
+      } else { rec.category = catNow(); rec.type = e.type.trim(); if($('epNote')) rec.intro = e.note.trim(); }
       var mu = (($('epMapUrl') || {}).value || '').trim();
       if(!mu && e.lat != null) mu = 'https://maps.google.com/?q=' + e.lat.toFixed(6) + ',' + e.lng.toFixed(6);
       if(mu) m.map = mu; else delete m.map;
@@ -37352,7 +37311,7 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
       try{ if(rec.area) rememberArea(rec.area); }catch(x){}
       try{ if(rec.city && (store.cities || []).indexOf(rec.city) < 0){ store.cities.push(rec.city); } }catch(x){}
       saveStore();
-      try{ syncServiceUpdateToFirebase(rec); }catch(x){}
+      try{ if(e.doc){ syncDoctorUpdateToFirebase(rec); if(Object.keys(m).length) pushMoreToFirebase('doctors', rec.fsId || rec.id, m); } else syncServiceUpdateToFirebase(rec); }catch(x){}
     }catch(err){
       EP.busy = false; if(btn){ btn.disabled = false; btn.textContent = '💾 Save'; }
       toast('❌ محفوظ نہیں ہوا — دوبارہ کوشش کریں'); return;
@@ -37362,14 +37321,14 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
     catch(err){
       EP.busy = false; if(btn){ btn.disabled = false; btn.textContent = '💾 Save'; }
       var em = String(err && err.message || '');
-      toast('⚠️ معلومات محفوظ ہو گئیں، مگر تصویر نہیں گئی — ' + (em === 'taken' ? 'یہ کاروبار کسی دوسرے فون سے جڑا ہے' : em === 'bad_key' ? 'یہ کاروبار اس فون سے نہیں جڑا' : 'انٹرنیٹ چیک کر کے دوبارہ Save دبائیں'), 6000);
-      try{ renderServiceList('list'); mpRender(); }catch(x){}
+      toast('⚠️ معلومات محفوظ ہو گئیں، مگر تصویر / خدمات کی تفصیل نہیں گئی — ' + (em === 'taken' ? 'یہ کاروبار کسی دوسرے فون سے جڑا ہے' : em === 'bad_key' ? 'یہ کاروبار اس فون سے نہیں جڑا' : 'انٹرنیٹ چیک کر کے دوبارہ Save دبائیں'), 6000);
+      try{ renderLists(); mpRender(); }catch(x){}
       return;
     }
     var from = e.from, rk = e.rk, kind = e.kind;
     EP.busy = false; close(); EP = null;
     toast('✅ محفوظ ہو گیا — Saved');
-    try{ renderServiceList('list'); }catch(x){} try{ mpRender(); }catch(x){} try{ hlRenderSoon(); }catch(x){}
+    renderLists(); try{ mpRender(); }catch(x){} try{ hlRenderSoon(); }catch(x){}
     try{ if(typeof currentScreen !== 'undefined' && typeof renderUserSearch === 'function' && currentScreen !== 'home') renderUserSearch(); }catch(x){}
     try{
       if(pfCur && pfCur.rk === rk){
@@ -37380,11 +37339,10 @@ try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.pers
   };
 
   /* ---------- پوری ایپ کے ✏️ / Edit Profile بٹن اب اسی صفحے پر ---------- */
-  window.cardEdit = cardEdit = function(kind, id){ return epEdit(kind, id); };
-  window.bpEdit = bpEdit = function(kind, id){ return epEdit(kind, id); };
-  window.bpOpenForm = bpOpenForm = function(kind, id){ return epOpen(kind, id, {}); };
+  window.cardEdit = function(kind, id){ return epEdit(kind, id); };
+  window.bpEdit = function(kind, id){ return epEdit(kind, id); };
   window.abeGo = function(kind, id){ var o = $('abeSheet'); if(o) o.remove(); return epEdit(kind, id); };
-  window.pfHeroAdd = pfHeroAdd = function(i){ var c = pfCur; if(!c || !c.rec) return; return epEdit(c.kind, c.rec.id, {focus: i === 1 ? 'acct' : 'biz'}); };
+  window.pfHeroAdd = function(i){ var c = pfCur; if(!c || !c.rec) return; return epEdit(c.kind, c.rec.id, {focus: i === 1 ? 'acct' : 'biz'}); };
   window.mcsFixPhoto = function(kind, id, slot){ return epEdit(kind, id, {focus: slot === 1 ? 'acct' : 'biz'}); };
   window.mcsFixField = function(kind, id, key){ return epEdit(kind, id, {focus: key}); };
 })();
@@ -38248,10 +38206,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
     try{ var w = window.open(PURL, '_blank'); if(!w) location.href = PURL; }catch(e){ location.href = PURL; }
   };
   /* «Complete your profile registration» — موجودہ Edit Profile صفحہ (پہلے والے «پوری تفصیل بھریں» بٹن جیسا) */
-  window.pcxEdit = async function(kind, id){
-    try{ await pfOpen(kind, id); }catch(e){}
-    setTimeout(function(){ try{ pfEditOpen(); }catch(e){} }, 350);
-  };
+  window.pcxEdit = function(kind, id){ return epEdit(kind, id); };
 })();
 
 </script>
@@ -39541,7 +39496,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
           const ki = rm[2].indexOf('-'), kd = rm[2].slice(0, ki), id = rm[2].slice(ki + 1), x = who().L.find(q => q && q.p && q.rec && q.p.kind === kd && q.rec.id === id);
           if(!x){ toast('⚠️ This record is not on your account'); return; }
           if(rm[1] === 'bizv') go(() => pfOpen(x.p.kind, x.rec.id));
-          else go(() => { if(typeof window.epEdit === 'function') return window.epEdit(x.p.kind, x.rec.id); if(typeof window.epOpen === 'function') return window.epOpen(x.p.kind, x.rec.id, {}); pfOpen(x.p.kind, x.rec.id); setTimeout(() => { try{ pfEditOpen(); }catch(e){} }, 900); });
+          else go(() => window.epEdit(x.p.kind, x.rec.id));
         }
       }catch(x){ console.warn(x); toast('⚠️ This option is not available right now'); }
       return;
