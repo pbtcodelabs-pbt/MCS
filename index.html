@@ -4383,10 +4383,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#849";
+const APP_VERSION = "MCS#850";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#850":"🧹 Clean-up: old intro videos with outdated screens removed.",
   "MCS#849":"🕌 Home Screen: the Islamic Info Card now uses the full Business Card space, stays neat with large phone text, and shows mosque timings with the correct AM / PM.",
   "MCS#848":"🆕 Business Tools: Age & Date Calculator and Time & Task Scheduler. 🕌 Settings → Customize Home Screen: show your Business Card or the Prayer & Ramzan Timings card. 📊 My Portal: MCS Referral Chart.",
   "MCS#847":"📱 «Our other apps» list updated.",
@@ -24038,18 +24039,6 @@ html body .doc-card.rc > .st-line{position:absolute !important;left:8px;right:8p
 
   /* ---------- 🎬 سائن اپ / لاگ اِن صفحے پر ویڈیوز (MCS2211SU624: تعارفی پلے اسٹور ویڈیو بھی — مالک کا حکم) ---------- */
   const PLAY = 'https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines';
-  const VIDS = [
-    { k: 'intro', wide: 1, vid: '../help/media/mcs-playstore.mp4', post: '../help/media/mcs-playstore.jpg', name: 'My-City-Shines-Intro.mp4',
-      t: '🌟 What is My City Shines? — intro video',
-      txt: '🌟 My City Shines — your city, your identity\n🏪 Every business of your city in one app — call & WhatsApp in one touch\n🆓 Free download\n' + PLAY },
-    { k: 'signup', vid: '../help/media/mcs-signup-ur.mp4', post: '../help/media/mcs-signup-ur.jpg', name: 'My-City-Shines-Register-Business.mp4',
-      t: '🎬 How to register your business — watch the video', signup: 1,
-      txt: '🏪 My City Shines — register your business and go LIVE\n✅ Sign up → free business card → membership\n' + PLAY }
-  ];
-  const VFILE = {};
-  const vRow = (v, i) => `<div class="sv-one${v.wide ? ' wide' : ''}"><div class="sv-t">${v.t}</div>
-      <div class="sv-row"><button type="button" class="sv-pl" onclick="mcsSuVidPlay(${i})"><img src="${v.post}" alt=""><i>▶</i></button>
-      <div class="sv-bt"><a class="sv-b dl" href="${v.vid}" download="${v.name}">⬇️ Download</a><button type="button" class="sv-b wa" data-v="${i}" onclick="mcsSuVidShare(this,${i})">💬 WhatsApp share</button></div></div></div>`;
   function suVidPlace(){
     const ov = document.getElementById('uaOv'); if(!ov) return; const card = ov.querySelector('.uaCard'); if(!card || card.matches('.lg774,.su771,.pn773') || card.querySelector('.suVid')) return;   /* MCS#775 / 776 (مالک کا حکم): لاگ اِن / سائن اپ / PIN پر «Take a Tour» اور «Ask us» نہیں */
     const d = document.createElement('div');
@@ -24058,24 +24047,6 @@ html body .doc-card.rc > .st-line{position:absolute !important;left:8px;right:8p
     card.appendChild(d);
   }
   new MutationObserver(() => { if(suVidPlace._t) return; suVidPlace._t = setTimeout(() => { suVidPlace._t = 0; suVidPlace(); }, 120); }).observe(document.documentElement, { subtree: true, childList: true });
-  window.mcsSuVidPlay = function(i){ const v = VIDS[i | 0]; let o = document.getElementById('svOv'); if(!o){ o = document.createElement('div'); o.id = 'svOv'; o.onclick = e => { if(e.target === o) mcsSuVidClose(); }; document.body.appendChild(o); }
-    o.innerHTML = `<div class="sv-box${v.wide ? ' wide' : ''}"><button type="button" class="sv-x" onclick="mcsSuVidClose()">✕</button><video src="${v.vid}" poster="${v.post}" controls autoplay playsinline></video>
-      <div class="sv-bt"><a class="sv-b dl" href="${v.vid}" download="${v.name}">⬇️ Download</a><button type="button" class="sv-b wa" data-v="${i | 0}" onclick="mcsSuVidShare(this,${i | 0})">💬 WhatsApp share</button></div></div>`; o.classList.add('on'); };
-  window.mcsSuVidClose = function(){ const o = document.getElementById('svOv'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } };
-  window.mcsIntroVideo = function(){ mcsSuVidPlay(0); };
-  const waText = v => window.open('https://wa.me/?text=' + encodeURIComponent(v.txt + '\n🎬 ' + new URL(v.vid, location.href).href), '_blank');
-  /* فون کی شیئر کی اجازت صرف بٹن دباتے ہی — اس لیے پہلے ویڈیو لا کر یاد، پھر «Share now» (HD1611SU060 / AIO0811SU188 والا سبق) */
-  window.mcsSuVidShare = async function(btn, i){
-    i = i | 0; const v = VIDS[i], all = () => document.querySelectorAll('.sv-b.wa[data-v="' + i + '"]');
-    if(VFILE[i]){ try{ await navigator.share({ files: [VFILE[i]], text: v.txt }); }catch(e){ if(e && e.name !== 'AbortError') waText(v); } return; }
-    if(!(navigator.canShare && window.File)) return waText(v);
-    if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparing video…'; }
-    try{ const bl = await (await fetch(v.vid)).blob(); const f = new File([bl], v.name, { type: 'video/mp4' });
-      if(!navigator.canShare({ files: [f] })){ if(btn){ btn.disabled = false; btn.textContent = '💬 WhatsApp share'; } return waText(v); }
-      VFILE[i] = f; all().forEach(b => { b.disabled = false; b.textContent = '📤 Share now ✓'; });
-    }catch(e){ if(btn){ btn.disabled = false; btn.textContent = '💬 WhatsApp share'; } waText(v); }
-  };
-
   /* ---------- شروع ---------- */
   function boot(){ hookWrites(); setTimeout(dirCheck, 2500); setTimeout(() => { if(pubDue()) dirPublish(false); }, 25e3); }
   if(window.MCSFirebase) boot(); else window.addEventListener('mcs-firebase-ready', boot, { once: true });
@@ -24094,21 +24065,6 @@ html body .doc-card.rc > .st-line{position:absolute !important;left:8px;right:8p
 .mcsQm .qm-f{font-size:11px;opacity:.85;margin-top:6px;line-height:1.5}.mcsQm .qm-l{opacity:.8}
 .mcsQm .qm-btn{display:block;margin-top:6px;background:#2563eb;color:#fff;border:0;border-radius:9px;padding:7px 10px;font:800 12px 'Segoe UI',Arial,sans-serif;width:100%}
 .suVid{margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:10px;direction:ltr;text-align:left}
-.suVid .sv-t{font:900 13.5px 'Segoe UI',Selawik,Arial,sans-serif;color:#0b3d91;margin-bottom:7px}
-.suVid .sv-row{display:flex;gap:10px;align-items:center}
-.suVid .sv-pl{position:relative;flex:0 0 74px;height:120px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#0b3d6e;box-shadow:0 3px 10px rgba(0,0,0,.2)}
-.suVid .sv-pl img{width:100%;height:100%;object-fit:cover;display:block}.suVid .sv-pl i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-.sv-bt{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
-.sv-b{display:block;text-align:center;border:0;border-radius:11px;padding:10px 8px;font:800 14px 'Segoe UI',Selawik,Arial,sans-serif;text-decoration:none;color:#fff;cursor:pointer}
-.sv-b.dl,a.sv-b.dl,a.sv-b.dl:visited{background:#0b3d91;color:#fff !important}.sv-b.wa{background:#16a34a}.sv-b:disabled{opacity:.7}
-#svOv{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:12px}#svOv.on{display:flex}
-#svOv .sv-box{position:relative;width:min(380px,100%);background:#0f172a;border-radius:16px;padding:10px}
-#svOv video{width:100%;max-height:72vh;border-radius:10px;background:#000;display:block}
-#svOv .sv-bt{flex-direction:row;margin-top:8px}#svOv .sv-b{flex:1}
-.suVid .sv-one+.sv-one{margin-top:10px;padding-top:10px;border-top:1px dashed #e2e8f0}
-.suVid .sv-one.wide .sv-pl{flex:0 0 128px;height:72px}
-#svOv .sv-box.wide{width:min(720px,100%)}
-#svOv .sv-x{position:absolute;top:-12px;right:-6px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;font-weight:900;font-size:16px;z-index:2}
 </style>
 
 <script>
@@ -26147,31 +26103,9 @@ body #adm648 .p653.on{max-height:205px;overflow-y:auto}
 #uaOv .lgx560{display:flex;gap:8px;margin-top:10px}
 #uaOv .lgx560 button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;padding:10px 6px;font:800 15px 'Segoe UI',Selawik,Arial,sans-serif;cursor:pointer;border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 #uaOv .lgx560 .v{background:linear-gradient(135deg,#0f766e,#0d3b66)}#uaOv .lgx560 .q{background:linear-gradient(135deg,#7c3aed,#4c1d95)}
-#lgVid560{position:fixed;inset:0;z-index:2147483600;background:rgba(2,6,23,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}
-#lgVid560 video{width:min(100%,420px);max-height:76vh;border-radius:16px;background:#000}
-#lgVid560 .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#lgVid560 .r a,#lgVid560 .r button{border:0;border-radius:12px;padding:10px 16px;font:800 15px 'Segoe UI',Selawik,Arial,sans-serif;color:#fff;background:#16a34a;text-decoration:none;cursor:pointer}
-#lgVid560 .r .x{background:#475569}
 </style>
 <script id="mcsLgx560js">
 (function(){
-  const VURL = 'https://pbtcodelabs-pbt.github.io/help/media/mcs-intro-ur.mp4', VPOST = 'https://pbtcodelabs-pbt.github.io/help/media/mcs-intro-ur.jpg', VNAME = 'My-City-Shines-Intro-Urdu.mp4';
-  let vFile = null;
-  window.mcsIntroVideo = function(){
-    let o = document.getElementById('lgVid560'); if(o) o.remove();
-    o = document.createElement('div'); o.id = 'lgVid560';
-    o.innerHTML = '<video src="' + VURL + '" poster="' + VPOST + '" controls autoplay playsinline></video><div class="r"><a href="' + VURL + '" download="' + VNAME + '">⬇️ Download</a><button type="button" class="s">📤 Share</button><button type="button" class="x">✕ Close</button></div>';
-    document.body.appendChild(o);
-    o.querySelector('.x').onclick = () => o.remove();
-    o.querySelector('.s').onclick = async function(){
-      const b = this, txt = 'My City Shines — your city, your business, your identity\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines';
-      try{
-        if(!vFile){ b.textContent = '⏳ …'; const bl = await (await fetch(VURL)).blob(); vFile = new File([bl], VNAME, { type: 'video/mp4' }); b.textContent = '📤 Share now'; return; }
-        if(navigator.canShare && navigator.canShare({ files: [vFile] })) await navigator.share({ files: [vFile], text: txt });
-        else if(navigator.share) await navigator.share({ text: txt + '\n' + VURL });
-      }catch(e){ if(!vFile) b.textContent = '📤 Share'; }
-    };
-  };
   window.mcsAskUs = function(){ try{ PBTHelp.open({ app: 'MCS', type: 'ask' }); }catch(e){ try{ openHelpDesk(); }catch(_){} } };
   function add(){ const c = document.querySelector('#uaOv .uaCard'); if(!c || c.matches('.lg774,.su771,.pn773') || c.querySelector('.lgx560')) return;   /* MCS2211SU606 (مالک کا حکم): سائن اپ / لاگ اِن کے بغیر سوال — صرف «Ask us» (ایپ کی اپنی چیٹ، صرف نام) */
     c.insertAdjacentHTML('beforeend', '<div class="lgx560"><button type="button" class="q" onclick="mcsAskUs()">💬 Ask us — <span data-noen>سوال پوچھیں (سائن اپ کے بغیر)</span></button></div>'); }
@@ -31364,7 +31298,6 @@ function ucShare(){ var v=(document.getElementById('ucVal')||{}).value; if(!v){ 
     root.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) < 60) return; if(dx < 0 && i < S.length - 1){ i++; draw(); } else if(dx > 0 && i){ i--; draw(); } }, { passive: true });
     document.body.appendChild(root); document.addEventListener('keydown', key); draw();
   };
-  window.mcsIntroVideo = window.mcsTour;
 })();
 </script>
 <script id="mcsPersist727">/* 🛡️ MCS0112TU727 (مالک کا حکم — ڈیٹا کی حفاظت، قدم 1): ہر بار کھلنے پر فون سے پکی جگہ (پہلے صرف سیلفی محفوظ کرتے وقت مانگی جاتی تھی) */
