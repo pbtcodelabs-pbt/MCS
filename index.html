@@ -4383,10 +4383,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#848";
+const APP_VERSION = "MCS#849";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#849":"🕌 Home Screen: the Islamic Info Card now uses the full Business Card space, stays neat with large phone text, and shows mosque timings with the correct AM / PM.",
   "MCS#848":"🆕 Business Tools: Age & Date Calculator and Time & Task Scheduler. 🕌 Settings → Customize Home Screen: show your Business Card or the Prayer & Ramzan Timings card. 📊 My Portal: MCS Referral Chart.",
   "MCS#847":"📱 «Our other apps» list updated.",
   "MCS#846":"🧹 Small cleanup: old unused code and old update notes removed. Everything works as before.",
@@ -21008,7 +21009,7 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
     var px = v * KF[k]; if(v >= 8 && px < 11) px = 11;
     try{ sheet.insertRule('html.fs225 #screen-home [data-fs="' + v + '"][data-fk="' + k + '"]{font-size:' + (Math.round(px / 16 * 10000) / 10000) + 'rem !important}', sheet.cssRules.length); }catch(e){}
   }
-  var EXCL = ':not([data-fs]):not(script):not(style):not(svg *):not(#hdr2):not(#hdr2 *):not(#adm648 *)';   /* MCS2311MO657: ایڈمن گفتگو کا اپنا سائز */
+  var EXCL = ':not([data-fs]):not(script):not(style):not(svg *):not(#hdr2):not(#hdr2 *):not(#adm648 *):not(.ii848):not(.ii848 *)';   /* MCS#849 (#938): Islamic کارڈ اپنے cqw سائز سے — بڑا کرنے سے لکھائی کٹتی تھی */   /* MCS2311MO657: ایڈمن گفتگو کا اپنا سائز */
   function apply(list){
     if(!list.length) return;
     busy = true;
@@ -37738,7 +37739,9 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
   function u(s){return '<span class="u" lang="ur">'+s+'</span>';}
   function toast(m){try{showToast(m,3200);}catch(e){}}
-  function load(){S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!S||typeof S!=='object')S={};if(!S.jam)S.jam={};if(!S.fit)S.fit={};}
+  function load(){S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!S||typeof S!=='object')S={};if(!S.jam)S.jam={};jfix(S.jam);if(!S.fit)S.fit={};}
+  /* MCS#849 (#938): مسجد کا وقت AM / PM کی غلطی سے محفوظ ہو (ظہر 1:30 AM) تو درست نماز والا — ظہر سے عشاء تک PM، فجر AM */
+  function jfix(j){['fajr','dhuhr','asr','maghrib','isha','jumma'].forEach(function(k){var v=j[k];if(!/^\d\d:\d\d$/.test(v||''))return;var h=+v.slice(0,2),n=h;if(k==='fajr'){if(h>=12)n=h-12;}else if(k==='dhuhr'||k==='jumma'){if(h<10)n=h+12;}else if(h>0&&h<12)n=h+12;if(n!==h)j[k]=String(n).padStart(2,'0')+v.slice(2);});return j;}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('⚠️ Could not save on this phone');}}
   /* مقام: خود چنا ہوا، ورنہ ایپ والا (ہوم)، ورنہ چکوال */
   function appCity(){var n='';try{n=(($('ccCity')||{}).textContent||'').trim();}catch(e){}if(/[\u0600-\u06ff]/.test(n)){try{n=LOCATION_EN[n]||'';}catch(e){n='';}}return n;}
@@ -37860,7 +37863,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
         case 'shr':share();break;
         case 'prt':print();break;
         case 'clr':g.querySelectorAll('input').forEach(function(i){i.value='';});toast('Tap Save Timings to confirm');break;
-        case 'sav':var j={name:$('icName').value.trim()};g.querySelectorAll('[data-j]').forEach(function(i){if(i.value)j[i.dataset.j]=i.value;});S.jam=j;save();toast('✓ Ba-Jamaat timings saved');hc();back();break;
+        case 'sav':var j={name:$('icName').value.trim()};g.querySelectorAll('[data-j]').forEach(function(i){if(i.value)j[i.dataset.j]=i.value;});S.jam=jfix(j);save();toast('✓ Ba-Jamaat timings saved');hc();back();break;
       }
     });
     g.addEventListener('input',function(e){var i=e.target,d=i.dataset;if(i.id==='icFp')S.fit.n=i.value;else if(d.f){(S.fit[d.f]=S.fit[d.f]||{})[d.k]=i.value;}else return;save();fit();});
@@ -38456,41 +38459,41 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
 </script>
 <style id="mcsHome848css">
 /* #920: Islamic Info Card — سائز کارڈ کی چوڑائی (cqw) سے، ہر فون پر وہی نقشہ */
-.ii848{container-type:inline-size;direction:ltr;text-align:left;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;color:#0b0f1c;line-height:1.15}
+.ii848{container-type:inline-size;-webkit-text-size-adjust:none;text-size-adjust:none;direction:ltr;text-align:left;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;color:#0b0f1c;line-height:1.15}
 .ii848 *{box-sizing:border-box}
 .ii848 button{font-family:inherit;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0}
 .ii848 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 .ii848 .k{position:relative;overflow:hidden;border:2px solid #f0cf6a;border-radius:4.2cqw;background:linear-gradient(180deg,#152a78 0,#0b2468 14cqw,#5b4a8c 27cqw,#fbe7b0 31cqw,#f6d684);box-shadow:0 2px 6px rgba(20,30,80,.25)}
 .ii848 .sk{position:absolute;left:0;top:0;width:27.5cqw;height:auto;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
 .ii848 .h{position:relative;height:10.9cqw;padding:1cqw 1.2cqw 0 27.5cqw;display:flex;flex-direction:column;align-items:center;gap:.7cqw}
-.ii848 .ti{display:flex;align-items:center;gap:1.2cqw;color:#fff;font-weight:900;font-size:3.65cqw;white-space:nowrap;padding-right:7cqw;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ii848 .ti{display:flex;align-items:center;gap:1.2cqw;color:#fff;font-weight:900;font-size:calc(3.65cqw*var(--iifk,1));white-space:nowrap;padding-right:7cqw;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ii848 .ti em{font-style:normal;color:#ffe91f}
 .ii848 .ti svg{width:4.7cqw;height:4.3cqw;stroke:none}
 .ii848 .gr{position:absolute;right:1.3cqw;top:.700cqw;width:6.5cqw;height:6.5cqw;color:#fff;display:grid;place-items:center}.ii848 .gr svg{width:4.7cqw;height:4.7cqw}
-.ii848 .ct{display:flex;align-items:center;justify-content:space-between;width:27cqw;height:3.9cqw;margin-right:7cqw;border:1.3px solid #dfe8ff;border-radius:99px;background:#0d2a72;color:#fff;padding:0 1cqw;font-weight:800;font-size:2.55cqw}
+.ii848 .ct{display:flex;align-items:center;justify-content:space-between;width:27cqw;height:3.9cqw;margin-right:7cqw;border:1.3px solid #dfe8ff;border-radius:99px;background:#0d2a72;color:#fff;padding:0 1cqw;font-weight:800;font-size:calc(2.55cqw*var(--iifk,1))}
 .ii848 .ct button{display:flex;align-items:center;height:100%;color:#fff;font:inherit;min-width:0}
 .ii848 .ct .nm{flex:1;gap:1.5cqw}.ii848 .ct .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}
 .ii848 .ct svg{width:2.9cqw;height:2.9cqw}
-.ii848 .g{position:relative;display:grid;grid-template-columns:20.500% repeat(6,minmax(0,1fr));grid-template-rows:7.1cqw 4.5cqw 4.1cqw 4.5cqw;margin:.4cqw 1.2cqw 0;border-radius:2cqw;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ii848 .g{position:relative;display:grid;grid-template-columns:21.5% repeat(6,minmax(0,1fr));grid-template-rows:7.1cqw 4.5cqw 4.1cqw 4.5cqw;margin:.4cqw 1.2cqw 0;border-radius:2cqw;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .ii848 .g>*{min-width:0}
-.ii848 .l{display:flex;align-items:center;gap:1.2cqw;white-space:nowrap;padding:0 .3cqw 0 1cqw;font-weight:800;font-size:1.95cqw;line-height:1.130;text-align:left;border:1px solid #fff}
+.ii848 .l{display:flex;align-items:center;gap:1.2cqw;white-space:nowrap;padding:0 .3cqw 0 1cqw;font-weight:800;font-size:calc(1.95cqw*var(--iifk,1));line-height:1.130;text-align:left;border:1px solid #fff}
 .ii848 .l svg{width:3.9cqw;height:3.9cqw}
 .ii848 .l.a{margin-top:2cqw;background:linear-gradient(180deg,#fff3bd,#fbdc7c);border-radius:2cqw 0 0 0;grid-row:span 2}
-.ii848 button.l.b{background:linear-gradient(180deg,#97dcff,#62bff2);border-radius:0 0 0 2cqw;grid-row:span 2;font-size:1.95cqw;color:#0b0f1c;border:1px solid #fff}
+.ii848 button.l.b{background:linear-gradient(180deg,#97dcff,#62bff2);border-radius:0 0 0 2cqw;grid-row:span 2;font-size:calc(1.95cqw*var(--iifk,1));color:#0b0f1c;border:1px solid #fff}
 .ii848 .c{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;white-space:nowrap;border-left:1px solid #cfe0d2}
-.ii848 .c.t{background:linear-gradient(180deg,#1c6b1f,#0b4310);color:#fff;font-size:2.3cqw;padding:.5cqw 0 .7cqw;border-top:1.3px solid #f0e08a}
+.ii848 .c.t{background:linear-gradient(180deg,#1c6b1f,#0b4310);color:#fff;font-size:calc(2.3cqw*var(--iifk,1));padding:.5cqw 0 .7cqw;border-top:1.3px solid #f0e08a}
 .ii848 .c.t svg{width:3.4cqw;height:2.9cqw;color:#ffd61f}
 .ii848 .c.t.r1{border-radius:0 2cqw 0 0}
-.ii848 .c.w{background:#fff;font-size:2.28cqw;border-left-color:#b9c6d6}
-.ii848 .c.m{background:#7accf8;font-size:2.3cqw;border-left-color:#4b9fd0}
-.ii848 .c.n{background:#fff;font-size:2.28cqw;border-left-color:#b9c6d6;border-bottom:1.3px solid #7accf8}
+.ii848 .c.w{background:#fff;font-size:calc(2.28cqw*var(--iifk,1));border-left-color:#b9c6d6}
+.ii848 .c.m{background:#7accf8;font-size:calc(2.3cqw*var(--iifk,1));border-left-color:#4b9fd0}
+.ii848 .c.n{background:#fff;font-size:calc(2.28cqw*var(--iifk,1));border-left-color:#b9c6d6;border-bottom:1.3px solid #7accf8}
 .ii848 .c.n.z{border-radius:0 0 2cqw 0}
 .ii848 .c.no{color:#6b7486;font-weight:700}
 .ii848 .r{position:relative;padding:1.3cqw 1.7cqw 1.6cqw;background:radial-gradient(60% 90% at 45% 35%,#fdf0c4,transparent),linear-gradient(180deg,#fbe3a0,#f0c362 60%,#e2a63d)}
 .ii848 .r .la{position:absolute;left:1.8cqw;top:1.2cqw;width:5.2cqw}
-.ii848 .r .rt{position:absolute;left:7.4cqw;top:2.6cqw;font-weight:900;font-size:2.45cqw;line-height:1.050}
+.ii848 .r .rt{position:absolute;left:7.4cqw;top:2.6cqw;font-weight:900;font-size:calc(2.45cqw*var(--iifk,1));line-height:1.050}
 .ii848 .r .si{position:absolute;right:0;top:1.1cqw;width:17cqw}
-.ii848 .td{position:relative;display:flex;align-items:center;justify-content:center;gap:1.1cqw;width:46cqw;margin:0 auto;height:4.8cqw;left:1.3cqw;background:linear-gradient(180deg,#0f6b22,#053f10);border:1.5px solid #f3c93a;border-radius:2.4cqw;color:#fff;font-weight:700;font-size:2.75cqw;white-space:nowrap}
+.ii848 .td{position:relative;display:flex;align-items:center;justify-content:center;gap:1.1cqw;width:46cqw;margin:0 auto;height:4.8cqw;left:1.3cqw;background:linear-gradient(180deg,#0f6b22,#053f10);border:1.5px solid #f3c93a;border-radius:2.4cqw;color:#fff;font-weight:700;font-size:calc(2.75cqw*var(--iifk,1));white-space:nowrap}
 .ii848 .td img{position:absolute;top:50%;transform:translateY(-50%);height:5.4cqw;z-index:-1}
 .ii848 .td img.a{right:calc(100% - 1.6cqw)}.ii848 .td img.b{left:calc(100% - 1.6cqw)}
 .ii848 .r .tw{position:relative;z-index:0}
@@ -38498,18 +38501,30 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
 .ii848 .td span{font-family:'Jameel Noori Nastaleeq Kasheeda','Jameel Noori Nastaleeq',serif;font-weight:400}
 .ii848 .bx{position:relative;display:grid;grid-template-columns:1fr 1.12fr 2px 1fr 1.12fr;align-items:center;gap:1cqw;margin:1cqw 0 0 17.6cqw;background:linear-gradient(180deg,#fffdf5,#fdeec4);border:1.5px solid #f3d684;border-radius:3cqw;padding:.7cqw 1.4cqw .9cqw}
 .ii848 .bx .s{text-align:center;min-width:0}
-.ii848 .bx .s i{display:flex;align-items:center;justify-content:center;gap:.9cqw;font-style:normal;color:#fff;font-weight:800;font-size:2.6cqw;border-radius:99px;height:3.7cqw;background:linear-gradient(180deg,#1f8f2c,#07560f)}
+.ii848 .bx .s i{display:flex;align-items:center;justify-content:center;gap:.9cqw;font-style:normal;color:#fff;font-weight:800;font-size:calc(2.6cqw*var(--iifk,1));border-radius:99px;height:3.7cqw;background:linear-gradient(180deg,#1f8f2c,#07560f)}
 .ii848 .bx .s i.o{background:linear-gradient(180deg,#f98324,#d44c00)}
 .ii848 .bx .s img{height:2.7cqw}
-.ii848 .bx .s b{display:block;font-size:2.95cqw;font-weight:900;margin-top:.5cqw;white-space:nowrap}
-.ii848 .bx .q{text-align:center;background:linear-gradient(180deg,#d9f8c6,#a8ec91);border:1.2px solid #57b04a;border-radius:1.6cqw;padding:.6cqw .2cqw;font-size:2.15cqw;font-weight:800;white-space:nowrap}
+.ii848 .bx .s b{display:block;font-size:calc(2.95cqw*var(--iifk,1));font-weight:900;margin-top:.5cqw;white-space:nowrap}
+.ii848 .bx .q{text-align:center;background:linear-gradient(180deg,#d9f8c6,#a8ec91);border:1.2px solid #57b04a;border-radius:1.6cqw;padding:.6cqw .2cqw;font-size:calc(2.15cqw*var(--iifk,1));font-weight:800;white-space:nowrap}
 .ii848 .bx .q.o{background:linear-gradient(180deg,#fdebc6,#f9d391);border-color:#d98a2c}
-.ii848 .bx .q b{display:block;font-size:2.95cqw;font-weight:900;font-variant-numeric:tabular-nums}
+.ii848 .bx .q b{display:block;font-size:calc(2.95cqw*var(--iifk,1));font-weight:900;font-variant-numeric:tabular-nums}
 .ii848 .bx>u{align-self:stretch;background:#e0742a}
-/* Islamic کارڈ چنا ہو تو اوپر وہی نیلی پٹی (نام + Add New) */
-#mpBar .hc848t{border-radius:16px;overflow:hidden;background:#000080;margin-bottom:6px;cursor:pointer}
-#mpBar .hc848t .pcx-top{padding:8px 10px}
-body:has(#mpBar .hc848t) #mcsQab .qab-add,body:has(#mpBar .hc848t) #mcsQab .qab-play + .qab-sp{display:none}
+.ii848 .l,.ii848 button.l.b{font-size:calc(2.4cqw*var(--iifk,1));gap:.8cqw}.ii848 .l svg{width:3.6cqw;height:3.6cqw}
+.ii848 .c.w,.ii848 .c.n,.ii848 .c.m,.ii848 .c.t{font-size:calc(2.5cqw*var(--iifk,1))}
+.ii848 .bx .q{font-size:calc(2.25cqw*var(--iifk,1))}
+.ii848 .c.w,.ii848 .c.n{font-size:calc(2.2cqw*var(--iifk,1))}
+.ii848 .c.w,.ii848 .c.n{letter-spacing:-.03em}
+.ii848 .gr{width:7.6cqw;height:7.6cqw}.ii848 .gr svg{width:5.4cqw;height:5.4cqw}
+/* رمضان کے علاوہ: وہی جگہ صرف نماز کے اوقات کو — قطاریں کھلی */
+.ii848 .k.nr .h{height:12.4cqw;padding-top:1.4cqw;gap:1cqw}
+.ii848 .k.nr .g{grid-template-rows:8.8cqw 6cqw 5.2cqw 6cqw;margin-bottom:1.7cqw}
+.ii848 .k.nr .l{line-height:1.25}
+.ii848 .k.nr .c.t{gap:.5cqw}
+.ii848 .k.nr .c.t svg{width:4cqw;height:3.500cqw}
+.ii848 .k.nr{background:linear-gradient(180deg,#152a78 0,#0b2468 16cqw,#5b4a8c 32cqw,#fbe7b0 38cqw,#f6d684)}
+/* MCS#849 (#938): Islamic کارڈ چنا ہو تو لوگو والی پٹی، نام کی پٹی اور Add New نہیں — ایک ہی خانے میں صرف یہی کارڈ */
+body:has(#mpBar>.ii848) #mcsQab{display:none!important}
+#mpBar>.ii848{margin:9px 0 8px}
 /* Customize Home Screen */
 #hc848 .pg{background:linear-gradient(180deg,#eef2fc,#fbfcff)}
 #hc848 .hd{position:relative;display:grid;grid-template-columns:auto auto 1.5px 1fr;align-items:center;gap:7px;background:linear-gradient(180deg,#0a7f1c,#045a12 70%,#03480e);color:#fff;border-radius:0 0 16px 16px;padding:8px 10px 15px 2px;overflow:hidden}
@@ -38569,23 +38584,29 @@ body:has(#mpBar .hc848t) #mcsQab .qab-add,body:has(#mpBar .hc848t) #mcsQab .qab-
     var tm = A.T(A.day(n, 1)), nx = A.H(A.day(n, 1)).m === 9, s = n < t.fajr ? t.fajr : nx ? tm.fajr : t.fajr, i = n < t.maghrib ? t.maghrib : tm.maghrib;
     return {h: h, s: s, i: i, se: s, ie: i};
   }
-  function left(e){ var s = Math.max(0, Math.floor((e - Date.now()) / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function left(e){ var s = Math.max(0, Math.floor((e - Date.now()) / 1000)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function key(n){ var A = api(), t = A.T(n), l = A.loc(); return [n.toDateString(), n >= t.fajr, n >= t.maghrib, l.n, l.lat, l.lon, JSON.stringify(A.jam()), A.adj()].join('|'); }
   function card(demo){
     var A = api(); if(!A) return ''; var n = new Date(), t = A.T(n), l = A.loc(), J = A.jam(), R = ram(n, demo), at = {fajr: t.fajr, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha, jumma: t.dhuhr}, S = K.svg;
     var j = function(k){ return /^\d\d:\d\d$/.test(J[k] || '') ? hm(new Date('2000-01-01T' + J[k] + ':00')) : ''; };
-    return '<div class="ii848" data-noen="1" translate="no"><div class="k"><img class="sk" src="' + ART.sky + '" alt=""><div class="h"><div class="ti">' + '<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffcf5a">' + MQ + '</svg><span>Prayer &amp; <em>Ramzan Timings</em></span></div><button type="button" class="gr" data-h="jam" aria-label="Mosque timing settings">' + I.gear + '</button>'
+    return '<div class="ii848" data-noen="1" translate="no"><div class="k' + (R ? '' : ' nr') + '"><img class="sk" src="' + ART.sky + '" alt=""><div class="h"><div class="ti">' + '<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffcf5a">' + MQ + '</svg><span>Prayer &amp; <em>Ramzan Timings</em></span></div><button type="button" class="gr" data-h="jam" aria-label="Mosque timing settings">' + I.gear + '</button>'
       + '<div class="ct"><button type="button" class="nm" data-h="city" aria-label="Change city">' + S('<path d="M12 22s7.500-6.800 7.500-12.300A7.500 7.500 0 0 0 4.500 9.700C4.500 15.200 12 22 12 22z" fill="#ffd61f"/><circle cx="12" cy="9.500" r="2.600" fill="#0d2a72"/>', 'style="stroke:none"') + '<span>' + E(l.n) + '</span></button><button type="button" data-h="gps" aria-label="Use my GPS location">' + S('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.500"/><path d="M12 1.500V5M12 19v3.500M1.500 12H5M19 12h3.500"/>') + '</button></div></div>'
       + '<div class="g"><div class="l a">' + I.clock + '<span>Prayer<br>Start Time<br>(Auto)</span></div>' + C6.map(function(c, i){ return '<div class="c t' + (i === 5 ? ' r1' : '') + '">' + S(c[2], i === 3 ? 'style="color:#ffa23a"' : '') + c[1] + '</div>'; }).join('') + C6.map(function(c){ return '<div class="c w">' + hm(at[c[0]]) + '</div>'; }).join('')
       + '<button type="button" class="l b" data-h="jam">' + S(MQ, 'style="color:#0b4a7a"') + '<span>Mosque<br>Prayer Time<br>(Manual)</span></button>' + C6.map(function(c){ return '<div class="c m">' + c[1] + '</div>'; }).join('') + C6.map(function(c, i){ var v = j(c[0]); return '<div class="c n' + (i === 5 ? ' z' : '') + (v ? '' : ' no') + '"' + (v ? '' : ' data-h="jam" role="button"') + '>' + (v || 'Set') + '</div>'; }).join('') + '</div>'
       + (R ? '<div class="r"><img class="si" src="' + ART.sil + '" alt=""><img class="la" src="' + ART.lan + '" alt=""><div class="rt">Ramzan<br>Timings</div><div class="tw"><div class="td"><img class="a" src="' + ART.orl + '" alt=""><img class="b" src="' + ART.orr + '" alt="">' + S(MOON) + 'Today: <b>' + String(R.h.d).padStart(2, '0') + '</b> Ramzan ' + R.h.y + ' <span>هـ</span></div></div>'
-        + '<div class="bx"><div class="s"><i><img src="' + ART.bowl + '" alt="">Sehri</i><b>' + hm(R.s) + '</b></div><div class="q">Remaining Time<b data-cd="' + (+R.se) + '">' + left(R.se) + '</b></div><u></u><div class="s"><i class="o"><img src="' + ART.lad + '" alt="">Iftari</i><b>' + hm(R.i) + '</b></div><div class="q o">Remaining Time<b data-cd="' + (+R.ie) + '">' + left(R.ie) + '</b></div></div></div>' : '<div style="height:1.3cqw"></div>') + '</div></div>';
+        + '<div class="bx"><div class="s"><i><img src="' + ART.bowl + '" alt="">Sehri</i><b>' + hm(R.s) + '</b></div><div class="q">Remaining Time<b data-cd="' + (+R.se) + '">' + left(R.se) + '</b></div><u></u><div class="s"><i class="o"><img src="' + ART.lad + '" alt="">Iftari</i><b>' + hm(R.i) + '</b></div><div class="q o">Remaining Time<b data-cd="' + (+R.ie) + '">' + left(R.ie) + '</b></div></div></div>' : '') + '</div></div>';
   }
+  /* فون میں لکھائی بڑی کی ہوئی ہو تو کارڈ کی لکھائی خانوں سے نکل کر کٹتی تھی (#938) — اصل چوڑائی ناپ کر اتنی ہی واپس */
+  function size(b){
+    var t = b && b.querySelector('.ii848 .ti span'), k = b && b.querySelector('.ii848'); if(!t || !k || !k.clientWidth) return;
+    var f = 1, x = document.createElement('canvas').getContext('2d'), st = getComputedStyle(t); x.font = '900 100px ' + st.fontFamily;
+    var want = x.measureText(t.textContent).width / 100 * k.clientWidth * .0365; if(!(want > 0)) return;
+    for(var i = 0; i < 4; i++){ k.style.setProperty('--iifk', f.toFixed(3)); var r = t.offsetWidth / want; if(r < 1.05) break; f = Math.max(.4, f / r); }
+  }
+  try{ document.fonts.ready.then(function(){ size(document.getElementById('mpBar')); }); window.addEventListener('resize', function(){ size(document.getElementById('mpBar')); }); }catch(e){}
   function wrap(box){
     biz = box.innerHTML; if(mode() !== 'islamic' || !api()){ clearInterval(timer); timer = 0; return; }
-    var p = box.querySelector('.pcx'), tp = p && p.querySelector('.pcx-top'), ck = p && p.getAttribute('onclick'), h = '';
-    if(tp) h = '<div class="hc848t"' + (ck ? ' onclick="' + E(ck) + '"' : '') + '>' + tp.outerHTML + '</div>';
-    box.innerHTML = h + card(); sig = key(new Date()); if(!timer) timer = setInterval(tick, 1000);
+    box.innerHTML = card(); size(box); sig = key(new Date()); if(!timer) timer = setInterval(tick, 1000);
   }
   function tick(){
     var b = document.getElementById('mpBar'), c = b && b.querySelector('.ii848'); if(!c){ clearInterval(timer); timer = 0; return; }
@@ -38593,7 +38614,7 @@ body:has(#mpBar .hc848t) #mcsQab .qab-add,body:has(#mpBar .hc848t) #mcsQab .qab-
     if(key(new Date()) !== sig){ again(); return; }
     c.querySelectorAll('[data-cd]').forEach(function(x){ x.textContent = left(+x.dataset.cd); });
   }
-  function again(){ var b = document.getElementById('mpBar'), c = b && b.querySelector('.ii848'); if(c && api()){ c.outerHTML = card(); sig = key(new Date()); } }
+  function again(){ var b = document.getElementById('mpBar'), c = b && b.querySelector('.ii848'); if(c && api()){ c.outerHTML = card(); size(b); sig = key(new Date()); } }
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('#mpBar .ii848 [data-h]'); if(!b) return; e.stopPropagation(); var A = api(), k = b.dataset.h;
     if(k === 'gps') A.gps(again); else A.open(k === 'jam' ? 'jam' : 'home');
@@ -38623,7 +38644,7 @@ body:has(#mpBar .hc848t) #mcsQab .qab-add,body:has(#mpBar .hc848t) #mcsQab .qab-
       + '<div class="bdy"><div class="ch"><svg viewBox="0 0 42 38" aria-hidden="true"><rect x="2" y="2" width="38" height="26" rx="4" style="stroke-width:4"/><path d="M21 28v6M13 35.500h16" style="stroke-width:4"/><path d="M21 7.500l8.500 7.500H27v7.500h-4v-4.500h-4v4.500h-4V15h-2.500z" fill="currentColor" stroke="none"/></svg><div><b>Choose Home Screen Card</b><span>Select what you want to display below the Home Screen header.</span></div></div><div role="radiogroup" aria-label="Home Screen Card">'
       + op('business', 'Option 1', 'Business Card', 'Display your business / shop card with name, address, profile and registration status.', bz) + op('islamic', 'Option 2', 'Islamic Info Card', 'Display Prayer Timings (Auto &amp; Mosque) and Ramzan Timings during Ramzan.', card(1)) + '</div>'
       + '<div class="ft"><button type="button" data-a="x">Cancel</button><button type="button" class="y" data-a="save">' + I.tick + 'Save Changes</button></div></div>';
-    fit(); setTimeout(fit, 250);
+    size(K.page('hc848')); fit(); setTimeout(fit, 250);
     K.page('hc848').querySelectorAll('.pv img').forEach(function(x){ x.addEventListener('load', fit); });
     K.page('hc848').querySelectorAll('.pv img[data-mpimg]').forEach(async function(im){ try{ var s = await pfImg(im.dataset.mpimg, im.dataset.ts); if(s){ im.src = s; im.style.display = ''; if(im.previousElementSibling) im.previousElementSibling.style.display = 'none'; } }catch(e){} });
   }
