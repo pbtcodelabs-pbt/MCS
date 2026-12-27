@@ -4335,10 +4335,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#859";
+const APP_VERSION = "MCS#860";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#860":"👪 My Family: fixed the login that kept coming back. Log in once with your MCS ID and PIN and My Family opens by itself.",
   "MCS#859":"👪 My Family: each account can now keep up to 100 files. Files already saved stay as they are.",
   "MCS#858":"👪 New: My Family — your private family tree, CNIC / B-Form, photos, education and medical records in one place. Opens only with your PIN or fingerprint; photos and documents stay in your own Google Drive.",
   "MCS#857":"🔒 Privacy Policy updated: it now clearly lists location, chat, photos, voice, purchases and crash reports. The Privacy Policy and Terms buttons now open the correct page.",
@@ -16037,7 +16038,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
   });
   /* MCS1911TH570: ڈراپ ڈاؤن ختم — فون میں پہچان ہو تو سیدھا MCS نمبر + PIN؛ پہلی بار صرف Sign Up؛ لاگ آؤٹ کے بعد بالکل نیا صفحہ */
   const lgRole = () => { try{ if(lgOther) return 'any'; if(uwMyPk()) return 'reg'; if(ls.get('mcsLastAgMob')) return 'agent'; if(uaAdmGmail()) return 'admin'; }catch(e){} return 'new'; };
-  let lgOther = false, lgBusy = false;
+  let lgOther = false, lgBusy = false, lgPinAt = 0;
   const lgPk = () => (lgOther ? null : uwMyPk());
   const lgMobFmt = m => { try{ return mcsMobFmt(m); }catch(e){ return String(m || ''); } };
   const lgSidFmt = s => { try{ return mcsSidFmt(s); }catch(e){ return String(s || ''); } };
@@ -16121,7 +16122,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
 #uaOv .lg774 .lgFp svg{color:#1f8a3b}
 #uaOv .lg774 .lgLinks a{color:#1b5e20!important}`; document.head.appendChild(st); }
   window.uaLogin = function(msg){
-    const role = lgRole();
+    const role = lgRole(); if(!msg && lgNeed()) msg = 'Enter your MCS ID and your 4-digit PIN';
     if(role === 'new') return uaSignup();   /* پہلی بار: صرف Sign Up */
     lgCss(); lgCss774();
     const pk = role === 'reg' ? lgPk() : null, agM = role === 'agent' ? String(ls.get('mcsLastAgMob') || '') : '', admG = role === 'admin' ? uaAdmGmail() : '';
@@ -16145,11 +16146,21 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
       setTimeout(() => { try{ const t = $('uaPw'); if(t) t.focus(); }catch(e){} }, 300);
       return;
     }
-    show(`${lgHead()}<div class="uaCard uaLg lg774"><div class="h7l"><span class="hi">${IC.user}</span><span><b>Login</b><small>Welcome back to My City Shines</small></span></div>${uaRoleBanner()}${msg ? `<div class="uaMsg">${esc(msg)}</div>` : ''}${idBox}${idIn}${secret}<div class="uaErr" id="uaErr"></div><button class="uaBtn bB" onclick="lgGo()">${IC.login}LOGIN</button><button type="button" class="uaBtn bX" onclick="uaGuest()">${IC.user}Continue as Guest</button>${links}</div>`);
+    show(`${lgHead()}<div class="uaCard uaLg lg774"><div class="h7l"><span class="hi">${IC.user}</span><span><b>Login</b><small>Welcome back to My City Shines</small></span></div>${lgNeed() ? '' : uaRoleBanner()}${msg ? `<div class="uaMsg">${esc(msg)}</div>` : ''}${idBox}${idIn}${secret}<div class="uaErr" id="uaErr"></div><button class="uaBtn bB" onclick="lgGo()">${IC.login}LOGIN</button><button type="button" class="uaBtn bX" onclick="uaGuest()">${IC.user}Continue as Guest</button>${links}</div>`);
     const pw = $('uaPw'); if(pw) pw.addEventListener('keydown', e => { if(e.key === 'Enter') lgGo(); });
     const id0 = $('uaId'); if(id0) id0.addEventListener('keydown', e => { if(e.key === 'Enter'){ const p = $('uaPw'); if(p) p.focus(); } });
     setTimeout(() => { try{ const t = $('uaId') || $('uaPw'); if(t) t.focus(); }catch(e){} }, 300);
   };
+  /* MCS#860 (مالک کا حکم): ذاتی خانے (My Family، ذاتی ریکارڈ) کو اپنا MCS اکاؤنٹ چاہیے — ایڈمن پاس ورڈ / صرف ایجنٹ والا لاگ اِن کافی نہیں؛
+     اس راستے پر صرف MCS نمبر + PIN چلتا ہے، اور لاگ اِن ہوتے ہی next خود کھلتا ہے (done) */
+  const lgNeed = () => !!(uaPending && uaPending.acct);
+  window.uaAcctLogin = function(next){
+    const f = () => next(); f.acct = true; uaPending = f; const r = lgRole(); lgOther = r === 'admin' || r === 'agent' || (r === 'new' && staff());
+    uaLogin(); uaPending = f;
+    const i = $('uaId'); if(i && !i.value) i.value = (typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) || r === 'admin' ? 'MCS001' : (ls.get('mcsLastAgMob') || '');
+    if(i && i.value) setTimeout(() => { try{ $('uaPw').focus(); }catch(e){} }, 350);
+  };
+  window.uaPinJust = function(){ const ok = Date.now() - lgPinAt < 20000; lgPinAt = 0; return ok; };   /* ابھی PIN لکھا ہے — وہی PIN دوبارہ نہ مانگیں (ایک ہی بار) */
   window.uaEnter = function(msg){ return uaLogin(msg); };
   /* MCS#841: کاروبار کی رجسٹریشن سے پہلے رجسٹرڈ اکاؤنٹ — اس فون کا اکاؤنٹ یاد ہو تو لاگ اِن، ورنہ یہی ایک سائن اپ؛ پھر کام خود جاری */
   window.uaNeedAcct = function(next){ if(uwMyPk()) uaLogin(); else uaSignup(); uaPending = next || null; };
@@ -16207,6 +16218,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
     const raw = String(($('uaPw') || {}).value || ''), idv = String((($('uaId') || {}).value) || '').trim();
     lgErr(''); lgBusy = true; busy(1);
     try{
+      if(lgNeed() && (/@/.test(idv) || !/^\d{4,6}$/.test(raw.trim()))){ lgErr('Use your MCS ID and 4-digit PIN here — the admin password does not open this'); return; }
       if(role === 'admin' || /@/.test(idv)){
         const email = (lgOther ? '' : uaAdmGmail()) || idv.toLowerCase();
         if(!email || !raw){ lgErr('adm'); return; }
@@ -16225,12 +16237,13 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
         if(pin.length < 4){ lgErr('pw6'); return; }
         let r1 = await api({ op:'one', id: (typeof mcsSidSrv === 'function' && /mcs/i.test(String(who1)) ? mcsSidSrv(who1) : who1), pw: pin });
         if(!r1 || r1.reason === 'net'){ await new Promise(z => setTimeout(z, 1200)); r1 = await api({ op:'one', id: (typeof mcsSidSrv === 'function' && /mcs/i.test(String(who1)) ? mcsSidSrv(who1) : who1), pw: pin }); }
-        if(r1 && r1.ok){ lgOther = false; await window.mcsOneApply(r1, pin); return; }
+        if(r1 && r1.ok && lgNeed() && !(r1.tok && r1.user)){ lgErr('No account on this number yet — tap «New? Sign Up»'); return; }
+        if(r1 && r1.ok){ lgOther = false; lgPinAt = Date.now(); await window.mcsOneApply(r1, pin); return; }
         if(r1 && r1.reason !== 'login' && r1.reason !== 'net'){ lgErr(r1.reason); return; }
         if(!r1 || r1.reason === 'net'){ lgErr('net'); return; }
         /* پرانا راستہ (سرور پر نیا op نہ ہو تو) */
       }
-      if(role === 'agent'){
+      if(role === 'agent' && !lgNeed()){
         const d = nd((lgOther ? '' : ls.get('mcsLastAgMob')) || idv);
         if(d.length < 10){ lgErr('mobile'); return; }
         if(!(await lgAgentSignIn(d, pin)) && !$('uaErr').textContent) lgErr('agent');
@@ -16242,14 +16255,14 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
       if(pin.length < 4){ lgErr('pw6'); return; }
       const r = await api({ op:'login', id: (typeof mcsSidSrv === 'function' ? mcsSidSrv(who) : who), pw: pin });
       if(!r || !r.ok){
-        if(r && r.reason === 'login'){
+        if(r && r.reason === 'login' && !lgNeed()){
           const agD = role === 'any' ? ((nd(idv).length >= 10 && !/mcs/i.test(idv)) ? nd(idv) : '') : nd(ls.get('mcsLastAgMob') || '');
           if(agD.length >= 10){ if(await lgAgentSignIn(agD, pin)) return; if($('uaErr').textContent) return; }
           const am2 = uaAdmGmail(); if(am2 && await lgAdminSignIn(am2, raw)) return;
         }
         lgErr((r && r.reason) || 'net'); const p = $('uaPw'); if(p){ p.value = ''; p.focus(); } return; }
       try{ const c = $('lgChip'), sid = r.user && (r.user.sid || r.user.id); if(c && sid){ const was = c.style.display !== 'none' && c.textContent === lgSidFmt(sid); c.textContent = lgSidFmt(sid); c.style.display = 'table'; c.classList.add('pop'); if(!was) await new Promise(res => setTimeout(res, 350)); } }catch(e){}   /* MCS1811WE545: نمبر پہلے سے دکھ رہا ہو تو انتظار نہیں */   /* سرپرائز: اوپر MCS نمبر ظاہر */
-      lgOther = false; uaClearOthers('user'); done(r);
+      lgOther = false; lgPinAt = Date.now(); uaClearOthers('user'); done(r);
     } finally { lgBusy = false; busy(0); }
   };
   /* ---------- Sign Up ---------- */
@@ -32995,7 +33008,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   var MOD = ['ieModal','khModal','bgModal','sbModal','zkModal','tt848','ag848'], VH = window.mcsVH = window.mcsVH || {};
   var st = '', lock = null, busy = false, again = false, tm = 0, pollT = 0, lastTok = '';
   function $(i){ return document.getElementById(i); }
-  function auth(){ try{ var a = JSON.parse(localStorage.getItem('mcsAuth') || 'null'), m = a && a.user && String(a.user.mobile || '').replace(/\D/g, '').slice(-10); return a && a.tok && m && m.length === 10 ? {tok: a.tok, mob: m} : null; }catch(e){ return null; } }
+  function auth(){ try{ var a = window.uaMe(), m = a && a.user && String(a.user.mobile || '').replace(/\D/g, '').slice(-10); return a && a.tok && m && m.length === 10 ? {tok: a.tok, mob: m} : null; }catch(e){ return null; } }
   function same(A){ var B = auth(); return !!(B && B.tok === A.tok && B.mob === A.mob); }
   function post(b){ return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(b)}).then(function(r){ return r.json(); }); }
 
@@ -33033,7 +33046,7 @@ html body #screen-home #homeAds .ad-card.ad-rate .ad-tx b{font-size:clamp(13px,3
   var TX = {ok: ['ok', '☁️ Saved in your account · private to you'], wait: ['wait', '☁️ Saving to your account…'], load: ['wait', '☁️ Loading your data…'], off: ['off', '📴 No internet — will save to your account when online'], login: ['act', '⚠️ Log in to keep this data safe — tap here'], lock: ['act', '🔒 Your saved data is locked — tap to verify'], full: ['off', '⚠️ Phone storage is full — please free some space'], big: ['off', '⚠️ This record is too large to save online'], err: ['off', '⚠️ Could not save online yet — trying again'], '': ['wait', '☁️ Connecting…']};
   function paint(){ var x = TX[auth() ? st : 'login'] || TX['']; MOD.forEach(function(id){ var m = $(id); if(!m) return; var b = m.querySelector('.mvBar'); if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'mvBar'; b.setAttribute('data-noen', '1'); b.onclick = tap; m.appendChild(b); m.classList.add('mvOn'); } if(b.textContent !== x[1]) b.textContent = x[1]; b.className = 'mvBar ' + x[0]; }); }
   function set(s){ st = s; paint(); }
-  function tap(){ if(!auth() || st === 'login'){ try{ uaLogin(); }catch(e){} return; } if(st === 'lock') return sheet(); sync(); }
+  function tap(){ if(!auth() || st === 'login'){ try{ uaAcctLogin(sync); }catch(e){} return; } if(st === 'lock') return sheet(); sync(); }
   function open(){ return MOD.some(function(id){ var m = $(id); return m && m.classList.contains('active'); }); }
 
   /* ---- تالا: تصدیق کی کھڑکی ---- */
@@ -38023,7 +38036,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
 
   /* ---------- محفوظ کرنا: فون کی کاپی + سرور (mcsMyData) — ہر چیز اپنے اکاؤنٹ کے خانے میں ---------- */
   var API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/', KEY = {time: ['mcsTM_v1_', '_time'], task: ['mcsTM_v1_', '_task'], bd: ['mcsBD_v1_', '_list']};
-  function au(){ try{ var a = JSON.parse(localStorage.getItem('mcsAuth') || 'null'), m = a && a.user && String(a.user.mobile || '').replace(/\D/g, '').slice(-10); return m && m.length === 10 ? {tok: a.tok || '', mob: m, u: a.user} : null; }catch(e){ return null; } }
+  function au(){ try{ var a = window.uaMe() || JSON.parse(localStorage.getItem('mcsAuth') || 'null'), m = a && a.user && String(a.user.mobile || '').replace(/\D/g, '').slice(-10); return m && m.length === 10 ? {tok: a.tok || '', mob: m, u: a.user} : null; }catch(e){ return null; } }
   K.me = au;
   function kn(k, mob){ return KEY[k][0] + mob + KEY[k][1]; }
   function rd(x){ try{ var v = JSON.parse(localStorage.getItem(x) || 'null'); return v && typeof v === 'object' ? v : null; }catch(e){ return null; } }
@@ -39466,17 +39479,18 @@ html body.d2 nav#bnav.bnav > #d2nFam.n788on{background:linear-gradient(180deg,#c
     scr('<div class="big">' + X.lock + '</div><h2>My Family is locked</h2><p>Enter your MCS PIN to open your private family records.</p><input type="password" id="famPin" inputmode="numeric" autocomplete="off" maxlength="64" aria-label="MCS PIN" placeholder="••••"><div class="er" id="famEr"></div>' + B('pin', 'Unlock') + (c ? B('bio', X.fin + 'Use Fingerprint / Face', 'l') : ''));
     var i = $('famPin'); i.onkeydown = function(e){ if(e.key === 'Enter') pinGo(); }; if(c && auto) bioGo(c, true);
   }
+  function ended(){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Please log in again</h2><p>Your login has ended on this phone.</p>' + B('login', 'Log In')); }
   var ferr = function(t){ var e = $('famEr'); if(e) e.innerHTML = t; };
   async function pinGo(){ var i = $('famPin'), me = K.me(); if(!i || i.disabled || !me) return; if(i.value.length < 4) return ferr('Please enter your PIN'); var b = inn().querySelector('[data-a="pin"]'); i.disabled = b.disabled = true; ferr('Checking…'); var r = await post({op: 'vpin', tok: me.tok, pw: i.value}); if(phase !== 'lock' || !i.isConnected) return; i.disabled = b.disabled = false; i.value = '';
-    if(r.ok) return enter(me, true); if(r.reason === 'no_pw') return scr('<div class="big">' + X.lock + '</div><h2>Create your MCS PIN</h2><p>Your account has no PIN yet. Set a PIN first — it will protect My Family.</p>' + B('setpin', 'Set PIN') + B('relock', 'I have set my PIN', 'l'));
-    ferr(r.reason === 'pin' ? 'Wrong PIN' + (r.left <= 3 ? ' — ' + r.left + ' tries left' : '') : r.reason === 'wait' ? 'Too many wrong tries — please wait 15 minutes' : r.reason === 'session' ? 'Please log in again from My Account' : r.reason === 'net' ? 'No internet — please check your connection' : 'Could not check right now — please try again'); i.focus(); }
+    if(r.ok) return enter(me, true); if(r.reason === 'session') return ended(); if(r.reason === 'no_pw') return scr('<div class="big">' + X.lock + '</div><h2>Create your MCS PIN</h2><p>Your account has no PIN yet. Set a PIN first — it will protect My Family.</p>' + B('setpin', 'Set PIN') + B('relock', 'I have set my PIN', 'l'));
+    ferr(r.reason === 'pin' ? 'Wrong PIN' + (r.left <= 3 ? ' — ' + r.left + ' tries left' : '') : r.reason === 'wait' ? 'Too many wrong tries — please wait 15 minutes' : r.reason === 'net' ? 'No internet — please check your connection' : 'Could not check right now — please try again'); i.focus(); }
   async function bioGo(c, quiet){ var me = K.me(); c = c || await get('c:' + me.mob); if(!c) return; var ok = await bioAsk(c); if(phase !== 'lock') return; if(ok) return enter(me, false); if(!quiet) ferr('Not recognised — please use your PIN'); }
   async function enter(me, byPin){
     phase = 'load'; scr('<div class="em">Opening your family records…</div>'); var s = {mob: me.mob, tok: me.tok, D: norm(null), base: null, ver: 0, dirty: false}, had = false;
     try{ var u = await sget('d:' + me.mob); if(u){ var o = JSON.parse(new TextDecoder().decode(u)); s.D = norm(o.D); s.base = o.base; s.ver = o.ver; s.dirty = !!o.dirty; had = true; } }catch(e){}
     var y; try{ y = await pull(s); }catch(e){ y = 'err'; } if(phase !== 'load' || !K.shown('fam858')) return;
     if(y === 'locked'){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Please verify it is you</h2><p>Your PIN was reset, so your private records are locked. Nothing is lost. Verify once with Google or Help Desk.</p>' + B('verify', 'Verify Now') + B('relock', 'Try Again', 'l')); return; }
-    if(y === 'session'){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Please log in again</h2><p>Your login has ended on this phone.</p>' + B('login', 'Log In')); return; }
+    if(y === 'session')return ended();
     if(y && !had){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Could not open</h2><p>' + (y === 'net' ? 'No internet — please check your connection.' : 'Please try again in a moment.') + '</p>' + B('relock', 'Try Again')); return; }
     st = s; s.off = !!y; phase = 'open'; pg = [{p: 'home'}]; tabM = 'profile'; cat = 'All';
     if(!by('self').length){ s.D.m.push({id: 'self', r: 'self', n: String((me.u && me.u.name) || 'My Name'), st: 'alive', g: '', mob: String((me.u && me.u.mobile) || ''), at: Date.now()}); s.dirty = true; }
@@ -39492,7 +39506,7 @@ html body.d2 nav#bnav.bnav > #d2nFam.n788on{background:linear-gradient(180deg,#c
   function act(e){
     var b = e.target.closest('[data-a]'); if(!b || !inn().contains(b)) return; var a = b.dataset.a, id = b.dataset.id;
     if(a === 'back'){ if(!window.famBack()) closeModal('fam858'); return; }
-    if(a === 'pin') return pinGo(); if(a === 'bio') return bioGo(); if(a === 'relock') return lockPage(false); if(a === 'login'){ closeModal('fam858'); try{ uaLogin(); }catch(x){} return; } if(a === 'setpin'){ closeModal('fam858'); try{ uaPwForm(); }catch(x){} return; } if(a === 'verify'){ window.mcsMyData.sync().then(function(){ window.mcsMyData.open(); }); return; } if(a === 'dgo') return setupGo(b);
+    if(a === 'pin') return pinGo(); if(a === 'bio') return bioGo(); if(a === 'relock') return lockPage(false); if(a === 'login'){ closeModal('fam858'); try{ uaAcctLogin(function(){ famOpen(true); }); }catch(x){} return; } if(a === 'setpin'){ closeModal('fam858'); try{ uaPwForm(); }catch(x){} return; } if(a === 'verify'){ window.mcsMyData.sync().then(function(){ window.mcsMyData.open(); }); return; } if(a === 'dgo') return setupGo(b);
     if(!st || phase !== 'open') return; var p = pg[pg.length - 1], m = p.m && M(p.m), f = id && FF(id), n = Object.keys(sel).filter(FF), D = st.D, F1 = function(L){ return D[L].filter(function(x){ return x.id === id; })[0]; };
     if(a === 'help') return helpDlg(); if(a === 'set') return setDlg(); if(a === 'drive') return driveDlg(); if(a === 'tree') return treeDlg(); if(a === 'conn') return need(function(){});
     if(a === 'mem'){ if(p.p === 'member' && id === p.m){ var o = M(id); if(o.pp && FF(o.pp)) return view(FF(o.pp)); return fileForm('photo', o); } if(!M(id)) return; tabM = b.dataset.t || 'profile'; return p.m === id ? window.famBack() : go('member', id); }
@@ -39517,11 +39531,11 @@ html body.d2 nav#bnav.bnav > #d2nFam.n788on{background:linear-gradient(180deg,#c
   function note(){}   /* محفوظ ہونے کی حالت: ناکامی پر پیغام push میں */
 
   /* ---------- کھولنا / بند ہونا ---------- */
-  window.famOpen = function(){
+  window.famOpen = function(fresh){   /* fresh: لاگ اِن سے سیدھا واپسی */
     if(!bound){ bound = true; inn().addEventListener('click', act); new MutationObserver(function(){ var on = K.shown('fam858'), nb = $('d2nFam'); if(nb) nb.classList.toggle('n788on', on); if(!on && phase){ box().classList.remove('cv'); wipe(); } }).observe(box(), {attributes: true, attributeFilter: ['class']});
       setInterval(function(){ if(!st || phase === '') return; var me = K.me(); if(!me || me.tok !== st.tok) lockNow(); }, 2000); }
     if(K.shown('fam858') && phase === 'open'){ if(pg.length > 1){ pg = [{p: 'home'}]; paint(); } return; }
-    K.open('fam858'); lockPage(true);
+    K.open('fam858'); if(fresh === true && uaPinJust() && K.me() && K.me().tok) return enter(K.me(), true); lockPage(true);
   };
   /* پس منظر: فوراً پردہ (حالیہ ایپس کی جھلک میں کچھ نہ دکھے)؛ 60 سیکنڈ پر تالا — فائل چنتے / گوگل کی کھڑکی میں 10 منٹ تک رعایت */
   var bgT = 0; function late(){ return Date.now() - hidAt > (ext && Date.now() - ext < 600000 ? 600000 : LOCK_MS); }
