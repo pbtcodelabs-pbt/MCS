@@ -161,6 +161,10 @@
     if(['actmake', 'staffcnic', 'sidreset', 'acctadm'].indexOf(op) >= 0) return { ok: false, reason: 'admin_only' };
     s = bySess(b.tok); if(!s) return { ok: false, reason: 'session' };
     if(op === 'me') return { ok: true, user: out(s.u) };
+    /* MCS#858: My Family — نقلی PIN جانچ اور خانہ */
+    if(op === 'vpin') return !s.u.pwh ? { ok: false, reason: 'no_pw' } : s.u.pwh === h(pw) ? { ok: true } : { ok: false, reason: 'pin', left: 7 };
+    if(op === 'sync' && b.only === 'mcsFam_v1_'){ var fv = s.u.fam, fo = { ok: true, vers: {}, items: [] }; if(fv){ fo.vers['mcsFam_v1_|'] = fv.ver; if((b.have || {})['mcsFam_v1_|'] !== fv.ver) fo.items.push({ n: 'mcsFam_v1_|', ver: fv.ver, data: fv.data }); } return fo; }
+    if(op === 'put' && b.n === 'mcsFam_v1_|'){ var fw = s.u.fam; if((fw ? fw.ver : 0) !== (+b.base || 0)) return { ok: false, reason: 'conflict', ver: fw ? fw.ver : 0, data: fw ? fw.data : '' }; s.u.fam = { ver: (+b.base || 0) + 1, data: String(b.data) }; save(); return { ok: true, ver: s.u.fam.ver }; }
     if(op === 'logout'){ delete S.sess[b.tok]; save(); return { ok: true }; }
     if(op === 'setdist'){ s.u.district = String(b.district || ''); save(); return { ok: true, user: out(s.u) }; }
     if(op === 'setname'){ var nm = String(b.name || '').trim(); if(nm.length < 2) return { ok: false, reason: 'name' }; s.u.name = nm.slice(0, 60); save(); return { ok: true, user: out(s.u) }; }
@@ -3137,6 +3141,7 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
   <button type="button" class="d2n d2n-add" id="d2nAddNew" onclick="d2AddOpen()" aria-label="نیا کاروبار / پروفیشنل شامل کریں"><i>＋</i><b>Add New</b><span>نیا شامل کریں</span></button>
   <button type="button" class="d2n" id="d2nFav" onclick="navPress(()=>goScreen('favorites'))" aria-label="پسندیدہ"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg><b>My Favorites</b><span>پسندیدہ</span></button>
   <!-- MCS0911MO250 (ہیلپ ڈیسک #114، مالک کا حکم): نیچے کی پٹی — My Portal (کاروبار کا انتظام)، Home، My Account (ذاتی)، Settings؛ 💬 My Chats بعد میں -->
+  <button type="button" class="d2n" id="d2nFam" onclick="navPress(()=>famOpen())" aria-label="My Family"><svg viewBox="0 0 24 24"><circle cx="7.500" cy="6.500" r="3"/><circle cx="16.500" cy="6.500" r="3"/><circle cx="12" cy="14.500" r="2.300"/><path d="M2.500 20v-3.500a4.500 4.500 0 0 1 6-4.200M21.500 20v-3.500a4.500 4.500 0 0 0-6-4.200M8 21c.3-2.300 1.900-3.500 4-3.500s3.700 1.200 4 3.500"/></svg><b>My Family</b></button>
   <button type="button" class="d2n" id="d2nPortal" onclick="navPress(()=>n788Open('portal'))" aria-label="میرا پورٹل"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg><b>My Portal</b><span>میرا پورٹل</span></button>
   <button type="button" class="d2n" style="display:none!important" hidden id="d2nChat" onclick="navPress(mcOpen)" aria-label="میری چیٹس"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><b>My Chats</b><span>میری چیٹس</span><em class="mcBadge" id="mcBadge" hidden></em></button>
   <button type="button" class="d2n" id="d2nSet" onclick="navPress(()=>n788Open('settings'))" aria-label="ترتیبات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Settings</b><span>ترتیبات</span></button>
@@ -4330,10 +4335,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#857";
+const APP_VERSION = "MCS#858";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#858":"👪 New: My Family — your private family tree, CNIC / B-Form, photos, education and medical records in one place. Opens only with your PIN or fingerprint; photos and documents stay in your own Google Drive.",
   "MCS#857":"🔒 Privacy Policy updated: it now clearly lists location, chat, photos, voice, purchases and crash reports. The Privacy Policy and Terms buttons now open the correct page.",
   "MCS#856":"🔐 Your Khata, Income & Expense, Budget, Bills, Zakat and Reminders are now saved privately in your own account. Log in on any phone and everything comes back.",
   "MCS#855":"📅 Home Screen: new Daily Activity & Reminders Card — your current activity, today's birthdays and today's tasks. Choose it in Settings → Customize Home Screen (page redesigned).",
@@ -20304,7 +20310,7 @@ html body .doc-card[data-unid]{cursor:pointer;outline:2px dashed #0f766e;outline
     }catch(e){}
   }
   const tag = (id, k) => { const b = document.getElementById(id); if(b) b.addEventListener('click', () => { window._mcsNavLast = k; setTimeout(mark, 120); setTimeout(mark, 600); }, true); };
-  ['d2nAcc','d2nPortal','d2nHome','d2nFav','d2nChat','d2nSet','d2nHelp'].forEach(id => tag(id, id));
+  ['d2nAcc','d2nFam','d2nPortal','d2nHome','d2nFav','d2nChat','d2nSet','d2nHelp'].forEach(id => tag(id, id));
   window.d2NavMark = mark; window.mcMark = mark;
   setInterval(mark, 800); mark();
 })();
@@ -23762,7 +23768,7 @@ html body .doc-card.rc > .st-line{position:absolute !important;left:8px;right:8p
   /* (4) نیچے کی پٹی: پہلے سب کھلا بند */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.bnav button, [id^="d2n"]'); if(!b) return;
     if(b.id === 'bnBack' || b.id === 'bnFwd') return;   /* MCS#795 (#688): ◀ / ▶ سب بند نہ کریں — ◀ بھی فون کے Back کی طرح صرف ایک قدم (goBack → mcsNavPop) */
-    const _keep = /^d2n(Portal|Acc|Set)$/.test(b.id) ? 'n788Pg' : '';   /* MCS#795: نیچے کی پٹی کے تین صفحے اپنی ہسٹری رکھیں (بند ہو کر دوبارہ نہ کھلیں) */
+    const _keep = /^d2n(Portal|Acc|Set)$/.test(b.id) ? 'n788Pg' : b.id === 'd2nFam' ? 'fam858' : '';   /* MCS#795: نیچے کی پٹی کے تین صفحے اپنی ہسٹری رکھیں (بند ہو کر دوبارہ نہ کھلیں) */
     try{ if(typeof mcsWizClose === 'function') mcsWizClose(); }catch(_){}
     document.querySelectorAll('.modal-overlay.active').forEach(m => { if(m.id !== _keep) m.classList.remove('active'); });
     try{ document.body.style.overflow = ''; }catch(_){} }, true);
@@ -27747,6 +27753,11 @@ html body.d2 #bnav .d2n svg{width:clamp(19px,5.6vw,25px) !important;height:clamp
       if(rem && i.tok) srvCancelMatch(rem);
       schedule(); return { ok: true };
     }
+    if(a === 'cancelTitle'){   /* MCS#858: My Family — اپنی بنائی یاد دہانی نام سے ہٹائے (دوسرے فون پر بنی ہو تب بھی) */
+      const L0 = (mine() || { rems: [] }).rems.filter(x => x.active && x.title === body.title);
+      if(L0.length){ for(const x of L0) await call({ act: 'cancel', id: x.id }); } else if(i.tok) await srvCancelMatch({ title: body.title, rep: body.rep });
+      return { ok: true };
+    }
     if(a === 'act' && /^lr:/.test(String(body.id))){ localAct(body.id, body.a, body.mins); return { ok: true }; }
     if(a === 'prefs'){
       put(m => { Object.assign(m.prefs, body.prefs || {}); });
@@ -27756,6 +27767,7 @@ html body.d2 #bnav .d2n svg{width:clamp(19px,5.6vw,25px) !important;height:clamp
     if(!i.tok) return (a === 'vapid' || a === 'sub') ? { ok: false, reason: 'local' } : { ok: true };
     return srv(body);
   }
+  window.mcsRemCall = call;   /* MCS#858 */
   /* ——— عین وقت پر: آواز + کپکپی + فون کے اوپر اطلاع + درمیانی پاپ اپ ——— */
   function beep(){ try{ const C = window.AudioContext || window.webkitAudioContext; if(!C) return; const c = new C(); [0, .35, .7].forEach(s => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.0001, c.currentTime + s); g.gain.exponentialRampToValueAtTime(.35, c.currentTime + s + .03); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + s + .28); o.start(c.currentTime + s); o.stop(c.currentTime + s + .3); }); setTimeout(() => { try{ c.close(); }catch(e){} }, 1500); }catch(e){} }
   async function sysNotify(r){
@@ -34007,11 +34019,12 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
 <style id="mcsNav788">
 /* MCS#788 (ایڈمن 2 کا ڈیزائن — حصہ 1، صرف شکل / ترتیب): نیچے تین بٹن (My Portal، My Account، Settings) + چار صفحے */
 html body.d2 nav#bnav.bnav{background:linear-gradient(180deg,#0b6257,#064a42) !important;border-radius:22px 22px 0 0;gap:8px !important;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)) !important}
-html body.d2 nav#bnav.bnav > button:not(#d2nPortal):not(#d2nAcc):not(#d2nSet){display:none !important}
+html body.d2 nav#bnav.bnav > button:not(#d2nPortal):not(#d2nFam):not(#d2nAcc):not(#d2nSet){display:none !important}
 html body.d2 nav#bnav.bnav > #d2nPortal{order:1 !important}
-html body.d2 nav#bnav.bnav > #d2nAcc{order:2 !important}
-html body.d2 nav#bnav.bnav > #d2nSet{order:3 !important}
-html body.d2 nav#bnav.bnav > #d2nPortal,html body.d2 nav#bnav.bnav > #d2nAcc,html body.d2 nav#bnav.bnav > #d2nSet{display:flex !important;flex:1 1 0 !important;width:0 !important;min-width:0 !important;max-width:200px !important;margin:0 !important;padding:6px 2px !important;border:2px solid transparent !important;border-radius:16px !important;background:none !important;box-shadow:none !important;gap:3px !important}
+html body.d2 nav#bnav.bnav > #d2nFam{order:2 !important}
+html body.d2 nav#bnav.bnav > #d2nAcc{order:3 !important}
+html body.d2 nav#bnav.bnav > #d2nSet{order:4 !important}
+html body.d2 nav#bnav.bnav > #d2nPortal,html body.d2 nav#bnav.bnav > #d2nFam,html body.d2 nav#bnav.bnav > #d2nAcc,html body.d2 nav#bnav.bnav > #d2nSet{display:flex !important;flex:1 1 0 !important;width:0 !important;min-width:0 !important;max-width:200px !important;margin:0 !important;padding:6px 2px !important;border:2px solid transparent !important;border-radius:16px !important;background:none !important;box-shadow:none !important;gap:3px !important}
 html body.d2 nav#bnav.bnav > #d2nPortal.n788on,html body.d2 nav#bnav.bnav > #d2nAcc.n788on,html body.d2 nav#bnav.bnav > #d2nSet.n788on{background:linear-gradient(180deg,#c0813f,#8f561f) !important;border-color:#f6d9ae !important;box-shadow:0 3px 10px rgba(0,0,0,.28) !important}
 html body.d2 nav#bnav.bnav > button b{font-size:13px !important}
 html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !important}
@@ -35604,6 +35617,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     if(t.kind === 'modal'){
       var open = t.el;
       if(open.id === 'epModal'){ epCancel(); return true; }
+      if(open.id === 'fam858' && window.famBack && window.famBack()) return true;     /* MCS#858: My Family کے اندر کے صفحے */
       if(open.id === 'n788Pg' && window.n788Back && window.n788Back()) return true;     /* نیچے کی پٹی کی اپنی ہسٹری */
       if(open.id === 'sheetEditModal' && typeof closeSheetEditor === 'function'){ closeSheetEditor(); return true; }
       closeModal(open.id);
@@ -38905,6 +38919,612 @@ body:has(#mpBar>.ii848) #mcsQab{display:none!important}
       g.addEventListener('change', function(e){ if(e.target.id === 'pgM'){ pm = e.target.value; ppaint(); } }); }
     K.open('pg848'); pload();
   };
+})();
+</script>
+<style id="mcsFam858css">
+/* 👪 MCS#858 (ہیلپ ڈیسک #968، عمران صاحب، مالک کی منظوری): My Family — بھورا / کریم / سنہری ڈیزائن */
+html body.d2 nav#bnav.bnav > #d2nFam{border-left:1.5px solid rgba(255,255,255,.35) !important;border-radius:0 !important}
+#fam858 [hidden]{display:none!important}
+html body.d2 nav#bnav.bnav > #d2nFam.n788on{background:linear-gradient(180deg,#c0813f,#8f561f) !important}
+#fam858{background:#6b3518}
+#fam858 .pg{background:#f8efe5;color:#1c120b;max-width:820px}
+#fam858 button{color:#1c120b}
+#fam858 .top{background:linear-gradient(180deg,#5d2b10,#74401f);color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 20px;font-size:clamp(16px,4.6vw,21px);font-weight:700}
+#fam858 .top img{width:27px;height:27px;border-radius:50%;background:#fff}
+#fam858 .bd{background:linear-gradient(180deg,#fbf4ec,#f6ebdf);border-radius:20px 20px 0 0;margin-top:-13px;padding:6px 9px 14px;min-height:70vh}
+#fam858 .hd{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;min-height:58px}
+#fam858 .hd>button{width:42px;height:42px;border:0;background:none;display:grid;place-items:center;padding:0;color:#4a2410}
+#fam858 .hd>button svg{width:26px;height:26px}
+#fam858 .hd .q i{width:31px;height:31px;border-radius:50%;background:#5d2b10;color:#fff;font:800 20px/31px 'Segoe UI',Selawik,Arial,sans-serif;text-align:center}
+#fam858 .hd .tt{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+#fam858 .hd .tt>svg{width:clamp(38px,12vw,54px);height:clamp(38px,12vw,54px)}
+#fam858 .hd .tt.s h1{font-size:clamp(17.5px,5.2vw,26px)}
+#fam858 .hd .tt.s>svg{width:32px;height:32px;color:#6b3518}
+#fam858 .hd h1{margin:0;font-size:clamp(15.5px,4.4vw,26px);line-height:1.2;font-weight:800;color:#5a2408}
+#fam858 .hd p{margin:1px 0 0;font-size:clamp(11px,3.1vw,15px);line-height:1.25;color:#2a1b11}
+#fam858 .c{background:#fffdfa;border:1px solid #e3d5c6;border-radius:15px;box-shadow:0 1px 5px rgba(90,45,15,.13);margin-bottom:9px}
+#fam858 .av{position:relative;flex:none;border-radius:50%;overflow:hidden;background:#e9dccf;color:#a98768;display:grid;place-items:center;padding:0;border:0;width:var(--a,64px);height:var(--a,64px)}
+#fam858 .av svg{width:78%;height:78%;align-self:end;stroke:none;fill:currentColor}
+#fam858 .av img,#fam858 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fam858 .rl{font-size:clamp(13px,3.7vw,17px);font-weight:800;color:#7a330b;line-height:1.25}
+#fam858 .nm{font-size:clamp(14px,4.1vw,19px);font-weight:800;line-height:1.25;overflow-wrap:break-word}
+#fam858 .cn{font-size:clamp(11px,3.1vw,15px);line-height:1.35;white-space:nowrap}
+#fam858 .st{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:clamp(11.5px,3.2vw,15px);font-weight:700;line-height:1.4;background:#c9f2c4;color:#0b5a1d;white-space:nowrap}
+#fam858 .st svg{width:13px;height:13px;stroke-width:3.4}
+#fam858 .st.a{background:#16893a;color:#fff}#fam858 .st.d{background:#cfd9ea;color:#152238}
+#fam858 .st.w{background:#ffd9a0;color:#6b3200}#fam858 .st.x{background:#ffd0cd;color:#9b1010}#fam858 .st.n{background:#e9e2da;color:#4a3a2c}
+#fam858 .g1{flex:1;min-width:0}
+#fam858 .sf{display:flex;align-items:center;gap:10px;padding:9px;--a:clamp(60px,18vw,88px)}
+#fam858 .sq{flex:none;width:clamp(50px,14.5vw,68px);min-height:56px;border:1px solid #ecd8c2;border-radius:11px;background:#fff6ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(11.5px,3.2vw,15px);font-weight:700;padding:4px 2px;color:#2a1408}
+#fam858 .sq svg{width:23px;height:23px;color:#5d2b10}
+#fam858 .pr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fam858 .pr>.c{display:flex;align-items:center;gap:6px;padding:8px 4px 8px 6px;text-align:left;min-width:0;width:100%;--a:clamp(44px,12.6vw,78px)}
+#fam858 .ar{flex:none;color:#5d2b10;font-size:26px;line-height:1;font-weight:700}
+#fam858 .ad{border-style:dashed!important;border-color:#b98a5e!important;color:#6b3518!important;font-weight:800;font-size:14.5px;justify-content:center;min-height:66px}
+#fam858 .sh{display:flex;align-items:center;gap:8px;padding:8px 9px;font-size:clamp(15.5px,4.6vw,21px);font-weight:800;color:#5a2408;line-height:1.2}
+#fam858 .sh>svg{width:27px;height:27px;color:#5d2b10}
+#fam858 .sh span{flex:1;min-width:0}
+#fam858 .sh.t{background:linear-gradient(90deg,#fdebd8,#fbf3ea);border-radius:14px 14px 0 0}
+#fam858 .b{border:0;border-radius:10px;background:linear-gradient(180deg,#83441f,#5d2b10);color:#fff;font-size:clamp(12.5px,3.6vw,16px);font-weight:700;min-height:40px;padding:6px 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.2}
+#fam858 .b svg{width:16px;height:16px}
+#fam858 .b.l{background:#fff4e6;border:1px solid #dcbf9d;color:#4a2410}
+#fam858 .b:disabled{opacity:.5}
+#fam858 .wf{display:flex;align-items:stretch;padding:8px 5px 8px 8px;margin:0 5px 8px;--a:clamp(46px,13.2vw,84px)}
+#fam858 .wf .lf{flex:1.25;min-width:0;display:flex;align-items:center;gap:6px}
+#fam858 .wf .rt{flex:1;min-width:0;border-left:1px solid #d9c7b4;margin-left:5px;padding-left:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#fam858 .wf .dt{position:absolute;right:-3px;top:-9px;border:0;background:none;padding:0 6px;min-height:36px;color:#5d2b10}#fam858 .wf .g1{position:relative}#fam858 .wf .nm{font-size:clamp(13px,3.65vw,19px)}#fam858 .wf .cn,#fam858 .pr .cn{font-size:clamp(10.5px,2.85vw,15px)}#fam858 .wf .dt svg{width:18px;height:18px;transform:rotate(90deg)}
+#fam858 .wf .rt h4{margin:0;font-size:clamp(12px,3.5vw,16px);font-weight:800;color:#5a2408;display:flex;gap:4px;align-items:center;white-space:nowrap}
+#fam858 .wf .rt h4 svg{width:18px;height:18px}
+#fam858 .kd{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;--a:clamp(30px,8.6vw,48px)}
+#fam858 .kd .mo{display:grid;place-items:center;width:var(--a);height:var(--a);border:0;border-radius:50%;background:#f3e1cc;font-weight:800;font-size:12px;padding:0}
+#fam858 .pl{border:1px solid #dc9c4d;background:#fff3e2;border-radius:999px;font-weight:700;font-size:clamp(11.5px,3.2vw,15px);min-height:32px;padding:3px 10px;display:flex;align-items:center;gap:5px;color:#3a1c0a}
+#fam858 .pl svg{width:16px;height:16px;color:#5d2b10}
+#fam858 .sm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 6px 8px}
+#fam858 .sm>*{border:1px solid #e3d5c6;border-radius:10px;background:#fffdfa;padding:7px 1px;text-align:center;font-size:clamp(9.5px,2.6vw,14px);font-weight:600;line-height:1.15;min-width:0;overflow-wrap:break-word}
+#fam858 .sm svg{width:23px;height:23px;margin:0 auto 3px;color:#5d2b10}
+#fam858 .sm b{display:block;font-size:clamp(15px,4.4vw,20px);font-weight:800;line-height:1.2}
+#fam858 .sm .g svg,#fam858 .sm .g b{color:#0f7a2b}#fam858 .sm .o svg,#fam858 .sm .o b{color:#b85a00}#fam858 .sm .r svg,#fam858 .sm .r b{color:#b3141a}
+#fam858 .rw{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid #e9ddd0;background:none;padding:8px;text-align:left;min-height:52px}
+#fam858 .rw .ic{flex:none;width:40px;height:36px;border-radius:9px;background:#fdf0e1;border:1px solid #f0dcc4;display:grid;place-items:center;color:#5d2b10}
+#fam858 .rw .ic svg{width:23px;height:23px}
+#fam858 .rw .ic.pdf{background:#fde3e0;border-color:#f5bdb7;color:#c8201b;font:800 12px 'Segoe UI',Selawik,Arial,sans-serif}
+#fam858 .rw b{display:block;font-size:clamp(13px,3.7vw,17px);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#fam858 .rw small{display:block;font-size:clamp(11.5px,3.1vw,14.5px);line-height:1.35;color:#3d2d21}
+#fam858 .ab{flex:none;border:0;background:none;min-width:38px;min-height:42px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#3d1f0d}
+#fam858 .ab svg{width:22px;height:22px}
+#fam858 .bb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:10px}
+#fam858 .bb button{border:1px solid #e3d5c6;border-radius:12px;background:#fffdfa;box-shadow:0 1px 4px rgba(90,45,15,.15);min-height:76px;padding:6px 1px;font-size:clamp(10.5px,2.95vw,15px);font-weight:700;line-height:1.2;text-align:center;overflow-wrap:break-word}
+#fam858 .bb svg{width:29px;height:29px;margin:0 auto 4px;color:#5d2b10}
+#fam858 .bb i{display:grid;place-items:center;width:86%;margin:0 auto 4px;background:#5d2b10;border-radius:8px}#fam858 .bb i svg{color:#fff;margin:2px}
+#fam858 .bb em{display:block;font-style:normal;color:#0b7a2b;font-size:clamp(8.8px,2.4vw,14px);letter-spacing:-.2px}#fam858 .ab.ar{font-size:26px;min-width:18px!important;padding:0;color:#5d2b10}#fam858 .bb em.no{color:#a84a00}
+#fam858 .hp{display:flex;align-items:center;gap:11px;padding:10px;--a:clamp(78px,23vw,120px)}
+#fam858 .tb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-bottom:12px}
+#fam858 .tb button{position:relative;border:1px solid #ecdcca;border-radius:11px;background:#f7e8d8;min-height:58px;padding:5px 1px;font-size:clamp(11px,3.05vw,15.5px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:break-word}
+#fam858 .tb svg{width:24px;height:24px;margin:0 auto 3px;color:#5d2b10}
+#fam858 .tb .on{background:linear-gradient(180deg,#7d3f1c,#5d2b10);color:#fff;border-color:#5d2b10}#fam858 .tb .on svg{color:#fff}
+#fam858 .tb .on::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#5d2b10}
+#fam858 .fg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:7px}
+#fam858 .fg div{grid-column:span 2;border:1px solid #e3d5c6;border-radius:9px;background:#fffdfa;padding:5px 8px;min-width:0;font-size:clamp(12.5px,3.6vw,17px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#fam858 .fg .w3{grid-column:span 3}#fam858 .fg .w6{grid-column:span 6}
+#fam858 .fg small{display:block;font-size:clamp(11px,3vw,14px);color:#4a3a2c;font-weight:600}
+#fam858 .fg .mi{display:flex;gap:7px;align-items:flex-start}#fam858 .fg .mi>svg{width:24px;height:24px;color:#a3261c;margin-top:3px}#fam858 .fg .mi>span{min-width:0}
+#fam858 .c2{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 7px 8px}
+#fam858 .c2>div{border:1px solid #e3d5c6;border-radius:12px;padding:6px;text-align:center;min-width:0}
+#fam858 .c2 h4{margin:0 0 5px;font-size:clamp(12.5px,3.5vw,16px);font-weight:800;color:#5a2408}
+#fam858 .th{position:relative;display:grid;place-items:center;width:100%;border:0;border-radius:10px;overflow:hidden;background:#eadfd3;color:#93755a;padding:0}
+#fam858 .c2 .th{aspect-ratio:1.58;font-size:13px;font-weight:700}
+#fam858 .th svg{width:34px;height:34px}
+#fam858 .c2 .ac{display:flex;justify-content:space-around;margin-top:3px}
+#fam858 .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+#fam858 .gr .p{position:relative}#fam858 .gr .th{aspect-ratio:1}
+#fam858 .gr .ck{position:absolute;top:0;right:0;width:40px;height:40px;border:0;background:none;padding:7px 7px 11px 11px}
+#fam858 .gr .ck i{display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff;border-radius:5px;background:rgba(0,0,0,.35);color:#fff}#fam858 .gr .ck svg{width:15px;height:15px;opacity:0}
+#fam858 .gr .on .ck i{background:#16893a}#fam858 .gr .on .ck svg{opacity:1}#fam858 .gr .on .th{outline:3px solid #16893a}
+#fam858 .gr .mn{position:absolute;right:0;bottom:0;width:42px;height:36px;border:0;background:none;display:grid;place-items:center;padding:0}
+#fam858 .gr .mn i{background:rgba(20,12,6,.72);border-radius:999px;padding:1px 6px;color:#fff}#fam858 .gr .mn svg{width:18px;height:18px;transform:rotate(90deg)}
+#fam858 .q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
+#fam858 .q4 .sq{width:auto}
+#fam858 .bt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-top:11px}
+#fam858 .bt .b{min-height:50px;font-size:clamp(12.5px,3.65vw,17px);padding:5px 6px}#fam858 .bt .b svg{width:23px;height:23px}
+#fam858 .wd{width:100%;margin-bottom:9px;min-height:48px;font-size:16px}
+#fam858 .md{width:100%;font-size:clamp(12px,1.9vw,15px)}
+#fam858 .md th{background:#faeddf;text-align:left;font-weight:700;padding:7px 6px;border-bottom:1px solid #e3d5c6}#fam858 .md td{padding:4px 6px;border-bottom:1px solid #eee2d5;overflow-wrap:anywhere}
+#fam858 .md .ab{display:inline-flex;min-width:36px}
+#fam858 .mc{display:none;border-top:1px solid #e9ddd0;padding:7px 4px 7px 9px;align-items:center;gap:4px}
+@media (max-width:619px){#fam858 .md{display:none}#fam858 .mc{display:flex}}
+#fam858 .rm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:7px;padding:7px}
+#fam858 .rm>div{border:1px solid #e3d5c6;border-radius:12px;background:#fffdfa;padding:7px;display:flex;gap:7px;align-items:center;min-width:0}
+#fam858 .rm>div>svg{width:28px;height:28px;color:#a3261c}
+#fam858 .rm .tx{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 0;font-size:13px;line-height:1.35}#fam858 .rm .tx b{display:block;font-size:14.5px}
+#fam858 .sw{flex:none;width:46px;height:40px;border:0;background:none;padding:0;display:grid;place-items:center}#fam858 .sw i{position:relative;display:block;width:42px;height:24px;border-radius:99px;background:#b9aa9b}#fam858 .sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+#fam858 .sw.on i{background:#16893a}#fam858 .sw.on i::after{left:21px}
+#fam858 .em{padding:13px 12px;text-align:center;font-size:14px;color:#4a3a2c;line-height:1.45}
+#fam858 .no{border:1px solid #e2a14f;background:#fff1da;border-radius:12px;padding:9px 11px;margin-bottom:9px;font-size:14px;line-height:1.4;display:flex;align-items:center;gap:9px;width:100%;text-align:left}#fam858 .no span{flex:1;min-width:0}
+#fam858 .lk{max-width:430px;margin:0 auto;padding:10px 6px 30px;text-align:center}
+#fam858 .lk .big{width:82px;height:82px;border-radius:50%;margin:16px auto 10px;background:linear-gradient(180deg,#83441f,#5d2b10);color:#ffe2ae;display:grid;place-items:center}#fam858 .lk .big svg{width:42px;height:42px}
+#fam858 .lk h2{margin:0 0 4px;font-size:22px;color:#5a2408}#fam858 .lk p{margin:4px 0 14px;font-size:15px;line-height:1.5}
+#fam858 .lk input[type=password]{display:block;width:100%;height:56px;border:2px solid #b98a5e;border-radius:14px;background:#fff!important;color:#1c120b!important;text-align:center;font:800 26px/1 'Segoe UI',Selawik,Arial,sans-serif;letter-spacing:8px;margin:0 0 6px}
+#fam858 .lk .er{min-height:22px;color:#b3141a;font-weight:700;font-size:14.5px;margin-bottom:6px}
+#fam858 .lk .b{width:100%;min-height:52px;font-size:17px;margin-bottom:10px}#fam858 .lk .b svg{width:24px;height:24px}
+#fam858 .lk ul{list-style:none;margin:0 0 12px;padding:12px;text-align:left;font-size:14.5px;line-height:1.45}#fam858 .lk li{display:flex;gap:9px;margin-bottom:9px}#fam858 .lk li:last-child{margin:0}#fam858 .lk li svg{width:20px;height:20px;color:#16893a;margin-top:1px}
+#fam858 .lk label{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14.5px;line-height:1.45;margin:0 4px 13px}#fam858 .lk input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:#6b3518}
+#fam858 .up{position:sticky;bottom:0;z-index:5;margin:8px 0 0;background:#3d1c09;color:#fff;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700}#fam858 .up:empty{display:none}#fam858 .up i{display:block;height:6px;border-radius:9px;background:#8a6a50;margin-top:6px;overflow:hidden}#fam858 .up i u{display:block;height:100%;background:#ffd27a}
+#fam858.cv .pg{visibility:hidden}
+#dlg848 .fbx{background:#fffaf4}#dlg848 .fbx h3{background:linear-gradient(180deg,#83441f,#5d2b10)}
+#dlg848 .fbx .ft .y{border-color:#5d2b10;background:linear-gradient(180deg,#83441f,#5d2b10)}
+#dlg848 .fbx .mn button{background:none}#dlg848 .fbx input[type=file]{height:auto;padding:10px}
+#dlg848 .fbx label.ck{display:flex;gap:9px;align-items:center;font-size:14.5px}#dlg848 .fbx label.ck input{width:21px;height:21px;flex:none;margin:0;accent-color:#6b3518}
+#dlg848 .fbx p{margin:4px 0 10px}
+#dlg848 .tr{text-align:center;overflow-x:auto;padding-bottom:6px}#dlg848 .tr .ln{width:2px;height:15px;background:#a77b52;margin:0 auto}
+#dlg848 .tr .rr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#dlg848 .tr .n{border:1.5px solid #d3b492;border-radius:11px;background:#fff;padding:5px 9px;font-size:13px;line-height:1.3;max-width:150px}#dlg848 .tr .n small{display:block;color:#7a330b;font-weight:700}#dlg848 .tr .fm{border:1.5px dashed #d3b492;border-radius:13px;padding:8px;flex:1 1 140px}
+#fam858v{position:fixed;inset:0;z-index:2147482900;background:#120a05;color:#fff;display:none;flex-direction:column;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#fam858v.on{display:flex}#fam858v *{box-sizing:border-box}
+#fam858v .vh,#fam858v .vf{display:flex;align-items:center;gap:6px;padding:8px;background:#3d1c09}#fam858v .vh{padding-top:calc(8px + env(safe-area-inset-top,0px))}#fam858v .vf{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;flex-wrap:wrap}
+#fam858v .vh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#fam858v button,#fam858v a{border:1px solid #a77b52;border-radius:10px;background:#5d2b10;color:#fff;min-width:44px;min-height:44px;padding:4px 11px;font:700 14px 'Segoe UI',Selawik,Arial,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#fam858v svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fam858v .vb{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y}#fam858v .vb img{margin:auto;width:calc(var(--z,1)*100%);height:calc(var(--z,1)*100%);object-fit:contain;flex:none}
+#fam858v .vb p{margin:auto;font-size:16px}
+</style>
+<div class="modal-overlay p848" id="fam858" data-noen="1" translate="no"><div class="pg"><div class="in"></div></div></div>
+<script id="mcsFam858js">
+/* 👪 MCS#858 (ہیلپ ڈیسک #968، عمران صاحب، مالک کی منظوری): نیچے کی پٹی ← My Family (window.famOpen)
+   پانچ صفحے: home، member، photos، medical، education — سب `#fam858` میں؛ add / edit سب ڈبے (K848.dlg)۔
+   • ڈیٹا: سرور کے خفیہ ذاتی خانے `mcsFam_v1_|` میں (vault.js، sync صرف only کے ساتھ — عام mcsMyData اسے نہیں چھوتا)؛ فون میں صرف خفیہ (AES-GCM، چابی نکالی نہیں جا سکتی) نقل IndexedDB `mcsFam858` میں، localStorage میں کچھ نہیں۔
+   • تصویریں / فائلیں: صرف بندے کی اپنی Google Drive (drive.file) — سرور پر صرف File ID، نام، سائز، تاریخ؛ کوئی public شیئر نہیں۔ اجازت کا پل pbtcodelabs-pbt.github.io/gdrive/ ، ٹوکن صرف میموری میں۔
+     disconnect پر گوگل کا revoke نہیں بلاتے: یہی گوگل کلائنٹ AIO POS بھی چلاتا ہے، اس کا بیک اپ کٹ جاتا۔
+   • تالا: ہر بار PIN (سرور op vpin — نیا سیشن نہیں) یا فون کا فنگر پرنٹ / چہرہ (WebAuthn، ایپ کے پاس کوئی biometric ڈیٹا نہیں)؛ صفحہ چھوڑتے ہی اور 60 سیکنڈ پس منظر پر دوبارہ بند، میموری صاف۔
+   • یاد دہانیاں: گھنٹی والا پرانا نظام (mcsRemCall)، عام لفظوں میں — نام / بیماری / نمبر کبھی نہیں۔ */
+(function(){
+  'use strict';
+  var K = window.K848, E = K.esc, I = K.I, S = K.svg, NM = 'mcsFam_v1_|', API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/mcsauth';
+  var BR = 'https://pbtcodelabs-pbt.github.io/gdrive/', BO = 'https://pbtcodelabs-pbt.github.io', G = 'https://www.googleapis.com/', LOCK_MS = 60000, SOON = 90, MAXMB = 100;
+  var $ = function(i){ return document.getElementById(i); }, box = function(){ return $('fam858'); }, inn = function(){ return K.page('fam858'); };
+  var st = null;            /* کھلا خانہ: {D, base, ver, dirty, mob, tok}؛ بند ہو تو null */
+  var pg = [], sel = {}, selOn = false, cat = 'All', tabM = 'profile', tabH = 'hist', tabE = 'edu', allR = false, allD = false;
+  var jobs = 0, upTx = '', ext = 0, hidAt = 0, phase = '', bound = false, gen = 0;
+
+  /* ---------- آئیکن ---------- */
+  var DRV = '<svg viewBox="0 0 87.3 78" style="stroke:none"><path fill="#0066da" d="m6.600 66.850 3.850 6.650c.8 1.400 1.950 2.500 3.300 3.300l13.750-23.800h-27.500c0 1.550.4 3.100 1.200 4.500z"/><path fill="#00ac47" d="m43.650 25-13.750-23.800c-1.350.8-2.500 1.900-3.300 3.300l-25.400 44a9.060 9.060 0 0 0 -1.200 4.500h27.500z"/><path fill="#ea4335" d="m73.550 76.800c1.350-.8 2.500-1.900 3.300-3.300l1.600-2.750 7.650-13.250c.8-1.400 1.200-2.950 1.200-4.500h-27.502l5.852 11.500z"/><path fill="#00832d" d="m43.650 25 13.750-23.800c-1.350-.8-2.900-1.200-4.500-1.200h-18.500c-1.600 0-3.150.45-4.500 1.200z"/><path fill="#2684fc" d="m59.800 53h-32.300l-13.750 23.800c1.350.8 2.900 1.200 4.500 1.200h50.800c1.600 0 3.150-.45 4.500-1.200z"/><path fill="#ffba00" d="m73.400 26.500-12.700-22c-.8-1.400-1.950-2.500-3.300-3.300l-13.750 23.800 16.150 28h27.450c0-1.550-.4-3.100-1.200-4.500z"/></svg>';
+  var tree = function(c, t){ return '<svg viewBox="0 0 48 48" style="stroke:none"><path d="M21 45c1.500-6 1.500-11 .5-15l-7-5 1.500-1.800 6 3.800V16h3.500v10l6-4 1.500 1.800-6.800 5.700c-.8 4-.7 9.500 1 15.500z" fill="' + t + '"/><g fill="' + c + '"><circle cx="24" cy="9" r="6.500"/><circle cx="14" cy="13" r="6"/><circle cx="34" cy="13" r="6"/><circle cx="9" cy="21.500" r="5.500"/><circle cx="39" cy="21.500" r="5.500"/><circle cx="19" cy="18" r="4"/><circle cx="30" cy="18.500" r="4"/><circle cx="14.500" cy="27" r="3.500"/><circle cx="34" cy="27" r="3.500"/></g></svg>'; };
+  var X = {
+    tree: tree('#6f8f2a', '#6b3518'), treew: tree('#fff', '#fff'),
+    id: S('<rect x="2" y="4.500" width="20" height="15" rx="2.500"/><circle cx="8" cy="10.500" r="2.200" fill="currentColor"/><path d="M4.500 16.500c.4-2 1.700-3 3.500-3s3.100 1 3.500 3M14.500 9.500h4.500M14.500 13h4.500M14.500 16h3"/>'),
+    img: S('<rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M4 17.500l5-4.500 3 2.500 4-4.500 4.500 5"/>'),
+    doc: S('<path d="M5 2.500h9.500L19 7v14.500H5zM14 2.500V7.500h5M8.500 12h7M8.500 15h7M8.500 18h4"/>'),
+    cert: S('<circle cx="12" cy="9" r="6.500"/><path d="M12 5.700l1 2.100 2.300.3-1.700 1.600.4 2.300-2-1.100-2 1.100.4-2.300-1.700-1.600 2.300-.3z" fill="currentColor"/><path d="M8 14.500L6.500 21.500l5.500-2.500 5.500 2.500L16 14.500"/>'),
+    fold: S('<path d="M2.500 5.500A1.500 1.500 0 0 1 4 4h5l2.500 3H20a1.500 1.500 0 0 1 1.500 1.500V19a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 19z" fill="currentColor"/>'),
+    mov: S('<path d="M2.500 5.500A1.500 1.500 0 0 1 4 4h5l2.500 3H20a1.500 1.500 0 0 1 1.500 1.500V19a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 19z"/>'),
+    grad: S('<path d="M12 4L1.500 9 12 14l10.500-5z" fill="currentColor"/><path d="M6 11.500V17c3.500 2.700 8.500 2.700 12 0v-5.500M22 9.500V16"/>'),
+    med: S('<path d="M12 21C5 15.500 2 12 2 8.200A5 5 0 0 1 12 6a5 5 0 0 1 10 2.200C22 12 19 15.500 12 21z" fill="#a3261c" stroke="none"/><path d="M3 11.500h5l2-4 3 7.500 2-3.500h6" stroke="#fff" style="stroke-width:1.600"/>'),
+    hrt: S('<path d="M12 20.500C5.500 15.500 2.500 12 2.500 8.300A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9.500 1.800c0 3.700-3 7.200-9.500 12.200z"/>'),
+    face: S('<circle cx="12" cy="12.500" r="8.500"/><path d="M9 11.500h.01M15 11.500h.01" style="stroke-width:2.800"/><path d="M8.800 15.500c1.800 1.800 4.600 1.800 6.400 0M12 4c-1.500 1-1.500 2.500 0 3"/>'),
+    ok: S('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7 12.300l3.300 3.300L17 9" stroke="#fff" style="stroke-width:2.600"/>'),
+    no: S('<circle cx="12" cy="12" r="9.300"/><path d="M8.500 8.500l7 7M15.500 8.500l-7 7"/>'),
+    warn: S('<path d="M12 3.500l9.500 17h-19z" fill="#d97706" stroke="#d97706"/><path d="M12 10v4.500M12 17.500v.01" stroke="#fff"/>'),
+    tomb: S('<path d="M6 20V9a6 6 0 0 1 12 0v11M3.500 20.500h17M12 7.500v6M9.700 9.800h4.600"/>'),
+    eye: S('<path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3"/>'),
+    rep: S('<path d="M4 11a8 8 0 0 1 14-4.500L20.500 9M20.500 4v5h-5M20 13a8 8 0 0 1-14 4.500L3.500 15M3.500 20v-5h5"/>'),
+    shr: S('<circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.500 10.500l7-4M8.500 13.500l7 4"/>'),
+    lock: S('<rect x="4.500" y="10.500" width="15" height="11" rx="2.500"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/>'),
+    fin: S('<path d="M5 9a8 8 0 0 1 14 0M7 19c-1-2-1.500-4-1.500-6a6.500 6.500 0 0 1 13 0c0 2-.2 3.500-.7 5M10 21c-1.200-2.500-1.500-5-1.500-8a3.500 3.500 0 0 1 7 0c0 3-.3 5-1 7.500M12 13c0 3.500.2 5.500 0 8.500"/>'),
+    pill: S('<rect x="-1" y="8" width="26" height="9" rx="4.500" transform="rotate(-45 12 12.500) scale(.86) translate(2 2)"/><path d="M8.500 8.500l6.500 6.500"/>'),
+    rpt: S('<rect x="3.500" y="3" width="17" height="18" rx="2.500"/><path d="M6.500 12.500h3l1.500-4 2.500 7 1.500-3h2.500"/>'),
+    drop: S('<path d="M12 2.500c4 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12z" fill="currentColor"/>'),
+    alg: S('<circle cx="12" cy="12" r="9.500"/><path d="M5.500 5.500l13 13M9 13.500c1.500-3 4.500-4.500 7-4"/>'),
+    ste: S('<path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>'),
+    cut: S('<path d="M3 21l8-8M11 13L20 3c1.500 3 .5 6-2 8.500L14 15z"/>'),
+    hos: S('<path d="M3 21V9h5V3h8v6h5v12zM12 5v4M10 7h4M10 21v-5h4v5"/>'),
+    lst: S('<path d="M8 6h12M8 12h12M8 18h12M3.500 6h.01M3.500 12h.01M3.500 18h.01"/>'),
+    lab: S('<path d="M9 2.500h6M10 2.500V9L4 19.500a1.500 1.500 0 0 0 1.300 2h13.400a1.500 1.500 0 0 0 1.300-2L14 9V2.500M7 15h10"/>'),
+    zin: S('<circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5 5M10.500 7.500v6M7.500 10.500h6"/>'), zout: S('<circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5 5M7.500 10.500h6"/>'), info: S('<circle cx="12" cy="12" r="9.500"/><path d="M12 11v6M12 7v.01" style="stroke-width:2.600"/>')
+  };
+
+  /* ---------- فون کی خفیہ نقل ---------- */
+  var dbp = null;
+  function db(){ return dbp || (dbp = new Promise(function(ok, no){ var q = indexedDB.open('mcsFam858', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('kv'); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ dbp = null; no(q.error); }; })); }
+  function kv(mode, fn){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('kv', mode), r = fn(t.objectStore('kv')); t.oncomplete = function(){ ok(r && r.result); }; t.onerror = t.onabort = function(){ no(t.error); }; }); }); }
+  var get = function(k){ return kv('readonly', function(s){ return s.get(k); }); }, set = function(k, v){ return kv('readwrite', function(s){ return s.put(v, k); }); }, del = function(k){ return kv('readwrite', function(s){ return s.delete(k); }); };
+  var kp = null;
+  function key(){ return kp || (kp = get('k').then(async function(k){ if(k) return k; var n = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+    /* دو کھڑکیاں ایک ساتھ: پہلے والی چابی رہے */ return kv('readwrite', function(s){ var r = s.get('k'); r.onsuccess = function(){ if(!r.result) s.put(n, 'k'); }; return r; }).then(function(){ return get('k'); }); }).catch(function(e){ kp = null; throw e; })); }
+  async function sput(k, u){ var iv = crypto.getRandomValues(new Uint8Array(12)); return set(k, {iv: iv, c: await crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, await key(), u)}); }
+  async function sget(k){ var x = await get(k); if(!x) return null; try{ return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: x.iv}, await key(), x.c)); }catch(e){ return null; } }
+
+  /* ---------- خانہ: لانا / ملانا / رکھنا ---------- */
+  function post(b){ return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(b)}).then(function(r){ return r.json(); }).catch(function(){ return {ok: false, reason: 'net'}; }); }
+  function norm(D){ D = D && typeof D === 'object' ? D : {}; ['m', 'f', 'e', 'x', 'r', 'rm'].forEach(function(k){ if(!Array.isArray(D[k])) D[k] = []; }); if(!D.g) D.g = {}; if(!D.s) D.s = {rem: true}; return D; }
+  var js = JSON.stringify, cp = function(x){ return JSON.parse(js(x)); }, nid = function(p){ return p + Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(4)), function(x){ return x.toString(36); }).join('').slice(0, 6); };
+  function local(s){ return sput('d:' + s.mob, new TextEncoder().encode(js({D: s.D, base: s.base, ver: s.ver, dirty: s.dirty}))).catch(function(){ K.toast('⚠️ Phone storage is full — please free some space'); }); }
+  function mixin(s, ver, data){ var r = norm(JSON.parse(data)); s.D = s.base || s.dirty ? norm(window.mcsMyData._mv3(s.base || undefined, s.D, r)) : r; s.base = cp(r); s.ver = ver; }
+  async function pull(s){   /* '' = ٹھیک، ورنہ وجہ */
+    var r = await post({op: 'sync', tok: s.tok, only: 'mcsFam_v1_', have: s.ver ? (function(){ var h = {}; h[NM] = s.ver; return h; })() : {}});
+    if(!r.ok) return r.reason || 'err';
+    if(!r.vers || typeof r.vers !== 'object') return 'err';
+    var it = (r.items || []).filter(function(x){ return x.n === NM; })[0]; if(it) mixin(s, it.ver, it.data); else if(!(NM in r.vers)){ s.ver = 0; s.base = null; }
+    s.on = true; await local(s); return '';
+  }
+  async function push(s){
+    if(s.busy){ s.again = true; return; } s.busy = true;
+    try{ for(var i = 0; i < 6; i++){ var d = js(s.D), r = await post({op: 'put', tok: s.tok, n: NM, base: s.ver || 0, data: d});
+        if(r.ok){ s.ver = r.ver; s.base = JSON.parse(d); s.dirty = js(s.D) !== d; s.sv = 'ok'; await local(s); if(!s.dirty) break; continue; }
+        if(r.reason === 'conflict'){ if(r.ver) mixin(s, r.ver, r.data); else { s.ver = 0; s.base = null; } if(s === st && !dlgOn()) paint(true); continue; }
+        s.sv = r.reason; if(r.reason === 'size') K.toast('⚠️ This record is too large to save online', 5000); break; } }catch(e){ s.sv = 'err'; }
+    s.busy = false; if(s.again){ s.again = false; return push(s); }
+    if(s.dirty && s.sv === 'net' && s === st) setTimeout(function(){ if(s === st && s.dirty) push(s); }, 15000);
+    note();
+  }
+  function save(s){ s = s || st; if(!s) return; s.dirty = true; s.sv = 'wait'; reconcile(s); s.w = local(s); clearTimeout(s.t); s.t = setTimeout(function(){ push(s); }, 500); }
+  var dlgOn = function(){ return $('dlg848').classList.contains('on'); };
+
+  /* ---------- یاد دہانیاں: گھنٹی والے نظام میں عام لفظوں کے ساتھ ---------- */
+  function hash(t){ var h = 7; for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return (h % 1679616).toString(36).toUpperCase().padStart(4, '0'); }
+  function reconcile(s){
+    var D = s.D, now = Date.now(), want = [], T = function(iso, hm){ return new Date(iso + 'T' + (hm || '10:00') + ':00').getTime(); };
+    if(D.s.rem !== false){
+      expiries(D).forEach(function(x){ var e = T(x.exp), e0 = [30, 7, 0]; e0.forEach(function(n){ var at = e - n * 864e5; if(at > now + 6e4) want.push({t: 'My Family document reminder ' + hash(x.key + x.exp + n), at: at, rep: 'once'}); }); });
+      D.r.forEach(function(x){ if(!x.on) return; if(x.k === 'med'){ if(D.x.some(function(q){ return q.m === x.m && q.n === x.t && q.b && q.b < K.iso(new Date()); })) return;   /* دوا ختم ہو چکی */ (x.ts || []).forEach(function(h){ var a = T(K.iso(new Date()), h); if(a <= now + 6e4){ var d = new Date(a); d.setDate(d.getDate() + 1); a = d.getTime(); } want.push({t: 'My Family daily reminder ' + hash(x.id + h), at: a, rep: 'daily'}); }); }
+        else if(x.d){ var a2 = T(x.d, x.h); if(a2 > now + 6e4) want.push({t: 'My Family reminder ' + hash(x.id + x.d + x.h), at: a2, rep: 'once'}); } });
+    }
+    var call = window.mcsRemCall; if(!call) return; var W = {}, H = {};
+    want = want.slice(0, 60); want.forEach(function(w){ W[w.t] = w; }); D.rm.forEach(function(o){ H[o.id] = 1; });
+    D.rm = D.rm.filter(function(o){ if(W[o.id]) return true; if(o.rep === 'daily' || o.at > now) call({act: 'cancelTitle', title: o.id, rep: o.rep}); return false; });
+    want.forEach(function(w){ if(H[w.t]) return; D.rm.push({id: w.t, at: w.at, rep: w.rep}); call({act: 'add', title: w.t, descr: 'Open My Family to see the details', at: w.at, rep: w.rep}); });
+  }
+
+  /* ---------- حساب ---------- */
+  var M = function(id){ return st.D.m.filter(function(x){ return x.id === id; })[0]; }, by = function(r){ return st.D.m.filter(function(x){ return x.r === r; }); }, kids = function(w){ return st.D.m.filter(function(x){ return x.r === 'child' && (w ? x.mo === w : !M(x.mo)); }); };
+  var F = function(m, ks){ return st.D.f.filter(function(x){ return x.m === m && ks.indexOf(x.k) >= 0; }).sort(function(a, b){ return b.at - a.at; }); }, FF = function(id){ return st.D.f.filter(function(x){ return x.id === id; })[0]; };
+  var pad = function(n){ return String(n).padStart(2, '0'); }, noon = function(s){ var p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12).getTime(); };
+  var left = function(iso){ return Math.round((noon(iso) - noon(K.iso(new Date()))) / 864e5); }, stt = function(iso){ var n = left(iso); return n < 0 ? 'x' : n <= SOON ? 'w' : ''; };
+  var rel = function(m){ return m.r === 'self' ? 'Self' : m.r === 'father' ? 'Father' : m.r === 'mother' ? 'Mother' : m.r === 'wife' ? 'Wife ' + pad(by('wife').indexOf(m) + 1) : m.r === 'child' ? (m.g === 'Female' ? 'Daughter' : m.g === 'Male' ? 'Son' : 'Child') : m.rl || 'Family Member'; };
+  var idn = function(m){ return m.cn ? String(m.cn) : '—'; }, bf = function(m){ return m.r === 'child' && m.bf ? 'B-Form' : 'CNIC'; };
+  var size = function(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((n || 0) / 1024)) + ' KB'; };
+  function expiries(D){ var L = [], N = {}; D.m.forEach(function(m){ N[m.id] = m; if(m.ce && m.st !== 'dec') L.push({key: 'c' + m.id, m: m, t: bf(m), exp: m.ce, ic: 'id'}); }); D.f.forEach(function(f){ var m = N[f.m]; if(f.exp && m && m.st !== 'dec') L.push({key: f.id, m: m, t: f.ty || f.n, exp: f.exp, ic: 'doc', f: f.id}); }); return L.sort(function(a, b){ return a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : 0; }); }
+  function summary(){ var D = st.D, x = expiries(D), sn = 0, ex = 0; x.forEach(function(e){ var s = stt(e.exp); if(s === 'x') ex++; else if(s) sn++; }); var n = D.m.filter(function(m){ return m.cn || m.ce; }).length + D.f.filter(function(f){ return ['doc', 'cert', 'edu', 'med'].indexOf(f.k) >= 0; }).length; return {mem: D.m.length, wives: by('wife').length, kids: by('child').length, docs: n, ok: n - sn - ex, soon: sn, exp: ex}; }
+  function badge(m){ return m.st === 'dec' ? '<span class="st d">' + X.tomb + 'Deceased</span>' : '<span class="st' + (m.r === 'self' ? ' a' : '') + '">' + I.tick + (m.r === 'self' ? 'Active' : 'Alive') + '</span>'; }
+  function eb(iso){ var s = stt(iso); return s === 'x' ? '<span class="st x">Expired</span>' : s ? '<span class="st w">' + X.warn + 'Expiring Soon</span>' : '<span class="st">' + I.tick + 'Valid</span>'; }
+  var dleft = function(iso){ var n = left(iso); return n < 0 ? -n + ' days ago' : n === 0 ? 'today' : n + ' day' + (n > 1 ? 's' : '') + ' left'; };
+  function age(m, to){ if(!m.dob) return null; var a = m.dob.split('-'), b = (to || K.iso(new Date())).split('-'), y = b[0] - a[0]; if(b[1] + b[2] < a[1] + a[2]) y--; return y >= 0 ? y : null; }
+  var mem = function(id, cls){ var m = M(id), f = m && m.pp && FF(m.pp); return '<button type="button" class="av ' + (cls || '') + '" data-a="mem" data-id="' + id + '" aria-label="' + E(m ? m.n : '') + '">' + I.person + (f ? '<img alt="" hidden data-th="' + f.id + '">' : '') + '</button>'; };
+
+  /* ---------- Google Drive ---------- */
+  var tok = '', tokExp = 0, tokFor = '', pend = null;
+  var live = function(){ return !!(tok && Date.now() < tokExp && st && tokFor === st.mob); };
+  window.addEventListener('message', function(e){ var d = e.data; if(e.origin !== BO || !d || d.k !== 'mcs-gd' || !pend || d.n !== pend.n) return; var p = pend; pend = null; p.done(d.resp || {}); });
+  function gwin(pick){   /* دبانے کے اندر ہی بلائیں، ورنہ فون کھڑکی روک دیتا ہے */
+    return new Promise(function(ok, no){
+      var n = nid('n'), me = st, w = window.open(BR + '?o=' + encodeURIComponent(location.origin) + '&n=' + n + (pick ? '&p=1' : '') + (!pick && st.D.g.mail ? '&h=' + encodeURIComponent(st.D.g.mail) : ''), 'mcsgd', 'width=440,height=620');
+      if(!w){ no(new Error('popup')); return; }
+      ext = Date.now(); var iv = setInterval(function(){ if(w.closed) setTimeout(function(){ if(pend && pend.n === n){ pend = null; end({error: 'closed'}); } }, 900); }, 700);
+      function end(r){ clearInterval(iv); ext = 0; if(!r.access_token){ no(new Error('closed')); return; } tok = r.access_token; tokExp = Date.now() + ((+r.expires_in || 3600) - 90) * 1000; tokFor = me.mob; ok(); }
+      pend = {n: n, done: end};
+    });
+  }
+  async function gd(method, url, body, raw){
+    var r; try{ r = await fetch(G + url, {method: method, headers: Object.assign({Authorization: 'Bearer ' + tok}, body ? {'Content-Type': 'application/json'} : {}), body: body ? js(body) : undefined}); }catch(e){ throw new Error('net'); }
+    if(r.ok) return raw ? r : r.status === 204 ? {} : r.json();
+    if(r.status === 401){ tok = ''; throw new Error('auth'); }
+    var t = ''; try{ t = js(await r.json()); }catch(e){} throw new Error(/storageQuota/.test(t) ? 'full' : r.status === 404 ? '404' : /rateLimit/i.test(t) || r.status >= 500 ? 'busy' : 'drive');
+  }
+  var gwhy = function(e){ var m = e && e.message; return m === 'popup' ? 'The Google window was blocked — please allow pop-ups and try again' : m === 'closed' ? 'Google Drive was not connected' : m === 'net' ? 'No internet — please check your connection' : m === 'auth' ? 'Please connect Google Drive again' : m === 'full' ? 'Your Google Drive is full — please free some space' : m === '404' ? 'This file is no longer in your Google Drive' : m === 'other' ? 'Your family files are in ' + st.D.g.mail + ' — please choose that Google account' : m === 'big' ? 'This file is larger than ' + MAXMB + ' MB' : 'Google Drive did not respond — please try again'; };
+  async function connect(pick){
+    var s = st; await gwin(pick); var u = (await gd('GET', 'drive/v3/about?fields=user(emailAddress)')).user || {}, mail = u.emailAddress || '';
+    if(s.D.g.mail && mail !== s.D.g.mail && s.D.f.length){ tok = ''; throw new Error('other'); }
+    if(s.D.g.mail !== mail){ s.D.g = {mail: mail, root: ''}; s.D.m.forEach(function(m){ delete m.fo; }); }
+    if(!s.D.g.on){ s.D.g.on = 1; await root(s); save(s); }
+  }
+  async function need(fn, pick){ if(!st) return; if(!live() || pick){ try{ await connect(pick); }catch(e){ if(st) K.toast('⚠️ ' + gwhy(e), 5000); return; } if(!st) return; paint(true); } try{ return await fn(); }catch(e){ if(st) K.toast('⚠️ ' + gwhy(e), 5000); } }
+  /* فولڈر: appProperties کی پہچان سے — نام بدلے یا دوسرا فون ہو تب بھی دہرا نہ بنے */
+  var SUB = {photo: 'Photos', cnicf: 'CNIC', cnicb: 'CNIC', doc: 'Documents', cert: 'Certificates', edu: 'Education', med: 'Medical'}, fq = {};
+  function folder(kk, name, par){ return fq[kk] || (fq[kk] = (async function(){
+      var q = "mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='mcsfam' and value='" + kk + "' }", r = await gd('GET', 'drive/v3/files?pageSize=1&orderBy=createdTime&fields=files(id)&q=' + encodeURIComponent(q));
+      if(r.files && r.files[0]) return r.files[0].id;
+      return (await gd('POST', 'drive/v3/files?fields=id', Object.assign({name: name, mimeType: 'application/vnd.google-apps.folder', appProperties: {mcsfam: kk}}, par ? {parents: [par]} : {}))).id;
+    })().catch(function(e){ delete fq[kk]; throw e; }).then(function(v){ delete fq[kk]; return v; })); }
+  async function root(s){ if(!s.D.g.root) s.D.g.root = await folder('root-' + s.mob, 'My City Shines – My Family' + (window.MCS_TEST ? ' (Test)' : ''), ''); return s.D.g.root; }
+  async function mfold(s, m, sub){ m.fo = m.fo || {}; if(!m.fo.r) m.fo.r = await folder(m.id, m.n || 'Family Member', await root(s)); if(!sub) return m.fo.r; if(!m.fo[sub]) m.fo[sub] = await folder(m.id + '-' + sub, sub, m.fo.r); return m.fo[sub]; }
+  async function send(par, name, blob, prog){
+    var r; try{ r = await fetch(G + 'upload/drive/v3/files?uploadType=resumable&fields=id', {method: 'POST', headers: {Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', 'X-Upload-Content-Type': blob.type || 'application/octet-stream'}, body: js({name: name, parents: [par]})}); }catch(e){ throw new Error('net'); }
+    if(r.status === 401){ tok = ''; throw new Error('auth'); } if(r.status === 404) throw new Error('404');
+    var loc = r.headers.get('Location'); if(!r.ok || !loc){ var t = ''; try{ t = await r.text(); }catch(e){} throw new Error(/storageQuota/.test(t) ? 'full' : 'drive'); }
+    return new Promise(function(ok, no){ var x = new XMLHttpRequest(); x.open('PUT', loc); x.upload.onprogress = function(e){ if(e.lengthComputable && prog) prog(e.loaded / e.total); }; x.onload = function(){ if(x.status < 300){ try{ ok(JSON.parse(x.responseText).id); }catch(e){ no(new Error('drive')); } } else no(new Error(/storageQuota/.test(x.responseText) ? 'full' : 'drive')); }; x.onerror = function(){ no(new Error('net')); }; x.send(blob); });
+  }
+  async function thumb(file){ if(!/^image\//.test(file.type)) return null; try{ var b = await createImageBitmap(file, {imageOrientation: 'from-image'}), k = Math.min(1, 360 / Math.min(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * k)); c.height = Math.max(1, Math.round(b.height * k)); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); b.close(); return await new Promise(function(ok){ c.toBlob(ok, 'image/jpeg', .8); }); }catch(e){ return null; } }
+  var GOOD = /^(image\/(jpeg|png|webp|gif|heic|heif|bmp)|application\/pdf)$/;
+  /* فائلیں چڑھانا؛ list = [{file, v}] ؛ v = {k, m, ...}؛ ایک ایک کر کے، ہر ایک کے بعد محفوظ */
+  async function upload(list, after){
+    var s = st, done = 0; jobs++;
+    try{ for(var i = 0; i < list.length; i++){ var f = list[i].file, v = list[i].v, m = s.D.m.filter(function(x){ return x.id === v.m; })[0], sub = SUB[v.k], lab = 'Uploading' + (list.length > 1 ? ' ' + (i + 1) + ' of ' + list.length : '') + '…';
+        if(!m) break; if(f.size > MAXMB * 1048576) throw new Error('big'); prog(lab, 0);
+        var th = await thumb(f), id = nid('f'), put = async function(){ return send(await mfold(s, m, sub), f.name || 'file', f, function(p){ prog(lab, p); }); }, gid;
+        try{ gid = await put(); }catch(e){ if(e.message !== '404') throw e; s.D.g.root = ''; m.fo = null; gid = await put(); }   /* فولڈر Drive سے ہٹا دیا گیا تھا: نیا */
+        var rec = Object.assign({id: id, n: f.name || 'file', mt: f.type, sz: f.size, at: Date.now(), gid: gid}, v);
+        if(th){ await sput('t:' + s.mob + ':' + id, new Uint8Array(await th.arrayBuffer())).catch(function(){}); try{ rec.tid = await send(await folder('thumbs-' + s.mob, 'Thumbnails (small previews)', await root(s)), id + '.jpg', th); }catch(e){} }
+        if(s.D.m.indexOf(m) < 0 && !s.D.m.some(function(x){ return x.id === m.id; })) break;
+        s.D.f.push(rec); if(after) after(rec, s); save(s); done++; if(s === st && !dlgOn()) paint(true); }
+      K.toast(done > 1 ? '✅ ' + done + ' files saved in your Google Drive' : '✅ Saved in your Google Drive');
+    }catch(e){ K.toast('⚠️ ' + (done ? done + ' saved. ' : '') + (s === st ? gwhy(e) : 'Upload stopped — please try again'), 6000); }
+    jobs--; prog(''); if(s === st) paint(true); else if(!jobs) scrub();
+  }
+  function prog(t, p){ upTx = t ? E(t) + ' ' + Math.round(p * 100) + '%<i><u style="width:' + Math.round(p * 100) + '%"></u></i>' : ''; var b = box().querySelector('.up'); if(b) b.innerHTML = upTx; }
+  async function trash(f){ for(var g of [f.gid, f.tid]) if(g) try{ await gd('PATCH', 'drive/v3/files/' + g + '?fields=id', {trashed: true}); }catch(e){ if(e.message !== '404') throw e; } }
+  async function delF(ids){ var s = st, n = 0; jobs++; try{ for(var id of ids){ var f = s.D.f.filter(function(x){ return x.id === id; })[0]; if(!f) continue; await trash(f); s.D.f = s.D.f.filter(function(x){ return x.id !== id; }); s.D.m.forEach(function(m){ if(m.pp === id) m.pp = ''; }); del('t:' + s.mob + ':' + id).catch(function(){}); n++; } }finally{ jobs--; if(n) save(s); if(s === st){ sel = {}; paint(true); } else if(!jobs) scrub(); } K.toast('🗑️ Deleted — it stays in your Google Drive Trash for 30 days', 4500); }
+  async function blobOf(f){ var r = await gd('GET', 'drive/v3/files/' + f.gid + '?alt=media', null, true); return new Blob([await r.arrayBuffer()], {type: f.mt || 'application/octet-stream'}); }
+  var glink = function(f){ return 'https://drive.google.com/file/d/' + encodeURIComponent(f.gid) + '/view'; };
+  function away(u){ ext = Date.now(); window.open(u, '_blank', 'noopener'); }
+  async function down(list){ for(var f of list){ var b = await blobOf(f); if(!st) return; var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f.n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(x){ URL.revokeObjectURL(x); }, 60000, u); await new Promise(function(z){ setTimeout(z, 350); }); } K.toast(list.length > 1 ? '⬇️ ' + list.length + ' files downloaded' : '⬇️ Downloaded'); }
+
+  /* چھوٹی تصویریں: پہلے فون کی خفیہ نقل، پھر Drive */
+  var urls = {}, tq = Promise.resolve();
+  async function turl(f, s){ if(urls[f.id]) return urls[f.id]; var u = await sget('t:' + s.mob + ':' + f.id); if(!u && live() && f.tid){ try{ var r = await gd('GET', 'drive/v3/files/' + f.tid + '?alt=media', null, true); u = new Uint8Array(await r.arrayBuffer()); await sput('t:' + s.mob + ':' + f.id, u).catch(function(){}); }catch(e){} } if(!u || s !== st) return ''; return urls[f.id] = URL.createObjectURL(new Blob([u], {type: 'image/jpeg'})); }
+  function thumbs(root){ var s = st, g = gen, L = [].slice.call((root || inn()).querySelectorAll('img[data-th]')), miss = 0; tq = tq.then(async function(){ for(var im of L){ if(s !== st || !s) return; var f = FF(im.dataset.th); if(!f) continue; var u = await turl(f, s); if(s !== st) return; if(u){ im.src = u; im.hidden = false; } else if(f.tid) miss++; } var n = $('famMiss'); if(n && g === gen && miss && !live()) n.hidden = false; }).catch(function(){}); }
+
+  /* ---------- ڈبے ---------- */
+  function dlg(t, body, btns, bind){ var d = K.dlg(t, body, btns, bind); d.firstChild.classList.add('fbx'); return d; }
+  function ask(t, x, yes, fn){ dlg(t, '<p>' + x + '</p>', [['Cancel'], [yes, 'rd', fn]]); }
+  function menu(t, L){ dlg(t, '<div class="mn">' + L.map(function(x, i){ return '<button type="button" data-n="' + i + '">' + x[0] + '</button>'; }).join('') + '</div>', [['Close']], function(d){ d.querySelectorAll('[data-n]').forEach(function(b){ b.onclick = function(){ K.close(); L[+b.dataset.n][1](); }; }); }); }
+  var opt = function(L, v){ return L.map(function(o){ var a = Array.isArray(o) ? o : [o, o]; return '<option value="' + E(a[0]) + '"' + (a[0] === v ? ' selected' : '') + '>' + E(a[1]) + '</option>'; }).join(''); };
+  var inp = function(id, l, v, a){ return '<label>' + l + '<input id="' + id + '" autocomplete="off" value="' + E(v || '') + '" ' + (a || 'maxlength="80" dir="auto"') + '></label>'; }, dat = function(id, l, v, mx){ return inp(id, l, v, 'type="date" min="1900-01-01" max="' + (mx || '2100-12-31') + '"'); };
+  var val = function(d, i){ var e = d.querySelector('#' + i); return e ? e.value.replace(/[ \t]+/g, ' ').trim() : ''; }, err = function(d, t){ d.querySelector('.er').textContent = t; return false; };
+  var iso = function(v){ return !v || (/^\d{4}-\d\d-\d\d$/.test(v) && +v.slice(0, 4) >= 1900 && +v.slice(0, 4) <= 2100); };
+
+  /* ممبر: شامل / بدلیں */
+  var OTH = ['Husband', 'Brother', 'Sister', 'Grandfather', 'Grandmother', 'Grandson', 'Granddaughter', 'Other'];
+  function memForm(m, pre){
+    pre = pre || {}; var x = m || {r: pre.r || '', mo: pre.mo || '', g: pre.g || '', st: 'alive'}, W = by('wife'), td = K.iso(new Date());
+    var R = []; if(!by('father').length || x.r === 'father') R.push(['father', 'Father']); if(!by('mother').length || x.r === 'mother') R.push(['mother', 'Mother']); R.push(['wife', 'Wife'], ['son', 'Son'], ['daughter', 'Daughter']); OTH.forEach(function(o){ R.push(['o:' + o, o === 'Other' ? 'Other Relative' : o]); });
+    var cur = x.r === 'child' ? (x.g === 'Female' ? 'daughter' : 'son') : x.r === 'other' ? 'o:' + (OTH.indexOf(x.rl) >= 0 ? x.rl : 'Other') : x.r, fix = x.r === 'self' || (!m && pre.r && pre.r !== 'child');
+    var ttl = m ? 'Edit ' + (x.r === 'self' ? 'My Information' : 'Member') : pre.r === 'child' ? 'Add Children' : pre.r === 'wife' ? 'Add Wife' : pre.r === 'father' ? 'Add Father' : pre.r === 'mother' ? 'Add Mother' : 'Add Member';
+    dlg(ttl, (fix ? '' : '<label>Relationship<select id="fmR">' + opt(R, cur) + '</select></label>')
+      + '<label id="fmMoL">Mother<select id="fmMo">' + opt(W.map(function(w){ return [w.id, rel(w) + ' – ' + w.n]; }).concat([['', 'Not listed']]), x.mo || (m ? '' : (W[0] || {}).id || '')) + '</select></label>'
+      + inp('fmN', 'Full Name', x.n) + '<div class="r2" id="fmGL"><label>Gender<select id="fmG">' + opt([['', '—'], 'Male', 'Female'], x.g || '') + '</select></label><span></span></div>'
+      + '<div class="r2">' + dat('fmB', 'Date of Birth', x.dob, td) + '<label>Status<select id="fmS">' + opt([['alive', x.r === 'self' ? 'Active' : 'Alive'], ['dec', 'Deceased']], x.st) + '</select></label></div><div id="fmDL">' + dat('fmD', 'Date of Death', x.dod, td) + '</div>'
+      + inp('fmC', '<span id="fmCl">CNIC / B-Form Number</span>', x.cn, 'inputmode="numeric" maxlength="15" placeholder="00000-0000000-0"') + '<div class="r2">' + dat('fmI', 'Issue Date', x.ci) + dat('fmE', 'Expiry Date', x.ce) + '</div>'
+      + inp('fmM', 'Mobile Number', x.mob, 'type="tel" inputmode="tel" maxlength="16"') + inp('fmX', 'Remarks', x.rem, 'maxlength="300" dir="auto"') + '<div class="er"></div>',
+      [['Cancel'], [m ? 'Save' : 'Add', 'y', function(d){
+        var v = {n: val(d, 'fmN'), g: val(d, 'fmG'), dob: val(d, 'fmB'), st: val(d, 'fmS'), dod: val(d, 'fmD'), cn: val(d, 'fmC'), ci: val(d, 'fmI'), ce: val(d, 'fmE'), mob: val(d, 'fmM'), rem: val(d, 'fmX')}, q = fix ? x.r : val(d, 'fmR'), c = v.cn.replace(/\D/g, '');
+        if(q === 'son' || q === 'daughter'){ v.g = q === 'son' ? 'Male' : 'Female'; v.r = 'child'; v.mo = val(d, 'fmMo'); v.bf = !v.dob || (age(v) != null && age(v) < 18); } else if(/^o:/.test(q)){ v.r = 'other'; v.rl = q.slice(2) === 'Other' ? 'Relative' : q.slice(2); if(/Husband|Brother|Grandfather|Grandson$/.test(v.rl)) v.g = 'Male'; else if(/Sister|Grandmother|Granddaughter/.test(v.rl)) v.g = 'Female'; } else { v.r = q; if(q === 'father') v.g = 'Male'; if(q === 'mother' || q === 'wife') v.g = 'Female'; }
+        if(v.r !== 'child'){ v.mo = ''; v.bf = false; } if(v.st !== 'dec') v.dod = '';
+        if(v.n.length < 2) return err(d, 'Please write the full name'); if(c && c.length !== 13) return err(d, 'CNIC / B-Form number must have 13 digits'); v.cn = c ? c.slice(0, 5) + '-' + c.slice(5, 12) + '-' + c.slice(12) : '';
+        if(![v.dob, v.dod, v.ci, v.ce].every(iso)) return err(d, 'Please check the dates'); if(v.dob && v.dob > td) return err(d, 'Date of Birth cannot be in the future'); if(v.dob && v.dod && v.dod < v.dob) return err(d, 'Date of Death is before Date of Birth'); if(v.ci && v.ce && v.ce < v.ci) return err(d, 'Expiry Date is before Issue Date');
+        if(c){ var dup = st.D.m.filter(function(o){ return o !== m && o.cn === v.cn; })[0]; if(dup) return err(d, 'This number is already saved for ' + dup.n); }
+        if(m && m.r === 'wife' && v.r !== 'wife' && kids(m.id).length) return err(d, 'Children are linked to this wife — move them to another mother first');
+        var o = m ? M(m.id) : null, old = o && o.n; if(m && !o) return err(d, 'This member was deleted on another phone');
+        if(o) Object.assign(o, v); else { o = Object.assign({id: nid('m'), at: Date.now()}, v); st.D.m.push(o); }
+        save(); if(old && old !== v.n && o.fo && o.fo.r && live()) gd('PATCH', 'drive/v3/files/' + o.fo.r + '?fields=id', {name: v.n}).catch(function(){});
+        K.close(); paint(true); K.toast(m ? '✅ Saved' : '✅ ' + v.n + ' added');
+        if(!m && v.r === 'child') dlg('Child Added', '<p><b dir="auto">' + E(v.n) + '</b> is now under ' + (M(v.mo) ? '<b dir="auto">' + E(M(v.mo).n) + '</b>' : 'your family') + '.</p>', [['Done'], ['+ Add Another', 'y', function(){ memForm(null, {r: 'child', mo: v.mo}); return false; }]]);
+        return false; }]], function(d){
+        var up = function(){ var q = fix ? x.r : val(d, 'fmR'), ch = q === 'son' || q === 'daughter'; d.querySelector('#fmMoL').style.display = ch ? '' : 'none'; d.querySelector('#fmDL').style.display = val(d, 'fmS') === 'dec' ? '' : 'none'; d.querySelector('#fmGL').style.display = q === 'self' || q === 'o:Other' ? '' : 'none'; };
+        d.querySelectorAll('select').forEach(function(s){ s.onchange = up; }); up(); var c = d.querySelector('#fmC'); c.oninput = function(){ var n = c.value.replace(/\D/g, '').slice(0, 13); c.value = n.slice(0, 5) + (n.length > 5 ? '-' + n.slice(5, 12) : '') + (n.length > 12 ? '-' + n.slice(12) : ''); }; });
+  }
+  function delM(m){
+    if(m.r === 'self') return K.toast('Your own record cannot be deleted'); if(m.r === 'wife' && kids(m.id).length) return dlg('Children are linked', '<p><b dir="auto">' + E(m.n) + '</b> has ' + kids(m.id).length + ' children. Edit each child and choose another mother, or delete them first.</p>', [['OK', 'y']]);
+    var n = st.D.f.filter(function(f){ return f.m === m.id; }).length;
+    ask('Delete Member', 'Delete <b dir="auto">' + E(m.n) + '</b> with all details' + (n ? ' and ' + n + ' file' + (n > 1 ? 's' : '') + ' (moved to your Google Drive Trash)' : '') + '?', 'Delete', function(){
+      var go = async function(){ var s = st, id = m.id; if(m.fo && m.fo.r) try{ await gd('PATCH', 'drive/v3/files/' + m.fo.r + '?fields=id', {trashed: true}); }catch(e){ if(e.message !== '404') throw e; }
+        s.D.f.filter(function(f){ return f.m === id; }).forEach(function(f){ del('t:' + s.mob + ':' + f.id).catch(function(){}); if(f.tid && live()) gd('PATCH', 'drive/v3/files/' + f.tid + '?fields=id', {trashed: true}).catch(function(){}); });
+        ['f', 'e', 'x', 'r'].forEach(function(k){ s.D[k] = s.D[k].filter(function(y){ return y.m !== id; }); }); s.D.m = s.D.m.filter(function(y){ return y.id !== id; }); save(s); if(s === st){ pg = pg.filter(function(p){ return p.m !== id; }); if(!pg.length) pg = [{p: 'home'}]; paint(); K.toast('🗑️ Member deleted'); } };
+      n || (m.fo && m.fo.r) ? need(go) : go(); });
+  }
+
+  /* فائل: شامل / بدلیں */
+  var TY = {doc: ['CNIC', 'B-Form', 'Passport', 'Driving License', 'Domicile', 'Marriage Document', 'Property Document', 'Insurance', 'Bank Document', 'Other'], cert: ['Birth Certificate', 'Death Certificate', 'Marriage Certificate', 'Character Certificate', 'Other Certificate'], edu: ['Degree', 'Diploma', 'Certificate', 'Mark Sheet', 'Other'], med: ['Lab Report', 'Prescription', 'X-Ray / Scan', 'Hospital Paper', 'Other']}, CAT = ['Personal', 'Family', 'Events', 'Medical', 'Other'];
+  function fileForm(k, m, f, ref){
+    var one = {photo: 'Photos', cnicf: bf(m) + ' Front Photo', cnicb: bf(m) + ' Back Photo', doc: 'Document', cert: 'Certificate', edu: 'Document', med: 'Report'}[k], x = f || {}, pic = k === 'photo' || k === 'cnicf' || k === 'cnicb', td = K.iso(new Date());
+    var body = f ? inp('ffN', 'File Name', x.n, 'maxlength="120" dir="auto"') : '<label>Choose ' + (pic ? 'photo' + (k === 'photo' ? 's' : '') : 'image or PDF') + '<input type="file" id="ffF" accept="' + (pic ? 'image/*' : 'image/*,application/pdf') + '"' + (k === 'cnicf' || k === 'cnicb' ? '' : ' multiple') + '></label>';
+    if(k === 'photo') body += '<label>Category<select id="ffC">' + opt(CAT, x.c || (cat !== 'All' ? cat : 'Personal')) + '</select></label>';
+    if(TY[k]) body += '<label>Type<select id="ffT">' + opt(k === 'doc' || k === 'cert' ? TY.doc.concat(TY.cert) : TY[k], x.ty || TY[k][0]) + '</select></label>';
+    if(k === 'doc' || k === 'cert') body += '<div class="r2">' + dat('ffI', 'Issue Date', x.iss) + dat('ffE', 'Expiry Date', x.exp) + '</div>';
+    if(k === 'med') body += '<div class="r2">' + dat('ffD', 'Report Date', x.dt || (f ? '' : td)) + inp('ffL', 'Lab / Hospital', x.lab) + '</div>';
+    if(k === 'edu'){ var R = st.D.e.filter(function(e){ return e.m === m.id; }); if(R.length) body += '<label>Linked Record<select id="ffR">' + opt([['', 'None']].concat(R.map(function(e){ return [e.id, e.t]; })), x.ref || ref || '') + '</select></label>'; }
+    if(!f) body += '<p style="font-size:13px">Saved only in your own Google Drive.</p>';
+    dlg((f ? 'Edit ' : 'Add ') + one, body + '<div class="er"></div>', [['Cancel'], [f ? 'Save' : 'Upload', 'y', function(d){
+      var v = {}; if(k === 'photo') v.c = val(d, 'ffC'); if(TY[k]) v.ty = val(d, 'ffT'); if(k === 'doc' || k === 'cert'){ v.iss = val(d, 'ffI'); v.exp = val(d, 'ffE'); v.k = TY.cert.indexOf(v.ty) >= 0 ? 'cert' : 'doc'; if(!iso(v.iss) || !iso(v.exp)) return err(d, 'Please check the dates'); if(v.iss && v.exp && v.exp < v.iss) return err(d, 'Expiry Date is before Issue Date'); } if(k === 'med'){ v.dt = val(d, 'ffD'); v.lab = val(d, 'ffL'); if(!iso(v.dt)) return err(d, 'Please check the date'); } if(k === 'edu') v.ref = val(d, 'ffR');
+      if(f){ var n = val(d, 'ffN'), o = FF(f.id); if(!n) return err(d, 'Please write the file name'); if(!o) return; if(o.n !== n && live()) gd('PATCH', 'drive/v3/files/' + o.gid + '?fields=id', {name: n}).catch(function(){}); Object.assign(o, v, {n: n}); save(); K.close(); paint(true); return false; }
+      var L = [].slice.call(d.querySelector('#ffF').files || []); if(!L.length) return err(d, 'Please choose a file first'); if(!L.every(function(y){ return GOOD.test(y.type) && (!pic || /^image\//.test(y.type)); })) return err(d, pic ? 'Please choose a photo' : 'Only photos and PDF files can be added'); if(L.some(function(y){ return y.size > MAXMB * 1048576; })) return err(d, 'Each file must be under ' + MAXMB + ' MB');
+      v.m = m.id; if(!v.k) v.k = k; var was = pic && k !== 'photo' ? F(m.id, [k]).map(function(y){ return y.id; }) : [];
+      K.close(); need(function(){ return upload(L.map(function(y){ return {file: y, v: Object.assign({}, v)}; }), was.length ? function(){ delF(was).catch(function(){}); } : null); }); return false; }]], function(d){ var i = d.querySelector('#ffF'); if(i){ i.onclick = function(){ ext = Date.now(); }; i.onchange = i.oncancel = function(){ ext = 0; }; } });
+  }
+  function fmenu(f, extra){
+    var L = [['View', function(){ view(f); }], ['Download', function(){ need(function(){ return down([f]); }); }], ['Share', function(){ shareF(f); }]]; if(f.k !== 'cnicf' && f.k !== 'cnicb') L.push(['Edit Details', function(){ fileForm(f.k, M(f.m), f); }]); if(/^image\//.test(f.mt)) L.push(['Set as Profile Photo', function(){ setPP(f); }]);
+    L.push(['Open in Google Drive', function(){ away(glink(f)); }], ['Delete', function(){ askDel([f.id]); }]); menu('<span dir="auto">' + E(f.n) + '</span>', L.concat(extra || []));
+  }
+  function askDel(ids){ ask('Delete', ids.length > 1 ? 'Delete these ' + ids.length + ' files?' : 'Delete “<b dir="auto">' + E((FF(ids[0]) || {}).n) + '</b>”?', 'Delete', function(){ need(function(){ return delF(ids); }); }); }
+  function setPP(f){ var m = M(f.m); if(!m) return; m.pp = f.id; save(); selOn = false; sel = {}; paint(true); K.toast('✅ Profile photo set'); }
+  function shareF(f){ need(async function(){ K.toast('Getting the file ready…'); var b = await blobOf(f), s = st; if(!s) return; var fl = new File([b], f.n, {type: b.type});
+      if(!navigator.canShare || !navigator.canShare({files: [fl]})) return dlg('Share', '<p>This device cannot share files directly. Please download the file first, then share it.</p>', [['Cancel'], ['Download', 'y', function(){ need(function(){ return down([f]); }); }]]);
+      dlg('Share', '<p>You are about to share a private file: “<b dir="auto">' + E(f.n) + '</b>”. Choose the person carefully.</p>', [['Cancel'], ['Share', 'y', function(){ ext = Date.now(); navigator.share({files: [fl]}).catch(function(){}).then(function(){ ext = 0; }); }]]); }); }
+  function shareM(m){ var R = [['Full Name', m.n, 1], ['Relationship', rel(m), 1], ['Date of Birth', K.fd(m.dob), 0], [bf(m) + ' Number', m.cn, 0], ['Issue Date', K.fd(m.ci), 0], ['Expiry Date', K.fd(m.ce), 0], ['Mobile Number', m.mob, 0]].filter(function(r){ return r[1]; });
+    dlg('Share Details', '<p>Tick only what you want to share. Nothing is shared by itself.</p>' + R.map(function(r, i){ return '<label class="ck"><input type="checkbox" data-r="' + i + '"' + (r[2] ? ' checked' : '') + '><span>' + r[0] + ': <b dir="auto">' + E(r[1]) + '</b></span></label>'; }).join('') + '<div class="er"></div>', [['Cancel'], ['Share', 'y', function(d){ var t = [].slice.call(d.querySelectorAll('[data-r]')).filter(function(c){ return c.checked; }).map(function(c){ return R[+c.dataset.r][0] + ': ' + R[+c.dataset.r][1]; }).join('\n'); if(!t) return err(d, 'Please tick at least one'); ext = Date.now(); if(navigator.share) navigator.share({text: t}).catch(function(){}).then(function(){ ext = 0; }); else navigator.clipboard.writeText(t).then(function(){ ext = 0; K.toast('✅ Copied'); }, function(){ ext = 0; }); }]]); }
+
+  /* دیکھنا: زوم کے ساتھ */
+  var vurl = '';
+  function vclose(){ var v = $('fam858v'); if(!v) return; v.classList.remove('on'); v.innerHTML = ''; if(vurl){ URL.revokeObjectURL(vurl); vurl = ''; } }
+  function view(f){
+    if(!/^image\//.test(f.mt)) return dlg('<span dir="auto">' + E(f.n) + '</span>', '<p>' + E(f.ty || 'PDF') + ' · ' + size(f.sz) + ' · Added ' + K.fd(K.iso(new Date(f.at))) + '</p><p>The PDF opens from your own Google Drive.</p>', [['Download', '', function(){ need(function(){ return down([f]); }); }], ['Open', 'y', function(){ away(glink(f)); }]]);
+    need(async function(){
+      var v = $('fam858v'), s = st; if(!v){ v = document.createElement('div'); v.id = 'fam858v'; v.setAttribute('data-noen', '1'); v.setAttribute('translate', 'no'); document.body.appendChild(v); try{ window.mcsNavPush('fam858v', vclose, 'on'); }catch(e){} }
+      v.innerHTML = '<div class="vh"><b dir="auto">' + E(f.n) + '</b><button type="button" data-v="out" aria-label="Zoom out">' + X.zout + '</button><button type="button" data-v="in" aria-label="Zoom in">' + X.zin + '</button><button type="button" data-v="x" aria-label="Close">' + I.x + '</button></div><div class="vb"><p>Loading…</p></div><div class="vf"><button type="button" data-v="dl">' + I.dl + 'Download</button>' + (f.k === 'photo' ? '<button type="button" data-v="pp">' + I.person + 'Set as Profile Photo</button>' : '') + '<button type="button" data-v="gd">' + DRV + 'Google Drive</button></div>'; v.classList.add('on');
+      var z = 1, b = v.querySelector('.vb'), zoom = function(n){ n = Math.min(6, Math.max(1, n)); var cx = (b.scrollLeft + b.clientWidth / 2) / b.scrollWidth, cy = (b.scrollTop + b.clientHeight / 2) / b.scrollHeight; z = n; b.style.setProperty('--z', z); b.scrollLeft = cx * b.scrollWidth - b.clientWidth / 2; b.scrollTop = cy * b.scrollHeight - b.clientHeight / 2; };
+      v.onclick = function(e){ var q = e.target.closest('[data-v]'); if(!q) return; q = q.dataset.v; if(q === 'x') vclose(); else if(q === 'in') zoom(z * 1.5); else if(q === 'out') zoom(z / 1.5); else if(q === 'dl') need(function(){ return down([f]); }); else if(q === 'pp'){ vclose(); setPP(f); } else if(q === 'gd') away(glink(f)); };
+      b.ondblclick = function(){ zoom(z > 1 ? 1 : 2.5); }; var d0 = 0, z0 = 1, ds = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+      b.addEventListener('touchstart', function(e){ if(e.touches.length === 2){ d0 = ds(e.touches); z0 = z; } }, {passive: true}); b.addEventListener('touchmove', function(e){ if(e.touches.length === 2 && d0){ e.preventDefault(); zoom(z0 * ds(e.touches) / d0); } }, {passive: false});
+      try{ var bl = await blobOf(f); }catch(e){ vclose(); throw e; } if(s !== st || !v.classList.contains('on')) return; vurl = URL.createObjectURL(bl); var im = new Image(); im.onload = function(){ b.innerHTML = ''; b.appendChild(im); }; im.onerror = function(){ b.innerHTML = '<p>This photo type cannot be shown here — please open it in Google Drive.</p>'; }; im.alt = ''; im.src = vurl; });
+  }
+
+  /* تعلیم، طب */
+  function eduForm(m, k, e){ var x = e || {}, sk = k === 'skl', nm = sk ? 'Skill' : k === 'trn' ? 'Training' : 'Record';
+    dlg((e ? 'Edit ' : 'Add ') + nm, inp('feT', sk ? 'Skill' : k === 'trn' ? 'Training / Course' : 'Qualification', x.t, 'maxlength="120" dir="auto"') + inp('feI', sk ? 'Level' : 'Institution', x.i, 'maxlength="120" dir="auto"') + (sk ? '' : '<div class="r2">' + inp('feA', 'From Year', x.a, 'inputmode="numeric" maxlength="4"') + inp('feB', 'To Year', x.b, 'inputmode="numeric" maxlength="4"') + '</div><div class="r2">' + inp('feM', 'Marks', x.mk, 'maxlength="30"') + inp('feG', 'Grade / Division', x.gr, 'maxlength="30"') + '</div>') + inp('feX', 'Remarks', x.rem, 'maxlength="300" dir="auto"') + (sk ? '' : '<label class="ck"><input type="checkbox" id="feV"' + (x.v ? ' checked' : '') + '><span>Verified — I have checked the original</span></label>') + '<div class="er"></div>', [['Cancel'], ['Save', 'y', function(d){
+      var v = {t: val(d, 'feT'), i: val(d, 'feI'), a: val(d, 'feA'), b: val(d, 'feB'), mk: val(d, 'feM'), gr: val(d, 'feG'), rem: val(d, 'feX'), v: !!(d.querySelector('#feV') || {}).checked}, y = function(q){ return !q || (/^\d{4}$/.test(q) && +q >= 1900 && +q <= 2100); }; if(!v.t) return err(d, 'Please write the ' + (sk ? 'skill' : 'name')); if(!y(v.a) || !y(v.b) || (v.a && v.b && v.b < v.a)) return err(d, 'Please check the years');
+      put('e', e, v, {m: m.id, k: k}); }]]); }
+  function put(L, o, v, base){ var c = o && st.D[L].filter(function(q){ return q.id === o.id; })[0]; if(c) Object.assign(c, v); else st.D[L].push(Object.assign({id: nid(L), at: Date.now()}, base, v)); save(); paint(true); }
+  function rmv(L, o, t){ ask('Delete', 'Delete “<b dir="auto">' + E(t) + '</b>”?', 'Delete', function(){ st.D[L] = st.D[L].filter(function(q){ return q.id !== o.id; }); if(L === 'e') st.D.f.forEach(function(f){ if(f.ref === o.id) f.ref = ''; }); save(); paint(true); }); }
+  function eduView(e){ var fs = st.D.f.filter(function(f){ return f.ref === e.id; }); dlg('<span dir="auto">' + E(e.t) + '</span>', [[e.k === 'skl' ? 'Level' : 'Institution', e.i], ['Year', [e.a, e.b].filter(Boolean).join(' – ')], ['Marks', e.mk], ['Grade', e.gr], ['Remarks', e.rem]].filter(function(r){ return r[1]; }).map(function(r){ return '<p><b>' + r[0] + ':</b> <span dir="auto">' + E(r[1]) + '</span></p>'; }).join('') + '<div class="mn">' + fs.map(function(f){ return '<button type="button" data-f="' + f.id + '">📎 <span dir="auto">' + E(f.n) + '</span></button>'; }).join('') + '<button type="button" data-q="add">+ Attach Document</button><button type="button" data-q="ed">Edit</button><button type="button" data-q="rm">Delete</button></div>', [['Close']], function(d){ d.querySelector('.mn').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; K.close(); if(b.dataset.f) view(FF(b.dataset.f)); else if(b.dataset.q === 'add') fileForm('edu', M(e.m), null, e.id); else if(b.dataset.q === 'ed') eduForm(M(e.m), e.k, e); else rmv('e', e, e.t); }; }); }
+  var HI = [['bg', 'Blood Group', 'drop'], ['al', 'Allergies', 'alg'], ['co', 'Medical Conditions', 'med'], ['pd', 'Previous Diseases', 'ste'], ['su', 'Surgeries / Operations', 'cut'], ['ha', 'Hospital Admissions', 'hos'], ['no', 'Medical Notes', 'clip']];
+  function hisForm(m){ var h = m.h || {}; dlg('Edit Medical History', '<label>Blood Group<select id="fhbg">' + opt([['', '—'], 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], h.bg || '') + '</select></label>' + HI.slice(1, 6).map(function(x){ return inp('fh' + x[0], x[1], h[x[0]], 'maxlength="300" dir="auto"'); }).join('') + '<label>Medical Notes<textarea id="fhno" maxlength="1500" dir="auto">' + E(h.no || '') + '</textarea></label>', [['Cancel'], ['Save', 'y', function(d){ var o = M(m.id); if(!o) return; o.h = {}; HI.forEach(function(x){ var v = val(d, 'fh' + x[0]); if(v) o.h[x[0]] = v; }); save(); paint(true); }]]); }
+  var TM = ['Morning', 'Morning & Evening', 'Afternoon', 'Evening', 'Night', 'Morning, Afternoon & Night', 'When needed'], TH = {'Morning': ['08:00'], 'Morning & Evening': ['08:00', '18:00'], 'Afternoon': ['14:00'], 'Evening': ['18:00'], 'Night': ['21:00'], 'Morning, Afternoon & Night': ['08:00', '14:00', '21:00']};
+  function medForm(m, x0){ var x = x0 || {tm: 'Morning', a: K.iso(new Date())}; dlg((x0 ? 'Edit' : 'Add') + ' Medicine', inp('fxN', 'Medicine Name', x.n) + '<div class="r2">' + inp('fxD', 'Dosage', x.ds, 'maxlength="40" dir="auto" placeholder="1 Tablet"') + '<label>Timing<select id="fxT">' + opt(TM, x.tm) + '</select></label></div><div class="r2">' + dat('fxA', 'Start Date', x.a) + dat('fxB', 'End Date', x.b) + '</div>' + (x0 ? '' : '<label class="ck"><input type="checkbox" id="fxR"><span>Remind me every day at these times</span></label>') + '<div class="er"></div>', [['Cancel'], ['Save', 'y', function(d){ var v = {n: val(d, 'fxN'), ds: val(d, 'fxD'), tm: val(d, 'fxT'), a: val(d, 'fxA'), b: val(d, 'fxB')}; if(!v.n) return err(d, 'Please write the medicine name'); if(!iso(v.a) || !iso(v.b) || (v.a && v.b && v.b < v.a)) return err(d, 'Please check the dates'); if(!x0 && d.querySelector('#fxR').checked && TH[v.tm]) st.D.r.push({id: nid('r'), at: Date.now(), m: m.id, k: 'med', t: v.n, n: v.tm, ts: TH[v.tm], on: true}); put('x', x0, v, {m: m.id}); }]]); }
+  var RK = [['med', 'Medicine Reminder', 'pill'], ['visit', 'Follow-up Visit', 'cal'], ['test', 'Medical Test', 'lab']];
+  function remForm(m, r){ var x = r || {k: 'med', on: true}; dlg((r ? 'Edit' : 'Add') + ' Reminder', '<label>Reminder For<select id="frK">' + opt(RK.map(function(k){ return [k[0], k[1]]; }), x.k) + '</select></label>' + inp('frT', '<span id="frL"></span>', x.t) + '<div id="frM"><label>Every day at<select id="frP">' + opt(TM.slice(0, 6), x.n || TM[0]) + '</select></label></div><div class="r2" id="frV">' + dat('frD', 'Date', x.d) + inp('frH', 'Time', x.h || '10:00', 'type="time"') + '</div><p style="font-size:13px">The phone alert only says “My Family reminder” — no name or medicine is shown.</p><div class="er"></div>', [['Cancel'], ['Save', 'y', function(d){ var k = val(d, 'frK'), v = {k: k, t: val(d, 'frT'), on: true, n: '', ts: [], d: '', h: ''}; if(!v.t) return err(d, 'Please write the details'); if(k === 'med'){ v.n = val(d, 'frP'); v.ts = TH[v.n]; } else { v.d = val(d, 'frD'); v.h = val(d, 'frH').slice(0, 5) || '10:00'; if(!v.d || !iso(v.d)) return err(d, 'Please select the date'); if(new Date(v.d + 'T' + v.h + ':00') < new Date()) return err(d, 'This time has already passed'); } put('r', r, v, {m: m.id}); if(st.D.s.rem === false) K.toast('Phone alerts are off — turn them on in Settings', 4500); }]], function(d){ var up = function(){ var k = val(d, 'frK'); d.querySelector('#frL').textContent = k === 'med' ? 'Medicine Name' : k === 'visit' ? 'Doctor / Hospital' : 'Test Name'; d.querySelector('#frM').style.display = k === 'med' ? '' : 'none'; d.querySelector('#frV').style.display = k === 'med' ? 'none' : ''; }; d.querySelector('#frK').onchange = up; up(); }); }
+
+  /* ---------- صفحے ---------- */
+  var top0 = function(){ return '<div class="top"><img src="icons/icon-192.png" alt=""><span>My City Shines</span></div>'; };
+  var head = function(ic, t, s, r, big){ return '<div class="hd"><button type="button" data-a="back" aria-label="Back">' + I.back + '</button><div class="tt' + (big ? '' : ' s') + '">' + (ic || '') + '<div><h1>' + t + '</h1>' + (s ? '<p>' + s + '</p>' : '') + '</div></div>' + (r === 'q' ? '<button type="button" class="q" data-a="help" aria-label="Help"><i>?</i></button>' : r ? '<button type="button" data-a="' + r + '" aria-label="More">' + S('<g fill="currentColor" stroke="none"><circle cx="4.500" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19.500" cy="12" r="2.200"/></g>') + '</button>' : '<span></span>') + '</div>'; };
+  var sh = function(ic, t, btn, tint){ return '<div class="sh' + (tint ? ' t' : '') + '">' + ic + '<span>' + t + '</span>' + (btn || '') + '</div>'; }, B = function(a, t, c, x){ return '<button type="button" class="b ' + (c || '') + '" data-a="' + a + '"' + (x || '') + '>' + t + '</button>'; };
+  var ids = function(m){ return '<div class="cn">' + bf(m) + ': ' + E(idn(m)) + '</div>'; };
+  var miss = function(){ return '<button type="button" class="no" id="famMiss" data-a="conn" hidden>' + DRV.replace('<svg', '<svg width="26" height="24"') + '<span>Photos are in your Google Drive — tap to load them</span></button>'; };
+
+  function home(){
+    var me = by('self')[0], fa = by('father')[0], mo = by('mother')[0], W = by('wife'), s = summary(), x = expiries(st.D), or = kids(''), ot = by('other'), g = st.D.g;
+    var par = function(m, r, t){ return m ? '<button type="button" class="c" data-a="mem" data-id="' + m.id + '">' + mem(m.id).replace(/^<button type="button"/, '<span').replace(/<\/button>$/, '</span>') + '<span class="g1"><span class="rl">' + t + '</span><div class="nm" dir="auto">' + E(m.n) + '</div><div class="cn">' + (m.cn ? E(m.cn) : 'CNIC: —') + '</div>' + badge(m) + '</span><span class="ar">›</span></button>' : '<button type="button" class="c ad" data-a="add" data-r="' + r + '">+ Add ' + (r === 'father' ? 'Father' : 'Mother') + '</button>'; };
+    var ks = function(L, w){ return '<h4>' + I.people + 'Children (' + pad(L.length) + ')</h4>' + (L.length ? '<div class="kd">' + L.slice(0, 5).map(function(k){ return mem(k.id); }).join('') + (L.length > 5 ? '<button type="button" class="mo" data-a="kids" data-id="' + w + '">+' + (L.length - 5) + '</button>' : '') + '</div>' : '') + '<button type="button" class="pl" data-a="add" data-r="child" data-mo="' + w + '">' + I.people + 'Add Children</button>'; };
+    var row = function(m){ return '<button type="button" class="rw" data-a="mem" data-id="' + m.id + '">' + mem(m.id).replace(/^<button type="button"/, '<span style="--a:46px"').replace(/<\/button>$/, '</span>') + '<span class="g1"><b dir="auto">' + E(m.n) + '</b><small>' + E(rel(m)) + '</small></span>' + badge(m) + '<span class="ar">›</span></button>'; };
+    return top0() + '<div class="bd">' + head(X.tree, 'My Family Tree &amp; Records', 'Personal Family Information, Documents &amp; Certificates', 'q', 1) + (st.off ? '<div class="no"><span>📴 No internet — showing the copy saved on this phone. Changes will be saved online later.</span></div>' : '') + miss()
+      + '<div class="c sf">' + mem(me.id) + '<div class="g1"><div class="rl">My Information (Self)</div><div class="nm" dir="auto">' + E(me.n) + '</div>' + ids(me) + badge(me) + '</div><button type="button" class="sq" data-a="edit" data-id="' + me.id + '">' + I.pen + 'Edit</button><button type="button" class="sq" data-a="mem" data-id="' + me.id + '">' + X.id + 'Details</button></div>'
+      + '<div class="pr">' + par(fa, 'father', 'My Father') + par(mo, 'mother', 'My Mother') + '</div>'
+      + '<div class="c">' + sh(I.two, 'My Wives (' + pad(W.length) + ')', B('add', I.plus + (W.length ? 'Add Another Wife' : 'Add Wife'), '', ' data-r="wife"'))
+      + W.map(function(w, i){ var L = kids(w.id); return '<div class="c wf"><div class="lf">' + mem(w.id) + '<div class="g1"><button type="button" class="dt" data-a="wm" data-id="' + w.id + '" aria-label="More">' + I.dots + '</button><div class="rl">Wife ' + pad(i + 1) + '</div><div class="nm" dir="auto">' + E(w.n) + '</div><div class="cn">' + (w.cn ? E(w.cn) : 'CNIC: —') + '</div>' + badge(w) + '</div></div><div class="rt">' + ks(L, w.id) + '</div><button type="button" class="ab ar" style="min-width:24px" data-a="kids" data-id="' + w.id + '" aria-label="Open">›</button></div>'; }).join('')
+      + (or.length || !W.length ? '<div class="c wf" style="justify-content:center"><div class="rt" style="border:0;margin:0;padding:0">' + ks(or, '') + '</div></div>' : '') + '</div>'
+      + (ot.length ? '<div class="c">' + sh(I.people, 'Other Family Members (' + pad(ot.length) + ')') + ot.map(row).join('') + '</div>' : '')
+      + '<div class="c">' + sh(I.grow, 'Family Summary') + '<div class="sm">' + [[I.people, s.mem, 'Family Mem&shy;bers'], [X.hrt, s.wives, 'Wives'], [X.face, s.kids, 'Chil&shy;dren'], [X.doc, s.docs, 'Docu&shy;ments'], [X.ok, s.ok, 'Valid', 'g'], [I.clock, s.soon, 'Expir&shy;ing Soon', 'o'], [X.no, s.exp, 'Expired', 'r']].map(function(c){ return '<div class="' + (c[3] || '') + '">' + c[0] + '<b>' + pad(c[1]) + '</b>' + c[2] + '</div>'; }).join('') + '</div></div>'
+      + '<div class="c">' + sh(I.cal, '<span style="font-size:.85em">Upcoming Document Expiry Reminders</span>', x.length > 3 ? '<button type="button" class="ab" style="flex-direction:row;font-size:14px" data-a="exp">View All ›</button>' : '', 1) + (x.length ? x.slice(0, 3).map(exRow).join('') : '<div class="em">Add CNIC, B-Form or passport expiry dates — reminders appear here by themselves.</div>') + '</div>'
+      + '<div class="bb"><button type="button" data-a="tree"><i>' + X.treew + '</i>View Family Tree</button><button type="button" data-a="add">' + I.padd + 'Add Member</button><button type="button" data-a="add" data-r="child">' + I.people + 'Add Children</button><button type="button" data-a="drive">' + DRV + 'Google Drive<em class="' + (g.on ? '' : 'no') + '">(' + (g.on ? 'Connected' : 'Not connected') + ')</em></button><button type="button" data-a="set">' + I.gear + 'Settings</button><button type="button" data-a="help">' + X.info + 'Help</button></div>';
+  }
+  function exRow(e){ return '<button type="button" class="rw" data-a="mem" data-id="' + e.m.id + '"' + (e.f ? ' data-t="docs"' : '') + '><span class="ic">' + X[e.ic] + '</span><span class="g1"><b dir="auto">' + E(e.m.n) + (e.m.r === 'child' ? ' (' + rel(e.m) + ')' : '') + ' – ' + E(e.t) + '</b><small>Expiry: ' + K.fd(e.exp) + ' (' + dleft(e.exp) + ')</small></span>' + eb(e.exp) + '<span class="ar">›</span></button>'; }
+  function fRow(f, big){ var i = /^image\//.test(f.mt); return '<div class="rw"><button type="button" class="ic' + (i ? '' : ' pdf') + '" style="padding:0;position:relative;overflow:hidden" data-a="view" data-id="' + f.id + '" aria-label="View">' + (i ? X.img + '<span class="th" style="position:absolute;inset:0;background:none"><img alt="" hidden data-th="' + f.id + '"></span>' : 'PDF') + '</button><div class="g1"><b dir="auto">' + E(f.n) + '</b><small>' + (f.k === 'med' ? [K.fd(f.dt), E(f.lab || ''), size(f.sz)].filter(Boolean).join(' | ') : (f.ty ? E(f.ty) + ' | ' : '') + 'Added: ' + K.fd(K.iso(new Date(f.at))) + ' | ' + size(f.sz)) + (f.exp ? '<br>Expiry: ' + K.fd(f.exp) + ' ' + eb(f.exp) : '') + '</small></div><button type="button" class="ab" data-a="view" data-id="' + f.id + '" aria-label="View">' + X.eye + (big ? 'View' : '') + '</button>' + (big ? '<button type="button" class="ab" data-a="dl" data-id="' + f.id + '">' + I.dl + 'Download</button>' : '') + '<button type="button" class="ab" style="min-width:32px" data-a="fm" data-id="' + f.id + '" aria-label="More">' + I.dots + '</button></div>'; }
+  var tabs = function(L, on, a){ return '<div class="tb">' + L.map(function(t){ return '<button type="button" data-a="' + a + '" data-t="' + t[0] + '" class="' + (t[0] === on ? 'on' : '') + '">' + t[1] + t[2] + '</button>'; }).join('') + '</div>'; }, bk = function(){ return B('back', I.back + 'Back to Member'); }, od = function(m, sub){ return B('od', DRV + 'Open in Google Drive', 'l', ' data-s="' + sub + '"'); };
+  var fld = function(l, v, w){ return '<div class="' + (w || '') + '"><small>' + l + '</small><span dir="auto">' + (v || '—') + '</span></div>'; };
+  function member(m){
+    var P = F(m.id, ['photo']), D = F(m.id, ['doc', 'cert']), EN = st.D.e.filter(function(e){ return e.m === m.id; }).length, b = bf(m), cp1 = function(k, t){ var f = F(m.id, [k])[0]; return '<div><h4>' + b + ' ' + t + ' Photo</h4><button type="button" class="th" data-a="' + (f ? 'view' : 'up') + '" data-k="' + k + '" data-id="' + (f ? f.id : '') + '">' + (f ? X.id + '<img alt="" hidden data-th="' + f.id + '">' : '<span>+ Add Photo</span>') + '</button>' + (f ? '<div class="ac"><button type="button" class="ab" data-a="view" data-id="' + f.id + '">' + X.eye + 'View</button><button type="button" class="ab" data-a="up" data-k="' + k + '">' + X.rep + 'Replace</button><button type="button" class="ab" data-a="rmf" data-id="' + f.id + '">' + I.bin + 'Delete</button></div>' : '') + '</div>'; };
+    var L = tabM === 'docs' ? F(m.id, ['doc']) : tabM === 'cert' ? F(m.id, ['cert']) : D, go = function(p, ic, t){ return '<button type="button" class="c rw" style="border-top:1px solid #e3d5c6" data-a="go" data-p="' + p + '">' + '<span class="ic">' + ic + '</span><span class="g1"><b>' + t + '</b></span><span class="ar">›</span></button>'; };
+    var dl = '<div class="c">' + sh(X.fold, (tabM === 'docs' ? 'Documents' : tabM === 'cert' ? 'Certificates' : 'Documents &amp; Certificates') + ' (' + pad(L.length) + ')', B('up', I.plus + (tabM === 'cert' ? 'Add Certificate' : 'Add Document'), '', ' data-k="' + (tabM === 'cert' ? 'cert' : 'doc') + '"'), 1) + (L.length ? L.map(function(f){ return fRow(f); }).join('') : '<div class="em">Nothing added yet.</div>') + '</div>';
+    return top0() + '<div class="bd">' + head('', 'Family Member Details', '', 'mm') + miss() + '<div class="c hp">' + mem(m.id) + '<div class="g1"><div class="nm" style="font-size:clamp(17px,5vw,25px)" dir="auto">' + E(m.n) + '</div><div class="cn" style="white-space:normal">Relationship: ' + E(rel(m)) + (m.r === 'child' && M(m.mo) ? ' of <span dir="auto">' + E(M(m.mo).n) + '</span>' : '') + '</div>' + ids(m) + badge(m) + '</div><button type="button" class="sq" data-a="edit" data-id="' + m.id + '">' + I.pen + 'Edit</button></div>'
+      + tabs([['profile', I.person, 'Profile'], ['photos', X.img, 'Photos'], ['docs', X.doc, 'Docu&shy;ments'], ['cert', X.cert, 'Certifi&shy;cates'], ['more', I.dots, 'More']], tabM, 'tm')
+      + (tabM !== 'profile' ? dl : '<div class="c">' + sh(I.person, 'Personal Information', '', 1) + '<div class="fg">' + fld('Full Name', E(m.n), 'w3') + fld('Gender', E(m.g), 'w3') + fld('Date of Birth', K.fd(m.dob), 'w3') + fld('Mobile Number', E(m.mob), 'w3') + fld('Status', badge(m), 'w3') + (m.st === 'dec' ? fld('Date of Death', K.fd(m.dod), 'w3') : fld('Age', age(m) != null ? age(m) + ' Years' : '', 'w3')) + fld('Remarks', E(m.rem), 'w6') + '</div></div>'
+      + '<div class="c">' + sh(X.id, b + ' Information', '', 1) + '<div class="fg">' + fld(b + ' Number', E(m.cn), 'w6') + fld('Issue Date', K.fd(m.ci), 'w3') + fld('Expiry Date', K.fd(m.ce) + (m.ce && m.st !== 'dec' ? ' ' + eb(m.ce) : ''), 'w3') + '</div><div class="c2">' + cp1('cnicf', 'Front') + cp1('cnicb', 'Back') + '</div></div>'
+      + '<button type="button" class="c rw" style="border-top:1px solid #e3d5c6" data-a="go" data-p="photos"><span class="ic">' + X.img + '</span><span class="g1"><b>Photo Gallery (' + P.length + ')</b></span>' + P.slice(0, 3).map(function(f){ return '<span class="th" style="width:36px;height:36px;flex:none"><img alt="" hidden data-th="' + f.id + '"></span>'; }).join('') + '<span class="ar">›</span></button>' + go('education', X.grad, 'Education Record' + (EN ? ' (' + EN + ')' : '')) + go('medical', X.med, 'Medical History') + dl)
+      + '<div class="bt">' + B('share', X.shr + 'Share (Optional)', 'l') + B('od', DRV + 'Open in Google Drive', 'l', ' data-s=""') + B('back', I.back + 'Back') + '</div>';
+  }
+  var CI = {All: X.lst, Personal: X.img, Family: I.people, Events: I.cal, Medical: X.med, Other: X.mov};
+  function photos(m){
+    var A = F(m.id, ['photo']), L = cat === 'All' ? A : A.filter(function(f){ return f.c === cat; }), n = Object.keys(sel).length;
+    return top0() + '<div class="bd">' + head(X.img, 'Photo Gallery', '', 'gm') + miss() + '<div class="c hp">' + mem(m.id) + '<div class="g1"><div class="nm"><span dir="auto">' + E(m.n) + '</span> <span style="font-weight:500">(' + E(rel(m)) + ')</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px"><span class="cn">Total Photos: ' + A.length + '</span>' + B('up', I.plus + 'Add Photos', '', ' data-k="photo"') + '</div></div></div>'
+      + tabs(['All'].concat(CAT).map(function(c){ return [c, CI[c], c + '<br>(' + (c === 'All' ? A.length : A.filter(function(f){ return f.c === c; }).length) + ')']; }), cat, 'cat')
+      + (L.length ? '<div class="gr">' + L.map(function(f){ return '<div class="p' + (sel[f.id] ? ' on' : '') + '"><button type="button" class="th" data-a="' + (selOn ? 'ck' : 'view') + '" data-id="' + f.id + '" aria-label="' + E(f.n) + '">' + X.img + '<img alt="" hidden data-th="' + f.id + '"></button><button type="button" class="ck" data-a="ck" data-id="' + f.id + '" aria-label="Select"><i>' + I.tick + '</i></button><button type="button" class="mn" data-a="fm" data-id="' + f.id + '" aria-label="More"><i>' + I.dots + '</i></button></div>'; }).join('') + '</div>' : '<div class="c em">No photos here yet. Tap “Add Photos”.</div>')
+      + '<div class="q4"><button type="button" class="sq" data-a="sel">' + I.calok.replace(/<path d="M3 9.*?"\/>/, '') + (n && n === L.length ? 'Clear' : n ? 'Select All' : 'Select') + '</button><button type="button" class="sq" data-a="sdl">' + I.dl + 'Download</button><button type="button" class="sq" data-a="smv">' + X.mov + 'Move</button><button type="button" class="sq" data-a="srm">' + I.bin + 'Delete</button></div>' + B('spp', I.person + 'Set as Profile Photo' + (n ? ' (' + n + ' selected)' : ''), 'l wd') + '<div class="bt">' + bk() + '</div>';
+  }
+  function medical(m){
+    var R = F(m.id, ['med']).sort(function(a, b){ return (b.dt || '') < (a.dt || '') ? -1 : (b.dt || '') > (a.dt || '') ? 1 : 0; }), H = m.h || {}, MX = st.D.x.filter(function(x){ return x.m === m.id; }), RM = st.D.r.filter(function(x){ return x.m === m.id; }), td = K.iso(new Date()), all = tabH !== 'hist', ag = m.st === 'dec' ? (m.dod ? age(m, m.dod) : null) : age(m), h = '';
+    var act = function(x){ return x.b && x.b < td ? '<span class="st n">Ended</span>' : x.a && x.a > td ? '<span class="st w">Upcoming</span>' : '<span class="st">Active</span>'; }, eb2 = function(x){ return '<button type="button" class="ab" data-a="xe" data-id="' + x.id + '" aria-label="Edit">' + I.pen + '</button><button type="button" class="ab" data-a="xd" data-id="' + x.id + '" aria-label="Delete">' + I.bin + '</button>'; };
+    if(!all) h += '<div class="c">' + sh(I.clip, 'Medical History', B('he', I.pen + 'Edit', 'l'), 1) + '<div class="fg">' + HI.map(function(x, i){ return '<div class="' + (i === 6 ? 'w6' : 'w3') + ' mi">' + (X[x[2]] || I[x[2]]) + '<span><small>' + x[1] + '</small><span dir="auto">' + E(H[x[0]] || '—') + '</span></span></div>'; }).join('') + '</div></div>';
+    if(!all || tabH === 'rep') h += '<div class="c">' + sh(X.rpt, 'Medical Reports (' + pad(R.length) + ')', B('up', I.plus + 'Add Report', '', ' data-k="med"'), 1) + (R.length ? R.slice(0, tabH === 'rep' || allR ? 999 : 3).map(function(f){ return fRow(f, 1); }).join('') : '<div class="em">No reports or prescriptions yet.</div>') + (R.length > 3 && !allR && tabH !== 'rep' ? '<div style="text-align:center;padding:8px">' + B('allr', X.lst + 'View All Reports (' + R.length + ')', 'l') + '</div>' : '') + '</div>';
+    if(!all || tabH === 'med') h += '<div class="c">' + sh(X.pill, 'Medicine Record (' + pad(MX.length) + ')', B('xa', I.plus + 'Add Medicine'), 1) + (MX.length ? '<table class="md"><thead><tr><th>Medicine Name</th><th>Dosage</th><th>Timing</th><th>Start Date</th><th>End Date</th><th>Status</th><th></th></tr></thead><tbody>' + MX.map(function(x){ return '<tr><td dir="auto"><b>' + E(x.n) + '</b></td><td dir="auto">' + E(x.ds || '—') + '</td><td>' + E(x.tm) + '</td><td>' + (K.fd(x.a) || '—') + '</td><td>' + (K.fd(x.b) || '—') + '</td><td>' + act(x) + '</td><td style="white-space:nowrap">' + eb2(x) + '</td></tr>'; }).join('') + '</tbody></table>' + MX.map(function(x){ return '<div class="mc"><div class="g1"><b dir="auto">' + E(x.n) + '</b> ' + act(x) + '<div class="cn" style="white-space:normal">' + [x.ds, x.tm].filter(Boolean).map(E).join(' · ') + '</div><div class="cn" style="white-space:normal">Start: ' + (K.fd(x.a) || '—') + ' · End: ' + (K.fd(x.b) || '—') + '</div></div>' + eb2(x) + '</div>'; }).join('') : '<div class="em">No medicines added.</div>') + '</div>';
+    if(!all || tabH === 'rem') h += '<div class="c">' + sh(I.bell, 'Reminders &amp; Follow-ups', B('ra', I.plus + 'Add Reminder'), 1) + (RM.length ? '<div class="rm">' + RM.map(function(r){ var k = RK.filter(function(q){ return q[0] === r.k; })[0]; return '<div>' + (X[k[2]] || I[k[2]]) + '<button type="button" class="tx" data-a="re" data-id="' + r.id + '"><b>' + k[1] + '</b><span dir="auto">' + E(r.t) + '</span>' + (r.k === 'med' ? ' – ' + E(r.n) : '<br>' + (r.d < td ? 'Date passed: ' : r.k === 'visit' ? 'Next Visit: ' : 'Due: ') + K.fd(r.d) + ', ' + K.h12(r.h)) + '</button><button type="button" class="sw' + (r.on ? ' on' : '') + '" role="switch" aria-checked="' + !!r.on + '" data-a="rt" data-id="' + r.id + '" aria-label="On / Off"><i></i></button></div>'; }).join('') + '</div>' : '<div class="em">No reminders yet.</div>') + '</div>';
+    return top0() + '<div class="bd">' + head(X.med, 'Medical History &amp; Records', 'Family Member Health Information', 'q', 1) + miss() + '<div class="c hp" style="--a:clamp(62px,18vw,96px)">' + mem(m.id) + '<div class="g1"><div class="nm" dir="auto">' + E(m.n) + '</div><div class="cn" style="white-space:normal">Relationship: ' + E(rel(m)) + '</div>' + (ag != null || m.dod ? '<div class="cn" style="white-space:normal">' + [ag != null ? (m.st === 'dec' ? 'Age at Death: ' : 'Age: ') + ag + ' Years' : '', m.st === 'dec' && m.dod ? 'Died: ' + K.fd(m.dod) : ''].filter(Boolean).join(' | ') + '</div>' : '') + badge(m) + '</div>' + B('back', I.person + 'Member Info', 'l') + '</div>'
+      + tabs([['hist', I.clip, 'Medical History'], ['rep', X.rpt, 'Medical Reports'], ['med', X.pill, 'Medicine Record'], ['rem', I.bell, 'Remin&shy;ders']], tabH, 'th') + h + '<div class="bt">' + B('up', X.fold + 'Upload Document', 'l', ' data-k="med"') + od(m, 'Medical') + bk() + '</div>';
+  }
+  function education(m){
+    var k = tabE === 'cert' ? '' : tabE, L = st.D.e.filter(function(e){ return e.m === m.id && e.k === k; }).sort(function(a, b){ return (b.b || b.a || 0) - (a.b || a.a || 0); }), A = F(m.id, ['edu']), C = tabE === 'cert' ? A.filter(function(f){ return ['Degree', 'Diploma', 'Certificate'].indexOf(f.ty) >= 0; }) : A, T = {edu: ['Education Record', 'Add Record'], trn: ['Trainings', 'Add Training'], skl: ['Skills', 'Add Skill']}[tabE], n = allD || tabE === 'cert' ? 999 : 3;
+    return top0() + '<div class="bd">' + head(X.grad, 'Education Record', '', 'q') + miss() + '<div class="c hp" style="--a:clamp(66px,19vw,100px)">' + mem(m.id) + '<div class="g1"><div class="nm"><span dir="auto">' + E(m.n) + '</span> <span style="font-weight:500">(' + E(rel(m)) + ')</span></div><div class="cn" style="white-space:normal">Education &amp; Academic Records</div></div></div>'
+      + tabs([['edu', X.grad, 'Education'], ['cert', X.cert, 'Certificates'], ['trn', X.rpt, 'Trainings'], ['skl', I.two, 'Skills']], tabE, 'te')
+      + (T ? '<div class="c">' + sh(tabE === 'skl' ? I.two : X.grad, T[0] + ' (' + pad(L.length) + ')', B('ea', I.plus + T[1]), 1) + (L.length ? L.map(function(e){ return '<button type="button" class="rw" data-a="ev" data-id="' + e.id + '"><span class="ic">' + X.grad + '</span><span class="g1"><b dir="auto">' + E(e.t) + '</b>' + (e.i ? '<small>' + (e.k === 'skl' ? 'Level' : 'Institution') + ': <span dir="auto">' + E(e.i) + '</span></small>' : '') + (e.a || e.b ? '<small>Year: ' + [e.a, e.b].filter(Boolean).join(' – ') + '</small>' : '') + (e.mk || e.gr ? '<small>' + [e.mk && 'Marks: ' + E(e.mk), e.gr && 'Grade: ' + E(e.gr)].filter(Boolean).join(' | ') + '</small>' : '') + '</span>' + (e.v ? '<span class="st">' + I.tick + 'Verified</span>' : '') + '<span class="ar">›</span></button>'; }).join('') : '<div class="em">Nothing added yet.</div>') + '</div>' : '')
+      + '<div class="c">' + sh(X.fold, (tabE === 'cert' ? 'Certificates, Degrees &amp; Diplomas' : 'Attached Documents') + ' (' + pad(C.length) + ')', B('up', I.plus + 'Add Document', '', ' data-k="edu"'), 1) + (C.length ? C.slice(0, n).map(function(f){ return fRow(f); }).join('') : '<div class="em">No documents yet.</div>') + (C.length > n ? '<div style="text-align:center;padding:8px">' + B('alld', X.lst + 'View All Documents (' + C.length + ')', 'l') + '</div>' : '') + '</div><div class="bt">' + od(m, 'Education') + bk() + '</div>';
+  }
+  function paint(keep){
+    if(!st || phase !== 'open' || !K.shown('fam858')) return; var p = pg[pg.length - 1], m = p.m && M(p.m), sc = box().querySelector('.pg'), y = sc.scrollTop; if(p.p !== 'home' && !m){ pg = [{p: 'home'}]; p = pg[0]; }
+    gen++; inn().innerHTML = (p.p === 'home' ? home() : p.p === 'member' ? member(m) : p.p === 'photos' ? photos(m) : p.p === 'medical' ? medical(m) : education(m)) + '<div class="up">' + upTx + '</div></div>'; sc.scrollTop = keep ? y : 0; thumbs();
+  }
+  function go(p, m){ var c = pg[pg.length - 1]; if(c) c.y = box().querySelector('.pg').scrollTop; pg.push({p: p, m: m}); selOn = false; sel = {}; cat = 'All'; allR = allD = false; if(p === 'medical') tabH = 'hist'; if(p === 'education') tabE = 'edu'; paint(); }
+  window.famBack = function(){ if(phase !== 'open' || pg.length < 2) return false; pg.pop(); selOn = false; sel = {}; paint(); box().querySelector('.pg').scrollTop = pg[pg.length - 1].y || 0; return true; };
+
+  /* ---------- ترتیبات، مدد، درخت، Drive ---------- */
+  function treeDlg(){ var n = function(m){ return '<div class="n"><small>' + E(rel(m)) + '</small><span dir="auto">' + E(m.n) + '</span></div>'; }, up = by('father').concat(by('mother')), W = by('wife'), or = kids(''), fm = function(h, L){ return '<div class="fm">' + h + (L.length ? '<div class="ln"></div><div class="rr">' + L.map(n).join('') + '</div>' : '') + '</div>'; };
+    dlg('Family Tree', '<div class="tr">' + (up.length ? '<div class="rr">' + up.map(n).join('') + '</div><div class="ln"></div>' : '') + '<div class="rr">' + n(by('self')[0]) + '</div>' + (W.length || or.length ? '<div class="ln"></div><div class="rr" style="align-items:flex-start">' + W.map(function(w){ return fm(n(w), kids(w.id)); }).join('') + (or.length ? fm('', or) : '') + '</div>' : '') + (by('other').length ? '<p style="margin:12px 0 5px"><b>Other Family Members</b></p><div class="rr">' + by('other').map(n).join('') + '</div>' : '') + '</div>', [['Close', 'y']]); }
+  function helpDlg(){ dlg('My Family — Help', ['Tap any photo to open that person’s page.', 'Add each child under the right mother with “Add Children”.', 'Photos and documents are kept only in your own Google Drive. The app can see only the files it creates.', 'Names, dates and numbers are saved encrypted in your MCS account. No other user can see them.', 'My Family locks when you leave this page or keep the app closed for one minute.', 'Reminders come 30 days, 7 days and on the day of expiry.'].map(function(t){ return '<p>• ' + t + '</p>'; }).join(''), [['Close', 'y']]); }
+  function driveDlg(){ var g = st.D.g; dlg('Google Drive', '<p><b>Status:</b> ' + (g.on ? (live() ? '✅ Connected and ready' : '✅ Connected — Google will confirm once when you open or add a file') : '⚠️ Not connected') + '</p>' + (g.mail ? '<p><b>Account:</b> ' + E(g.mail) + '</p>' : '') + '<p><b>Files saved:</b> ' + st.D.f.length + '</p><div class="mn">' + (g.on ? '<button type="button" data-q="od">Open My Family folder</button><button type="button" data-q="re">Reconnect</button><button type="button" data-q="off">Disconnect</button>' : '<button type="button" data-q="re">Connect Google Drive</button>') + '</div>', [['Close']], function(d){ d.querySelector('.mn').onclick = function(e){ var q = (e.target.closest('[data-q]') || {dataset: {}}).dataset.q; if(!q) return; K.close(); if(q === 'od') openF(null, ''); else if(q === 're') need(function(){ K.toast('✅ Google Drive connected'); }, !st.D.f.length); else ask('Disconnect Google Drive', 'Your files stay safe in your Google Drive. You cannot add or open them here until you connect again.', 'Disconnect', function(){ tok = ''; st.D.g.on = 0; save(); paint(true); K.toast('Google Drive disconnected'); }); }; }); }
+  function openF(m, sub){ var u = function(i){ return 'https://drive.google.com/drive/folders/' + encodeURIComponent(i); }, s = st, have = m ? (sub ? m.fo && m.fo[sub] : m.fo && m.fo.r) : s.D.g.root; if(have) return away(u(have)); need(async function(){ var i = m ? await mfold(s, m, sub) : await root(s); save(s); dlg('Google Drive', '<p>The folder is ready.</p>', [['Close'], ['Open', 'y', function(){ away(u(i)); }]]); }); }
+  async function setDlg(){ var c = await get('c:' + st.mob), can = await bioCan(); if(!st) return; dlg('My Family Settings', '<label class="ck"><input type="checkbox" id="fsB"' + (c ? ' checked' : '') + (can ? '' : ' disabled') + '><span>Unlock with this phone’s fingerprint / face' + (can ? '' : ' (not available on this device)') + '</span></label><label class="ck"><input type="checkbox" id="fsR"' + (st.D.s.rem !== false ? ' checked' : '') + '><span>Phone alerts for expiry dates and reminders (no private details shown)</span></label><p style="font-size:13.5px">Your MCS PIN always works. Change it from My Account.</p>', [['Cancel'], ['Lock Now', '', function(){ lockNow(); return false; }], ['Save', 'y', function(d){ var b = d.querySelector('#fsB').checked, r = d.querySelector('#fsR').checked; if(r !== (st.D.s.rem !== false)){ st.D.s.rem = r; save(); } if(b && !c) bioOn(); else if(!b && c) del('c:' + st.mob).then(function(){ K.toast('Fingerprint unlock is off'); }); }]]); }
+
+  /* ---------- تالا ---------- */
+  var b64 = function(u){ return btoa(String.fromCharCode.apply(null, new Uint8Array(u))); }, unb = function(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }, rnd = function(n){ return crypto.getRandomValues(new Uint8Array(n)); };
+  async function bioCan(){ try{ return !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; } }
+  async function bioOn(){ var s = st; if(!s) return; ext = Date.now(); try{ var c = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: 'My City Shines'}, user: {id: rnd(16), name: 'My Family', displayName: 'My Family'}, pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, attestation: 'none', timeout: 60000}}); await set('c:' + s.mob, b64(c.rawId)); K.toast('✅ Fingerprint / face unlock is on'); }catch(e){ K.toast('Fingerprint unlock was not turned on'); } ext = 0; }
+  async function bioAsk(id){ ext = Date.now(); try{ var r = await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type: 'public-key', id: unb(id), transports: ['internal']}], userVerification: 'required', timeout: 60000}}); return !!(new Uint8Array(r.response.authenticatorData)[32] & 4); }catch(e){ return false; }finally{ ext = 0; } }
+  function scr(h){ gen++; inn().innerHTML = top0() + '<div class="bd">' + head(X.tree, 'My Family Tree &amp; Records', 'Personal Family Information, Documents &amp; Certificates', '', 1) + '<div class="lk">' + h + '</div></div>'; box().querySelector('.pg').scrollTop = 0; }
+  function scrub(){ if(st || jobs) return; Object.keys(urls).forEach(function(k){ URL.revokeObjectURL(urls[k]); }); urls = {}; }
+  function wipe(){ if(st){ var s = st; if(s.dirty){ clearTimeout(s.t); push(s); } st = null; } vclose(); if(phase === 'open' && dlgOn()) K.close(); pg = []; sel = {}; selOn = false; phase = ''; scrub(); inn().innerHTML = ''; }
+  function lockNow(){ wipe(); if(K.shown('fam858')) lockPage(false); }
+  async function lockPage(auto){
+    var me = K.me(), my = ++gen; phase = 'lock'; if(!me || !me.tok){ scr('<div class="big">' + X.lock + '</div><h2>Log in first</h2><p>My Family is private and is kept in your own account.</p>' + B('login', 'Log In / Sign Up')); return; }
+    var c = null; try{ c = await get('c:' + me.mob); }catch(e){} if(phase !== 'lock' || my !== gen) return;
+    scr('<div class="big">' + X.lock + '</div><h2>My Family is locked</h2><p>Enter your MCS PIN to open your private family records.</p><input type="password" id="famPin" inputmode="numeric" autocomplete="off" maxlength="64" aria-label="MCS PIN" placeholder="••••"><div class="er" id="famEr"></div>' + B('pin', 'Unlock') + (c ? B('bio', X.fin + 'Use Fingerprint / Face', 'l') : ''));
+    var i = $('famPin'); i.onkeydown = function(e){ if(e.key === 'Enter') pinGo(); }; if(c && auto) bioGo(c, true);
+  }
+  var ferr = function(t){ var e = $('famEr'); if(e) e.innerHTML = t; };
+  async function pinGo(){ var i = $('famPin'), me = K.me(); if(!i || i.disabled || !me) return; if(i.value.length < 4) return ferr('Please enter your PIN'); var b = inn().querySelector('[data-a="pin"]'); i.disabled = b.disabled = true; ferr('Checking…'); var r = await post({op: 'vpin', tok: me.tok, pw: i.value}); if(phase !== 'lock' || !i.isConnected) return; i.disabled = b.disabled = false; i.value = '';
+    if(r.ok) return enter(me, true); if(r.reason === 'no_pw') return scr('<div class="big">' + X.lock + '</div><h2>Create your MCS PIN</h2><p>Your account has no PIN yet. Set a PIN first — it will protect My Family.</p>' + B('setpin', 'Set PIN') + B('relock', 'I have set my PIN', 'l'));
+    ferr(r.reason === 'pin' ? 'Wrong PIN' + (r.left <= 3 ? ' — ' + r.left + ' tries left' : '') : r.reason === 'wait' ? 'Too many wrong tries — please wait 15 minutes' : r.reason === 'session' ? 'Please log in again from My Account' : r.reason === 'net' ? 'No internet — please check your connection' : 'Could not check right now — please try again'); i.focus(); }
+  async function bioGo(c, quiet){ var me = K.me(); c = c || await get('c:' + me.mob); if(!c) return; var ok = await bioAsk(c); if(phase !== 'lock') return; if(ok) return enter(me, false); if(!quiet) ferr('Not recognised — please use your PIN'); }
+  async function enter(me, byPin){
+    phase = 'load'; scr('<div class="em">Opening your family records…</div>'); var s = {mob: me.mob, tok: me.tok, D: norm(null), base: null, ver: 0, dirty: false}, had = false;
+    try{ var u = await sget('d:' + me.mob); if(u){ var o = JSON.parse(new TextDecoder().decode(u)); s.D = norm(o.D); s.base = o.base; s.ver = o.ver; s.dirty = !!o.dirty; had = true; } }catch(e){}
+    var y; try{ y = await pull(s); }catch(e){ y = 'err'; } if(phase !== 'load' || !K.shown('fam858')) return;
+    if(y === 'locked'){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Please verify it is you</h2><p>Your PIN was reset, so your private records are locked. Nothing is lost. Verify once with Google or Help Desk.</p>' + B('verify', 'Verify Now') + B('relock', 'Try Again', 'l')); return; }
+    if(y === 'session'){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Please log in again</h2><p>Your login has ended on this phone.</p>' + B('login', 'Log In')); return; }
+    if(y && !had){ phase = 'lock'; scr('<div class="big">' + X.lock + '</div><h2>Could not open</h2><p>' + (y === 'net' ? 'No internet — please check your connection.' : 'Please try again in a moment.') + '</p>' + B('relock', 'Try Again')); return; }
+    st = s; s.off = !!y; phase = 'open'; pg = [{p: 'home'}]; tabM = 'profile'; cat = 'All';
+    if(!by('self').length){ s.D.m.push({id: 'self', r: 'self', n: String((me.u && me.u.name) || 'My Name'), st: 'alive', g: '', mob: String((me.u && me.u.mobile) || ''), at: Date.now()}); s.dirty = true; }
+    var was = js(s.D.rm); reconcile(s); if(js(s.D.rm) !== was) s.dirty = true;
+    if(!s.D.g.mail) setup(byPin); else { if(s.dirty) save(s); paint(); if(byPin) bioOffer(); }
+  }
+  async function bioOffer(){ var s = st; try{ if(await get('c:' + s.mob) || await get('n:' + s.mob) || !(await bioCan()) || s !== st || dlgOn()) return; await set('n:' + s.mob, 1); dlg('Faster Unlock', '<p>Open My Family with this phone’s fingerprint or face next time? Your fingerprint never leaves the phone.</p>', [['Not Now'], ['Turn On', 'y', function(){ bioOn(); }]]); }catch(e){} }
+  /* پہلی بار: Setup Backup Drive لازمی */
+  function setup(byPin){ phase = 'setup'; scr('<div class="big" style="background:#fff">' + DRV + '</div><h2>Setup Backup Drive</h2><p>Your family photos and documents will be saved in <b>your own Google Drive</b>.</p><ul class="c">' + ['A private folder is made for each family member.', 'The app can see only the files it creates — nothing else in your Drive.', 'Nothing is shared publicly. No other MCS user can see it.', 'Names, dates and numbers are saved encrypted in your MCS account.'].map(function(t){ return '<li>' + I.tick + '<span>' + t + '</span></li>'; }).join('') + '</ul><label><input type="checkbox" id="famOk"><span>I confirm this is my personal Google Drive.</span></label><label><input type="checkbox" id="famRm" checked><span>Remind me on this phone before documents expire (no names or numbers shown).</span></label><div class="er" id="famEr"></div>' + B('dgo', DRV + 'Continue with Google')); setup.pin = byPin; }
+  async function setupGo(b){ if(!$('famOk').checked) return ferr('Please tick the first box to continue'); var s = st, rm = $('famRm').checked; b.disabled = true; ferr('Waiting for Google…'); try{ await connect(true); }catch(e){ if(st){ b.disabled = false; ferr(gwhy(e)); } return; } if(s !== st) return; s.D.s.rem = rm; phase = 'open'; save(); paint(); K.toast('✅ Google Drive connected'); if(setup.pin) bioOffer(); }
+
+  /* ---------- دبانا ---------- */
+  function act(e){
+    var b = e.target.closest('[data-a]'); if(!b || !inn().contains(b)) return; var a = b.dataset.a, id = b.dataset.id;
+    if(a === 'back'){ if(!window.famBack()) closeModal('fam858'); return; }
+    if(a === 'pin') return pinGo(); if(a === 'bio') return bioGo(); if(a === 'relock') return lockPage(false); if(a === 'login'){ closeModal('fam858'); try{ uaLogin(); }catch(x){} return; } if(a === 'setpin'){ closeModal('fam858'); try{ uaPwForm(); }catch(x){} return; } if(a === 'verify'){ window.mcsMyData.sync().then(function(){ window.mcsMyData.open(); }); return; } if(a === 'dgo') return setupGo(b);
+    if(!st || phase !== 'open') return; var p = pg[pg.length - 1], m = p.m && M(p.m), f = id && FF(id), n = Object.keys(sel).filter(FF), D = st.D, F1 = function(L){ return D[L].filter(function(x){ return x.id === id; })[0]; };
+    if(a === 'help') return helpDlg(); if(a === 'set') return setDlg(); if(a === 'drive') return driveDlg(); if(a === 'tree') return treeDlg(); if(a === 'conn') return need(function(){});
+    if(a === 'mem'){ if(p.p === 'member' && id === p.m){ var o = M(id); if(o.pp && FF(o.pp)) return view(FF(o.pp)); return fileForm('photo', o); } if(!M(id)) return; tabM = b.dataset.t || 'profile'; return p.m === id ? window.famBack() : go('member', id); }
+    if(a === 'edit') return memForm(M(id)); if(a === 'add') return memForm(null, {r: b.dataset.r || '', mo: b.dataset.mo});
+    if(a === 'exp') return dlg('Document Expiry', '<div class="mn">' + expiries(D).map(function(x){ return '<button type="button" data-id="' + x.m.id + '"' + (x.f ? ' data-t="1"' : '') + '><span dir="auto">' + E(x.m.n) + '</span> – ' + E(x.t) + '<br><small>' + K.fd(x.exp) + ' (' + dleft(x.exp) + ') — ' + ({x: 'Expired', w: 'Expiring Soon'}[stt(x.exp)] || 'Valid') + '</small></button>'; }).join('') + '</div>', [['Close']], function(d){ d.querySelector('.mn').onclick = function(ev){ var q = ev.target.closest('[data-id]'); if(!q) return; K.close(); tabM = q.dataset.t ? 'docs' : 'profile'; go('member', q.dataset.id); }; });
+    if(a === 'kids'){ var w = M(id), L = kids(id); return menu(w ? '<span dir="auto">' + E(w.n) + '</span> — Children' : 'Children', L.map(function(k){ return ['<span dir="auto">' + E(k.n) + '</span> <small>(' + rel(k) + ')</small>', function(){ tabM = 'profile'; go('member', k.id); }]; }).concat([['+ Add Children', function(){ memForm(null, {r: 'child', mo: id}); }]], w ? [['Open ' + rel(w) + ' Details', function(){ tabM = 'profile'; go('member', id); }]] : [])); }
+    if(a === 'wm'){ var w2 = M(id); return menu('<span dir="auto">' + E(w2.n) + '</span>', [['View Details', function(){ tabM = 'profile'; go('member', id); }], ['Edit', function(){ memForm(w2); }], ['Add Children', function(){ memForm(null, {r: 'child', mo: id}); }], ['Delete', function(){ delM(w2); }]]); }
+    if(!m) return;
+    if(a === 'go') return go(b.dataset.p, m.id);
+    if(a === 'mm' || (a === 'tm' && b.dataset.t === 'more')) return menu('<span dir="auto">' + E(m.n) + '</span>', [['Medical History', function(){ go('medical', m.id); }], ['Education Record', function(){ go('education', m.id); }], ['Photo Gallery', function(){ go('photos', m.id); }], ['Edit', function(){ memForm(m); }], ['Share Details', function(){ shareM(m); }]].concat(m.r === 'self' ? [] : [['Delete Member', function(){ delM(m); }]]));
+    if(a === 'tm'){ if(b.dataset.t === 'photos') return go('photos', m.id); tabM = b.dataset.t; return paint(true); } if(a === 'th'){ tabH = b.dataset.t; return paint(true); } if(a === 'te'){ tabE = b.dataset.t; return paint(true); } if(a === 'cat'){ cat = b.dataset.t; sel = {}; return paint(true); }
+    if(a === 'up') return fileForm(b.dataset.k, m); if(a === 'share') return shareM(m); if(a === 'od') return openF(m, b.dataset.s);
+    if(a === 'view') return f && view(f); if(a === 'fm') return f && fmenu(f, f.k === 'photo' ? [['Move to Another Category', function(){ mv([f.id]); }]] : []); if(a === 'dl') return f && need(function(){ return down([f]); }); if(a === 'rmf') return f && askDel([id]);
+    if(a === 'gm') return menu('Photo Gallery', [['Add Photos', function(){ fileForm('photo', m); }], ['Select Photos', function(){ selOn = true; paint(true); }], ['Open in Google Drive', function(){ openF(m, 'Photos'); }]]);
+    if(a === 'ck'){ if(sel[id]) delete sel[id]; else sel[id] = 1; selOn = !!Object.keys(sel).length; return paint(true); } if(a === 'sel'){ var A = F(m.id, ['photo']).filter(function(x){ return cat === 'All' || x.c === cat; }); if(!selOn){ selOn = true; return K.toast('Tap the photos you want'); } if(n.length === A.length){ sel = {}; selOn = false; } else A.forEach(function(x){ sel[x.id] = 1; }); return paint(true); }
+    if(a === 'sdl' || a === 'smv' || a === 'srm' || a === 'spp'){ if(!n.length){ selOn = true; return K.toast('Please select a photo first'); } if(a === 'sdl') return need(function(){ return down(n.map(FF)); }); if(a === 'smv') return mv(n); if(a === 'srm') return askDel(n); return n.length > 1 ? K.toast('Please select only one photo') : setPP(FF(n[0])); }
+    if(a === 'allr'){ allR = true; return paint(true); } if(a === 'alld'){ allD = true; return paint(true); }
+    if(a === 'he') return hisForm(m); if(a === 'xa') return medForm(m); if(a === 'xe') return medForm(m, F1('x')); if(a === 'xd') return rmv('x', F1('x'), F1('x').n); if(a === 'ra') return remForm(m); if(a === 're'){ var r = F1('r'); return menu('Reminder', [['Edit', function(){ remForm(m, r); }], ['Delete', function(){ rmv('r', r, r.t); }]]); } if(a === 'rt'){ var r2 = F1('r'); r2.on = !r2.on; save(); return paint(true); }
+    if(a === 'ea') return eduForm(m, tabE); if(a === 'ev') return eduView(F1('e'));
+  }
+  function mv(L){ menu('Move to Category', CAT.map(function(c){ return [c, function(){ L.forEach(function(i){ var f = FF(i); if(f) f.c = c; }); save(); sel = {}; selOn = false; paint(true); K.toast('✅ Moved to ' + c); }]; })); }
+  function note(){}   /* محفوظ ہونے کی حالت: ناکامی پر پیغام push میں */
+
+  /* ---------- کھولنا / بند ہونا ---------- */
+  window.famOpen = function(){
+    if(!bound){ bound = true; inn().addEventListener('click', act); new MutationObserver(function(){ var on = K.shown('fam858'), nb = $('d2nFam'); if(nb) nb.classList.toggle('n788on', on); if(!on && phase){ box().classList.remove('cv'); wipe(); } }).observe(box(), {attributes: true, attributeFilter: ['class']});
+      setInterval(function(){ if(!st || phase === '') return; var me = K.me(); if(!me || me.tok !== st.tok) lockNow(); }, 2000); }
+    if(K.shown('fam858') && phase === 'open'){ if(pg.length > 1){ pg = [{p: 'home'}]; paint(); } return; }
+    K.open('fam858'); lockPage(true);
+  };
+  /* پس منظر: فوراً پردہ (حالیہ ایپس کی جھلک میں کچھ نہ دکھے)؛ 60 سیکنڈ پر تالا — فائل چنتے / گوگل کی کھڑکی میں 10 منٹ تک رعایت */
+  var bgT = 0; function late(){ return Date.now() - hidAt > (ext && Date.now() - ext < 600000 ? 600000 : LOCK_MS); }
+  document.addEventListener('visibilitychange', function(){ if(!K.shown('fam858')) return;
+    if(document.hidden){ hidAt = Date.now(); if(st && phase !== 'lock'){ box().classList.add('cv'); var v = $('fam858v'); if(v) v.style.visibility = 'hidden'; $('dlg848').style.visibility = 'hidden'; clearInterval(bgT); bgT = setInterval(function(){ if(!document.hidden || !st){ clearInterval(bgT); return; } if(late()){ clearInterval(bgT); lockNow(); } }, 5000); } }
+    else { clearInterval(bgT); if(st && phase !== 'lock' && late()) lockNow(); box().classList.remove('cv'); $('dlg848').style.visibility = ''; var w = $('fam858v'); if(w) w.style.visibility = ''; if(!pend) ext = 0; } });
+  window.addEventListener('online', function(){ if(st && st.dirty) push(st); });
 })();
 </script>
 </body>
