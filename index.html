@@ -220,6 +220,7 @@
     try{ b = JSON.parse((init && init.body) || '{}') || {}; }catch(e){}
     var S = srv();
     if(path === '/pimg'){ var id = u.searchParams.get('id') || b.id || ''; if(S.img[id]) return J(200, { data: S.img[id] }); return rFetch.apply(this, arguments); }
+    if(path === '/mcsedit' && b.op === 'plimg'){ var pk = 'pl_' + b.id; if(b.img) S.img[pk] = b.img; else delete S.img[pk]; save(); return J(200, { ok: true, ts: Date.now() }); }   /* MCS#862 */
     if(path === '/plist') return rFetch.apply(this, arguments).then(function(res){ return res.json(); }).catch(function(){ return {}; }).then(function(o){ o = o || {}; Object.keys(S.prof).forEach(function(k){ var r = S.prof[k], sd = sidOf(recMob(k)); o[k] = Object.assign({ since: r.since, until: r.until, ts: r.ts }, sd ? { sid: sd } : {}, r.subid ? { subid: r.subid } : {}); }); return J(200, o); });
     if(PASS[path] || (method === 'GET' && path !== '/stat')) return rFetch.apply(this, arguments);
     if((path === '/pget' || path === '/pstatus') && !S.prof[b.rec]) return rFetch.apply(this, arguments);
@@ -4335,10 +4336,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#861";
+const APP_VERSION = "MCS#862";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#862":"📸 Public Places: the place photo is now large and clear. 📍 If you save a place without its map location, the app reminds you once and adds it in one tap.",
   "MCS#861":"🕋 New: Qibla Finder in Business Tools — live compass, your location and distance to the Kaaba, in English and Urdu. 🧰 Business Tools: all 13 buttons now fit on one screen.",
   "MCS#860":"👪 My Family: fixed the login that kept coming back. Log in once with your MCS ID and PIN and My Family opens by itself.",
   "MCS#859":"👪 My Family: each account can now keep up to 100 files. Files already saved stay as they are.",
@@ -9931,6 +9933,7 @@ async function deleteService(id){
   deleteFromFirebase('services', item).then(ok=>{
     if(!ok) return;
     try{ mcsTombAdd('service', item); }catch(e){}
+    try{ if(item.more && item.more.ph) mcsPlPhoto862(item.fsId || item.id, ''); }catch(e){}   /* MCS#862: بڑی تصویر بھی سرور سے ختم */
     store.services = store.services.filter(x=>x.id!==id);
     if(Array.isArray(store.favs)) store.favs = store.favs.filter(f=>f!=='service:'+id);
     saveStore();
@@ -33852,9 +33855,18 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   window.anrClose = function(){ const o = $('anr781'); if(o) o.classList.remove('on'); document.body.style.overflow = ''; if(window.__plEdit793){ window.__plEdit793 = ''; try{ nrReset('np'); }catch(e){} } };
   const provOf = d => { try{ return Object.keys(DISTRICTS).find(p => (DISTRICTS[p] || []).includes(d)) || ''; }catch(e){ return ''; } };
   const er = (p, id, msg) => { const e = $(p + 'Er'); if(e) e.textContent = msg; const n = id && $(id); if(n){ n.classList.add('bad'); try{ n.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(x){} } return false; };
-  const readPhoto = f => new Promise(res => { if(!f) return res(''); const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const S = 600, c = document.createElement('canvas'), k = Math.min(1, S / Math.max(im.width, im.height));
+  const readPhoto = (f, max) => new Promise(res => { if(!f) return res(''); const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const S = max || 600, c = document.createElement('canvas'), k = Math.min(1, S / Math.max(im.width, im.height));
     c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .85)); };
     im.onerror = () => res(''); im.src = fr.result; }; fr.onerror = () => res(''); fr.readAsDataURL(f); });
+  /* MCS#862 (مالک کا حکم، 28 دسمبر 2026 — «تصویر ایک ہی ہو مگر صاف»): جگہ کی ایک صاف تصویر (900px، تقریباً 100 KB تک) سرور کے الگ خانے میں (`/mcsedit` op plimg → `/pimg?id=pl_…`)؛
+     کارڈ میں صرف چھوٹی تصویر (more.selfie) اور وقت (more.ph) — فہرست ہلکی رہتی ہے، بڑی صرف جگہ کھولنے پر۔ ایک سے زیادہ تصویریں کبھی نہیں (سرور کا بوجھ) */
+  window.mcsPlPhoto862 = async function(id, img){
+    if(!/^[A-Za-z0-9_]{4,36}$/.test(String(id || ''))) return 0;
+    let tok = '', H = {'Content-Type': 'text/plain'}; try{ const a = uaMe(); tok = (a && a.tok) || ''; }catch(e){} try{ if(isAdminSignedIn) H = await vfAdminHdr(); }catch(e){}
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+    try{ const r = await fetch('https://aio-pos-verify.pbtcodelabs.workers.dev/mcsedit', {method: 'POST', headers: H, signal: ac.signal, body: JSON.stringify({op: 'plimg', col: 'services', id, tok, img: img || ''})}); const j = await r.json(); return j && j.ok ? (j.ts || 1) : 0; }catch(e){ return 0; } finally{ clearTimeout(t); }
+  };
+  async function clear862(big){ let o = ''; for(const [z, q] of [[900, .74], [900, .62], [800, .58], [700, .5], [600, .45]]){ o = await pfSquare(big, z, q); if(o.length <= 140000) break; } return o; }
   /* MCS#791 (مالک کا حکم، 14 دسمبر 2026 — حصہ دوم): Public Place محفوظ — category `govOffices` (Place Management والی فہرست)؛ کوئی مالک / کلیم / سبسکرپشن نہیں (more.ptype='place')؛
      ممبر کی جگہ ایڈمن کی منظوری کے بعد سب کو، ایجنٹ / ایڈمن 2 کی سرور سے؛ بنانے والا more.plBy + اس فون کی فہرست `mcsMyPl791`؛ حذف صرف Admin 1 / Admin 2 (پہلے والے راستے) */
   document.addEventListener('mcs:save-place', async e => {
@@ -33871,13 +33883,15 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     if(edId && !edRec) return er('np', '', 'This place is no longer on this phone — not saved');
     const dup = (store.services || []).find(r => r && r !== edRec && r.category === 'govOffices' && (pd ? dg(r.whatsapp).slice(-10) === pd.slice(-10) : (!dg(r.whatsapp) && String(r.city || '') === String(d.npCity || ''))) && String(r.nameUr || r.nameEn || '').trim().toLowerCase() === nl);   /* MCS#794: نمبر نہ ہو تو نام + شہر */
     if(dup) return er('np', 'npName', 'This place is already in the list with the same name and number — not saved');
+    if(!loc.v && !d.noPin && window.mcsLoc827 && mcsLoc827.ask){ mcsLoc827.ask(() => document.dispatchEvent(new CustomEvent('mcs:save-place', {detail: Object.assign({}, d, {noPin: 1})}))); return; }   /* MCS#862: لوکیشن کی یاد دہانی — لازمی نہیں */
     busy = true;
     try{
       let me = {}; try{ me = (typeof uaMe === 'function' && uaMe()) || {}; }catch(x){} const mu = me.user || {};
-      const role = (typeof mcsPrivRole === 'function' && mcsPrivRole()) || 'member', now = Date.now();
+      const role = (typeof mcsPrivRole === 'function' && mcsPrivRole()) || 'member', now = Date.now(), newId = 'svc_' + now + '_' + Math.floor(Math.random() * 1000);
       const more = {ptype: 'place', pltype: d.npType, plsub: d.npSub, plBy: {role, sid: mu.sid || '', mob: dg(mu.mobile || mu.phone).slice(-10), at: now}};
       if(ld) more.land = d.npLand.trim(); if(wa) more.wa2 = wa; if(d.npEmail) more.email = d.npEmail; if(loc.v) more.map = loc.v;
-      const f = ($('npPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
+      const f = ($('npPhoto') || {}).files; const big = await readPhoto(f && f[0], 1600); let noBig = false;
+      if(big){ try{ more.selfie = await pfSquare(big, 120, .7); try{ showToast('📸 Saving the photo…', 2500); }catch(x){} more.ph = await mcsPlPhoto862(edRec ? (edRec.fsId || edRec.id) : newId, await clear862(big)); noBig = !more.ph; }catch(x){ more.ph = 0; noBig = true; } }   /* MCS#862 */
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
       if(edRec){   /* MCS#793: ترمیم — بنانے والا (plBy) اور پرانی تصویر ویسے؛ صرف Super Admin / Admin */
         if(!bpPriv() && !(window.mcsMyPlaces791 && mcsMyPlaces791().some(x => x.id === edRec.id))){ busy = false; return er('np', '', '🔒 You can edit only the places you added'); }   /* MCS#805: مالک ممبر بھی؛ منظوری (approved) ممبر نہیں بدل سکتا */
@@ -33885,10 +33899,10 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
         Object.keys(om).forEach(k => { if(!(k in more) && ['land','wa2','email','map'].indexOf(k) < 0) more[k] = om[k]; });
         Object.assign(edRec, {nameUr: nm, address: d.npAddr, intro: d.npDesc || '', whatsapp: ph, type: d.npSub || d.npType, province: provOf(d.npDist), district: d.npDist, city: d.npCity, more, updatedAt: now});
         saveStore(); try{ syncServiceUpdateToFirebase(edRec); }catch(x){}
-        window.__plEdit793 = ''; try{ nrReset('np'); }catch(x){} anrClose(); try{ showToast('✅ Place updated — ' + nm, 2600); }catch(x){} try{ window.mcsPlacesRefresh && mcsPlacesRefresh(edRec.id); }catch(x){}
+        window.__plEdit793 = ''; try{ nrReset('np'); }catch(x){} anrClose(); try{ showToast('✅ Place updated — ' + nm + (noBig ? ' • the clear photo was not uploaded, please add it again with Edit' : ''), noBig ? 5000 : 2600); }catch(x){} try{ window.mcsPlacesRefresh && mcsPlacesRefresh(edRec.id); }catch(x){}
         busy = false; return;
       }
-      const data = { id: 'svc_' + now + '_' + Math.floor(Math.random() * 1000), category: 'govOffices', nameUr: nm, nameEn: '', address: d.npAddr, intro: d.npDesc || '', whatsapp: ph,
+      const data = { id: newId, category: 'govOffices', nameUr: nm, nameEn: '', address: d.npAddr, intro: d.npDesc || '', whatsapp: ph,
         type: d.npSub || d.npType, country: 'پاکستان', province: provOf(d.npDist), district: d.npDist, city: d.npCity, area: '', hide: [], more, createdAt: now, updatedAt: now, approved: !!isAdminSignedIn };
       if(codevOn()){ const cd = codevMe() || {}; data.more.cdBy = (cd.name || '') + ' 0' + String(cd.phone || '').slice(2); }
       try{ if((store.cities || []).indexOf(d.npCity) < 0) store.cities.push(d.npCity); }catch(x){}
@@ -33897,7 +33911,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
       try{ if(currentServiceCategory === 'govOffices') renderServiceList('list'); }catch(x){}
       try{ nrReset('np'); }catch(x){} anrClose(); try{ window.mcsPlacesRefresh && mcsPlacesRefresh(); }catch(x){}
       const wait = role === 'member' && !isAdminSignedIn;
-      try{ showToast('✅ Place saved — ' + nm + (wait ? ' • it will show to everyone after Admin approval' : ''), 3500); }catch(x){}
+      try{ showToast('✅ Place saved — ' + nm + (wait ? ' • it will show to everyone after Admin approval' : '') + (noBig ? ' • the clear photo was not uploaded, please add it again with Edit' : ''), noBig ? 5500 : 3500); }catch(x){}
     }catch(x){ er('np', '', 'Not saved — please try again'); }
     busy = false;
   });
@@ -34964,6 +34978,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #pplv793{position:fixed;inset:0;z-index:2147483450;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
 #pplv793 .cb{background:#f8fafc;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 0 20px;font-family:'Segoe UI',Selawik,Arial,sans-serif;color:#0f172a;direction:ltr}
 #pplv793 .ph{width:100%;height:190px;object-fit:cover;display:block;border-radius:18px 18px 0 0;background:#d1fae5}
+#pplv793 .ph.big{height:auto;aspect-ratio:4/3;max-height:48vh}
 #pplv793 .np{height:110px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:18px 18px 0 0}
 #pplv793 .in{padding:12px 14px 0}#pplv793 h3{margin:0 0 4px;font-size:21px;font-weight:800;word-break:break-word}
 #pplv793 .tg{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#dcfce7;color:#166534;margin:0 4px 8px 0}#pplv793 .tg.w{background:#fef3c7;color:#92400e}
@@ -35041,7 +35056,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const row = (i, v, dir) => v ? '<div class="rw"><i>' + i + '</i><span data-noen="1"' + (dir ? ' dir="ltr"' : '') + '>' + E(v) + '</span></div>' : '';
     const by = m.plBy || {};
     const v = document.createElement('div'); v.id = 'pplv793'; v.setAttribute('data-noen', '1');
-    v.innerHTML = '<div class="cb">' + (m.selfie ? '<img class="ph" src="' + E(m.selfie) + '" alt="">' : '<div class="np">' + ICON[t] + '</div>') + '<div class="in">'
+    v.innerHTML = '<div class="cb">' + (m.selfie ? '<img class="ph' + (m.ph ? ' big' : '') + '" src="' + E(m.selfie) + '" alt="">' : '<div class="np">' + ICON[t] + '</div>') + '<div class="in">'
       + '<h3 data-noen="1">' + E(r.nameUr || r.nameEn || '') + '</h3><span class="tg">' + ICON[t] + ' ' + E(m.plsub || r.type || t) + '</span>' + (r.approved === false ? '<span class="tg w">Waiting approval</span>' : '')
       + (r.intro ? '<p class="ds" data-noen="1">' + E(r.intro) + '</p>' : '')
       + row('📍', [r.address].concat(loc(r)).filter(Boolean).join(', ')) + row('📞', r.whatsapp, 1) + row('☎️', m.land, 1) + row('💬', m.wa2, 1) + row('✉️', m.email, 1)
@@ -35054,6 +35069,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       else if(x === 'ed'){ vClose(); window.mcsPlEdit793(r.id); }
       else if(x === 'dl'){ vClose(); try{ await deleteService(r.id); }catch(err){} setTimeout(() => window.mcsPlacesRefresh(), 600); } });
     document.body.appendChild(v);
+    if(m.selfie && m.ph) pfImg('pl_' + (r.fsId || r.id), m.ph).then(src => { const im = v.querySelector('img.ph'); if(src && im) im.src = src; else if(im) im.classList.remove('big'); });   /* MCS#862: صاف تصویر صرف یہیں اترتی ہے */
   };
   /* ایڈمن کی ترمیم: وہی Add New Record فارم، پہلے سے بھرا */
   window.mcsPlEdit793 = function(id){
@@ -35069,7 +35085,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     const ds = $('npDist'); if(ds){ ds.value = r.district || ''; }
     try{ mcsLoc827.set('np', m.map || ''); }catch(e){}   /* MCS#827 */
     set('npCity', r.city); set('npRef', m.ref && /^MCS/i.test(m.ref) ? m.ref : '');
-    { const pv = $('npPv'), up = $('npUp'); if(pv && m.selfie) pv.style.backgroundImage = 'url(' + m.selfie + ')'; if(up){ up.classList.add('has'); up.classList.remove('bad'); } }   /* پرانی جگہ بغیر تصویر بھی ایڈمن بدل سکے */
+    { const pv = $('npPv'), up = $('npUp'); if(pv && m.selfie){ pv.style.backgroundImage = 'url(' + m.selfie + ')'; if(m.ph) pfImg('pl_' + (r.fsId || r.id), m.ph).then(src => { if(src && window.__plEdit793 === id && !($('npPhoto').files || []).length) pv.style.backgroundImage = 'url(' + src + ')'; }); } if(up){ up.classList.add('has'); up.classList.remove('bad'); } }   /* پرانی جگہ بغیر تصویر بھی ایڈمن بدل سکے */
     try{ showToast('✏️ Editing «' + (r.nameUr || r.nameEn || '') + '» — change and tap Save', 3000); }catch(e){}
   };
   /* تلاش / کہیں سے بھی جگہ کھلے تو یہی تفصیل (کلیم والا بٹن نہیں) */
@@ -35174,7 +35190,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
   function load(p, file){
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function(){
-      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');   /* بڑی کیمرہ تصویر چھوٹی — فون ہلکا رہے */
+      var k = Math.min(1, 2200 / Math.max(im.width, im.height)), c = document.createElement('canvas');   /* بڑی کیمرہ تصویر چھوٹی — فون ہلکا رہے */
       c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url); editor(p, c, null);
@@ -35250,7 +35266,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       if(a === 'auto'){ st.auto = !st.auto; return sync(); }
       if(a === 'rot'){ st.rot = (st.rot + 90) % 360; st.x = st.y = 0; return sync(); }
       if(a === 'reset'){ st = fresh(); return sync(); }
-      if(a === 'ok'){ b.disabled = true; b.textContent = '⏳'; render(cv, src, st); done(p, cv, src, st); }
+      if(a === 'ok'){ b.disabled = true; b.textContent = '⏳'; var out = cv; if(p === 'np'){ out = document.createElement('canvas'); out.width = out.height = 900; } render(out, src, st); done(p, out, src, st); }   /* MCS#862: جگہ کی تصویر 900px */
     };
     var P = {}, last = 0;
     function dist(){ var k = Object.keys(P); return k.length < 2 ? 0 : Math.hypot(P[k[0]].x - P[k[1]].x, P[k[0]].y - P[k[1]].y); }
@@ -35340,6 +35356,11 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
 #anr781 .lc827 .st.ok{color:#0b6b2e;font-weight:700}#anr781 .lc827 .st.er{color:#b91c1c;font-weight:700}
 #anr781 .lc827 .st a{color:#1d4ed8;margin-left:8px;white-space:nowrap}
 #anr781 .lc827 .st button{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:3px 9px;margin-left:8px;font-weight:800}
+#pa862{position:fixed;inset:0;z-index:2147483640;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#pa862 .bx{background:#fff;border-radius:18px;max-width:380px;width:100%;box-sizing:border-box;padding:18px 16px;text-align:center;color:#14281a}
+#pa862 .i{font-size:40px;line-height:1}#pa862 h4{margin:8px 0 4px;font-size:20px}#pa862 p{margin:0 0 14px;font-size:15px;color:#475569;line-height:1.45}
+#pa862 button{display:block;width:100%;margin:8px 0 0;padding:13px 8px;border-radius:12px;border:1.5px solid #12813a;background:#fff;color:#0b5f2a;font:800 15px 'Segoe UI',Selawik,Roboto,Arial,sans-serif}
+#pa862 button.g{background:#12813a;color:#fff}#pa862 button.n{border-color:transparent;color:#475569;font-weight:700}
 #mp827{position:fixed;inset:0;z-index:2147483640;background:#fff;display:flex;flex-direction:column;direction:ltr;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif}
 #mp827 .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b6b2e;color:#fff}
 #mp827 .hd b{flex:1;font-size:17px}
@@ -35392,7 +35413,24 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove location'); x.onclick = function(){ set(p, ''); }; s.appendChild(x);
   }
   function set(p, v){ var el = $(p + 'Map'); if(!el) return; el.value = v || ''; el.classList.remove('bad'); status(p); }
-  window.mcsLoc827 = {set: set, read: read, coords: coords};
+  /* MCS#862 (مالک کا حکم): پن کے بغیر جگہ محفوظ ہو تو ایک یاد دہانی — ایک ٹچ سے لوکیشن، یا ویسے ہی محفوظ */
+  function closeAsk(){ var o = $('pa862'); if(o) o.remove(); }
+  function ask(skip){
+    closeAsk();
+    var o = document.createElement('div'); o.id = 'pa862'; o.setAttribute('data-noen', '1');
+    o.innerHTML = '<div class="bx"><div class="i">📍</div><h4>Location is not added</h4><p>Add the pin so people can reach this place with Google Maps.</p>'
+      + '<button type="button" class="g" data-a="gps">📡 I am at this place — add my location</button><button type="button" data-a="map">🗺️ Pick on Map</button><button type="button" class="n" data-a="skip">Save without location</button></div>';
+    document.body.appendChild(o);
+    try{ window.mcsNavPush && window.mcsNavPush('pa862', closeAsk); }catch(e){}
+    o.onclick = function(e){
+      var b = e.target.closest('button'); if(!b){ if(e.target === o) closeAsk(); return; }
+      var a = b.getAttribute('data-a'); closeAsk();
+      if(a === 'skip') return skip();
+      var m = $('npMap'); if(m) try{ m.scrollIntoView({block: 'center'}); }catch(x){}
+      if(a === 'gps') myLoc('np'); else openMap('np');
+    };
+  }
+  window.mcsLoc827 = {set: set, read: read, coords: coords, ask: ask};
   function say(p, cls, t){ var s = $(p + 'MapSt'); if(s){ s.className = 'st ' + cls; s.textContent = t; } }
 
   /* ---------- GPS: چند سیکنڈ سن کر سب سے درست نقطہ ---------- */
