@@ -4336,10 +4336,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#863";
+const APP_VERSION = "MCS#864";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#864":"➕ Super Admin and Admin can now add a new Category and Sub Category from every business and professional form.",
   "MCS#863":"➕ Add Place: Super Admin and Admin can now add their own Place Type and Place Sub Type with the + button.",
   "MCS#862":"📸 Public Places: the place photo is now large and clear. 📍 If you save a place without its map location, the app reminds you once and adds it in one tap.",
   "MCS#861":"🕋 New: Qibla Finder in Business Tools — live compass, your location and distance to the Kaaba, in English and Urdu. 🧰 Business Tools: all 13 buttons now fit on one screen.",
@@ -33359,6 +33360,8 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
 #bz777 .fl{flex:1;min-width:0}
 #bz777 .two{display:flex;gap:8px}
 #bz777 .two>div{flex:1;min-width:0}
+#bz777 .two.col9{flex-direction:column;gap:9px}#bz777 .two.col9>div{flex:none}
+#bz777 .cw{display:flex;gap:6px}#bz777 .cw>select,#bz777 .cw>.f{flex:1;min-width:0}#bz777 .pl9{width:44px;flex:none;border:1.8px dashed #1f8a3b;background:#fff;color:#1f8a3b;border-radius:9px;display:grid;place-items:center;padding:0;cursor:pointer}#bz777 .nf{display:flex;gap:6px;margin-top:6px}#bz777 .nf[hidden]{display:none}#bz777 .nf input{flex:1;width:auto;min-width:0;border:1.5px solid #c7cfd0;border-radius:9px;background:#fff;color:#14281a;font-family:inherit;font-size:16px;padding:9px 10px;min-height:42px;outline:0}#bz777 .nf button{flex:none;border:0;border-radius:9px;font-family:inherit;font-weight:800;font-size:14px;padding:0 13px;cursor:pointer}#bz777 .nf .ok{background:#1f8a3b;color:#fff}#bz777 .nf .no{background:#e5e7eb;color:#374151}
 #bz777 .two .rw{gap:6px}#bz777 .two .ic{width:34px;height:34px}#bz777 .two .ic svg{width:20px;height:20px}
 #bz777 .two .lb{font-size:12.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
 #bz777 .wb .lb,#bz777 .ph .lb{font-size:13.5px}#bz777 .wb input{font-size:13.5px;padding:9px 7px}#bz777 .wb .ic{width:34px;height:34px}
@@ -33432,6 +33435,15 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
     if(B.mcat && !L.some(x => x.en === B.mcat)) h += `<option value="${E(B.mcat)}" selected>${E(B.mcat)}</option>`; return h; }
   function subOpts(){ const c = cats(B.ptype).find(x => x.en === B.mcat), L = c ? c.titles.map(t => t.en) : []; if(B.sub && !L.includes(B.sub)) L.push(B.sub);
     return '<option value="">Select subcategory</option>' + L.map(v => `<option value="${E(v)}"${v === B.sub ? ' selected' : ''}>${E(v)}</option>`).join(''); }
+  /* MCS#864 (#997): Category / Subcategory کے ساتھ ➕ — صرف Super Admin / Admin */
+  const canCat = () => { try{ return !!window.mcsPlCanAdd863(); }catch(e){ return false; } };
+  const catBox = (K, sel) => !canCat() ? sel : `<div class="cw">${sel}<button type="button" class="pl9" onclick="bzPlus('${K}')" aria-label="Add new ${K === 'Cat' ? 'category' : 'subcategory'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="nf" id="bz${K}Nf" hidden><input id="bz${K}New" maxlength="60" dir="auto" autocomplete="off" placeholder="New ${K === 'Cat' ? 'category' : 'subcategory'} name" onkeydown="if(event.key==='Enter'){event.preventDefault();bzAdd('${K}')}"><button type="button" class="ok" onclick="bzAdd('${K}')">Add</button><button type="button" class="no" onclick="bzPlus('${K}',1)" aria-label="Cancel">&#10005;</button></div>`;
+  window.bzPlus = function(K, shut){ const f = $('bz' + K + 'Nf'), er = $('bzEr'); if(!f || !B) return;
+    if(K === 'Sub' && !B.mcat && !shut){ if(er) er.textContent = 'Select a category first'; const c = $('bzCat'); c.classList.add('bad'); c.addEventListener('change', () => c.classList.remove('bad'), {once: true}); try{ er.scrollIntoView({block: 'nearest'}); }catch(x){} return; }
+    f.hidden = shut ? true : !f.hidden; if(er) er.textContent = ''; if(f.hidden) $('bz' + K + 'New').value = ''; else $('bz' + K + 'New').focus(); };
+  window.bzAdd = function(K){ if(!B) return; const n = window.mcsCatAdd(K === 'Cat' ? null : B.mcat, $('bz' + K + 'New').value); if(!n) return;
+    if(K === 'Sub') B.sub = n; else if(B.mcat !== n){ B.mcat = n; B.sub = ''; }
+    $('bzCat').innerHTML = catOpts(); $('bzSub').innerHTML = subOpts(); $('bz' + K).classList.remove('bad'); window.bzPlus(K, 1); };
   function draw(){
     const r = B.rec, m = r.more || {}; let desc = ''; try{ desc = splitOwnerIntro(r.intro).rest || ''; }catch(e){ desc = ''; } desc = String(desc).slice(0, 200);
     const ds = dists(), dv = r.district || '';
@@ -33442,7 +33454,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
       <span class="lb">Business Type <em>*</em></span>
       <div class="ty"><button type="button" class="${B.ptype === 'business' ? 'on' : ''}" onclick="bzType('business')"><span class="rd"></span>${I.store}Business</button><button type="button" class="${B.ptype === 'professional' ? 'on' : ''}" onclick="bzType('professional')"><span class="rd"></span>${I.brief}Professional</button></div>
       ${fld('store', `<label class="lb" for="bzNm">Business / Professional Name <em>*</em></label><input id="bzNm" maxlength="80" autocomplete="off" placeholder="Enter business or professional name" value="${E(r.nameUr || r.nameEn || '')}">`)}
-      ${fld('grid', `<div class="two"><div><label class="lb" for="bzCat">Category <em>*</em></label><select id="bzCat" onchange="bzCat(this.value)">${catOpts()}</select></div><div><label class="lb" for="bzSub">Subcategory</label><select id="bzSub" onchange="bzSub(this.value)">${subOpts()}</select></div></div>`)}
+      ${fld('grid', `<div class="two${canCat() ? ' col9' : ''}"><div><label class="lb" for="bzCat">Category <em>*</em></label>${catBox('Cat', `<select id="bzCat" onchange="bzCat(this.value)">${catOpts()}</select>`)}</div><div><label class="lb" for="bzSub">Subcategory</label>${catBox('Sub', `<select id="bzSub" onchange="bzSub(this.value)">${subOpts()}</select>`)}</div></div>`)}
       ${fld('note', `<label class="lb" for="bzDs">Short Description</label><div class="ta"><textarea id="bzDs" maxlength="200" placeholder="Briefly describe your business or services" oninput="bzCnt()">${E(desc)}</textarea><i id="bzDsN">${desc.length} / 200</i></div>`)}
       <div class="sc"><span>Contact Information</span></div>
       <div class="two"><div>${fld('phone', `<label class="lb" for="bzPh">Contact Number <em>*</em></label><input id="bzPh" readonly dir="ltr" value="${E(loc((B.adm ? '' : acctMob()) || nd(r.whatsapp)))}" placeholder="03XX XXXXXXX">`)}</div>
@@ -33452,7 +33464,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
       ${fld('pin', `<label class="lb" for="bzAd">Address <em>*</em></label><input id="bzAd" maxlength="200" autocomplete="off" placeholder="Shop number, street, area" value="${E(r.address || '')}">`)}
       <div class="two"><div>${fld('dist', `<label class="lb" for="bzDi">District <em>*</em></label><select id="bzDi"><option value="">Select district</option>${ds.map(x => `<option value="${E(x)}"${x === dv ? ' selected' : ''}>${E(enOf(x) || x)}</option>`).join('')}</select>`)}</div>
         <div>${fld('city', `<label class="lb" for="bzCi">City / Town / Village <em>*</em></label><input id="bzCi" maxlength="60" autocomplete="off" placeholder="Enter location" value="${E(r.city || '')}">`)}</div></div>
-      <div class="bt"><div class="ph"><span class="lb">Business Logo / Profile Photo</span><label class="up${B.photo || m.selfie ? ' has' : ''}" id="bzUp"><input type="file" accept="image/*" hidden onchange="bzPhPick(this)">${I.up}<span class="pv" id="bzPv" style="${B.photo || m.selfie ? `background-image:url(${E(B.photo || m.selfie)})` : ''}"></span><b>Upload Photo</b><small>Camera or Gallery</small><button type="button" class="x" onclick="event.preventDefault();event.stopPropagation();bzPhClr()" aria-label="Remove">✕</button></label></div>
+      <div class="bt"><div class="ph"><span class="lb">Business Logo / Profile Photo</span><label class="up${B.photo || (!B.phClr && m.selfie) ? ' has' : ''}" id="bzUp"><input type="file" accept="image/*" hidden onchange="bzPhPick(this)">${I.up}<span class="pv" id="bzPv" style="${B.photo || (!B.phClr && m.selfie) ? `background-image:url(${E(B.photo || m.selfie)})` : ''}"></span><b>Upload Photo</b><small>Camera or Gallery</small><button type="button" class="x" onclick="event.preventDefault();event.stopPropagation();bzPhClr()" aria-label="Remove">✕</button></label></div>
         <div class="wb"><span class="ic">${I.link}</span><div class="fl"><label class="lb" for="bzWb">Website / Social Media Link</label><input id="bzWb" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="https:// (optional)" value="${E(m.web || '')}"></div></div></div>
       <div class="er" id="bzEr"></div>
       <button type="button" class="sv" id="bzSv" onclick="bzSave()">${I.ok}${B.edit ? 'SAVE CHANGES' : 'SAVE BUSINESS INFORMATION'}</button></div>`;
@@ -33498,6 +33510,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
       r.city = ci; r.address = ad;
       r.more = r.more || {}; const m = r.more;
       m.ptype = B.ptype; m.mcat = B.mcat; if(B.sub) m.subs = [B.sub]; else delete m.subs;
+      if(mcsCatX(B.mcat, B.sub)) m.catX = 1; else delete m.catX;   /* MCS#864 */
       let typ = ''; try{ const _c = cats(B.ptype).find(x => x.en === B.mcat), _t = _c && B.sub ? (_c.titles.find(x => x.en === B.sub) || {}).ur : ''; typ = B.sub ? (_t || clsTitleUr(B.sub) || B.sub) : ((cats(B.ptype).find(x => x.en === B.mcat) || {}).ur || B.mcat); }catch(x){ typ = B.sub || B.mcat; } if(typ) r.type = typ;
       let own = ''; try{ own = splitOwnerIntro(r.intro).owner || ''; }catch(x){}
       r.intro = (own ? 'دکاندار: ' + own + (ds ? '\n' : '') : '') + ds;
@@ -33525,6 +33538,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
   window.bzOpen = function(id, o){ o = o || {};
     let r = o.fresh || null; if(!r) try{ r = (store.services || []).find(x => String(x.id) === String(id)); }catch(e){}
     if(!r) return false;
+    try{ mcsCatRecs(); }catch(e){}   /* MCS#864 */
     const m = r.more || {}, pt = m.ptype === 'professional' ? 'professional' : 'business';
     let sid = ''; try{ sid = shortRecordId('service', r) || ''; }catch(e){} if(!sid){ try{ const u = (uaMe() || {}).user || {}; sid = mcsSidFmt(u.sid || u.id || ''); }catch(e){} }
     B = { rec: r, fresh: !!o.fresh, from: o.from || '', ptype: pt, mcat: m.ptype === pt ? (m.mcat || '') : '', sub: m.ptype === pt && (m.subs || [])[0] || '', photo: '', edit: !!m.ptype, sid: sid };
@@ -33792,6 +33806,15 @@ window.MCS_CATS = [{"en":"Retail & Shopping","ur":"ریٹیل اور شاپنگ"
     if(a.k === 'cat'){ if(!MCS_CATS.some(c => c.en.toLowerCase() === a.name.toLowerCase())) MCS_CATS.push({en: a.name, ur: '', color: '#1f8a3b', icon: 'tag', subs: []}); }
     else { const c = MCS_CATS.find(c => c.en === a.cat); if(c && !c.subs.some(s => s.en.toLowerCase() === a.name.toLowerCase())) c.subs.push({en: a.name, ur: ''}); } }); }catch(e){} };
   const readLS = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } };
+  /* MCS#864 (#997): ایپ کی اصل فہرست کی نقل — merge سے پہلے (ہاتھ سے جوڑی قسم کی پہچان) */
+  const BASE = {}; MCS_CATS.forEach(c => { BASE[c.en.toLowerCase()] = (c.subs || []).map(s => s.en.toLowerCase()); });
+  const catOf = n => MCS_CATS.find(c => c.en.toLowerCase() === String(n || '').toLowerCase());
+  window.mcsCatX = (cat, sub) => { const c = catOf(cat); if(!c) return false; const b = BASE[c.en.toLowerCase()]; if(!b) return true; const s = String(sub || '').toLowerCase(); return !!s && b.indexOf(s) < 0 && (c.subs || []).some(x => x.en.toLowerCase() === s); };
+  window.mcsCatRecs = () => { try{ (store.services || []).forEach(r => { const m = r && r.approved !== false && r.more; if(!m || !m.catX || !m.mcat) return; const s = (m.subs || [])[0]; merge([{k: 'cat', name: m.mcat}].concat(s ? [{k: 'sub', cat: m.mcat, name: s}] : [])); }); }catch(e){} };
+  /* cat = null → نیا شعبہ؛ ورنہ اس شعبے کا ذیلی۔ چنا جانے والا نام واپس (اجازت نہ ہو تو خالی) */
+  window.mcsCatAdd = (cat, name) => { const v = String(name || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim(); if(!v || !window.mcsPlCanAdd863()) return ''; const lc = v.toLowerCase();
+    if(cat === null){ const ex = catOf(v); if(ex) return ex.en; MCS_CATS.push({en: v, ur: '', color: '#1f8a3b', icon: 'tag', subs: []}); document.dispatchEvent(new CustomEvent('mcs:add-category', {detail: {name: v}})); return v; }
+    const c = catOf(cat); if(!c) return ''; const ex = c.subs.find(s => s.en.toLowerCase() === lc); if(ex) return ex.en; c.subs.push({en: v, ur: ''}); document.dispatchEvent(new CustomEvent('mcs:add-subcategory', {detail: {category: c.en, name: v}})); return v; };
   merge(readLS('mcsCats781'));
   merge((readLS('mcsRatesAdmin') || {}).mcsCats);
   window.mcsCatsSync = merge;
@@ -33816,9 +33839,7 @@ window.MCS_CATS = [{"en":"Retail & Shopping","ur":"ریٹیل اور شاپنگ"
     const mine = uq((readLS('mcsPl863') || []).concat([o])).slice(-200); try{ localStorage.setItem('mcsPl863', JSON.stringify(mine)); }catch(e){}
     const FB = window.MCSFirebase; if(!isA1() || !FB) return; const L = uq(plShared().concat(mine)).slice(-300); try{ ccAdmin.mcsPl = L; }catch(e){}
     FB.setDoc(FB.doc(FB.db,'appConfig','rates'), {mcsPl: L}, {merge:true}).then(() => { try{ showToast('✅ «' + o.name + '» added for everyone'); }catch(e){} }).catch(e => { try{ showToast('⚠️ Saved on this phone only: ' + (e.code || e.message)); }catch(x){} }); };
-  const css = document.createElement('style'); css.textContent = '#anr781:not(.pl863on) button.pl863{display:none!important}body:not(.mcsA1) #pg-addrec button.pb[onclick^="nrPlus"]{display:none!important}'; document.head.appendChild(css);
-  const mark = () => { if(document.body) document.body.classList.toggle('mcsA1', isA1()); };
-  setInterval(mark, 1000);
+  const css = document.createElement('style'); css.textContent = '#anr781:not(.pl863on) button.pl863,#anr781:not(.pl863on) #pg-addrec button.pb[onclick^="nrPlus"]{display:none!important}'; document.head.appendChild(css);
   const keepAdd = o => { try{ const L = JSON.parse(localStorage.getItem('mcsCats781') || '[]'); L.push(o); localStorage.setItem('mcsCats781', JSON.stringify(L.slice(-200))); }catch(e){} };
   document.addEventListener('mcs:add-category', e => { const o = {k: 'cat', name: e.detail.name}; keepAdd(o); toAll(o); });
   document.addEventListener('mcs:add-subcategory', e => { const o = {k: 'sub', cat: e.detail.category, name: e.detail.name}; keepAdd(o); toAll(o); });
@@ -33842,7 +33863,8 @@ function cur(){var v=$('nbCat').value;return window.MCS_CATS.filter(function(c){
 window.nrCat=function(v,sel){var c=window.MCS_CATS.filter(function(x){return x.en===v})[0];$('nbSub').innerHTML='<option value="">Select Sub Category</option>'+(c?c.subs:[]).map(function(s){return '<option value="'+esc(s.en)+'">'+esc(s.en)+'</option>'}).join('');if(sel)$('nbSub').value=sel};
 window.nrPlus=function(k,close){var K=k==='cat'?'Cat':'Sub',f=$('nb'+K+'Nf');if(k==='sub'&&!cur()&&!close){$('nbEr').textContent='Select a Category first';$('nbCat').classList.add('bad');return}
  var show=close?false:f.hidden;f.hidden=!show;$('nbEr').textContent='';if(show)$('nb'+K+'New').focus();else $('nb'+K+'New').value=''};
-window.nrAdd=function(k){var K=k==='cat'?'Cat':'Sub',inp=$('nb'+K+'New'),v=inp.value.trim();if(!v)return;var lc=v.toLowerCase();
+window.nrCatFill863=function(){var v=$('nbCat').value,s=$('nbSub').value;fillCats(v);window.nrCat(v,s)};
+window.nrAdd=function(k){if(!window.mcsPlCanAdd863())return;var K=k==='cat'?'Cat':'Sub',inp=$('nb'+K+'New'),v=inp.value.replace(/[<>"]/g,'').replace(/\s+/g,' ').trim();if(!v)return;var lc=v.toLowerCase();
  if(k==='cat'){var ex=window.MCS_CATS.filter(function(c){return c.en.toLowerCase()===lc})[0];
   if(!ex){ex={en:v,ur:'',color:'#1f8a3b',icon:'tag',subs:[]};window.MCS_CATS.push(ex);document.dispatchEvent(new CustomEvent('mcs:add-category',{detail:{name:v}}))}
   fillCats(ex.en);nrCat(ex.en);$('nbCat').classList.remove('bad')}
@@ -33873,6 +33895,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     if(!ok && !window.mcsPlCan791()){ try{ showToast('Please log in first to add a place', 3000); }catch(e){} try{ uaLogin(); }catch(e){} return; }
     const o = ov(); if(!ready){ o.innerHTML = MARKUP; pgInit(); ready = true; }
     o.classList.toggle('pl863on', mcsPlCanAdd863()); nrPlFill863();   /* MCS#863 */
+    try{ mcsCatRecs(); nrCatFill863(); }catch(e){}   /* MCS#864 */
     o.classList.toggle('plonly', !ok); if(pl){ try{ nrOpen('pl'); }catch(e){} }
     o.classList.add('on'); o.scrollTop = 0; document.body.style.overflow = 'hidden'; };
   window.anrClose = function(){ const o = $('anr781'); if(o) o.classList.remove('on'); document.body.style.overflow = ''; if(window.__plEdit793){ window.__plEdit793 = ''; try{ nrReset('np'); }catch(e){} } };
@@ -33953,7 +33976,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     const sameN = q => String(q || '').replace(/\s+/g, '').toLowerCase() === String(d.nbName || '').replace(/\s+/g, '').toLowerCase(); if(dup && (sameN(dup.nameUr) || sameN(dup.name) || sameN(dup.nameEn))) return er('nb', 'nbPhone', 'This number is already registered as «' + (dup.nameUr || dup.name || '') + '» — not saved');
     busy = true;
     try{
-      const more = {ptype: d.type === 'Professional' ? 'professional' : 'business', mcat: d.nbCat, subs: [d.nbSub]}; if(dup) more.bk = mcsBkNew();   /* MCS#825: اسی بندے کا دوسرا کاروبار */
+      const more = {ptype: d.type === 'Professional' ? 'professional' : 'business', mcat: d.nbCat, subs: [d.nbSub]}; if(mcsCatX(d.nbCat, d.nbSub)) more.catX = 1; if(dup) more.bk = mcsBkNew();   /* MCS#825: اسی بندے کا دوسرا کاروبار */
       if(wa) more.wa2 = wa; if(loc.v) more.map = loc.v; if(d.nbEmail) more.email = d.nbEmail; if(d.nbWeb) more.web = /^https?:\/\//i.test(d.nbWeb) ? d.nbWeb : 'https://' + d.nbWeb;
       const f = ($('nbPhoto') || {}).files; const big = await readPhoto(f && f[0]); if(big){ try{ more.selfie = await pfSquare(big, 120, .7); }catch(x){} }
       if(rf){ more.ref = rf; try{ more.refName = (typeof rpkNameOf === 'function' ? rpkNameOf(rf) : '') || ''; }catch(x){} more.refSel = 1; }
@@ -37313,6 +37336,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
 #rf829 .f button.ey svg{width:22px;height:22px}
 #rf829 .f button.ey.on svg path:last-child{display:none}
 #rf829 .tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#rf829 .cw{display:flex;gap:6px}#rf829 .cw>select,#rf829 .cw>.f{flex:1;min-width:0}#rf829 .pl9{width:44px;flex:none;border:1.8px dashed #1f8a3b;background:#fff;color:#1f8a3b;border-radius:9px;display:grid;place-items:center;padding:0;cursor:pointer}#rf829 .nf{display:flex;gap:6px;margin-top:6px}#rf829 .nf[hidden]{display:none}#rf829 .nf input{flex:1;width:auto;min-width:0;border:1.5px solid #c7cfd0;border-radius:9px;background:#fff;color:#14281a;font-family:inherit;font-size:16px;padding:9px 10px;min-height:42px;outline:0}#rf829 .nf button{flex:none;border:0;border-radius:9px;font-family:inherit;font-weight:800;font-size:14px;padding:0 13px;cursor:pointer}#rf829 .nf .ok{background:#1f8a3b;color:#fff}#rf829 .nf .no{background:#e5e7eb;color:#374151}
 #rf829 .rd{display:flex;gap:28px;padding:4px 0}
 #rf829 .rd label{display:flex;align-items:center;gap:9px;font-size:16px;min-height:40px;cursor:pointer}
 #rf829 .rd input{width:23px;height:23px;accent-color:#0b7a37;margin:0}
@@ -37510,6 +37534,21 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   const dobMax = () => { const d = new Date(); return (d.getFullYear() - 8) + '-12-31'; };
   const lbl = (id, t, req, sm) => '<label class="lb" for="' + id + '">' + t + (req ? ' <em>*</em>' : '') + (sm ? ' <small>' + sm + '</small>' : '') + '</label>';
   const inp = (id, ic, at, v) => '<div class="f">' + I[ic] + '<input id="' + id + '" ' + at + ' value="' + E(v) + '"></div>';
+  /* MCS#864 (#997): ➕ صرف «Create Referral Message» (mode 'msg') پر، Super Admin / Admin کو */
+  const canCat = () => mode === 'msg' && sf(() => window.mcsPlCanAdd863(), false);
+  const catBox = (k, box) => { if(!canCat()) return box; const K = k === 'cat' ? 'Cat' : 'Sub', t = k === 'cat' ? 'business type' : 'business subtype';
+    return '<div class="cw">' + box + '<button type="button" class="pl9" data-r="catp" data-k="' + K + '" aria-label="Add new ' + t + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="nf" hidden><input id="rf' + K + 'New" maxlength="60" dir="auto" autocomplete="off" placeholder="New ' + t + ' name" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="ok" data-r="cata" data-k="' + K + '">Add</button><button type="button" class="no" data-r="catx" data-k="' + K + '" aria-label="Cancel">&#10005;</button></div>'; };
+  function catClick(r, K){
+    const i = $('rf' + K + 'New'); if(!i || !canCat()) return; const f = i.parentNode, er = $('rfEr');
+    if(r === 'catp' && K === 'Sub' && !$('rfType').value) return err('rfType', 'Select a category first');
+    if(r !== 'cata'){ f.hidden = r === 'catx' ? true : !f.hidden; if(er) er.textContent = ''; if(f.hidden) i.value = ''; else i.focus(); return; }
+    const t = $('rfType').value, sub = $('rfSub').value, n = window.mcsCatAdd(K === 'Cat' ? null : t, i.value); if(!n) return;
+    const type = K === 'Cat' ? n : t;
+    $('rfType').innerHTML = opts(cats().map(c => [c.en, c.en]), type, 'Select business type');
+    $('rfSub').innerHTML = opts(subL(type), K === 'Sub' ? n : (type === t ? sub : ''), 'Select business subtype');
+    const box = $(K === 'Cat' ? 'rfType' : 'rfSub').closest('.f'); if(box) box.classList.remove('bad');
+    i.value = ''; f.hidden = true; if(er) er.textContent = ''; if(G){ G = null; outBox(); }
+  }
   function form(d){
     const hn = k => d.h && d.h[k] ? '<div class="hn" dir="auto">They wrote: ' + E(d.h[k]) + '</div>' : '';
     return '<div class="rsc"><h3>' + I.userF + 'Personal Information</h3><div class="bd">'
@@ -37522,8 +37561,8 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
       + lbl('rfEn', 'Business Name (English)', 1) + inp('rfEn', 'store', 'maxlength="80" autocomplete="off" placeholder="Enter business name"', d.en) + hn('en')
       + lbl('rfUr', 'Business Name (Urdu)', 0) + inp('rfUr', 'store', 'class="ur" maxlength="80" autocomplete="off" placeholder="کاروبار کا نام"', d.ur)
       + '<span class="lb">Category <em>*</em></span><div class="rd"><label><input type="radio" name="rfKind" value="business"' + (d.kind !== 'professional' ? ' checked' : '') + '>Business</label><label><input type="radio" name="rfKind" value="professional"' + (d.kind === 'professional' ? ' checked' : '') + '>Professional</label></div>'
-      + lbl('rfType', 'Business Type', 1) + '<div class="f">' + I.tag + '<select id="rfType">' + opts(cats().map(c => [c.en, c.en]), d.type, 'Select business type') + '</select></div>' + hn('type')
-      + lbl('rfSub', 'Business Subtype', 1) + '<div class="f">' + I.layers + '<select id="rfSub">' + opts(subL(d.type), d.sub, 'Select business subtype') + '</select></div>'
+      + lbl('rfType', 'Business Type', 1) + catBox('cat', '<div class="f">' + I.tag + '<select id="rfType">' + opts(cats().map(c => [c.en, c.en]), d.type, 'Select business type') + '</select></div>') + hn('type')
+      + lbl('rfSub', 'Business Subtype', 1) + catBox('sub', '<div class="f">' + I.layers + '<select id="rfSub">' + opts(subL(d.type), d.sub, 'Select business subtype') + '</select></div>')
       + lbl('rfCity', 'City / Locality / Area', 1) + inp('rfCity', 'pin', 'maxlength="60" autocomplete="off" placeholder="Enter city or area" dir="auto"', d.city)
       + lbl('rfAddr', 'Complete Address', 1) + '<div class="f">' + I.house + '<textarea id="rfAddr" maxlength="200" placeholder="Shop number, street, area" dir="auto">' + E(d.addr) + '</textarea></div></div></div>';
   }
@@ -37559,7 +37598,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
       ['touchstart','touchmove','pointerdown','pointermove','pointerup'].forEach(ev => o.addEventListener(ev, e => e.stopPropagation(), {passive: true}));
       o.addEventListener('input', onEdit); o.addEventListener('change', onEdit); o.addEventListener('click', onClick);
       sf(() => window.mcsNavPush && mcsNavPush('rf829', close, 'on')); } return o; }
-  function open(m){ const o = ov(); if(!o.classList.contains('on')) keep = document.body.style.overflow; mode = m; draw(); o.classList.add('on'); o.scrollTop = 0; document.body.style.overflow = 'hidden'; }
+  function open(m){ sf(() => mcsCatRecs()); const o = ov(); if(!o.classList.contains('on')) keep = document.body.style.overflow; mode = m; draw(); o.classList.add('on'); o.scrollTop = 0; document.body.style.overflow = 'hidden'; }
   function close(){ const o = $('rf829'); if(!o) return; const as = $('rfAsk829'); if(as) return as.remove(); if(mode === 'msg' && $('rfName')) D = Object.assign(read(), {h: (D || {}).h}); o.classList.remove('on'); o.innerHTML = ''; mode = ''; document.body.style.overflow = keep; }
   const hdr = b => '<div class="hd"><button type="button" data-r="x" aria-label="Back">' + I.back + '</button><b>My City Shines</b><img src="icons/icon-192.png" alt="">' + (b ? '<button type="button" data-r="bell" aria-label="Notifications">' + I.bell + '</button>' : '') + '</div>';
   /* اپنی Account ID — صرف MCS نمبر (اکاؤنٹ، ورنہ ایڈمن / ایجنٹ کا) */
@@ -37601,7 +37640,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   function outBox(){ const w = $('rfOut'); if(w) w.innerHTML = G ? '<div class="out"><b>' + I.ok + 'Referral message is ready</b><textarea readonly id="rfMsg" aria-label="Referral message">' + E(G.text) + '</textarea></div>' : ''; }
   function onEdit(e){
     const t = e.target; if(!t || !t.id && t.name !== 'rfKind') return; const b = t.closest('.f'); if(b) b.classList.remove('bad');
-    if(t.id === 'rfMsg' || t.id === 'rfRef') return;
+    if(t.id === 'rfMsg' || t.id === 'rfRef' || t.id === 'rfCatNew' || t.id === 'rfSubNew') return;
     if(t.id === 'rfTx'){ const p = $('rfPe'); if(p) p.textContent = ''; return; }
     if(t.id === 'rfP1' || t.id === 'rfP2'){ const v = nd(t.value).slice(0, 4); if(t.value !== v) t.value = v; }
     if(t.id === 'rfType' && e.type === 'change') $('rfSub').innerHTML = opts(subL(t.value), '', 'Select business subtype');
@@ -37620,6 +37659,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
   async function onClick(e){
     const b = e.target.closest('[data-r]'); if(!b) return; const r = b.dataset.r;
     if(r === 'x') return close();
+    if(r === 'catp' || r === 'cata' || r === 'catx') return catClick(r, b.dataset.k);
     if(r === 'bell'){ close(); return sf(() => mcsNotifCenter()); }
     if(r === 'eye'){ const i = $(b.dataset.i), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.classList.toggle('on', sh); return; }
     if(r === 'gen'){ if(gen()){ const w = $('rfOut'); try{ w.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(x){} toast('✅ Referral message is ready — copy or share it'); } return; }
