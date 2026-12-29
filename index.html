@@ -4332,10 +4332,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#866";
+const APP_VERSION = "MCS#867";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#867":"🧹 Settings is cleaner: the extra Restore Old Data button is removed.",
   "MCS#866":"🚀 The app now opens cleanly: only the small logo with a 0 to 100% progress bar, then the complete Home page. No half-loaded boxes, no address bar on opening.",
   "MCS#865":"🧾 New Bill Maker: Create Bill with discount and change, your own product list, a printable A4 Price List, and Price ⇄ Weight conversion with a chart. Print, PDF and Share on every page, in English or Urdu.",
   "MCS#864":"➕ Super Admin and Admin can now add a new Category and Sub Category from every business and professional form.",
@@ -32728,16 +32729,15 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
   if(isNew){
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), id = q.get('mhome'), k = h.get('mk');
     /* MCS#866 (مالک کا حکم — ایڈریس بار نہیں): ایپ کھلتے ہی ہر نئے فون کا پرانے پتے پر جا کر واپس آنا ختم۔ اب صرف وہ اکاؤنٹ جو نئے گھر سے پہلے بنا (user.ts) اور اس فون پر ابھی ملاپ نہیں ہوا —
-       12 گھنٹے کے وقفے سے 3 بار تک؛ باقی سب کے لیے Settings کا بٹن (mcsOldData)۔ پرانا ڈیٹا پرانے پتے پر ویسا ہی محفوظ */
+       12 گھنٹے کے وقفے سے 3 بار تک۔ Settings میں «Restore Old Data» کا بٹن دوبارہ نہ لگائیں (مالک کا حکم، MCS#867)۔ پرانا ڈیٹا پرانے پتے پر ویسا ہی محفوظ */
     var OLD = 'https://pbtcodelabs-pbt.github.io/MCS/?movehome=1', bN = +(localStorage.getItem('mcsBounceN') || 0), bAt = +(localStorage.getItem('mcsBounce735') || 0);
     var acTs = 0; try{ acTs = +((JSON.parse(localStorage.getItem('mcsAuth') || 'null') || {}).user || {}).ts || 0; }catch(e){}
     var fetchOld = function(){ try{ localStorage.setItem('mcsBounceN', String(bN + 1)); localStorage.setItem('mcsBounce735', String(Date.now())); }catch(e){} location.replace(OLD); };
-    window.mcsOldData = { need: function(){ return !localStorage.getItem('mcsHomeFrom'); }, go: fetchOld };
     if(!(id && k) && !q.has('nobridge') && !q.has('stay') && navigator.onLine && !localStorage.getItem('mcsHomeFrom') && acTs && acTs < Date.UTC(2026, 11, 16) && bN < 3 && Date.now() - bAt > 12 * 3600e3){ fetchOld(); return; }
     if(id && k){
       var run = function(){ ov('Welcome to your new home — bringing your data…', 8);
         moveIn(id, k).then(function(c){ ov('✅ All your data moved safely (' + c.ls + ' settings). Opening…', 100); try{ history.replaceState(null, '', location.pathname); }catch(e){} setTimeout(function(){ location.replace(location.pathname); }, 1500); })
-          .catch(function(e){ ov('⚠️ Could not bring your old data this time. It is still safe — you can try again from Settings.', 0); setTimeout(function(){ location.replace(location.pathname); }, 4000); });   /* MCS#866: ناکامی پر بھی پرانا پتہ نہیں کھلتا */
+          .catch(function(e){ ov('⚠️ Could not bring your old data this time. It is still safe.', 0); setTimeout(function(){ location.replace(location.pathname); }, 4000); });   /* MCS#866: ناکامی پر بھی پرانا پتہ نہیں کھلتا */
       };
       if(document.body) run(); else document.addEventListener('DOMContentLoaded', run);
     }
@@ -34706,7 +34706,6 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
       + row('globe', 'blue', 'Language', 'Urdu is coming soon', 'lang', 'English / <span data-noen="1">اردو</span>'));   /* MCS#801 (#690): «PIN & Login Options» یہاں سے ہٹ کر My Account میں */
     h += sec('help', 'amber', 'Support & Information',
         row('help', 'amber', '<span class="pbthd-sos" style="background:#facc15;color:#111;border-radius:8px;padding:1px 7px;font-weight:900;font-family:Arial,sans-serif;white-space:nowrap;display:inline-block">? Help Desk</span>', 'Questions, guides and support', 'helpdesk')
-      + (sf(() => mcsOldData.need(), false) ? row('history', 'green', 'Restore Old Data', 'If you used this app before December 2026', 'olddata') : '')   /* MCS#866 */
       + row('info', 'violet', 'About My City Shines', 'App version and features', 'about', '<span data-noen="1">' + esc(sf(() => APP_VERSION, '')) + '</span>'));
     h += head('Explore & Share') + '<div class="n788-tiles">'
       + tile('tour', 'green', 'Take a Tour', 'See how the app works', 'tour')
@@ -34891,7 +34890,6 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     lang: () => toast('The app is in English — Urdu is coming soon'),
     rate: () => window.open('https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines', '_blank'),
     helpdesk: () => call('openHelpDesk')(),
-    olddata: () => { if(!navigator.onLine){ showToast('Internet is needed'); return; } mcsOldData.go(); },
     photo: () => call('ptSelfieAsk')(),
     about: () => go(call('mstAbout')),
     tour: () => go(call('mcsTour')),
