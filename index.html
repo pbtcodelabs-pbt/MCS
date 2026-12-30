@@ -5241,6 +5241,22 @@ html body #screen-home #hdr2.h229 .x-dpw{display:block}
 #rm674lst .rw8 button{flex:none;width:27px;height:32px;padding:0;border:0;background:none;font-size:16px;cursor:pointer}
 #rm674lst .rw8.old8{background:#f4f5f7;border-color:#dde1e7;border-inline-start-color:#94a3b8}
 #rm674lst .rw8.old8 b,#rm674lst .rw8.old8 small{color:#64748b}
+/* MCS#886 (مالک کا حکم): ریمائنڈر میں تصویر اور آواز — وقت پر تصویر پوری اسکرین، ساتھ آواز */
+.rm674pg .md8{display:flex;flex-wrap:wrap;gap:8px}
+.rm674pg .md8>button{flex:1 1 30%;min-height:44px;border:1.5px solid #0f5132;border-radius:12px;background:#fff;color:#0f3d24;font:800 13.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.rm674pg .md8>button.on{background:#dc2626;border-color:#dc2626;color:#fff}
+.rm674pg .pv8{flex:1 0 100%}
+.rm674pg .pv8>div{display:flex;align-items:center;gap:8px;margin-top:6px}
+.rm674pg .pv8 img{max-width:calc(100% - 46px);max-height:160px;border-radius:12px}
+.rm674pg .pv8 audio{flex:1;min-width:0}
+.rm674pg .pv8 button{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#fee2e2;color:#b91c1c;font-size:16px;cursor:pointer}
+#rm674pop.mf8{padding:0}
+#rm674pop.mf8 .cd{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column}
+#rm674pop.mf8 .cd>*{flex:none}
+#rm674pop.mf8 .hd{border-radius:0}
+#rm674pop.mf8 .bl,#rm674pop.mf8 .rb,#rm674pop.mf8 .ar{display:none}
+#rm674pop.mf8 .cd>.im8{flex:1 0 220px;height:220px;width:100%;object-fit:contain;background:#000}
+#rm674pop .pl8{display:block;margin:8px auto;border:0;border-radius:999px;padding:10px 22px;background:#0f5132;color:#fff;font:800 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
 #rm674lst .em{text-align:center;color:#475569;padding:22px 8px;font-size:15px}
 #rm674lst .ft{flex:none;display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #rm674lst .ft button{flex:1;border:0;border-radius:13px;padding:11px 6px;font:800 14.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
@@ -9598,10 +9614,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#885";
+const APP_VERSION = "MCS#886";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#886":"🖼️🎙️ Reminders: add a photo or your own voice. At reminder time the photo opens full screen in the app and the voice plays.",
   "MCS#885":"⏰ Reminders: tap the bell to see all your reminders in one drop-down list, one line each, with Edit, Set Again and Delete.",
   "MCS#884":"🧭 Qibla Finder: Compass Accuracy and Calibrate button, plus a new Compass Calibration page. 🏠 Add New button removed from the Home business card.",
   "MCS#883":"🏠 New Home button in the middle of the bottom bar. It stays on every page: one tap and you are back Home.",
@@ -26285,6 +26302,11 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   const ldAll = () => { if(BIG) return BIG; try{ return JSON.parse(localStorage.getItem(LSK) || '{}') || {}; }catch(e){ return {}; } };
   const wr = all => { try{ localStorage.setItem(LSK, JSON.stringify(all)); if(BIG){ BIG = null; idb(1, null); } }catch(e){ BIG = all; idb(1, all); } };
   idb(0).then(v => { if(v){ BIG = v; tick(); bell(); } });
+  /* MCS#886: تصویر / آواز صرف اسی فون میں (IndexedDB) — ریمائنڈر میں صرف چابی md */
+  const mdb = (mode, fn) => new Promise(res => { try{ const q = indexedDB.open('mcsRemMedia886', 1); q.onupgradeneeded = () => q.result.createObjectStore('m'); q.onerror = () => res(null);
+    q.onsuccess = () => { try{ const db = q.result, tx = db.transaction('m', mode), rq = fn(tx.objectStore('m')); tx.oncomplete = () => { res(rq.result === undefined ? true : rq.result); db.close(); }; tx.onerror = tx.onabort = () => { res(null); db.close(); }; }catch(e){ res(null); } }; }catch(e){ res(null); } });
+  const mGet = k => mdb('readonly', o => o.get(k)), mPut = (k, v) => mdb('readwrite', o => o.put(v, k));
+  const mDrop = k => { if(k && !Object.values(ldAll()).some(u => ((u && u.rems) || []).some(x => x.md === k && x.st !== 'cancel'))) mdb('readwrite', o => o.delete(k)); };
   const mine = () => { const i = ident(); if(!i) return null; const m = ldAll()[i.key]; return m && Array.isArray(m.rems) ? m : { rems: [], prefs: {}, gone: [] }; };
   function put(fn){ const i = ident(); if(!i) return; const all = ldAll(); const m = all[i.key] || (all[i.key] = { rems: [], prefs: {}, gone: [] }); if(!m.prefs) m.prefs = {}; if(!m.gone) m.gone = []; fn(m); wr(all); }
   /* ایڈمن / بزنس والے پرانے خانے کے ریمائنڈر اکاؤنٹ والے خانے میں (ایک بار؛ کوئی ضائع نہیں) */
@@ -26317,9 +26339,9 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     return t;
   }
   const localDue = () => { const m = mine(); if(!m || (m.prefs || {}).personal === false) return []; const now = Date.now();
-    return m.rems.filter(r => r.active && r.at <= now && r.inapp !== false).map(r => ({ id: 'lr:' + r.id, typ: 'personal', title: r.title, msg: r.descr, due: r.at, ts: r.at, mand: true, st: 'due', rel: '' })); };
+    return m.rems.filter(r => r.active && r.at <= now && r.inapp !== false).map(r => ({ id: 'lr:' + r.id, typ: 'personal', title: r.title, msg: r.descr, md: r.md, due: r.at, ts: r.at, mand: true, st: 'due', rel: '' })); };
   const localRemsUI = () => { const m = mine(); if(!m) return []; const now = Date.now();
-    return m.rems.filter(r => r.active).map(r => ({ id: r.id, title: r.title, descr: r.descr, nxt: r.at, rep: r.rep, active: true, st: r.at <= now ? 'due' : 'wait', push: r.push, inapp: r.inapp })); };
+    return m.rems.filter(r => r.active).map(r => ({ id: r.id, title: r.title, descr: r.descr, nxt: r.at, rep: r.rep, active: true, st: r.at <= now ? 'due' : 'wait', push: r.push, inapp: r.inapp, md: r.md })); };
   function mergeLocal(r){
     const i = ident(), m = mine() || { prefs: {} };
     const base = r && r.ok ? r : { ok: true, unread: 0, due: [], rems: [], notes: [], prefs: {}, push: 0 };
@@ -26364,7 +26386,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     if(a === 'add'){
       const at = +body.at; if(!body.title) return { ok: false, reason: 'title' }; if(!isFinite(at) || at < Date.now()) return { ok: false, reason: 'past' };
       const m = mine(); if(m && m.rems.filter(x => x.active).length >= 100) return { ok: false, reason: 'limit' };
-      const rem = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(body.title).slice(0, 120), descr: String(body.descr || '').slice(0, 600), at, sched: at, rep: body.rep || 'once', inapp: body.inapp !== false, push: body.push !== false, active: true, sid: '' };
+      const rem = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(body.title).slice(0, 120), descr: String(body.descr || '').slice(0, 600), at, sched: at, rep: body.rep || 'once', inapp: body.inapp !== false, push: body.push !== false, active: true, sid: '' }; if(body.md) rem.md = String(body.md);
       put(mm => { mm.rems.push(rem); });
       if(!(mine() || { rems: [] }).rems.some(x => x.id === rem.id)) return { ok: false, reason: 'full' };
       sync();
@@ -26373,6 +26395,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     if(a === 'cancel'){
       const m = mine(), rem = m && m.rems.find(x => x.id === body.id);
       put(mm => { const r = mm.rems.find(x => x.id === body.id); if(r){ r.active = false; r.st = 'cancel'; r.need = ['cancel', 0]; if(r.sid) mm.gone.push(r.sid); } });
+      if(rem && rem.md) mDrop(rem.md);
       schedule(); if(rem) sync(); return { ok: true };
     }
     if(a === 'cancelTitle'){   /* MCS#858: My Family — اپنی بنائی یاد دہانی نام سے ہٹائے (دوسرے فون پر بنی ہو تب بھی) */
@@ -26471,6 +26494,21 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     const n = L.due.find(x => !skip[x.id]); if(n) pop(n, L.due.length);
   }
 
+  /* MCS#886: وقت پر تصویر پوری اسکرین + اپنی آواز (زیادہ سے زیادہ 2 منٹ)؛ فون خود آواز نہ چلنے دے تو «▶ Play voice» */
+  function media8(w, key){
+    let au = null, off = false, to = 0; const urls = [];
+    const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+    mGet(key).then(m => {
+      if(off || !m) return; const cd = w.querySelector('.cd');
+      if(m.img){ const im = document.createElement('img'); im.className = 'im8'; im.alt = 'Reminder photo'; im.src = url(m.img); w.classList.add('mf8'); cd.insertBefore(im, w.querySelector('.tt')); }
+      if(m.au){ au = new Audio(url(m.au)); au.loop = true; const b = document.createElement('button'); b.type = 'button'; b.className = 'pl8'; cd.insertBefore(b, w.querySelector('.dd'));
+        const paint = () => { b.textContent = au && !au.paused ? '⏸ Stop voice' : '▶ Play voice'; };
+        const play = () => au.play().then(() => { hush(); paint(); }).catch(paint);
+        b.onclick = () => { if(!au) return; if(au.paused) play(); else { au.pause(); paint(); } };
+        paint(); play(); to = setTimeout(() => { if(au){ au.pause(); paint(); } }, 120e3); }
+    });
+    return () => { off = true; clearTimeout(to); if(au){ au.pause(); au = null; } urls.forEach(u => URL.revokeObjectURL(u)); };
+  }
   /* ——— لازمی پاپ اپ (پہلی تصویر جیسا) — باہر دبانے سے بند نہیں، خود بند نہیں؛ ایک وقت میں ایک ——— */
   function pop(n, total){
     popOpen = n.id; call({ act: 'seen', id: n.id });
@@ -26482,10 +26520,11 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       <div class="tt">${E(n.title)}</div>${n.msg ? `<div class="ms">${E(n.msg)}</div>` : ''}
       <div class="dd"><div><em>📅</em>Due Date<b>${E(fmtD(due))}</b></div><div><em>🕘</em>Reminder Time<b>${E(fmtT(due))}</b></div></div>
       <button type="button" class="go">${renew ? '🔄 Renew Now' : '✅ Take Action — Done'}</button>
-      <div class="r2"><button type="button" class="sz">⏰ Snooze ▾</button><button type="button" class="cn"><i>✕</i>Cancel</button></div>
+      <div class="r2"><button type="button" class="sz">⏰ Snooze ▾</button><button type="button" class="cn"><i>✕</i>Stop</button></div>
       ${total > 1 ? `<div class="cnt">1 of ${total} reminders</div>` : ''}</div>`;
     document.body.appendChild(w);
-    const end = (a, mins) => { hush(); w.remove(); popOpen = null; window.__rm674skip = Object.assign(window.__rm674skip || {}, { [n.id]: 1 });
+    const stop8 = n.md ? media8(w, n.md) : null;
+    const end = (a, mins) => { hush(); if(stop8) stop8(); w.remove(); popOpen = null; window.__rm674skip = Object.assign(window.__rm674skip || {}, { [n.id]: 1 });
       if(L){ L.due = (L.due || []).filter(x => x.id !== n.id); } return call(Object.assign({ act: 'act', id: n.id, a }, mins ? { mins } : {})).then(() => { setTimeout(() => { window.__rm674skip = {}; refresh(); }, 600); }); };
     w.querySelector('.x').onclick = () => end('dismiss');
     w.querySelector('.cn').onclick = () => end('dismiss');
@@ -26524,7 +26563,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   }
   /* MCS#885 (#1074): پہلے والے (بج چکے) ریمائنڈر بھی فہرست میں — وہیں سے دوبارہ لگ سکیں؛ حذف کیے ہوئے نہیں */
   let ddOpen = true;
-  const sig8 = r => r.title + '|' + (r.descr || '');
+  const sig8 = r => r.title + '|' + (r.descr || '') + '|' + (r.md || '');
   function pastRems(){ const m = mine(); if(!m) return []; const seen = {}; m.rems.filter(r => r.active).forEach(r => { seen[sig8(r)] = 1; });
     return m.rems.filter(r => !r.active && r.st !== 'cancel').sort((a, b) => b.at - a.at).filter(r => !seen[sig8(r)] && (seen[sig8(r)] = 1)); }
   function when8(t, rep){
@@ -26594,6 +26633,43 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     box.querySelectorAll('.del[data-r]').forEach(el => el.onclick = async e => { e.stopPropagation(); if(!confirm('Cancel this reminder? It will not remind you again.')) return; await call({ act: 'cancel', id: el.dataset.r }); refresh(); });
   }
 
+  /* MCS#886: فارم میں تصویر / آواز — چنیں، ریکارڈ کریں، سنیں، ہٹائیں */
+  function box8(p, key){
+    let m = { img: null, au: null }, mr = null, done = null, busy8 = false; const t = {}, urls = [];
+    const q = s => p.querySelector(s), er = q('#rmEr'), rc = q('.rc8'), fp = q('.fp8'), fa = q('.fa8');
+    const draw = () => { urls.splice(0).forEach(u => URL.revokeObjectURL(u)); const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+      q('.pv8').innerHTML = (m.img ? `<div><img alt="Reminder photo" src="${url(m.img)}"><button type="button" data-x="img" aria-label="Remove photo">✕</button></div>` : '') + (m.au ? `<div><audio controls src="${url(m.au)}"></audio><button type="button" data-x="au" aria-label="Remove voice">✕</button></div>` : '');
+      p.querySelectorAll('.pv8 button').forEach(b => b.onclick = () => set(b.dataset.x, null)); };
+    const set = (k, v) => { m[k] = v; t[k] = 1; draw(); };
+    const ready = key ? mGet(key).then(x => { if(!x) return; if(!t.img) m.img = x.img || null; if(!t.au) m.au = x.au || null; draw(); }) : Promise.resolve();
+    q('.pk8').onclick = () => fp.click(); q('.af8').onclick = () => fa.click();
+    fp.onchange = () => { const f = fp.files[0]; fp.value = ''; if(!f) return; er.textContent = ''; const im = new Image(), u = URL.createObjectURL(f), bad = () => { er.textContent = '⚠️ This photo could not be opened.'; };
+      im.onerror = () => { URL.revokeObjectURL(u); bad(); };
+      im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? set('img', b) : bad(), 'image/jpeg', .85); };
+      im.src = u; };
+    fa.onchange = () => { const f = fa.files[0]; fa.value = ''; if(!f) return; er.textContent = ''; if(f.size > 10 * 1048576){ er.textContent = '⚠️ This audio is too big (limit 10 MB).'; return; } set('au', f); };
+    rc.onclick = async () => {
+      if(mr){ mr.stop(); return; } if(busy8) return; er.textContent = '';
+      const no = () => { er.textContent = '⚠️ Please allow the microphone, or use «Choose Audio».'; };
+      if(!navigator.mediaDevices || !window.MediaRecorder){ no(); return; }
+      busy8 = true; let s; try{ s = await navigator.mediaDevices.getUserMedia({ audio: true }); }catch(e){ busy8 = false; no(); return; } busy8 = false;
+      const off = () => s.getTracks().forEach(x => x.stop()); if(!p.isConnected){ off(); return; }
+      const ch = []; try{ mr = new MediaRecorder(s); }catch(e){ off(); no(); return; }
+      const rec = mr, end = Date.now() + 120e3, iv = setInterval(() => { if((!p.isConnected || Date.now() > end) && rec.state !== 'inactive') rec.stop(); }, 500);
+      rec.ondataavailable = e => { if(e.data.size) ch.push(e.data); };
+      rec.onstop = () => { clearInterval(iv); off(); mr = null; rc.classList.remove('on'); rc.textContent = '🎙️ Record Voice'; if(ch.length) set('au', new Blob(ch, { type: rec.mimeType })); if(done){ done(); done = null; } };
+      rec.start(); rc.classList.add('on'); rc.textContent = '⏹ Stop Recording';
+    };
+    return async () => {   /* Save پر: { ok, md } */
+      if(mr) await new Promise(r => { done = r; mr.stop(); });
+      await ready;
+      if(!t.img && !t.au) return { ok: true, md: key || '' };
+      if(!m.img && !m.au) return { ok: true, md: '' };
+      const k = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      return (await mPut(k, { img: m.img, au: m.au })) ? { ok: true, md: k, fresh: true } : { ok: false };
+    };
+  }
+
   /* ——— «Add New Reminder» (دوسری تصویر جیسا) ——— */
   function addForm(ev, ed, cp){   /* ed = پرانا ریمائنڈر: وہیں ✏️ سے بدلیں؛ cp = 🔁 وہی ریمائنڈر دوبارہ (نیا بنتا ہے، پرانا ویسا ہی) */
     const d = new Date(ed ? ed.nxt : Date.now() + 60 * 60e3); d.setSeconds(0, 0); const pad = x => String(x).padStart(2, '0'), v = ed || cp;
@@ -26608,11 +26684,12 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       <label class="l">🔔 Notification Method</label><div class="nm">
         <label><input type="checkbox" id="rmIn"${v && v.inapp === false ? '' : ' checked'}><span>In-App Notification <small>(Inside MCS App)</small></span></label>
         <label><input type="checkbox" id="rmPu"${v && v.push === false ? '' : ' checked'}><span>Mobile Push Notification <small>(Top of Mobile Screen)</small></span></label></div>
+      <label class="l"><span>🖼️ Photo &amp; Voice <small>(Optional)</small></span></label><div class="md8"><button type="button" class="pk8">🖼️ Choose Photo</button><button type="button" class="rc8">🎙️ Record Voice</button><button type="button" class="af8">🎵 Choose Audio</button><input type="file" class="fp8" accept="image/*" hidden><input type="file" class="fa8" accept="audio/*" hidden><div class="pv8"></div></div>
       <div class="er" id="rmEr"></div>
       <div class="fb"><button type="button" class="sv">🔔 Save Reminder</button><button type="button" class="cx">✕ Cancel</button></div></div>`);
     p.querySelectorAll('.rp input').forEach(r => r.onchange = () => p.querySelectorAll('.rp label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)));
     p.querySelector('.cx').onclick = () => p.remove();
-    const sv = p.querySelector('.sv'), er = p.querySelector('#rmEr');
+    const sv = p.querySelector('.sv'), er = p.querySelector('#rmEr'), save8 = box8(p, v && v.md);
     sv.onclick = async () => {
       er.textContent = '';
       const title = p.querySelector('#rmT').value.trim(), descr = p.querySelector('#rmD').value.trim(), dt = p.querySelector('#rmDt').value, tm = p.querySelector('#rmTm').value;
@@ -26624,7 +26701,10 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       if(at < Date.now() + 30e3){ er.textContent = '⚠️ Please choose a future date and time.'; return; }
       if(!inapp && !push){ er.textContent = '⚠️ Choose at least one notification method.'; return; }
       sv.disabled = true; sv.textContent = '⏳ Saving…';
-      const r = await call({ act: 'add', title, descr, at, rep, inapp, push });   /* MCS#878: پہلے محفوظ، اجازت بعد میں — پہلے اجازت / نیٹ اٹکنے پر محفوظ ہی نہیں ہوتا تھا */
+      const md8 = await save8();
+      if(!md8.ok){ sv.disabled = false; sv.textContent = '🔔 Save Reminder'; er.textContent = '⚠️ The photo or voice could not be saved. Please free some space and try again.'; return; }
+      const r = await call({ act: 'add', title, descr, at, rep, inapp, push, md: md8.md });   /* MCS#878: پہلے محفوظ، اجازت بعد میں — پہلے اجازت / نیٹ اٹکنے پر محفوظ ہی نہیں ہوتا تھا */
+      if(md8.fresh && !(r && r.ok)) mDrop(md8.md);
       if(r && r.ok && ed) await call({ act: 'cancel', id: ed.id });
       sv.disabled = false; sv.textContent = '🔔 Save Reminder';
       if(r && r.ok){ p.remove(); toast('✅ Reminder saved — ' + fmtD(at) + ' · ' + fmtT(at), 4500); tab = 'r'; refresh(); if(push) pushOn(true).then(ok => { phOk = ok; if(document.getElementById('rm674nc')) drawCenter(); if(document.getElementById('rm674lst')) drawList(); if(!ok) toast('⏰ Saved. Phone alerts are off, so it will ring only while the app is open.', 6500); }); }
