@@ -5257,6 +5257,16 @@ html body #screen-home #hdr2.h229 .x-dpw{display:block}
 #rm674pop.mf8 .bl,#rm674pop.mf8 .rb,#rm674pop.mf8 .ar{display:none}
 #rm674pop.mf8 .cd>.im8{flex:1 0 220px;height:220px;width:100%;object-fit:contain;background:#000}
 #rm674pop .pl8{display:block;margin:8px auto;border:0;border-radius:999px;padding:10px 22px;background:#0f5132;color:#fff;font:800 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+/* MCS#887 (مالک کا حکم): Wake-up Mission — وہی تصویر دوبارہ کیمرے سے کھینچنے پر ہی الارم بند */
+#rm674pop.ms8p .hd .x,#rm674pop.ms8p .go,#rm674pop.ms8p .r2,#rm674pop.ms8p .cnt{display:none}
+#rm674pop .shoot8,#rm674pop .hold8{display:block;width:calc(100% - 32px);margin:10px 16px;border:0;border-radius:14px;padding:15px;background:linear-gradient(#1273f0,#0637a8);color:#fff;font:800 17px 'Segoe UI',Arial,sans-serif;cursor:pointer;touch-action:none;user-select:none}
+#rm674pop .hold8{background:#64748b;font-size:14px;padding:11px}
+#rm674pop .msg8{text-align:center;margin:6px 16px;font:700 14px 'Segoe UI',Arial,sans-serif;color:#b91c1c}
+#rm674cam{position:fixed;inset:0;z-index:2147483400;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;color:#fff}
+#rm674cam video{flex:1;min-height:0;width:100%;object-fit:contain}
+#rm674cam img{position:absolute;top:12px;left:12px;width:84px;height:84px;object-fit:cover;border:2px solid #fff;border-radius:12px}
+#rm674cam div{display:flex;gap:12px}
+#rm674cam button{border:0;border-radius:999px;padding:14px 26px;font:800 16px 'Segoe UI',Arial,sans-serif;cursor:pointer}
 #rm674lst .em{text-align:center;color:#475569;padding:22px 8px;font-size:15px}
 #rm674lst .ft{flex:none;display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #rm674lst .ft button{flex:1;border:0;border-radius:13px;padding:11px 6px;font:800 14.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
@@ -9614,10 +9624,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#886";
+const APP_VERSION = "MCS#887";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#887":"📸 Wake-up Mission: add a mission photo to a reminder. The alarm stops only after you take the same photo again with the camera.",
   "MCS#886":"🖼️🎙️ Reminders: add a photo or your own voice. At reminder time the photo opens full screen in the app and the voice plays.",
   "MCS#885":"⏰ Reminders: tap the bell to see all your reminders in one drop-down list, one line each, with Edit, Set Again and Delete.",
   "MCS#884":"🧭 Qibla Finder: Compass Accuracy and Calibrate button, plus a new Compass Calibration page. 🏠 Add New button removed from the Home business card.",
@@ -26339,9 +26350,9 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     return t;
   }
   const localDue = () => { const m = mine(); if(!m || (m.prefs || {}).personal === false) return []; const now = Date.now();
-    return m.rems.filter(r => r.active && r.at <= now && r.inapp !== false).map(r => ({ id: 'lr:' + r.id, typ: 'personal', title: r.title, msg: r.descr, md: r.md, due: r.at, ts: r.at, mand: true, st: 'due', rel: '' })); };
+    return m.rems.filter(r => r.active && r.at <= now && r.inapp !== false).map(r => ({ id: 'lr:' + r.id, typ: 'personal', title: r.title, msg: r.descr, md: r.md, ms: r.ms, due: r.at, ts: r.at, mand: true, st: 'due', rel: '' })); };
   const localRemsUI = () => { const m = mine(); if(!m) return []; const now = Date.now();
-    return m.rems.filter(r => r.active).map(r => ({ id: r.id, title: r.title, descr: r.descr, nxt: r.at, rep: r.rep, active: true, st: r.at <= now ? 'due' : 'wait', push: r.push, inapp: r.inapp, md: r.md })); };
+    return m.rems.filter(r => r.active).map(r => ({ id: r.id, title: r.title, descr: r.descr, nxt: r.at, rep: r.rep, active: true, st: r.at <= now ? 'due' : 'wait', push: r.push, inapp: r.inapp, md: r.md, ms: r.ms })); };
   function mergeLocal(r){
     const i = ident(), m = mine() || { prefs: {} };
     const base = r && r.ok ? r : { ok: true, unread: 0, due: [], rems: [], notes: [], prefs: {}, push: 0 };
@@ -26386,7 +26397,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     if(a === 'add'){
       const at = +body.at; if(!body.title) return { ok: false, reason: 'title' }; if(!isFinite(at) || at < Date.now()) return { ok: false, reason: 'past' };
       const m = mine(); if(m && m.rems.filter(x => x.active).length >= 100) return { ok: false, reason: 'limit' };
-      const rem = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(body.title).slice(0, 120), descr: String(body.descr || '').slice(0, 600), at, sched: at, rep: body.rep || 'once', inapp: body.inapp !== false, push: body.push !== false, active: true, sid: '' }; if(body.md) rem.md = String(body.md);
+      const rem = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(body.title).slice(0, 120), descr: String(body.descr || '').slice(0, 600), at, sched: at, rep: body.rep || 'once', inapp: body.inapp !== false, push: body.push !== false, active: true, sid: '' }; if(body.md) rem.md = String(body.md); if(body.ms){ rem.ms = 1; rem.inapp = true; }
       put(mm => { mm.rems.push(rem); });
       if(!(mine() || { rems: [] }).rems.some(x => x.id === rem.id)) return { ok: false, reason: 'full' };
       sync();
@@ -26452,6 +26463,13 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     }
     schedule();
   }
+  /* MCS#887: اگلے 12 گھنٹے میں Wake-up Mission ہو تو ایپ کھلی رہنے پر اسکرین بند نہ ہو (ورنہ الارم نہیں بجے گا) */
+  let wl = null, wlBusy = false;
+  async function awake8(){
+    const need = ((mine() || {}).rems || []).some(r => r.active && r.ms && r.at - Date.now() < 12 * 36e5);
+    try{ if(need && !wl && !wlBusy && navigator.wakeLock && document.visibilityState === 'visible'){ wlBusy = true; wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if(!need && wl){ await wl.release(); wl = null; } }catch(e){} wlBusy = false;
+  }
+  setInterval(awake8, 4000);
   setInterval(tick, 4000); setTimeout(tick, 1200);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') tick(); });
   window.addEventListener('focus', tick);
@@ -26494,8 +26512,65 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     const n = L.due.find(x => !skip[x.id]); if(n) pop(n, L.due.length);
   }
 
+  /* MCS#887: اسی ایپ کا کیمرہ (گیلری سے پرانی تصویر نہ چنی جا سکے)؛ کیمرہ نہ کھلے تو فون کا کیمرہ */
+  function cam8(label, ref, shot, fail){
+    const file = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.onchange = () => { const x = f.files[0]; if(!x) return; const im = new Image(), u = URL.createObjectURL(x); im.onload = () => { const k = Math.min(1, 960 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); shot(c); }; im.onerror = () => { URL.revokeObjectURL(u); fail(); }; im.src = u; }; f.click(); };
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ file(); return; }
+    if(document.getElementById('rm674cam')) return;
+    const w = document.createElement('div'); w.id = 'rm674cam'; w.setAttribute('data-noen', '');
+    w.innerHTML = '<video autoplay playsinline muted></video><div><button type="button" class="tk8">📷 ' + label + '</button><button type="button" class="cl8">✕ Back</button></div>';
+    document.body.appendChild(w); let s = null, ru = '', iv = 0;
+    const close = () => { clearInterval(iv); if(s) s.getTracks().forEach(t => t.stop()); if(ru) URL.revokeObjectURL(ru); w.remove(); };
+    if(ref){ const im = document.createElement('img'); im.alt = 'Mission photo'; im.src = ru = URL.createObjectURL(ref); w.appendChild(im); }
+    iv = setInterval(() => { if(!w.isConnected) close(); }, 500);
+    w.querySelector('.cl8').onclick = close;
+    const v = w.querySelector('video');
+    w.querySelector('.tk8').onclick = () => { if(!v.videoWidth) return; const k = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); close(); shot(c); };
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(x => { if(!w.isConnected){ x.getTracks().forEach(t => t.stop()); return; } s = x; v.srcObject = x; }).catch(() => { close(); fail(); file(); });
+  }
+  /* MCS#887: دونوں تصویروں کے خاکے (کناروں کی سمت) کا موازنہ — روشنی، تھوڑا سا زاویہ / فاصلہ برداشت */
+  function sig8p(src, zoom, dx, dy){
+    const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true });
+    const w = src.width, h = src.height, s = Math.min(w, h) * zoom; g.filter = 'blur(1px)';
+    g.drawImage(src, (w - s) / 2 + dx * s, (h - s) / 2 + dy * s, s, s, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N).data, y = new Float32Array(N * N); for(let i = 0; i < N * N; i++) y[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2];
+    const C = 6, B = 8, H = new Float32Array(C * C * B); let energy = 0;
+    for(let r = 1; r < N - 1; r++) for(let k = 1; k < N - 1; k++){ const i = r * N + k, gx = y[i + 1] - y[i - 1], gy = y[i + N] - y[i - N], m = Math.hypot(gx, gy); if(m < 4) continue; energy += m;
+      let a = Math.atan2(gy, gx); if(a < 0) a += Math.PI; const p = a / Math.PI * B - .5, b0 = (Math.floor(p) + B) % B, f = p - Math.floor(p);
+      const cy = Math.max(0, Math.min(C - 1.001, r / N * C - .5)), cx = Math.max(0, Math.min(C - 1.001, k / N * C - .5)), y0 = Math.floor(cy), x0 = Math.floor(cx), fy = cy - y0, fx = cx - x0;
+      [[y0, x0, (1 - fy) * (1 - fx)], [y0, x0 + 1, (1 - fy) * fx], [y0 + 1, x0, fy * (1 - fx)], [y0 + 1, x0 + 1, fy * fx]].forEach(q => { const o = (q[0] * C + q[1]) * B; H[o + b0] += m * q[2] * (1 - f); H[o + (b0 + 1) % B] += m * q[2] * f; }); }
+    for(let o = 0; o < H.length; o += B){ let n = 0; for(let b = 0; b < B; b++) n += H[o + b] * H[o + b]; n = Math.sqrt(n) + 200; for(let b = 0; b < B; b++) H[o + b] = Math.sqrt(H[o + b] / n); }
+    let mean = 0; H.forEach(v => mean += v); mean /= H.length; let nn = 0; for(let i = 0; i < H.length; i++){ H[i] -= mean; nn += H[i] * H[i]; } nn = Math.sqrt(nn) || 1; for(let i = 0; i < H.length; i++) H[i] /= nn;
+    return { v: H, energy: energy / (N * N) };
+  }
+  function score8(ref, shot){
+    const a = sig8p(ref, .9, 0, 0).v; let best = -1;
+    [.72, .81, .9, 1].forEach(z => [-.1, -.05, 0, .05, .1].forEach(dx => [-.1, -.05, 0, .05, .1].forEach(dy => { const b = sig8p(shot, z, dx, dy).v; let s = 0; for(let i = 0; i < a.length; i++) s += a[i] * b[i]; if(s > best) best = s; })));
+    return best;
+  }
+  const loadIm = b => new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(b); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
+  /* MCS#887: الارم تب تک بجے جب تک وہی تصویر دوبارہ نہ کھینچی جائے؛ 5 ناکام کوششوں پر 30 سیکنڈ دبا کر رکھنے سے بند (بندہ پھنس نہ جائے) */
+  function mission8(w, key, done){
+    w.classList.add('mf8', 'ms8p'); const cd = w.querySelector('.cd'), msg = document.createElement('div'), b = document.createElement('button');
+    msg.className = 'msg8'; msg.textContent = 'Take the same photo again to stop the alarm.'; b.type = 'button'; b.className = 'shoot8'; b.textContent = '📷 Take Photo to Stop';
+    cd.appendChild(msg); cd.appendChild(b); ring(Infinity);
+    const playing = () => { const p = w.querySelector('.pl8'); return !!p && p.textContent.indexOf('Stop') >= 0; };
+    const iv = setInterval(() => { if(!w.isConnected){ clearInterval(iv); hush(); popOpen = null; if(w.stop8) w.stop8(); return; } if(!rgT && !playing()) ring(Infinity); }, 3000);
+    let fails = 0;
+    const miss = t => { msg.textContent = t; if(++fails >= 5) escape8(); };
+    const escape8 = () => { if(w.querySelector('.hold8')) return; const h = document.createElement('button'); h.type = 'button'; h.className = 'hold8'; const idle = 'Camera or photo not working? Hold here for 30 seconds'; h.textContent = idle; cd.appendChild(h);
+      let t = 0; const up = () => { clearInterval(t); t = 0; h.textContent = idle; };
+      h.onpointerdown = () => { if(t) return; let left = 30; h.textContent = 'Keep holding… ' + left; t = setInterval(() => { if(--left <= 0){ clearInterval(t); clearInterval(iv); done('dismiss'); } else h.textContent = 'Keep holding… ' + left; }, 1000); };
+      h.onpointerup = h.onpointerleave = h.onpointercancel = up; h.oncontextmenu = e => e.preventDefault(); };
+    mGet(key).then(m => {
+      if(!m || !m.ms){ clearInterval(iv); w.classList.remove('ms8p'); msg.remove(); b.remove(); return; }
+      b.onclick = () => cam8('Take Photo', m.ms, async c => {
+        try{ const ref = await loadIm(m.ms); if(score8(ref, c) >= .55){ clearInterval(iv); done('done'); toast('✅ Mission complete — alarm stopped'); } else miss('❌ Not the same photo. Go to the same place and try again.'); }catch(e){ miss('❌ Could not check the photo. Try again.'); }
+      }, () => miss('⚠️ Camera could not open. Allow the camera and try again.'));
+    });
+  }
   /* MCS#886: وقت پر تصویر پوری اسکرین + اپنی آواز (زیادہ سے زیادہ 2 منٹ)؛ فون خود آواز نہ چلنے دے تو «▶ Play voice» */
-  function media8(w, key){
+  function media8(w, key, ms8){
     let au = null, off = false, to = 0; const urls = [];
     const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
     mGet(key).then(m => {
@@ -26504,8 +26579,8 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       if(m.au){ au = new Audio(url(m.au)); au.loop = true; const b = document.createElement('button'); b.type = 'button'; b.className = 'pl8'; cd.insertBefore(b, w.querySelector('.dd'));
         const paint = () => { b.textContent = au && !au.paused ? '⏸ Stop voice' : '▶ Play voice'; };
         const play = () => au.play().then(() => { hush(); paint(); }).catch(paint);
-        b.onclick = () => { if(!au) return; if(au.paused) play(); else { au.pause(); paint(); } };
-        paint(); play(); to = setTimeout(() => { if(au){ au.pause(); paint(); } }, 120e3); }
+        b.onclick = () => { if(!au) return; if(au.paused) play(); else if(!ms8){ au.pause(); paint(); } };
+        paint(); play(); if(!ms8) to = setTimeout(() => { if(au){ au.pause(); paint(); } }, 120e3); }
     });
     return () => { off = true; clearTimeout(to); if(au){ au.pause(); au = null; } urls.forEach(u => URL.revokeObjectURL(u)); };
   }
@@ -26523,9 +26598,10 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       <div class="r2"><button type="button" class="sz">⏰ Snooze ▾</button><button type="button" class="cn"><i>✕</i>Stop</button></div>
       ${total > 1 ? `<div class="cnt">1 of ${total} reminders</div>` : ''}</div>`;
     document.body.appendChild(w);
-    const stop8 = n.md ? media8(w, n.md) : null;
+    const stop8 = n.md ? media8(w, n.md, n.ms) : null; w.stop8 = stop8;
     const end = (a, mins) => { hush(); if(stop8) stop8(); w.remove(); popOpen = null; window.__rm674skip = Object.assign(window.__rm674skip || {}, { [n.id]: 1 });
       if(L){ L.due = (L.due || []).filter(x => x.id !== n.id); } return call(Object.assign({ act: 'act', id: n.id, a }, mins ? { mins } : {})).then(() => { setTimeout(() => { window.__rm674skip = {}; refresh(); }, 600); }); };
+    if(n.ms && n.md) mission8(w, n.md, end);
     w.querySelector('.x').onclick = () => end('dismiss');
     w.querySelector('.cn').onclick = () => end('dismiss');
     w.querySelector('.go').onclick = () => { end('done'); if(renew){ const rk = n.rel.slice(6); setTimeout(() => { try{ mpSubscribe(rk); }catch(e){} }, 300); } else toast('✅ Done'); };
@@ -26635,14 +26711,15 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
 
   /* MCS#886: فارم میں تصویر / آواز — چنیں، ریکارڈ کریں، سنیں، ہٹائیں */
   function box8(p, key){
-    let m = { img: null, au: null }, mr = null, done = null, busy8 = false; const t = {}, urls = [];
+    let m = { img: null, au: null, ms: null }, mr = null, done = null, busy8 = false; const t = {}, urls = [];
     const q = s => p.querySelector(s), er = q('#rmEr'), rc = q('.rc8'), fp = q('.fp8'), fa = q('.fa8');
     const draw = () => { urls.splice(0).forEach(u => URL.revokeObjectURL(u)); const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
-      q('.pv8').innerHTML = (m.img ? `<div><img alt="Reminder photo" src="${url(m.img)}"><button type="button" data-x="img" aria-label="Remove photo">✕</button></div>` : '') + (m.au ? `<div><audio controls src="${url(m.au)}"></audio><button type="button" data-x="au" aria-label="Remove voice">✕</button></div>` : '');
+      q('.pm8').innerHTML = m.ms ? `<div><img alt="Mission photo" src="${url(m.ms)}"><button type="button" data-x="ms" aria-label="Remove mission photo">✕</button></div>` : ''; q('.pv8').innerHTML = (m.img ? `<div><img alt="Reminder photo" src="${url(m.img)}"><button type="button" data-x="img" aria-label="Remove photo">✕</button></div>` : '') + (m.au ? `<div><audio controls src="${url(m.au)}"></audio><button type="button" data-x="au" aria-label="Remove voice">✕</button></div>` : '');
       p.querySelectorAll('.pv8 button').forEach(b => b.onclick = () => set(b.dataset.x, null)); };
     const set = (k, v) => { m[k] = v; t[k] = 1; draw(); };
-    const ready = key ? mGet(key).then(x => { if(!x) return; if(!t.img) m.img = x.img || null; if(!t.au) m.au = x.au || null; draw(); }) : Promise.resolve();
+    const ready = key ? mGet(key).then(x => { if(!x) return; if(!t.img) m.img = x.img || null; if(!t.au) m.au = x.au || null; if(!t.ms) m.ms = x.ms || null; draw(); }) : Promise.resolve();
     q('.pk8').onclick = () => fp.click(); q('.af8').onclick = () => fa.click();
+    q('.ms8').onclick = () => { er.textContent = ''; cam8('Take Photo', null, c => { if(sig8p(c, .9, 0, 0).energy < 3){ er.textContent = '⚠️ This photo is too plain or dark. Turn on the light and photograph something with clear details.'; return; } c.toBlob(b => { if(b) set('ms', b); }, 'image/jpeg', .9); }, () => { er.textContent = '⚠️ Please allow the camera.'; }); };
     fp.onchange = () => { const f = fp.files[0]; fp.value = ''; if(!f) return; er.textContent = ''; const im = new Image(), u = URL.createObjectURL(f), bad = () => { er.textContent = '⚠️ This photo could not be opened.'; };
       im.onerror = () => { URL.revokeObjectURL(u); bad(); };
       im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? set('img', b) : bad(), 'image/jpeg', .85); };
@@ -26663,10 +26740,10 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     return async () => {   /* Save پر: { ok, md } */
       if(mr) await new Promise(r => { done = r; mr.stop(); });
       await ready;
-      if(!t.img && !t.au) return { ok: true, md: key || '' };
-      if(!m.img && !m.au) return { ok: true, md: '' };
+      if(!t.img && !t.au && !t.ms) return { ok: true, md: key || '', ms: !!m.ms };
+      if(!m.img && !m.au && !m.ms) return { ok: true, md: '' };
       const k = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      return (await mPut(k, { img: m.img, au: m.au })) ? { ok: true, md: k, fresh: true } : { ok: false };
+      return (await mPut(k, { img: m.img, au: m.au, ms: m.ms })) ? { ok: true, md: k, fresh: true, ms: !!m.ms } : { ok: false };
     };
   }
 
@@ -26685,6 +26762,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
         <label><input type="checkbox" id="rmIn"${v && v.inapp === false ? '' : ' checked'}><span>In-App Notification <small>(Inside MCS App)</small></span></label>
         <label><input type="checkbox" id="rmPu"${v && v.push === false ? '' : ' checked'}><span>Mobile Push Notification <small>(Top of Mobile Screen)</small></span></label></div>
       <label class="l"><span>🖼️ Photo &amp; Voice <small>(Optional)</small></span></label><div class="md8"><button type="button" class="pk8">🖼️ Choose Photo</button><button type="button" class="rc8">🎙️ Record Voice</button><button type="button" class="af8">🎵 Choose Audio</button><input type="file" class="fp8" accept="image/*" hidden><input type="file" class="fa8" accept="audio/*" hidden><div class="pv8"></div></div>
+      <label class="l"><span>📸 Wake-up Mission <small>(Optional)</small></span></label><div class="md8"><button type="button" class="ms8">📷 Take Mission Photo</button><div class="pv8 pm8"></div><small>The alarm will stop only when you take this same photo again. Keep the app open and the phone on charge.</small></div>
       <div class="er" id="rmEr"></div>
       <div class="fb"><button type="button" class="sv">🔔 Save Reminder</button><button type="button" class="cx">✕ Cancel</button></div></div>`);
     p.querySelectorAll('.rp input').forEach(r => r.onchange = () => p.querySelectorAll('.rp label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)));
@@ -26703,7 +26781,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       sv.disabled = true; sv.textContent = '⏳ Saving…';
       const md8 = await save8();
       if(!md8.ok){ sv.disabled = false; sv.textContent = '🔔 Save Reminder'; er.textContent = '⚠️ The photo or voice could not be saved. Please free some space and try again.'; return; }
-      const r = await call({ act: 'add', title, descr, at, rep, inapp, push, md: md8.md });   /* MCS#878: پہلے محفوظ، اجازت بعد میں — پہلے اجازت / نیٹ اٹکنے پر محفوظ ہی نہیں ہوتا تھا */
+      const r = await call({ act: 'add', title, descr, at, rep, inapp, push, md: md8.md, ms: md8.ms });   /* MCS#878: پہلے محفوظ، اجازت بعد میں — پہلے اجازت / نیٹ اٹکنے پر محفوظ ہی نہیں ہوتا تھا */
       if(md8.fresh && !(r && r.ok)) mDrop(md8.md);
       if(r && r.ok && ed) await call({ act: 'cancel', id: ed.id });
       sv.disabled = false; sv.textContent = '🔔 Save Reminder';
