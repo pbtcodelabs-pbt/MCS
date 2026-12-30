@@ -9625,10 +9625,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#889";
+const APP_VERSION = "MCS#890";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#890":"⏰ Tap the bell for Reminders or Mission Alarm. New voice mission: say your own phrase a set number of times to stop the alarm.",
   "MCS#889":"⏰ Mission Alarm now has its own small window: time (AM/PM), daily or chosen days, mission photo and sound.",
   "MCS#888":"⏰ Wake-up Mission: loud alarm tones, your alarm sound repeats until the same photo is taken, and the screen is no longer kept awake.",
   "MCS#887":"📸 Wake-up Mission: add a mission photo to a reminder. The alarm stops only after you take the same photo again with the camera.",
@@ -26480,7 +26481,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     const xm = document.querySelector('#hdr2 .xm'); if(!xm) return;
     let b = document.getElementById('rm674bell');
     if(!b || b.parentNode !== xm){ if(b) b.remove(); b = document.createElement('button'); b.type = 'button'; b.id = 'rm674bell'; b.setAttribute('aria-label', 'Notifications'); b.setAttribute('data-noen', '');
-      b.innerHTML = BELL + '<b hidden></b>'; b.onclick = e => { e.stopPropagation(); listPop(); }; xm.insertBefore(b, xm.firstChild); }
+      b.innerHTML = BELL + '<b hidden></b>'; b.onclick = e => { e.stopPropagation(); menu9(b); }; xm.insertBefore(b, xm.firstChild); }
     const n = cnt(), bd = b.querySelector('b'); bd.hidden = !n; bd.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('ring', n > 0);
   }
   setInterval(bell, 1500); setTimeout(bell, 800);
@@ -26521,6 +26522,65 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       ph += 2 * Math.PI * f / R; d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, Math.sin(ph) * 3)) * g * 32000, true); }
     return new Blob([d.buffer], { type: 'audio/wav' });
   }
+  /* MCS#890 (#1076): وائس مشن — اپنی ہی آواز کے جملے سے ملا کر فون ہی میں گنتی (نیٹ کی ضرورت نہیں) */
+  const mel9 = (() => { const mel = f => 2595 * Math.log10(1 + f / 700), hz = m => 700 * (Math.pow(10, m / 2595) - 1), top = mel(7600), low = mel(100), p = [];
+    for(let i = 0; i < 28; i++) p.push(Math.floor(513 * hz(low + (top - low) * i / 27) / 16000)); return p; })();
+  function mf9(x){   /* 400 نمونے (16kHz) → 12 MFCC */
+    const re = new Float32Array(512), im = new Float32Array(512);
+    for(let i = 0; i < 400; i++) re[i] = (x[i] - .97 * (i ? x[i - 1] : 0)) * (.54 - .46 * Math.cos(2 * Math.PI * i / 399));
+    for(let i = 1, j = 0; i < 512; i++){ let b = 256; for(; j & b; b >>= 1) j ^= b; j ^= b; if(i < j){ const t = re[i]; re[i] = re[j]; re[j] = t; } }
+    for(let n = 2; n <= 512; n <<= 1){ const a = -2 * Math.PI / n; for(let i = 0; i < 512; i += n) for(let k = 0; k < n / 2; k++){ const c = Math.cos(a * k), s = Math.sin(a * k), u = i + k, v = u + n / 2, tr = re[v] * c - im[v] * s, ti = re[v] * s + im[v] * c; re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti; } }
+    const e = []; for(let m = 1; m <= 26; m++){ let s = 0; for(let k = mel9[m - 1]; k < mel9[m + 1]; k++){ const w = k < mel9[m] ? (k - mel9[m - 1]) / (mel9[m] - mel9[m - 1] || 1) : (mel9[m + 1] - k) / (mel9[m + 1] - mel9[m] || 1); s += w * (re[k] * re[k] + im[k] * im[k]); } e.push(Math.log(s + 1e-6)); }
+    const o = []; for(let c = 1; c <= 12; c++){ let s = 0; for(let m = 0; m < 26; m++) s += e[m] * Math.cos(Math.PI * c * (m + .5) / 26); o.push(Math.round(s * 100) / 100); }
+    return o;
+  }
+  const avg9 = f => f[0].map((_, i) => f.reduce((s, v) => s + v[i], 0) / f.length);
+  const gap9 = (a, b) => { let s = 0; for(let i = 0; i < a.length; i++) s += (a[i] - b[i]) * (a[i] - b[i]); return Math.sqrt(s); };
+  const norm9 = f => { const m = avg9(f); return f.map(v => v.map((x, i) => x - m[i])); };
+  function dtw9(a, b){ a = norm9(a); b = norm9(b); let p = [];
+    for(let j = 0; j < b.length; j++){ const c = []; for(let i = 0; i < a.length; i++) c[i] = gap9(a[i], b[j]) + (i || j ? Math.min(i ? c[i - 1] : 1e9, j ? p[i] : 1e9, i && j ? p[i - 1] : 1e9) : 0); p = c; }
+    return p[a.length - 1] / a.length; }
+  /* لگاتار بولتے ہوئے بھی ہر بار الگ گنے (subsequence DTW) */
+  function spot9(tpls, thr, hit){
+    const T = tpls.map(norm9), prior = avg9(tpls.map(avg9)), sum = prior.map(x => x * 60); let n = 60, t = 0, D, S, best;
+    const clear = () => { D = T.map(a => a.map(() => 1e9)); S = T.map(a => a.map(() => 0)); best = null; }; clear();
+    const count = () => { if(!best) return; const end = best.end; D.forEach((d, k) => d.forEach((_, i) => { if(S[k][i] <= end) d[i] = 1e9; })); best = null; hit(); };
+    return { flush: count, push(v){
+      t++; n++; const x = v.map((q, i) => { sum[i] += q; return q - sum[i] / n; });
+      T.forEach((a, k) => { const d = D[k], s = S[k]; let pd = 0, ps = t;
+        for(let i = 0; i < a.length; i++){ const od = d[i], os = s[i]; let m = pd, st = ps; if(i){ if(d[i - 1] < m){ m = d[i - 1]; st = s[i - 1]; } } if(od < m){ m = od; st = os; } d[i] = gap9(a[i], x) + m; s[i] = st; pd = od; ps = os; if(!i){ pd = od; } }
+        const M = a.length, score = d[M - 1] / M, len = t - s[M - 1] + 1;
+        if(score <= thr && len > M * .6 && len < M * 1.7 && (!best || (score < best.score && s[M - 1] <= best.end) )) best = { score, end: t }; });
+      if(best && t - best.end >= 12) count();
+    } };
+  }
+  /* مائیک: ہر 10ms پر (آواز ہے؟، MFCC) */
+  async function ear9(onFrame){
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    let c; try{ c = new (window.AudioContext || window.webkitAudioContext)(); if(c.state === 'suspended') await c.resume(); }catch(e){ s.getTracks().forEach(t => t.stop()); throw e; }
+    const src = c.createMediaStreamSource(s), pr = c.createScriptProcessor(4096, 1, 1), step = c.sampleRate / 16000; let buf = [], pos = 0, floor = .004;
+    pr.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); for(; pos < d.length; pos += step){ const a = Math.floor(pos), b = Math.max(a + 1, Math.min(d.length, Math.floor(pos + step))); let v = 0; for(let i = a; i < b; i++) v += d[i]; buf.push(v / (b - a)); } pos -= d.length;
+      while(buf.length >= 400){ let r = 0; for(let i = 0; i < 400; i++) r += buf[i] * buf[i]; r = Math.sqrt(r / 400); floor = r < floor ? r : Math.min(.02, floor * 1.002 + 1e-6); const on = r > Math.max(.012, floor * 3); onFrame(on, on ? mf9(buf) : null); buf.splice(0, 160); } };
+    src.connect(pr); pr.connect(c.destination);
+    return () => { pr.onaudioprocess = null; try{ src.disconnect(); pr.disconnect(); c.close(); }catch(e){} s.getTracks().forEach(t => t.stop()); };
+  }
+  /* MCS#890: ہوم کی گھنٹی → «Reminders» یا «Mission Alarm» */
+  function over9(id, html){ const old = document.getElementById(id); if(old) old.remove(); const w = document.createElement('div'); w.className = 'rm674ov'; w.id = id; w.setAttribute('data-noen', ''); w.innerHTML = html; w.addEventListener('click', e => { if(e.target === w) w.remove(); }); document.body.appendChild(w); return w; }
+  const btn9 = 'display:block;width:100%;margin:6px 0;padding:14px;border:0;border-radius:12px;background:#0f5132;color:#fff;font:800 16px sans-serif;cursor:pointer';
+  function menu9(bl){
+    if(!me()) return needLogin();
+    const w = over9('mn9', `<div style="position:absolute;left:50%;transform:translateX(-50%);width:230px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><button type="button" class="r9" style="${btn9}">🔔 Reminders</button><button type="button" class="a9" style="${btn9}">⏰ Mission Alarm</button></div>`);
+    w.style.background = 'rgba(15,23,42,.3)'; w.firstChild.style.top = Math.max(8, bl.getBoundingClientRect().bottom + 6) + 'px';
+    w.querySelector('.r9').onclick = () => { w.remove(); listPop(); }; w.querySelector('.a9').onclick = () => { w.remove(); alarms9(); };
+  }
+  function alarms9(){
+    const list = ((mine() || {}).rems || []).filter(r => r.active && r.ms).sort((a, b) => a.at - b.at);
+    const w = over9('al9l', `<div style="width:100%;max-width:400px;max-height:80vh;overflow:auto;background:#fff;color:#0b2e1d;border-radius:18px;padding:14px;font-family:sans-serif"><b>⏰ Mission Alarms</b>${list.map(r => `<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e2e8f0"><div style="flex:1"><b>${E(fmtT(r.at))}</b><br><small>${E(r.descr)}</small></div><button type="button" data-id="${E(r.id)}" data-due="${r.at <= Date.now() ? 1 : ''}" style="border:1px solid #0f5132;border-radius:10px;background:#fff;color:#0f5132;padding:8px 12px">${r.at <= Date.now() ? 'Ringing: open' : '🗑️'}</button></div>`).join('') || '<p>No alarm yet.</p>'}<button type="button" class="n9" style="${btn9}">＋ New Mission Alarm</button><button type="button" class="c9" style="${btn9};background:#64748b">Close</button></div>`);
+    w.querySelector('.c9').onclick = () => w.remove(); w.querySelector('.n9').onclick = () => { w.remove(); sheet9(); };
+    w.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+      if(b.dataset.due){ const n = localDue().find(x => x.id === 'lr:' + b.dataset.id); w.remove(); if(n && !popOpen) pop(n, 1); return; }
+      if(!confirm('Delete this alarm?')) return; await call({ act: 'cancel', id: b.dataset.id }); alarms9(); refresh(); });
+  }
   /* MCS#889: مختصر الارم — وقت (AM/PM)، روزانہ یا چنے ہوئے دن، تصویر، آواز */
   function sheet9(){
     if(document.getElementById('al9')) return;
@@ -26531,17 +26591,35 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       + '<div class="bx"><b>⏰ Mission Alarm</b>'
       + '<div class="rw"><select class="hh" aria-label="Hour">' + opt(1, 12, 6) + '</select><select class="mm" aria-label="Minute">' + opt(0, 59, 0) + '</select><select class="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>'
       + '<div class="rw"><button type="button" class="dl on">🔁 Daily ▾</button></div><div class="rw dy" hidden>' + ['Su','Mo','Tu','We','Th','Fr','Sa'].map((d, i) => '<button type="button" class="on" data-d="' + i + '">' + d + '</button>').join('') + '</div>'
-      + '<div class="rw"><button type="button" class="ph">📷 Mission Photo</button></div>'
+      + '<div class="rw"><select class="ty" aria-label="Mission"><option value="ph">📷 Photo mission</option><option value="vo">🎙️ Voice mission</option></select></div>'
+      + '<div class="rw ws vo" hidden>Say it <input class="ct" type="number" min="1" max="100" value="20" style="width:80px;padding:10px;font:700 16px sans-serif"> times</div><div class="rw vo" hidden><button type="button" class="en">🎙️ Record your phrase (1 of 3)</button></div>'
+      + '<div class="rw pw"><button type="button" class="ph">📷 Mission Photo</button></div>'
       + '<div class="rw"><select class="sd" aria-label="Alarm sound"><option value="siren">🚨 Siren</option><option value="beep">⏰ Beep</option><option value="bell">🔔 Bell</option></select><button type="button" class="fl">🎵 Audio</button><button type="button" class="rc">🎙️ Record</button><input type="file" accept="audio/*" hidden></div>'
       + '<div class="er"></div><div class="rw"><button type="button" class="sv">Set Alarm</button><button type="button" class="cl">Cancel</button></div></div>';
     document.body.appendChild(w);
     const q = s => w.querySelector(s), er = q('.er'), days = [...w.querySelectorAll('[data-d]')], fi = q('input');
-    let photo = null, own = null, mr = null, busy = false;
+    let photo = null, own = null, mr = null, busy = false; let tpls = [], stopEar = null;
+    const earOff = () => { if(stopEar){ stopEar(); stopEar = null; } };
     const stopRec = () => { if(mr && mr.state !== 'inactive') mr.stop(); };
-    q('.cl').onclick = () => { stopRec(); w.remove(); };
+    q('.cl').onclick = () => { stopRec(); earOff(); w.remove(); };
     q('.dl').onclick = () => { q('.dy').hidden = !q('.dy').hidden; };
     days.forEach(b => b.onclick = () => { b.classList.toggle('on'); const n = days.filter(x => x.classList.contains('on')).length; q('.dl').textContent = n === 7 ? '🔁 Daily ▾' : '📅 Selected days (' + n + ') ▾'; });
     q('.ph').onclick = () => cam8('Take Photo', null, c => { if(sig8p(c, .9, 0, 0).energy < 3){ er.textContent = 'Photo is too plain or dark. Take another.'; return; } c.toBlob(b => { if(b){ photo = b; er.textContent = ''; q('.ph').textContent = '✅ Photo ready (tap to retake)'; } }, 'image/jpeg', .9); }, () => { er.textContent = 'Please allow the camera.'; });
+    q('.ty').onchange = () => { const v = q('.ty').value === 'vo'; earOff(); w.querySelectorAll('.vo').forEach(e => e.hidden = !v); q('.pw').hidden = v; er.textContent = ''; };
+    const enLabel = () => { q('.en').textContent = tpls.length === 3 ? '✅ Phrase saved (tap to record again)' : '🎙️ Record your phrase (' + (tpls.length + 1) + ' of 3)'; };
+    q('.en').onclick = async () => {
+      if(stopEar || busy) return; if(tpls.length === 3) tpls = []; er.textContent = ''; q('.en').textContent = '👂 Say it once now…'; busy = true;
+      const f = []; let quiet = 0; const t0 = Date.now();
+      const finish = () => { earOff(); clearInterval(iv); const n = f.length;
+        if(n < 40) er.textContent = 'Too short or too quiet. Say it again, a bit louder.';
+        else if(n > 700 || (tpls[0] && (n < tpls[0].length * .7 || n > tpls[0].length * 1.4))) er.textContent = 'That sounded different. Say the same words the same way.';
+        else tpls.push(f.slice());
+        enLabel(); };
+      let iv = 0;
+      try{ stopEar = await ear9((on, v) => { if(on){ f.push(v); quiet = 0; } else if(f.length) quiet++; }); }catch(e){ busy = false; er.textContent = 'Please allow the microphone.'; enLabel(); return; }
+      busy = false; if(!w.isConnected){ earOff(); return; }
+      iv = setInterval(() => { if(!w.isConnected || !stopEar){ clearInterval(iv); earOff(); return; } if(quiet > 80 || Date.now() - t0 > 9000) finish(); }, 100);
+    };
     q('.fl').onclick = () => fi.click();
     fi.onchange = () => { if(fi.files[0]){ own = fi.files[0]; q('.fl').textContent = '✅ Audio'; q('.rc').textContent = '🎙️ Record'; } };
     q('.sd').onchange = () => { own = null; q('.fl').textContent = '🎵 Audio'; q('.rc').textContent = '🎙️ Record'; };
@@ -26555,23 +26633,25 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     q('.sv').onclick = async () => {
       if(busy) return;
       const on = days.filter(b => b.classList.contains('on')).map(b => +b.dataset.d);
-      if(!photo){ er.textContent = 'Take the mission photo first.'; return; }
+      const vo = q('.ty').value === 'vo', times = Math.min(100, Math.max(1, Math.round(+q('.ct').value) || 20));
+      if(vo && tpls.length < 3){ er.textContent = 'Record your phrase 3 times first.'; return; }
+      if(!vo && !photo){ er.textContent = 'Take the mission photo first.'; return; }
       if(!on.length){ er.textContent = 'Choose at least one day.'; return; }
       if(mr && mr.state === 'recording'){ er.textContent = 'Stop the recording first.'; return; }
       busy = true; er.textContent = 'Saving…';
       try{
-        if(window.Notification && Notification.permission === 'default') Notification.requestPermission();
+        
         const h = (+q('.hh').value % 12) + (q('.ap').value === 'PM' ? 12 : 0), min = +q('.mm').value, au = own || tone8(q('.sd').value);
         for(const d of (on.length === 7 ? [null] : on.slice())){
           const t = new Date(); t.setHours(h, min, 0, 0);
           while(t.getTime() <= Date.now() || (d !== null && t.getDay() !== d)) t.setDate(t.getDate() + 1);
           const md = 'al9' + Date.now().toString(36) + (d === null ? '' : d);
-          if(!(await mPut(md, { img: null, au, ms: photo }))) throw 0;
-          const r = await call({ act: 'add', title: 'Mission Alarm', descr: d === null ? 'Daily' : 'Every ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d], at: t.getTime(), rep: d === null ? 'daily' : 'weekly', inapp: true, push: true, md, ms: true });
+          if(!(await mPut(md, vo ? { img: null, au, ms: null, vm: { n: times, tpl: tpls, thr: Math.max(dtw9(tpls[0], tpls[1]), dtw9(tpls[0], tpls[2]), dtw9(tpls[1], tpls[2])) * 1.4 } } : { img: null, au, ms: photo }))) throw 0;
+          const r = await call({ act: 'add', title: 'Mission Alarm', descr: (d === null ? 'Daily' : 'Every ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]) + (vo ? ' · say ' + times + ' times' : ' · photo'), at: t.getTime(), rep: d === null ? 'daily' : 'weekly', inapp: true, push: true, md, ms: true });
           if(!r || r.ok === false) throw 0;
           const chip = days.find(b => +b.dataset.d === d); if(chip) chip.classList.remove('on');
         }
-        w.remove(); toast('✅ Alarm set');
+        w.remove(); toast('✅ Alarm set'); alarms9(); refresh(); pushOn(true).then(ok => { phOk = ok; if(!ok) toast('⚠️ Phone alerts are off: this alarm will ring only while the app is open.', 6500); });
       }catch(e){ busy = false; er.textContent = 'Could not save the alarm. Try again.'; }
     };
   }
@@ -26617,15 +26697,33 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     msg.className = 'msg8'; msg.textContent = 'Take the same photo again to stop the alarm.'; b.type = 'button'; b.className = 'shoot8'; b.textContent = '📷 Take Photo to Stop';
     cd.appendChild(msg); cd.appendChild(b); ring(Infinity);
     const playing = () => { const p = w.querySelector('.pl8'); return !!p && p.textContent.indexOf('Stop') >= 0; };
-    w.addEventListener('pointerdown', () => { const p = w.querySelector('.pl8'); if(p && !playing()) p.click(); }, { once: true });
-    const iv = setInterval(() => { if(!w.isConnected){ clearInterval(iv); hush(); popOpen = null; if(w.stop8) w.stop8(); return; } if(!rgT && !playing()) ring(Infinity); else if(rgT && playing()) hush(); }, 3000);
+    w.addEventListener('pointerdown', () => { const p = w.querySelector('.pl8'); if(p && !playing() && !w.quiet9) p.click(); }, { once: true });
+    const iv = setInterval(() => { if(!w.isConnected){ clearInterval(iv); hush(); popOpen = null; if(w.stop8) w.stop8(); return; } if(w.quiet9) return; if(!rgT && !playing()) ring(Infinity); else if(rgT && playing()) hush(); }, 3000);
     let fails = 0;
     const miss = (t, broken) => { msg.textContent = t; if(broken && ++fails >= 3) escape8(); };
     const escape8 = () => { if(w.querySelector('.hold8')) return; const h = document.createElement('button'); h.type = 'button'; h.className = 'hold8'; const idle = 'Camera not working? Hold here for 60 seconds'; h.textContent = idle; cd.appendChild(h);
       let t = 0; const up = () => { clearInterval(t); t = 0; h.textContent = idle; };
       h.onpointerdown = () => { if(t) return; let left = 60; h.textContent = 'Keep holding… ' + left; t = setInterval(() => { if(--left <= 0){ clearInterval(t); clearInterval(iv); done('dismiss'); } else h.textContent = 'Keep holding… ' + left; }, 1000); };
       h.onpointerup = h.onpointerleave = h.onpointercancel = up; h.oncontextmenu = e => e.preventDefault(); };
+    const voice9 = vm => {
+      let got = 0, stop = null, watch = 0, busyV = false, dry = 0;
+      msg.textContent = 'Tap the button and say your phrase ' + vm.n + ' times.'; const label = () => { b.textContent = '🎙️ Start saying (' + got + ' / ' + vm.n + ')'; }; label();
+      const off = () => { clearInterval(watch); if(stop){ stop(); stop = null; } w.quiet9 = false; if(w.au9) w.au9.volume = 1; };
+      b.onclick = async () => {
+        if(stop || busyV) return; busyV = true; w.quiet9 = true; hush();
+        const au = w.au9; if(au){ const fade = setInterval(() => { if(!w.quiet9){ clearInterval(fade); return; } au.volume = Math.max(0, au.volume - .2); if(!au.volume){ au.pause(); clearInterval(fade); } }, 120); }
+        const start = got; let lastVoice = Date.now() + 1500, lastHit = Date.now() + 1500, hang = 0, sp = null;
+        const resume = () => { off(); if(!w.isConnected) return; label(); msg.textContent = '❌ Not complete yet: ' + got + ' of ' + vm.n + '. Tap and continue.'; if(got === start && ++dry >= 10) escape8(); if(au) au.play().catch(() => ring(Infinity)); else ring(Infinity); };
+        sp = spot9(vm.tpl, vm.thr, () => { if(got >= vm.n) return; got++; lastHit = Date.now(); b.textContent = got + ' / ' + vm.n; msg.textContent = '👍 Keep saying it…'; if(got >= vm.n){ off(); clearInterval(iv); done('done'); toast('✅ Mission complete — alarm stopped'); } });
+        try{ await new Promise(r => setTimeout(r, 700));
+          stop = await ear9((on, v) => { if(got >= vm.n || !sp) return; if(on){ lastVoice = Date.now(); hang = 0; sp.push(v); } else if(++hang === 30) sp.flush(); }); }
+        catch(e){ busyV = false; off(); miss('⚠️ Microphone could not open. Allow it and try again.', true); ring(Infinity); return; }
+        busyV = false; if(!w.isConnected){ off(); return; } b.textContent = got + ' / ' + vm.n; msg.textContent = '👂 Listening…';
+        watch = setInterval(() => { if(!w.isConnected){ off(); return; } if(document.visibilityState !== 'visible' || Date.now() - lastVoice > 6000 || Date.now() - lastHit > 20000) resume(); }, 500);
+      };
+    };
     mGet(key).then(m => {
+      if(m && m.vm){ voice9(m.vm); return; }
       if(!m || !m.ms){ clearInterval(iv); w.classList.remove('ms8p'); msg.remove(); b.remove(); return; }
       b.onclick = () => cam8('Take Photo', m.ms, async c => {
         try{ const ref = await loadIm(m.ms); if(score8(ref, c) >= .55){ clearInterval(iv); done('done'); toast('✅ Mission complete — alarm stopped'); } else miss('❌ Not the same photo. Go to the same place and try again.'); }catch(e){ miss('❌ Could not check the photo. Try again.', true); }
@@ -26639,9 +26737,9 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     mGet(key).then(m => {
       if(off || !m) return; const cd = w.querySelector('.cd');
       if(m.img){ const im = document.createElement('img'); im.className = 'im8'; im.alt = 'Reminder photo'; im.src = url(m.img); w.classList.add('mf8'); cd.insertBefore(im, w.querySelector('.tt')); }
-      if(m.au){ au = new Audio(url(m.au)); au.loop = true; const b = document.createElement('button'); b.type = 'button'; b.className = 'pl8'; cd.insertBefore(b, w.querySelector('.dd'));
+      if(m.au){ au = new Audio(url(m.au)); au.loop = true; w.au9 = au; const b = document.createElement('button'); b.type = 'button'; b.className = 'pl8'; cd.insertBefore(b, w.querySelector('.dd'));
         const paint = () => { b.textContent = au && !au.paused ? '⏸ Stop voice' : '▶ Play voice'; };
-        const play = () => au.play().then(() => { hush(); paint(); }).catch(paint);
+        const play = () => au.play().then(() => { if(w.quiet9){ au.pause(); return; } hush(); paint(); }).catch(paint);
         b.onclick = () => { if(!au) return; if(au.paused) play(); else if(!ms8){ au.pause(); paint(); } };
         if(ms8){ au.loop = true; au.volume = 1; } paint(); play(); if(!ms8) to = setTimeout(() => { if(au){ au.pause(); paint(); } }, 120e3); }
     });
@@ -26704,7 +26802,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   let ddOpen = true;
   const sig8 = r => r.title + '|' + (r.descr || '') + '|' + (r.md || '');
   function pastRems(){ const m = mine(); if(!m) return []; const seen = {}; m.rems.filter(r => r.active).forEach(r => { seen[sig8(r)] = 1; });
-    return m.rems.filter(r => !r.active && r.st !== 'cancel').sort((a, b) => b.at - a.at).filter(r => !seen[sig8(r)] && (seen[sig8(r)] = 1)); }
+    return m.rems.filter(r => !r.ms && !r.active && r.st !== 'cancel').sort((a, b) => b.at - a.at).filter(r => !seen[sig8(r)] && (seen[sig8(r)] = 1)); }
   function when8(t, rep){
     const d = new Date(t), tm = fmtT(t);
     if(rep === 'daily') return 'Daily ' + tm;
@@ -26719,7 +26817,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   function drawList(){
     const w = document.getElementById('rm674lst'); if(!w) return; const cd = w.querySelector('.cd');
     const due = (L && L.due) || [], dueIds = {}; due.forEach(x => { dueIds[x.id] = 1; });
-    const rems = activeRems().filter(r => !dueIds['lr:' + r.id]).sort((a, b) => (a.nxt || 0) - (b.nxt || 0));
+    const rems = activeRems().filter(r => !r.ms && !dueIds['lr:' + r.id]).sort((a, b) => (a.nxt || 0) - (b.nxt || 0));
     const notes = ((L && L.notes) || []).filter(n => !n.rd && !dueIds[n.id]).slice(0, 8);
     const total = due.length + rems.length + notes.length;
     const past = pastRems();
@@ -26748,7 +26846,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   }
   function drawCenter(){
     const p = document.getElementById('rm674nc'); if(!p) return; const box = p.querySelector('.in');
-    const notes = (L && L.notes) || [], rems = ((L && L.rems) || []).filter(r => r.active || r.st === 'due');
+    const notes = (L && L.notes) || [], rems = ((L && L.rems) || []).filter(r => !r.ms && (r.active || r.st === 'due'));
     let h = `<div class="tabs"><button type="button" data-t="n" class="${tab === 'n' ? 'on' : ''}">Notifications${L && L.unread ? ' (' + L.unread + ')' : ''}</button><button type="button" data-t="r" class="${tab === 'r' ? 'on' : ''}">My Reminders</button></div>
       <div class="act"><button type="button" class="ad">＋ Add Reminder</button>${tab === 'n' ? '<button type="button" class="mk">✓ Mark all read</button>' : ''}<button type="button" class="mk st6" style="flex:0 0 48px">⚙️</button></div>`;
     if(!L) h += '<div class="em">📶 Could not load — check your internet.</div>';
@@ -26782,8 +26880,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     const set = (k, v) => { m[k] = v; t[k] = 1; draw(); };
     const ready = key ? mGet(key).then(x => { if(!x) return; if(!t.img) m.img = x.img || null; if(!t.au) m.au = x.au || null; if(!t.ms) m.ms = x.ms || null; draw(); }) : Promise.resolve();
     q('.pk8').onclick = () => fp.click(); q('.af8').onclick = () => fa.click();
-    /* MCS#889: «Mission Alarm» کا الگ بٹن — ریمائنڈر فارم کے اوپر */
-    { const mb = document.createElement('button'); mb.type = 'button'; mb.textContent = '⏰ Mission Alarm'; mb.style.cssText = 'display:block;width:100%;margin:0 0 14px;padding:13px;border:0;border-radius:12px;background:#0f5132;color:#fff;font:800 16px sans-serif'; mb.onclick = () => sheet9(); const fm = q('.md8').parentNode; fm.insertBefore(mb, fm.firstChild); }
+
 
     fp.onchange = () => { const f = fp.files[0]; fp.value = ''; if(!f) return; er.textContent = ''; const im = new Image(), u = URL.createObjectURL(f), bad = () => { er.textContent = '⚠️ This photo could not be opened.'; };
       im.onerror = () => { URL.revokeObjectURL(u); bad(); };
