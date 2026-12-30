@@ -9,7 +9,7 @@
 /* Same version string as index.html's APP_VERSION and the release zip
    filename (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS0311TU125) — keep these three in sync
    on every release so it's always clear which files go together. */
-const CACHE_NAME = 'mcs-cache-MCS#870';
+const CACHE_NAME = 'mcs-cache-MCS#871';
 /* 🌐 0312TH (مالک کا حکم — نئے پتے پر «This site can't be reached / ERR_FAILED»): Cloudflare Pages پر index.html → «/» موڑ (308)؛
    موڑا ہوا جواب صفحہ کھولنے (navigate) میں کروم رد کر دیتا ہے۔ یہاں ہر navigate جواب صاف (موڑ کے بغیر) اور خالی ہو تو سیدھا نیٹ — کبھی ERR_FAILED نہیں۔ */
 try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav) return;
@@ -130,8 +130,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const hit = (await cache.match(event.request, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('./index.html'));
+      if (hit) return clean(hit);   /* MCS#871: محفوظ صفحہ ہو تو ہر بار 5MB دوبارہ نہیں اترتا — نیا ورژن نیا sw.js خود لاتا ہے */
       const net = fetch(event.request).then(clean).then((r) => { if (r && r.status === 200 && /\/(index\.html)?$/.test(url.pathname)) cache.put('./', r.clone()); return r; });
-      if (hit) { net.catch(() => {}); return clean(hit); }
       try { return await net; } catch (e) { return new Response('<meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;text-align:center">⏳ Internet needed for first open — please try again.<script>setTimeout(function(){location.reload()},3000)</script>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); }
     })());
     return;

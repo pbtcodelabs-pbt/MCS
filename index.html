@@ -118,7 +118,7 @@ if(location.hostname === 'pbtcodelabs-pbt.github.io'){ location.replace('https:/
   function sidOf(mob){ var S = srv(); return S.m['s:' + mob] || ''; }
   function sidFor(mob){ var S = srv(); if(!S.m['s:' + mob]){ S.sidn = (S.sidn || 0) + 1; S.m['s:' + mob] = 'MCS-9' + String(S.sidn).padStart(3, '0'); } return S.m['s:' + mob]; }
   function recMob(rec){ var m = /^p(\d{10})/.exec(String(rec || '')); return m ? '92' + m[1] : ''; }
-  function out(u){ var s = sidOf(u.mobile); return { id: u.id, sid: s, mcsId: s, name: u.name, mobile: u.mobile, district: u.district || '', email: u.email || '', gmail: u.gmail || '', hasPw: !!u.pwh, hasYob: !!u.yob, ts: u.ts, pk: u.pk }; }
+  function out(u){ var s = sidOf(u.mobile); return { id: u.id, sid: s, mcsId: s, name: u.name, mobile: u.mobile, district: u.district || '', locality: u.locality || '', email: u.email || '', gmail: u.gmail || '', hasPw: !!u.pwh, hasYob: !!u.yob, ts: u.ts, pk: u.pk }; }
   function sess(u, via){ var S = srv(), t = rnd(40, '0123456789abcdef'); S.sess[t] = { id: u.id, via: via, at: Date.now() }; return t; }
   function bySess(tok){ var S = srv(), r = tok && S.sess[tok], u = r && S.u[r.id]; return u ? { u: u, via: r.via, at: r.at } : null; }
   function gmailOf(jwt){ try{ var p = JSON.parse(decodeURIComponent(escape(atob(String(jwt).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); return String(p.email || '').toLowerCase(); }catch(e){ return ''; } }
@@ -164,7 +164,7 @@ if(location.hostname === 'pbtcodelabs-pbt.github.io'){ location.replace('https:/
     if(op === 'sync' && b.only === 'mcsFam_v1_'){ var fv = s.u.fam, fo = { ok: true, vers: {}, items: [] }; if(fv){ fo.vers['mcsFam_v1_|'] = fv.ver; if((b.have || {})['mcsFam_v1_|'] !== fv.ver) fo.items.push({ n: 'mcsFam_v1_|', ver: fv.ver, data: fv.data }); } return fo; }
     if(op === 'put' && b.n === 'mcsFam_v1_|'){ var fw = s.u.fam; if((fw ? fw.ver : 0) !== (+b.base || 0)) return { ok: false, reason: 'conflict', ver: fw ? fw.ver : 0, data: fw ? fw.data : '' }; s.u.fam = { ver: (+b.base || 0) + 1, data: String(b.data) }; save(); return { ok: true, ver: s.u.fam.ver }; }
     if(op === 'logout'){ delete S.sess[b.tok]; save(); return { ok: true }; }
-    if(op === 'setdist'){ s.u.district = String(b.district || ''); save(); return { ok: true, user: out(s.u) }; }
+    if(op === 'setdist'){ if(b.district) s.u.district = String(b.district); if(b.locality) s.u.locality = String(b.locality); save(); return { ok: true, user: out(s.u) }; }
     if(op === 'setname'){ var nm = String(b.name || '').trim(); if(nm.length < 2) return { ok: false, reason: 'name' }; s.u.name = nm.slice(0, 60); save(); return { ok: true, user: out(s.u) }; }
     if(op === 'setyob'){ if(!yobV(b.yob)) return { ok: false, reason: 'yob' }; s.u.yob = yobV(b.yob); save(); return { ok: true, user: out(s.u) }; }
     if(op === 'setpw'){ if(!pwOk) return { ok: false, reason: 'pw' }; var yok = !!(b.yob && s.u.yob && s.u.yob === yobV(b.yob));
@@ -1862,12 +1862,6 @@ button.cc-city{border:none;background:rgba(255,255,255,.12);border:1px solid rgb
 .cc-nocity{font-size:11.5px;color:#ffe08a;margin-top:2px;}
 .cp-gps{width:100%;min-height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,#0d3b66,#0f766e);color:#fff;font-family:inherit;font-weight:800;font-size:16px;margin:4px 0 10px;box-shadow:0 4px 0 #072a49;}
 .cp-q{width:100%;height:46px;border:2px solid #0f766e;border-radius:14px;padding:0 12px;font-family:inherit;font-size:16px;box-sizing:border-box;margin-bottom:10px;}
-.cp-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow:auto;padding-bottom:6px;}
-.cp-c{min-height:52px;border-radius:14px;border:1.5px solid #cfe3df;background:#f7fbfa;font-family:inherit;font-weight:800;font-size:16px;color:#0b2a44;box-shadow:0 3px 0 #cfe3df;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.5;}
-.cp-c small{font-size:11px;color:#0f766e;font-weight:700;}
-.cp-c.on{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:transparent;box-shadow:0 3px 0 #92400e;}
-.cp-c.on small{color:#fff;}
-@media (min-width:700px){.cp-list{grid-template-columns:repeat(3,1fr);}}
 /* MCS2910TH073: ہماری دوسری ایپس */
 .oa{margin:16px 2px 10px;background:linear-gradient(160deg,#0d3b66,#0f766e);border-radius:20px;padding:12px 0 14px;box-shadow:0 8px 0 #072a49,0 12px 24px rgba(13,59,102,.2);color:#fff;overflow:hidden;}
 .oa-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 8px;}
@@ -3041,6 +3035,7 @@ html body #homeAds .ad-go a,html body #homeAds .ad-go button{min-height:32px !im
 #mcsSplash{position:fixed;inset:0;z-index:2147483647;background:#fff;transition:opacity .28s ease;touch-action:none}
 #mcsSplash.out{opacity:0}
 #mcsSplash img{position:absolute;left:50%;top:50%;width:96px;height:129px;transform:translate(-50%,-50%);display:block}
+#mcsSplash:not(.bar) .pb{display:none}
 #mcsSplash .pb{position:absolute;left:0;right:0;top:calc(50% + 92px);display:flex;flex-direction:column;align-items:center;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr}
 #mcsSplash .tr{width:184px;height:6px;border-radius:99px;background:#e6edf3;overflow:hidden}
 #mcsSplash .tr i{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0d3b66,#0d9488 45%,#84cc16 72%,#f59e0b);transform:translateX(-100%);transition:transform .16s linear;will-change:transform}
@@ -3054,9 +3049,9 @@ html body #mcsHello .wl{font-family:Georgia,serif!important;font-style:italic;fo
 html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',serif!important;font-weight:800;font-size:clamp(36px,12vw,60px);line-height:1.6;color:#0d3b66;text-align:center;overflow-wrap:anywhere}
 #mcsHello .ask{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;text-align:center;color:#0d3b66}
 #mcsHello input{font-size:17px;padding:8px 10px;border:1.5px solid #0d3b66;border-radius:8px;text-align:center;color:#111;background:#fff}
-#mcsHello .ask div{display:flex;gap:8px;justify-content:center}
-#mcsHello button{padding:6px 16px;border:0;border-radius:8px;background:#0d3b66;color:#fff;font-size:15px}
-#mcsHello button+button{background:#e5e7eb;color:#111}
+#mcsHello .ask>div:last-child{display:flex;gap:8px;justify-content:center}
+#mcsHello .ask>div:last-child button{padding:6px 16px;border:0;border-radius:8px;background:#0d3b66;color:#fff;font-size:15px}
+#mcsHello .ask{max-height:92vh;overflow:auto}#mcsHello .ask>div:last-child button{background:#e5e7eb;color:#111}
 </style>
 </head>
 <body class="d2">
@@ -3071,7 +3066,7 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
   window.mcsMyCity = function(){
     var c = String(user().locality || g('mcsLocalCity') || g('mcsCityTyped_' + mob()) || '').trim();
     if(!c){ try{ if(typeof mpCity === 'function') c = String(mpCity() || '').trim(); }catch(e){} }
-    if(c){ try{ localStorage.setItem('mcsSplashCity', c); }catch(e){} }
+    if(c && window.mcsCity) c = mcsCity.fix(c, mcsCity.myDist());
     return c;
   };
   function box(c){ var w = document.createElement('div'); w.className = 'wt'; w.setAttribute('data-noen', '1'); var l = document.createElement('div'); l.className = 'wl'; l.textContent = 'Welcome to Your Beautiful City'; var n = document.createElement('div'); n.className = 'wc'; n.setAttribute('dir', 'auto'); n.textContent = c; w.appendChild(l); w.appendChild(n); return w; }
@@ -3083,10 +3078,9 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
     function show(c){ o.innerHTML = ''; o.appendChild(box(c)); o.onclick = close; setTimeout(close, 3000); try{ if(typeof ccShowCity === 'function') ccShowCity(); }catch(e){} }
     document.body.appendChild(o);
     var c = window.mcsMyCity(); if(c) return show(c);
-    o.innerHTML = '<div class="ask"><b>اپنا لوکل شہر لکھیں</b><input maxlength="60" dir="auto" placeholder="City / Town"><div><button type="button">محفوظ کریں</button><button type="button">بعد میں</button></div></div>';
-    var i = o.querySelector('input'), k = o.querySelectorAll('button');
-    k[0].onclick = function(e){ e.stopPropagation(); var v = i.value.replace(/[<>"]/g, '').trim(); if(v.length < 2){ i.focus(); return; } try{ localStorage.setItem('mcsCityTyped_' + mob(), v); localStorage.setItem('mcsSplashCity', v); }catch(x){} show(v); };
-    k[1].onclick = close;
+    o.innerHTML = '<div class="ask"><b>Choose your city</b><input maxlength="60" dir="auto" placeholder="City / Town"><div><button type="button">Later</button></div></div>';
+    o.querySelector('.ask > div > button').onclick = close;   /* MCS#871: فہرست سے؛ یہی شہر موسم اور نماز کا بھی */
+    mcsCity.askInto(o, function(n, d){ mcsCity.setMine(n, d); show(n); });
   };
 })();
 /* MCS#866: پیش رفت اصل ہے — صفحے کے بیچ لگے `mcsLd(پہنچے، اگلا)` نشانوں سے۔ پردہ صرف تب ہٹتا ہے جب ایپ کا سارا کوڈ آ چکا ہو (آخری نشان 100 + DOMContentLoaded)۔
@@ -3094,13 +3088,18 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
 (function(){
   var e = document.getElementById('mcsSplash'); if(!e) return;
   var bar = e.querySelector('i'), num = e.querySelector('b'), note = e.querySelector('small'), btn = e.querySelector('button');
+  /* MCS#871 (#1032، مالک کا حکم): 0–100 والی بار صرف پہلی بار کھلنے پر؛ اس کے بعد صرف لوگو، اور ایپ تیار ہوتے ہی کھل جائے۔ (بار کی حرکت خود ایپ کو سست کرتی تھی) */
+  var first = true; try{ first = !(localStorage.getItem('mcsOpened871') || localStorage.getItem('mcsAuth') || localStorage.getItem('mcsGuest')); }catch(x){}
+  function bars(){ if(gone || e.classList.contains('bar')) return; e.classList.add('bar'); requestAnimationFrame(tick); }
   var goal = 2, cap = 28, cur = 0, all = false, fin = false, gone = false, last = Date.now(), pt = 0, shown = -1;
-  function out(){ if(gone) return; gone = true; e.classList.add('out'); setTimeout(function(){ try{ e.remove(); }catch(x){} }, 320); }
-  function finish(){ if(fin) return; fin = true; goal = 100; note.textContent = ''; btn.hidden = true; setTimeout(out, 1500); }
-  function dom(){ if(all) setTimeout(finish, 1200);   /* پیچھے پہلا صفحہ (سائن اپ یا ہوم) پورا بن جائے — پہلے ایک صفحہ جھلک کر دوسرا آتا تھا */
-    else { note.textContent = 'Internet connection was lost'; btn.hidden = false; window.addEventListener('online', function(){ location.reload(); }); } }
+  function out(){ if(gone) return; gone = true; try{ localStorage.setItem('mcsOpened871', '1'); }catch(x){} e.classList.add('out'); setTimeout(function(){ try{ e.remove(); }catch(x){} }, 320); }
+  /* نہ لاگ اِن، نہ مہمان: سائن اپ کا صفحہ کھل جائے تب پردہ ہٹے (ورنہ ہوم ایک جھلک دکھا کر سائن اپ آتا) */
+  function idle(){ try{ return !localStorage.getItem('mcsAuth') && !document.querySelector('#uaOv.on') && !(typeof isAdminSignedIn !== 'undefined' && isAdminSignedIn) && performance.now() - all < 1500; }catch(x){ return false; } }
+  function finish(){ if(fin) return; if(!e.classList.contains('bar') && idle()) return setTimeout(finish, 60); fin = true; if(!e.classList.contains('bar')) return out(); goal = 100; note.textContent = ''; btn.hidden = true; setTimeout(out, 1500); }
+  function dom(){ if(all) setTimeout(finish, e.classList.contains('bar') ? 1200 : Math.max(420, 900 - performance.now()));   /* پیچھے پہلا صفحہ (سائن اپ یا ہوم) پورا بن جائے — پہلے ایک صفحہ جھلک کر دوسرا آتا تھا */
+    else { bars(); note.textContent = 'Internet connection was lost'; btn.hidden = false; window.addEventListener('online', function(){ location.reload(); }); } }
   window.mcsLd = function(n, next){ last = Date.now(); goal = Math.max(goal, n); cap = next || n; if(!fin && note.textContent){ note.textContent = ''; btn.hidden = true; }
-    if(n >= 97){ all = true; setTimeout(finish, 8000); } };   /* سارا کوڈ آ گیا؛ فائربیس کی فائل اٹکی ہو تو زیادہ سے زیادہ 8 سیکنڈ اور */
+    if(n >= 97){ all = performance.now(); setTimeout(finish, e.classList.contains('bar') ? 8000 : 2500); } };   /* سارا کوڈ آ گیا؛ فائربیس کی فائل اٹکی ہو تو زیادہ سے زیادہ 8 سیکنڈ اور */
   btn.onclick = function(){ location.reload(); };
   function tick(t){ if(gone) return; var dt = Math.min(400, pt ? t - pt : 16); pt = t;
     if(cur < goal) cur += Math.max(dt * .012, (goal - cur) * (1 - Math.exp(-dt / (fin ? 90 : 220)))); else if(cur < cap - 1) cur += (cap - 1 - cur) * (1 - Math.exp(-dt / 9000));   /* اگلے نشان تک آہستہ، اس سے آگے کبھی نہیں */
@@ -3109,7 +3108,7 @@ html body #mcsHello .wc{font-family:Georgia,'Jameel Noori Nastaleeq Kasheeda',se
     if(fin && cur >= 99.7){ setTimeout(out, 170); return; }
     if(!all && document.readyState === 'loading'){ var w = Date.now() - last; if(w > 9000 && !note.textContent) note.textContent = 'Slow internet, still loading…'; if(w > 30000) btn.hidden = false; }
     requestAnimationFrame(tick); }
-  requestAnimationFrame(tick);
+  if(first) bars(); else setTimeout(function(){ if(!all) bars(); }, 6000);   /* فون کی نقل نہ ملے / نیٹ سست ہو تو بار پھر بھی */
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dom); else dom();
 })();
 </script>
@@ -3731,11 +3730,10 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
 <div class="modal-overlay" id="cityPickModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('cityPickModal')">×</button>
-    <h3>📍 شہر چنیں</h3>
+    <h3>📍 Choose your city</h3>
     <div style="clear:both;"></div>
-    <button type="button" class="cp-gps" onclick="ccUseGps()">🎯 میری لوکیشن سے شہر</button>
-    <input type="search" id="cityPickQ" class="cp-q" placeholder="شہر کا نام لکھیں" autocomplete="off" oninput="ccRenderCityPick()">
-    <div id="cityPickList" class="cp-list"></div>
+    <button type="button" class="cp-gps" onclick="ccUseGps()">🎯 City from my location</button>
+    <input type="search" id="cityPickQ" class="cp-q" placeholder="City / Town" autocomplete="off">
   </div>
 </div>
 <div class="modal-overlay" id="clsBrowseModal">
@@ -4317,10 +4315,11 @@ details.clsb-cat{margin:5px 0 5px 4px;border:1px solid #cbd5e1;border-radius:10p
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#870";
+const APP_VERSION = "MCS#871";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#871":"📍 One spelling for every city: pick your city from the list. Weather and prayer times now follow the city you choose. The app opens faster, the 0–100% bar shows only the first time.",
   "MCS#870":"🏪 New simple Sign Up and Referral Signup. Get Subscription first, then register your Business or Profession with a new easy form.",
   "MCS#869":"🛠️ On weak internet, a font that could not download no longer creates a false crash report.",
   "MCS#868":"🧹 The old address and all its old code are gone. The app has one home and opens straight there.",
@@ -10764,6 +10763,7 @@ async function runImport(noConfirm){
     const safeSave = ()=>{ try{ saveStore(); }catch(e){} };
     while(pos < todo.length){
       const chunk = todo.slice(pos, pos + CH);
+      chunk.forEach(it=>{ if(it.x.city) it.x.city = mcsCity.exact(it.x.city, it.x.district || '') || it.x.city; });   /* MCS#871 */
       const writes = chunk.map(it=>{ const xx = {...it.x}; delete xx._cnic; return fsWrite('services', it.id, cleanFsPayload({...xx, approved:true, source:'import'}), 'createdAt'); });
       for(let w=0; w<60 && navigator.onLine === false; w++){ stage = '📶 انٹرنیٹ بند ہے — چلتے ہی خود آگے بڑھے گا'; showProg(); await new Promise(r=>setTimeout(r, 1000)); }
       stage = `کارڈ ${urduDigits(done+1)} سے ${urduDigits(done+chunk.length)} تک سرور کو بھیجے جا رہے ہیں (گروپ ${urduDigits(chunk.length)}، ناکامیاں ${urduDigits(fails)})`; showProg();
@@ -12511,14 +12511,6 @@ function agPkGo(rk){
    شہر: mcsHomeCity — اسی شہر کے ریکارڈ سب سے پہلے؛ فلٹر بدلیں تو دوسرا شہر۔
    وزیٹر: Firestore `visitors/{ڈیوائس}` — نام، موبائل، شہر، کتنی بار کھولی، آخری بار؛ ایڈمن پورٹل ← «👀 وزیٹرز» */
 function hcGet(){ try{ return localStorage.getItem('mcsHomeCity') || ''; }catch(e){ return ''; } }
-function hcSet(c){
-  c = String(c || '').trim(); if(!c) return;
-  try{ localStorage.setItem('mcsHomeCity', c); localStorage.removeItem('mcsCityPick'); }catch(e){}
-  closeModal('cityFirstModal');
-  try{ ccApplyCity(true); ccCityWeather(); }catch(e){} try{ hlRenderSoon(); }catch(e){}
-  showToast('📍 ' + c + ' — اسی شہر کے ریکارڈ پہلے نظر آئیں گے', 3500); vlPing(true);
-
-}
 function hcCheck(){
   if(hcGet()) return true;
   try{ if(sessionStorage.getItem('mcsHcSkip')) return true; }catch(e){}
@@ -14404,7 +14396,6 @@ const WX_EN = c=> c===0?'Clear sky':c<=3?'Partly cloudy':(c===45||c===48)?'Fog':
 function ccCityEn(){ try{ const g = ccLS('mcsGeo'), act = (typeof ccActiveCity === 'function') ? ccActiveCity() : ''; if(!g || !Array.isArray(g.cands)) return ''; const ur = g.city || ''; if(act && ur && ccNormCity(act) !== ccNormCity(ur) && !g.cands.some(n=>ccNormCity(n)===ccNormCity(act))) return ''; const en = g.cands.find(n=>/^[A-Za-z][A-Za-z .'-]+$/.test(n||'')); return en ? ccCleanName(en) : ''; }catch(e){ return ''; } }
 function ccShowWx(v){ const e = document.getElementById('ccWx'); if(!e || !v) return; const en = (v.code != null ? WX_EN(v.code) + ', ' + v.t + '°C' : ''); const ce = ccCityEn();
   const h = `${v.ic} آج: ${v.tx}، \u2066${v.t}°C\u2069` + ((en || ce) ? `<small class="cc-wxen">${escapeHtml([ce, en].filter(Boolean).join(' · '))}</small>` : ''); if(e.innerHTML !== h) e.innerHTML = h; }
-/* MCS2910TH074: شہر — ہاتھ سے چنا ہوا (mcsCityPick) پہلے، ورنہ لوکیشن والا اگر ریکارڈ میں ہو */
 function ccNormCity(t){ return String(t||'').replace(/(تحصیل|ضلع|ڈسٹرکٹ|شہر|سٹی|tehsil|district|city)/gi,'').replace(/[\s\-_.،,]+/g,'').toLowerCase(); }
 function ccCleanName(t){ return String(t||'').replace(/^(تحصیل|ضلع|Tehsil|District)\s+/i,'').replace(/\s+(Tehsil|District|City)$/i,'').trim(); }
 function ccCityList(){
@@ -14424,18 +14415,8 @@ function ccMatchCity(cands){
     if(hit) return hit.city; }
   return '';
 }
-/* MCS3110SA107: ہاتھ سے چنا شہر صرف 6 گھنٹے یا جب تک بندہ اپنی جگہ سے نہ ہلے — پھر اصل لوکیشن */
-function ccPickValid(){
-  const pick = ccLS('mcsCityPick'); if(!pick || !pick.city) return null;
-  const g = ccLS('mcsGeo');
-  const expired = Date.now() - (pick.ts||0) > 6*3600e3;
-  const moved = g && g.lat && pick.lat && ccKm({lat:pick.lat, lon:pick.lon}, {lat:g.lat, lon:g.lon}) > 8 && g.ts > pick.ts;
-  if(expired || moved){ try{ localStorage.removeItem('mcsCityPick'); }catch(e){} return null; }
-  return pick;
-}
 function ccActiveCity(){
-  { const mc = mpCity(); if(mc) return mc; }   /* MCS0211MO113: ممبرشپ والے کا اپنا شہر پکا اوپر */
-  const pick = ccPickValid(); if(pick) return pick.city;
+  { let mc = ''; try{ mc = mcsMyCity(); }catch(e){} if(mc) return ccMatchCity([mc]) || mc; }   /* MCS#871: بندے کا چنا ہوا شہر، ورنہ اپنے کاروبار کا */
   { let hc = ''; try{ hc = localStorage.getItem('mcsHomeCity') || ''; }catch(e){} if(hc) return ccMatchCity([hc]) || hc; }   /* MCS0611FR170: پہلی بار جو شہر لکھا وہی سب سے پہلے */
   const g = ccLS('mcsGeo'); if(g && g.cands){ const m = ccMatchCity(g.cands); if(m) return m; if(g.near && g.near.km <= 60 && ccCityList().some(x=>x.city===g.near.city)) return g.near.city; }
   return '';
@@ -14453,10 +14434,9 @@ async function ccNearest(lat, lon){
 function ccShowCity(){
   const e = document.getElementById('ccCity'); if(!e) return;
   const act = ccActiveCity(), g = ccLS('mcsGeo');
-  const pick = ccPickValid();
-  const viaNear = !pick && act && g && g.near && g.near.city === act && !ccMatchCity(g.cands||[]);
+  const viaNear = act && g && g.near && g.near.city === act && !ccMatchCity(g.cands||[]);
   /* اوپر بڑا نام: جہاں بندہ اس وقت ہے (اس جگہ کا ریکارڈ نہ ہو تو نیچے قریب ترین ریکارڈ والا شہر) */
-  let mine = ''; try{ if(!pick) mine = mcsMyCity(); }catch(x){}   /* MCS2711FR692: اوپر لوکل شہر، ضلع نہیں */
+  let mine = ''; try{ mine = mcsMyCity(); }catch(x){}   /* MCS2711FR692: اوپر لوکل شہر، ضلع نہیں */
   e.textContent = mine ? mine : viaNear ? ccCleanName(g.city) : (act || (g && g.city ? ccCleanName(g.city) : 'شہر چنیں'));
   const nc = document.getElementById('ccNoCity'); if(nc) nc.textContent = viaNear ? `📋 ریکارڈ: ${act} (${g.near.km} کلومیٹر)` : ((!act && g && g.city && ccCityList().length) ? 'اس شہر کا ابھی ریکارڈ نہیں — ٹچ کر کے شہر چنیں' : '');
 }
@@ -14480,43 +14460,28 @@ function ccCityFirst(arr){
   const act = ccActiveCity(); if(!act) return arr;
   return arr.map((x,i)=>[x,i]).sort((a,b)=>((a[0].city===act)?0:1)-((b[0].city===act)?0:1) || a[1]-b[1]).map(p=>p[0]);
 }
-function ccOpenCityPick(){ if(mpCity()){ showToast('📍 یہ آپ کے کاروبار کا شہر ہے — دوسرے شہر کے ریکارڈ کے لیے ⚙️ فلٹر سے شہر چنیں', 3500); hfToggle(true); return; } const q = document.getElementById('cityPickQ'); if(q) q.value = ''; ccRenderCityPick(); openModal('cityPickModal'); }
-function ccRenderCityPick(){
-  const box = document.getElementById('cityPickList'); if(!box) return;
-  const q = ccNormCity((document.getElementById('cityPickQ')||{}).value||'');
-  const act = ccActiveCity();
-  const list = ccCityList().filter(x=>!q || ccNormCity(x.city).includes(q) || ccNormCity(x.district).includes(q));
-  box.innerHTML = list.length ? list.map(x=>`<button type="button" class="cp-c${x.city===act?' on':''}" data-c="${escapeHtml(x.city)}">${escapeHtml(x.city)}<small>${x.n} ریکارڈ${x.district && x.district!==x.city ? ' • ' + escapeHtml(x.district) : ''}</small></button>`).join('')
-    : '<div class="ub-none" style="grid-column:1/-1">کوئی شہر نہیں ملا</div>';
-}
-function ccPickCity(c){ const g0 = ccLS('mcsGeo') || {}; ccLS('mcsCityPick', {city:c, ts:Date.now(), lat:g0.lat, lon:g0.lon}); closeModal('cityPickModal'); ccApplyCity(true); ccCityWeather(); showToast('📍 ' + c + ' — اس شہر کا ریکارڈ سب سے پہلے'); }
-function ccUseGps(){ try{ localStorage.removeItem('mcsCityPick'); }catch(e){} closeModal('cityPickModal'); ccApplyCity(true); ccLocate(true); }
+function ccOpenCityPick(){ const q = document.getElementById('cityPickQ'); if(q) q.value = ''; ccRenderCityPick(); openModal('cityPickModal'); }
+function ccUseGps(){ closeModal('cityPickModal'); window._ccGpsMine = true; ccLocate(true); }   /* MCS#871: لوکیشن کا شہر ہی میرا شہر */
 /* MCS2910TH077: موسم چنے ہوئے شہر کا — شہر کے نام سے جگہ (open-meteo، پھر OpenStreetMap)، ایک بار ملے تو فون میں یاد */
-async function ccCityCoords(city){
-  const memo = ccLS('mcsCityGeo') || {};
-  if(memo[city]) return memo[city];
-  const info = ccCityList().find(x=>x.city===city) || {};
-  const tries = [];
-  const om = q => async()=>{ const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=ur&countryCode=PK`); const j = await r.json(); const x = (j.results||[])[0]; return x ? {lat:x.latitude, lon:x.longitude} : null; };
-  const osm = q => async()=>{ const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=${encodeURIComponent(q)}`); const j = await r.json(); const x = (j||[])[0]; return x ? {lat:+x.lat, lon:+x.lon} : null; };
-  tries.push(osm([city, info.district!==city ? info.district : '', info.province, 'پاکستان'].filter(Boolean).join('، ')), om(city), osm(city + '، پاکستان'));
-  if(info.district && info.district!==city) tries.push(om(info.district), osm(info.district + '، پاکستان'));
-  for(const t of tries){ try{ const c = await t(); if(c && isFinite(c.lat)){ c.lat = +(+c.lat).toFixed(3); c.lon = +(+c.lon).toFixed(3); memo[city] = c; ccLS('mcsCityGeo', memo); return c; } }catch(e){} }
+async function ccCityCoords(city, dist){   /* MCS#871: ایک نام کے کئی شہر ہوتے ہیں (فتح پور) — ہمیشہ ضلع کے ساتھ؛ وہ جگہ نہ ملے تو ضلع کی */
+  const info = ccCityList().find(x=>x.city===city) || {}; if(dist === undefined) dist = info.district || '';
+  const memo = ccLS('mcsCityGeo') || {}, mk = city + '|' + dist; if(memo[mk]) return memo[mk];
+  const en = x => LOCATION_EN[x] || x, dE = en(dist), pv = Object.keys(DISTRICTS).find(p => DISTRICTS[p].includes(dist)) || '', nk = x => String(x||'').toLowerCase().replace(/[^a-z]/g,'');
+  const om = async (q, chk) => { const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=20&language=en&countryCode=PK`); const L = (await r.json()).results || []; const x = chk && dist ? L.find(y => [y.admin2, y.admin3, y.admin4].some(z => nk(z).includes(nk(dE).slice(0, 6)))) : L[0]; return x ? {lat:x.latitude, lon:x.longitude} : null; };
+  const osm = async q => { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=${encodeURIComponent(q)}`); const x = ((await r.json())||[])[0]; return x ? {lat:+x.lat, lon:+x.lon} : null; };
+  const c0 = en(city), tries = [() => om(c0, true), () => osm([c0, dE !== c0 ? dE : '', en(pv), 'Pakistan'].filter(Boolean).join(', '))];
+  if(dist && dE !== c0) tries.push(() => om(dE), () => osm(dE + ', Pakistan')); else if(!dist) tries.push(() => osm(c0 + ', Pakistan'));
+  for(const t of tries){ try{ const c = await t(); if(c && isFinite(c.lat)){ c.lat = +(+c.lat).toFixed(3); c.lon = +(+c.lon).toFixed(3); memo[mk] = c; ccLS('mcsCityGeo', memo); return c; } }catch(e){} }
   return null;
 }
 let ccWxFor = '';
+/* MCS#871 (مالک کا حکم): موسم، نماز، طلوع و غروب — چنے ہوئے شہر کے؛ شہر نہ چنا ہو تو فون کی لوکیشن، وہ بھی نہ ہو تو اکاؤنٹ کا ضلع */
 async function ccCityWeather(){
-  const mc0 = mpCity(); const pick = mc0 ? {city: mc0} : ccPickValid(), g = ccLS('mcsGeo');
-  if(pick && pick.city){
-    ccWxFor = pick.city;
-    const e = document.getElementById('ccWx'); if(e) e.textContent = '⛅ موسم…';
-    const c = await ccCityCoords(pick.city);
-    if(ccWxFor !== pick.city) return;
-    if(c) ccWeather(c.lat, c.lon); else if(e) e.textContent = '⛅ اس شہر کا موسم نہیں ملا';
-    return;
-  }
-  ccWxFor = '';
-  if(g && g.lat) ccWeather(g.lat, g.lon);
+  const g = ccLS('mcsGeo'); let city = '', dist = ''; try{ city = mcsMyCity(); dist = mcsCity.myDist(); }catch(e){}
+  if(!city && g && g.lat){ ccWxFor = ''; return ccWeather(g.lat, g.lon); }
+  if(!city) city = dist; if(!city) return;
+  const me = ccWxFor = city + '|' + dist, e = document.getElementById('ccWx'); if(e && !e.textContent) e.textContent = '⛅ Weather…';
+  const c = await ccCityCoords(city, dist); if(ccWxFor === me && c) ccWeather(c.lat, c.lon);
 }
 async function ccLocate(force){
   const geo = ccLS('mcsGeo');
@@ -14538,8 +14503,9 @@ async function ccLocate(force){
     const v = {lat, lon, city: city || (geo && geo.city) || '', cands, ts: Date.now()};
     if(!ccMatchCity(cands)){ try{ v.near = await ccNearest(lat, lon); }catch(e){} }
     const prevAct = ccActiveCity();
-    ccLS('mcsGeo', v); ccApplyCity(ccActiveCity() !== prevAct || !!force); ccCityWeather();
-  }, ()=>{ if(force) showToast('لوکیشن نہیں ملی — فون میں لوکیشن آن کریں', 3000); }, {timeout:12000, maximumAge:30*60e3});
+    ccLS('mcsGeo', v); if(window._ccGpsMine){ window._ccGpsMine = false; try{ const h = mcsCity.fromGeo(v); if(h) showToast('📍 ' + h.n, 2500); }catch(e){} }
+    ccApplyCity(ccActiveCity() !== prevAct || !!force); ccCityWeather();
+  }, ()=>{ window._ccGpsMine = false; if(force) showToast('لوکیشن نہیں ملی — فون میں لوکیشن آن کریں', 3000); }, {timeout:12000, maximumAge:30*60e3});
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(()=>ccLocate(false), 800); });
 setInterval(()=>{ if(!document.hidden && !mcsTyping()) ccLocate(false); }, 5*60e3);
@@ -14583,10 +14549,9 @@ async function ccFetchRates(){
 function ccInit(){
   const c = ccLS('mcsRatesAdmin'); if(c) ccAdmin = c;
   ccShowCity();
-  const cpl = document.getElementById('cityPickList'); if(cpl) cpl.addEventListener('click', e=>{ const b = e.target.closest('.cp-c'); if(b) ccPickCity(b.dataset.c); });
   ccShowWx(ccLS('mcsWx')); ccClock(); ccShowRates();
   setInterval(ccClock, 30000);
-  setTimeout(()=>{ if(ccPickValid()) ccCityWeather(); ccLocate(false); ccFetchRates(); }, 1500);
+  setTimeout(()=>{ ccCityWeather(); ccLocate(false); ccFetchRates(); }, 1500);
 }
 try{ ccInit(); }catch(e){}
 try{ mpRender(); hlRender(); setTimeout(pfLoadList, 2000); }catch(e){}
@@ -15505,7 +15470,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
     uaInviteView();
   };
   function invGet(){ try{ const o = JSON.parse(ls.get('mcsInvite') || 'null'); return o && o.i && o.n ? o : null; }catch(e){ return null; } }
-  function invHome(inv){ try{ const c = inv.d || inv.c; if(c){ localStorage.setItem('mcsHomeCity', c); localStorage.removeItem('mcsCityPick'); ccApplyCity(true); ccCityWeather(); } }catch(e){} }   /* ضلع اسی فون کا ہوم: موسم، نماز، ریکارڈ */
+  function invHome(inv){ try{ const c = inv.d || inv.c; if(c){ localStorage.setItem('mcsHomeCity', c); ccApplyCity(true); ccCityWeather(); } }catch(e){} }   /* ضلع اسی فون کا ہوم: موسم، نماز، ریکارڈ */
   window.uaInviteView = function(note){
     const inv = invGet(); if(!inv) return uaLogin();
     show(`${head()}<div class="uaCard"><div class="uaHd"><i>🎉</i><h2 style="font-size:22px">آپ کی دعوت</h2></div><div class="uaSub">Welcome to My City Shines</div>
@@ -15999,7 +15964,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
     if(r && !r.ok && r.reason === 'mobile_taken'){ try{ lgOther = true; uaLogin(); setTimeout(() => { const i = $('uaId'); if(i){ i.value = m; } lgErr('This number is already registered. Enter your PIN, or tap «Forgot PIN ?»'); const p = $('uaPw'); if(p) p.focus(); }, 60); }catch(e){} return; }
     if(!r || !r.ok) return bad(r && r.reason === 'bad_ref' || r && r.reason === 'self_ref' ? 'uaRef' : '', r && r.reason === 'self_ref' ? 'You cannot use your own Account ID as the Referral Code' : r && r.reason === 'bad_ref' ? 'This Referral Code was not found' : r && r.reason === 'net' ? 'No internet — please check your connection and try again' : (ERR[r && r.reason] || 'Account was not created — please try again'));
     lgOther = false; gPend = null; suPh = '';
-    try{ localStorage.setItem('mcsHomeCity', d.district); localStorage.removeItem('mcsCityPick'); if(ref) localStorage.setItem('mcsRefBy870', ref); }catch(e){}
+    try{ localStorage.setItem('mcsHomeCity', d.district); if(ref) localStorage.setItem('mcsRefBy870', ref); }catch(e){}
     done(r, '✅ Account created — your Account ID: ' + mcsSidFmt(r.user.sid || r.user.id));
     try{ ccApplyCity(true); }catch(e){} try{ uaAutoCard(r.user); }catch(e){}
     if(ref) window.__rf829 = 1; else setTimeout(() => { try{ mcsWelcome(r.user); }catch(e){} }, 400);
@@ -22041,7 +22006,7 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     var ok = false; try{ ok = isAdminSignedIn || (typeof isDevDevice === 'function' && isDevDevice()) || !!cdNow(); }catch(e){} if(!ok) return;
     var c = null; try{ c = JSON.parse(localStorage.getItem('mcsAcc818') || 'null'); }catch(e){}
     if(Date.now() - apPullAt < 300000 || (c && Date.now() - c.t < 300000)) return; apPullAt = Date.now();
-    accCall({op: 'acctadm', all: true, q: []}).then(function(r){ if(r && r.ok && Array.isArray(r.list)){ apAll = r.list; apSave(); } }).catch(function(){});
+    accCall({op: 'acctadm', all: true, q: []}).then(function(r){ if(r && r.ok && Array.isArray(r.list)){ apAll = (r.list || []).map(function(a){ if(a.city) a.city = mcsCity.fix(a.city, a.district || ''); return a; }); apSave(); } }).catch(function(){});
   };
   window.apFind = function(){ apRows(); };
   window.apTap = function(uid){ apOpenId = apOpenId === uid ? '' : uid; apRows(); };
@@ -22050,7 +22015,7 @@ html #screen-home #hdr2.h229 .h2-out{flex:0 0 auto}
     var ok = false; try{ ok = isAdminSignedIn || (typeof isDevDevice === 'function' && isDevDevice()) || !!cdNow(); }catch(e){}
     if(!ok){ showToast('پہلے ایڈمن لاگ ان کریں'); return; }
     apAll = []; apOpenId = ''; apMsg = ''; apF = {dist: '', city: '', tab: 'all', sort: 'new', pg: 0}; apRender();
-    try{ var r = await accCall({op: 'acctadm', all: true, q: []}); if(r && r.ok){ apAll = r.list || []; apSave(); } else apMsg = (r && r.reason === 'admin_only') ? 'ایڈمن لاگ اِن دوبارہ کریں' : 'سرور سے فہرست نہیں آئی'; }catch(e){ apMsg = 'انٹرنیٹ / ایڈمن لاگ اِن دیکھیں'; }
+    try{ var r = await accCall({op: 'acctadm', all: true, q: []}); if(r && r.ok){ apAll = (r.list || []).map(function(a){ if(a.city) a.city = mcsCity.fix(a.city, a.district || ''); return a; }); apSave(); } else apMsg = (r && r.reason === 'admin_only') ? 'ایڈمن لاگ اِن دوبارہ کریں' : 'سرور سے فہرست نہیں آئی'; }catch(e){ apMsg = 'انٹرنیٹ / ایڈمن لاگ اِن دیکھیں'; }
     var q = (document.getElementById('apQ') || {}).value || ''; apRender(); var i = document.getElementById('apQ'); if(i){ i.value = q; } apRows();
   };
   window.apPin = async function(uid){
@@ -30416,7 +30381,7 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
     h += row('🌍', 'Country', 'ملک', 1, '<select class="ep-sel" id="epCountry" data-noen="1" onchange="epCountryChg()"></select>');
     h += row('🗺️', 'Province', 'صوبہ', 0, '<select class="ep-sel" id="epProv" onchange="epProvChg()"></select><input class="ep-in u" id="epProvIn" data-noen="1" placeholder="Province / State" oninput="epC()" hidden>');
     h += row('🏛️', 'District', 'ضلع', 1, '<select class="ep-sel" id="epDist" onchange="epDistChg()"></select><input class="ep-in u" id="epDistIn" data-noen="1" placeholder="District" oninput="epC()" hidden>');
-    h += row('🏙️', 'City', 'شہر', 1, '<div class="ep-wa"><select class="ep-sel" id="epCity" onchange="epC()"></select><button type="button" class="ep-plus" onclick="epAddOpen(\'city\')" aria-label="Add">＋</button></div><div id="epAs_city"></div>');
+    h += row('🏙️', 'City', 'شہر', 1, '<div class="ep-wa"><input class="ep-in" id="epCity" data-noen="1" maxlength="60" autocomplete="off" dir="auto" placeholder="City / Town" oninput="epC()"></div>');
     h += row('🏠', 'Locality Area', 'مقامی علاقہ', 0, '<div class="ep-wa"><select class="ep-sel" id="epArea" onchange="epC()"></select><button type="button" class="ep-plus" onclick="epAddOpen(\'area\')" aria-label="Add">＋</button></div><div id="epAs_area"></div>');
     h += row('📌', 'Full Address', 'مکمل پتہ', 0, '<textarea class="ep-ta u" id="epAddr" data-noen="1" rows="2" oninput="epC()">' + H(EP.addr) + '</textarea>');
     h += '<div class="ep-mapw"><div class="ep-mbt"><button type="button" onclick="epMapChoose()">📍 Choose Location on Map</button><button type="button" class="g" onclick="epGps()">🎯 Current Location (GPS)</button></div>'
@@ -30521,7 +30486,7 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
     var P = $('epProv'); if(P){ P.innerHTML = optsHtml(sortOptionValues((PROVINCES['پاکستان'] || []).slice()), EP.province, '---', function(v){ var e = enOf(v); return e ? e + ' — ' + v : v; }); P.hidden = !pk; $('epProvIn').hidden = pk; $('epProvIn').value = EP.province; }
     if($('epDist')){ $('epDist').hidden = !pk; $('epDistIn').hidden = pk; $('epDistIn').value = EP.district; }
     var d = $('epDist'); if(d) d.innerHTML = optsHtml(allDistricts(), EP.district, 'Select District — ضلع منتخب کریں', function(v){ var e = enOf(v); return e ? e + ' — ' + v : v; });
-    var c = $('epCity'); if(c){ var cl = sortUr(Array.from(new Set((store.cities || []).concat(EP.city ? [EP.city] : [])))); c.innerHTML = optsHtml(cl, EP.city, 'Select City — شہر منتخب کریں'); }
+    var c = $('epCity'); if(c && document.activeElement !== c) c.value = EP.city || '';
     var a = $('epArea'); if(a){ var al = sortUr(Array.from(new Set((store.areas || []).concat(EP.area ? [EP.area] : [])))); a.innerHTML = optsHtml(al, EP.area, '---'); }
   }
   function phSrc(w){
@@ -30768,8 +30733,6 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
       EP.mcat = v; EP.subs = []; refType(); refSubs();
     } else if(k === 'org'){
       store.orgs = store.orgs || []; if(store.orgs.indexOf(v) < 0) store.orgs.push(v); saveStore(); fbList('orgs', store.orgs); EP.org = v; refOrg();
-    } else if(k === 'city'){
-      store.cities = store.cities || []; if(store.cities.indexOf(v) < 0) store.cities.push(v); saveStore(); fbList('cities', store.cities); EP.city = v; refLoc();
     } else if(k === 'area'){
       store.areas = store.areas || []; if(store.areas.indexOf(v) < 0) store.areas.push(v); saveStore(); try{ rememberArea(v); }catch(e){} fbList('areas', store.areas); EP.area = v; refLoc();
     } else if(PICK[k]){
@@ -30890,6 +30853,7 @@ body:has(#epModal.active) #rpk2Pop{z-index:2147483640}
     if(!e.doc && !e.num && strict){ if(!oe) return bad('epOwnEn', 'مالک کا نام انگلش میں لکھیں'); if(!ou) return bad('epOwnUr', 'مالک کا نام اردو میں لکھیں'); }
     if(e.mode === 'new' && !e.doc){ if(!(e.province.trim() || provOf(e.district))) return bad(e.country === 'پاکستان' ? 'epProv' : 'epProvIn', 'صوبہ منتخب کریں — Province'); if(e.country === 'پاکستان' && !e.district) return bad('epDist', 'ضلع منتخب کریں — District'); }
     if(!e.city.trim() && e.mode !== 'pend') return bad('epCity', 'شہر منتخب کریں');
+    if(e.country === 'پاکستان' && $('epCity')){ var cy = mcsCity.check('epCity', e.district, (e.rec || {}).city); if(!cy) return bad('epCity', 'Choose the city from the list'); e.city = cy; }
     if(strict && !e.addr.trim()) return bad('epAddr', 'مکمل پتہ لکھیں');
     var mu = (($('epMapUrl') || {}).value || '').trim();
     if(mu && !/^https?:\/\//i.test(mu)) return bad('epMapUrl', 'نقشے کا لنک https سے شروع ہو — یا نقشے پر جگہ چنیں');
@@ -32019,7 +31983,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
   window.bzSave = async function(){
     if(!B || B.busy) return; const r = B.rec, g = id => String(($(id) || {}).value || '').replace(/\s+/g, ' ').trim();
     const e0 = $('bzEr'); if(e0) e0.textContent = '';
-    const nm = g('bzNm'), ds = String(($('bzDs') || {}).value || '').trim().slice(0, 200), wa = nd(g('bzWa')), em = g('bzEm'), ad = g('bzAd'), di = g('bzDi'), ci = g('bzCi'), wb = g('bzWb');
+    const nm = g('bzNm'), ds = String(($('bzDs') || {}).value || '').trim().slice(0, 200), wa = nd(g('bzWa')), em = g('bzEm'), ad = g('bzAd'), di = g('bzDi'), wb = g('bzWb'); let ci = g('bzCi');
     if(!B.ptype) return bad('bzNm', 'Select Business Type — Business or Professional');
     if(nm.length < 2) return bad('bzNm', 'Enter business or professional name');
     if(!B.mcat) return bad('bzCat', 'Select a category');
@@ -32028,7 +31992,7 @@ body:has(#mpBar .pcx) #mcsQab .qab-add,body:has(#mpBar .pcx) #mcsQab .qab-play +
     if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return bad('bzEm', 'Email address is not correct (or leave it empty)');
     if(ad.length < 3) return bad('bzAd', 'Enter address — shop number, street, area');
     if(!di) return bad('bzDi', 'Select district');
-    if(ci.length < 2) return bad('bzCi', 'Enter city / town / village');
+    if(ci.length < 2) return bad('bzCi', 'Enter city / town / village'); ci = mcsCity.check('bzCi', di, (B.rec || {}).city); if(!ci) return bad('bzCi', 'Choose the city from the list');
     if(wb && !/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(wb)) return bad('bzWb', 'Website / link is not correct (or leave it empty)');
     B.busy = true; const sv = $('bzSv'); if(sv) sv.disabled = true;
     try{
@@ -32256,7 +32220,7 @@ window.nrReset=function(p){IDS[p].forEach(function(i){$(i).value='';$(i).classLi
 function check(p,m,msg){var bad='';m.forEach(function(x){var e=$(x[0]),ok=e.value.trim()!=='';e.classList.toggle('bad',!ok);if(!ok&&!bad)bad=x[1]+' is required'});
  var up=$(p+'Up'),has=!msg||up.classList.contains('has');up.classList.toggle('bad',!has);if(!has&&!bad)bad=msg+' is required';   /* MCS#794: msg خالی = تصویر اختیاری (Public Place) */
  $(p+'Er').textContent=bad;return !bad}
-window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType','Place Type'],['npSub','Place Sub Type'],['npAddr','Address'],['npDist','District'],['npCity','City / Town / Village']],''))return;   /* MCS#794 (#682): Contact Number اور Place Photo اختیاری */
+window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType','Place Type'],['npSub','Place Sub Type'],['npAddr','Address'],['npDist','District'],['npCity','City / Town / Village']],''))return;var ct=mcsCity.check('npCity',$('npDist').value);if(!ct){$('npCity').classList.add('bad');$('npEr').textContent='Choose the city from the list';return}$('npCity').value=ct;   /* MCS#794 (#682): Contact Number اور Place Photo اختیاری */
  var d={};IDS.np.forEach(function(i){d[i]=$(i).value.trim()});document.dispatchEvent(new CustomEvent('mcs:save-place',{detail:d}))};
 }
   let ready = false, busy = false;
@@ -32877,7 +32841,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     let h = header('Admin Portal', a1 ? 'Super Admin tools' : 'Admin tools', 'adm', true) + '<div class="n788-in n788-adm">';
     if(!w.adm) return h + empty('Admin only') + '</div>';
     if(!a1){
-      h += head('Business & Members') + list(fr('store', 'blue', 'Business Hub', 'Already listed records', 'bzHubOpen') + fr('key', 'amber', 'Accounts & PIN', 'Find an account, new PIN', 'apOpen')
+      h += head('Business & Members') + list(fr('store', 'blue', 'Business Hub', 'Already listed records', 'bzHubOpen') + fr('pin', 'red', 'City Names', 'One spelling for every city', 'mcsCityAdm', sf(() => mcsCityDup(), 0)) + fr('key', 'amber', 'Accounts & PIN', 'Find an account, new PIN', 'apOpen')
         + fr('people', 'green', 'Referral Members', 'Members with referral code', 'devAgentsOpen') + fr('chart', 'violet', 'Referral Performance', 'Active and slow members', 'agPerfOpen'));
       h += head('Reports & Messages') + list(fr('chart', 'blue', 'Performance Report', 'Progress of records', 'pbOpen') + fr('clip', 'violet', 'Calls Report', 'Calls and WhatsApp taps', 'stOpenAdmin')
         + fr('tour', 'amber', 'Ads', 'Advertisements', 'adOpenAdmin') + fr('bell', 'red', 'Send Notification', 'Message to businesses', 'ntOpen') + fr('share', 'green', 'Invitation Message', 'Invite new members', 'invOpen618')
@@ -32889,7 +32853,7 @@ html body.d2 nav#bnav.bnav > button svg{width:25px !important;height:25px !impor
     h += head('Daily') + list(fr('shield', 'blue', 'Pending Approvals', 'New entries', 'ptDevPend', pend) + fr('history', 'amber', 'Membership Approvals', 'New businesses', 'pfPendOpen', +pfn)
       + fr('text', 'violet', 'Edit Requests', 'Changes sent by members', 'edOpen') + fr('layers', 'green', 'Uncategorized', 'Set the right category', 'unOpen')
       + fr('people', 'blue', 'Visitors', 'Who opened the app', 'vlOpen') + row('help', 'amber', 'Help Desk', 'Reports and ideas', 'helpdesk'));
-    h += head('Business & Members') + list(fr('store', 'blue', 'Business Hub', 'Already listed records', 'bzHubOpen') + fr('store', 'violet', 'Edit Any Business', 'Search, design and edit', 'abeOpen')
+    h += head('Business & Members') + list(fr('store', 'blue', 'Business Hub', 'Already listed records', 'bzHubOpen') + fr('pin', 'red', 'City Names', 'One spelling for every city', 'mcsCityAdm', sf(() => mcsCityDup(), 0)) + fr('store', 'violet', 'Edit Any Business', 'Search, design and edit', 'abeOpen')
       + fr('store', 'green', 'My Registered Businesses', 'Membership and days left', 'devBizOpen') + fr('people', 'amber', 'Referral Members List', 'Name, city and photo', 'agRosterOpen')
       + fr('people', 'green', 'Referral Members', 'Call, message or remove', 'devAgentsOpen') + fr('shake', 'blue', 'Referral Access', 'Codes and PIN', 'agAdminOpen')
       + fr('chart', 'violet', 'Referral Performance', 'Active and slow members', 'agPerfOpen') + fr('card', 'blue', 'View Referral Portal', 'See what a member sees', 'ptPrevAgent'));
@@ -35883,7 +35847,7 @@ html body.d2 nav#bnav.bnav .d2n b{font-size:12px !important;line-height:1.15 !im
     if(!/[A-Za-z0-9]/.test(d.en)) L.push(['rfEn', 'Write this business name in English letters']);
     if(!d.type) L.push(['rfType', 'Select the business type']);
     if(!d.sub) L.push(['rfSub', 'Select the business subtype']);
-    if(d.city.length < 2) L.push(['rfCity', 'Enter the city, locality or area']);
+    if(d.city.length < 2) L.push(['rfCity', 'Enter the city, locality or area']); else if(d.district){ d.city = mcsCity.check('rfCity', d.district); if(!d.city) L.push(['rfCity', 'Choose the city from the list']); }
     if(d.addr.length < 3) L.push(['rfAddr', 'Enter the complete address']);
     return L;
   }
@@ -38398,7 +38362,7 @@ html body #screen-home #hxReg870 span{font-size:clamp(10.5px,3.1vw,15px)!importa
     if(busy) return; const g = {en: val('rgEn'), ur: val('rgUr'), kind: val('rgKind'), type: val('rgType'), sub: val('rgSub'), dist: val('rgDist'), city: val('rgCity'), addr: val('rgAddr'), ref: val('rgRef').toUpperCase().replace(/[\s-]/g, '')}, B = (i, m) => bad(i, m, 'rgEr'); B('', '');
     if(g.en.length < 2) return B('rgEn', 'Enter the business name in English'); if(!/[A-Za-z0-9]/.test(g.en)) return B('rgEn', 'Write this business name in English letters');
     if(!g.kind) return B('rgKind', 'Select the business category'); if(!g.type) return B('rgType', 'Select the business type'); if(!g.sub) return B('rgSub', 'Select the business sub type');
-    if(!g.dist) return B('rgDist', 'Select the district'); if(g.city.length < 2) return B('rgCity', 'Enter the city, locality or area'); if(g.addr.length < 3) return B('rgAddr', 'Enter the complete address');
+    if(!g.dist) return B('rgDist', 'Select the district'); if(g.city.length < 2) return B('rgCity', 'Enter the city, locality or area'); g.city = mcsCity.check('rgCity', g.dist, (P.rec || {}).city); if(!g.city) return B('rgCity', 'Choose your city from the list'); if(g.addr.length < 3) return B('rgAddr', 'Enter the complete address');
     const loc = mcsLoc827.read('rg'); if(!loc) return B('rgMap', 'This is not a Google Map link (or leave it empty)');
     busy = true; const bt = Array.from(document.querySelectorAll('#rg870 .bb button')), was = bt.map(x => x.disabled); bt.forEach(x => { x.disabled = true; }); const end = r => { busy = false; bt.forEach((x, i) => { x.disabled = was[i]; }); return r; };
     try{
@@ -38431,6 +38395,319 @@ html body #screen-home #hxReg870 span{font-size:clamp(10.5px,3.1vw,15px)!importa
     if(g === 'map') return mcsLoc827.pick('rg'); if(g === 'gal') return pick(0); if(g === 'cam') return pick(1); if(g === 'pclr'){ P.photo = ''; P.clr = true; return photo(''); }
     if(g === 'create') return save(0); if(g === 'update') return save(1); }
   window.RG870 = {signup: signup, menu: menu, help: help, bad: bad, mob: mob, val: val};
+})();
+</script>
+<style id="mcsCity871css">
+.cty8{position:relative;z-index:30;margin:3px 0 5px;border:1.4px solid #0b6b34;border-radius:9px;background:#fff;overflow:hidden;box-shadow:0 6px 16px rgba(0,50,25,.16);text-align:left;direction:ltr;grid-column:1/-1}
+html body .cty8 button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;margin:0;border:0;border-bottom:1px solid #e4eee7;border-radius:0;background:#fff;color:#0b1f14;padding:6px 11px;font:600 15px/1.25 'Segoe UI',Selawik,Arial,sans-serif;text-align:left;cursor:pointer;box-shadow:none}
+.cty8 button:last-child{border-bottom:0}.cty8 button:active{background:#e3f6e9}
+.cty8 span{min-width:0;overflow-wrap:anywhere}.cty8 small{display:block;font:500 12px/1.3 'Segoe UI',Arial,sans-serif;color:#51645a}
+html body .cty8 i{flex:none;font:400 16px/1.7 'Jameel Noori Nastaleeq Regular','Jameel Noori Nastaleeq',serif;color:#33483d;font-style:normal;direction:rtl}
+html body .cty8 .q{padding:7px 11px;background:#fff6d6;color:#6b4300;font:700 14px/1.35 'Segoe UI',Arial,sans-serif}
+html body .cty8 .nw{color:#0b5c2c;background:#f4faf6}
+#mcsHello .cty8{width:100%}
+#cty871{position:fixed;inset:0;z-index:2147483450;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4faf6;color:#0b1f14;font-family:'Segoe UI',Selawik,Roboto,Arial,sans-serif;direction:ltr;text-align:left}
+#cty871.on{display:block}#cty871 *{box-sizing:border-box}
+#cty871 .hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;background:linear-gradient(180deg,#00431f,#005a2b);color:#fff}
+#cty871 .hd button{width:42px;height:42px;border:0;background:none;color:#fff;font-size:24px;cursor:pointer}
+#cty871 .hd b{font-size:20px;color:#fff}
+#cty871 .in{max-width:620px;margin:0 auto;padding:10px 10px 40px}
+#cty871 .tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+#cty871 .tb button{border:1.4px solid #0b6b34;border-radius:10px;background:#fff;color:#0b5c2c;font:700 14px/1.2 'Segoe UI',Arial,sans-serif;min-height:42px;cursor:pointer}
+#cty871 .tb button.on{background:#0b5c2c;color:#fff}
+#cty871 .cd{background:#fff;border:1.2px solid #cfe3d6;border-radius:13px;padding:11px;margin-bottom:10px}
+#cty871 h4{margin:0 0 7px;font-size:15px;color:#0a4424}
+#cty871 .r{display:flex;align-items:center;gap:9px;min-height:42px;border-top:1px solid #edf3ef;font-size:16px;cursor:pointer}
+#cty871 .r input{width:20px;height:20px;flex:none;accent-color:#0b6b34}
+#cty871 .r b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+#cty871 .r small{flex:none;color:#51645a;font-size:12.5px}
+#cty871 .r em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;background:#dff5e2;color:#0b5c2c;border-radius:99px;padding:2px 8px}
+#cty871 .ot{width:100%;min-height:42px;border:1.3px solid #a2ada7;border-radius:9px;padding:6px 11px;font:500 16px 'Segoe UI',Arial,sans-serif;background:#fff;color:#111;margin-top:7px}
+#cty871 .bt{display:grid;grid-template-columns:1.5fr 1fr;gap:7px;margin-top:9px}
+#cty871 .bt button,#cty871 .un{border:0;border-radius:10px;min-height:44px;background:linear-gradient(180deg,#005c2e,#00481f);color:#fff;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer;padding:6px}
+#cty871 .bt .g,#cty871 .un{background:#fff;border:1.4px solid #0b6b34;color:#0b5c2c}#cty871 .un{min-height:34px;padding:4px 12px;font-size:13px}
+#cty871 .em{padding:26px 12px;text-align:center;font-size:16px;color:#33483d}
+</style>
+<script id="mcsCity871">
+/* MCS#871 (ہیلپ ڈیسک #1031، مالک کا حکم 30 دسمبر 2026): شہر کی ایک ہی سپیلنگ —
+   (1) ہر خانے میں فہرست + ملتے نام؛ نیا نام صرف خود چن کر۔ (2) «City Names» (Super Admin / Admin): دہرے نام ایک بٹن سے ایک۔
+   (3) نقشہ سرور پر (`/mcscity` names / nmerge / nundo / ndiff): «ضلع|چابی» ← درست نام؛ ہر فون دکھاتے وقت لگاتا ہے، گاہک کا اصل ریکارڈ سرور پر ویسا رہتا ہے، نام خود کبھی نہیں ملتے۔
+   (4) چنا ہوا شہر = موسم، نماز، طلوع و غروب، ہوم (mcsMyCity) اور اکاؤنٹ میں بھی (setdist locality) */
+(function(){
+  'use strict';
+  const RAW = `اٹک: Hazro حضرو, Fateh Jang فتح جنگ, Hassan Abdal حسن ابدال, Jand جنڈ, Pindi Gheb پنڈی گھیب, Kamra کامرہ, Basal بسال, Ghorghushti غورغشتی, Bahtar باہتر
+بہاولنگر: Chishtian چشتیاں, Haroonabad ہارون آباد, Fort Abbas فورٹ عباس, Minchinabad منچن آباد, Dahranwala ڈاہرانوالہ, Donga Bonga ڈونگہ بونگہ, Faqirwali فقیروالی, McLeod Ganj میکلوڈ گنج, Khichiwala کھچی والا
+بہاولپور: Ahmadpur East احمد پور شرقیہ, Hasilpur حاصل پور, Yazman یزمان, Khairpur Tamewali خیرپور ٹامیوالی, Uch Sharif اوچ شریف, Samma Satta سمہ سٹہ, Dera Nawab Sahib ڈیرہ نواب صاحب, Musafirkhana مسافر خانہ
+بھکر: Darya Khan دریا خان, Kallur Kot کلور کوٹ, Mankera منکیرہ, Jandanwala جنڈانوالہ, Dullewala دلے والا, Behal بہل, Panjgirain پنجگرائیں
+چکوال: Choa Saidan Shah چوآ سیدن شاہ, Kallar Kahar کلر کہار, Dhudial ڈھڈیال, Balkassar بلکسر, Bhaun بھون, Munday منڈے, Mureed مرید, Duhman ڈہمن, Khanpur خانپور, Dalwal ڈلوال, Buchal Kalan بوچھال کلاں, Basharat بشارت, Jabairpur جبیر پور, Jaswal جسوال, Mangwal منگوال, Neela نیلہ, Dulla دلہ, Karsal کرسال, Odherwal اوڈھروال
+تلہ گنگ: Lawa لاوہ, Tamman ٹمن, Danda Shah Bilawal ڈنڈہ شاہ بلاول, Multan Khurd ملتان خورد, Pichnand پچنند, Jhatla جھاٹلہ, Dhermond دھرمنڈ
+چنیوٹ: Lalian لالیاں, Bhawana بھوانہ, Chenab Nagar چناب نگر, Aminpur Bangla امین پور بنگلہ
+ڈیرہ غازی خان: Kot Chutta کوٹ چھٹہ, Choti Zareen چوٹی زیریں, Sakhi Sarwar سخی سرور, Shah Sadar Din شاہ صدر دین, Kala کالا, Fort Munro فورٹ منرو
+تونسہ شریف: Vehova وہوا, Retra ریترہ, Tibbi Qaisrani ٹبی قیصرانی
+فیصل آباد: Jaranwala جڑانوالہ, Samundri سمندری, Tandlianwala تاندلیانوالہ, Chak Jhumra چک جھمرہ, Khurrianwala کھرڑیانوالہ, Dijkot ڈجکوٹ, Mamu Kanjan ماموں کانجن, Satiana ستیانہ, Sitiana Bangla ستیانہ بنگلہ
+گوجرانوالہ: Kamoke کامونکی, Nowshera Virkan نوشہرہ ورکاں, Qila Didar Singh قلعہ دیدار سنگھ, Eminabad ایمن آباد, Rahwali راہوالی, Ladhewala Warraich لدھے والا وڑائچ, Aroop اروپ
+وزیرآباد: Ali Pur Chatha علی پور چٹھہ, Ghakhar Mandi گکھڑ منڈی, Rasool Nagar رسول نگر, Sohdra سوہدرہ, Ahmad Nagar احمد نگر
+گجرات: Kharian کھاریاں, Lalamusa لالہ موسیٰ, Sarai Alamgir سرائے عالمگیر, Jalalpur Jattan جلالپور جٹاں, Kunjah کنجاہ, Dinga ڈنگہ, Kotla Arab Ali Khan کوٹلہ عرب علی خان, Tanda ٹانڈہ, Shadiwal شادیوال
+حافظ آباد: Pindi Bhattian پنڈی بھٹیاں, Jalalpur Bhattian جلالپور بھٹیاں, Sukheke سکھیکی, Kassoki کسوکی, Vanike Tarar ونیکے تارڑ, Kolo Tarar کولو تارڑ
+جھنگ: Shorkot شورکوٹ, Ahmadpur Sial احمد پور سیال, Athara Hazari اٹھارہ ہزاری, Garh Maharaja گڑھ مہاراجہ, Mochiwala موچیوالا, Shah Jewna شاہ جیونہ, Haveli Bahadur Shah حویلی بہادر شاہ, Shorkot Cantt شورکوٹ کینٹ
+جہلم: Dina دینہ, Sohawa سوہاوہ, Pind Dadan Khan پنڈ دادن خان, Khewra کھیوڑہ, Domeli ڈومیلی, Kala Gujran کالا گجراں, Jalalpur Sharif جلالپور شریف, Lilla للہ
+قصور: Pattoki پتوکی, Chunian چونیاں, Kot Radha Kishan کوٹ رادھا کشن, Phool Nagar پھول نگر, Mustafabad مصطفیٰ آباد, Raja Jang راجہ جنگ, Khudian کھڈیاں, Kanganpur کنگن پور, Ellahabad الہ آباد, Changa Manga چھانگا مانگا, Ganda Singh Wala گنڈا سنگھ والا
+خانیوال: Mian Channu میاں چنوں, Kabirwala کبیروالا, Jahanian جہانیاں, Abdul Hakim عبدالحکیم, Tulamba تلمبہ, Makhdoompur مخدوم پور, Kacha Khuh کچا کھوہ, Sarai Sidhu سرائے سدھو
+خوشاب: Jauharabad جوہرآباد, Noorpur Thal نورپور تھل, Quaidabad قائد آباد, Naushera نوشہرہ, Mitha Tiwana مٹھہ ٹوانہ, Hadali ہڈالی, Girot گروٹ, Rangpur رنگ پور, Katha کٹھہ, Jamali جمالی
+لاہور: Raiwind رائے ونڈ, Kahna کاہنہ, Manga Mandi مانگا منڈی, Shahdara شاہدرہ, Barki برکی, Kot Abdul Malik کوٹ عبدالمالک
+لیہ: Fatehpur فتح پور, Chowk Azam چوک اعظم, Karor Lal Esan کروڑ لعل عیسن, Chaubara چوبارہ, Kot Sultan کوٹ سلطان, Pahar Pur پہاڑ پور, Ladhana لدھانہ, Jaman Shah جمن شاہ, Dhori Adda دھوری اڈہ, Nawan Kot نواں کوٹ, Rafiqabad رفیق آباد, Qazi Abad قاضی آباد
+لودھراں: Dunyapur دنیاپور, Kahror Pakka کہروڑ پکا, Makhdoom Aali مخدوم عالی, Gogran گوگڑاں, Dhanot دھنوٹ
+منڈی بہاؤالدین: Phalia پھالیہ, Malakwal ملکوال, Miana Gondal میانہ گوندل, Qadirabad قادر آباد, Gojra گوجرہ, Pahrianwali پاہڑیانوالی, Helan ہیلاں, Kuthiala Sheikhan کٹھیالہ شیخاں
+میانوالی: Isa Khel عیسیٰ خیل, Piplan پپلاں, Kundian کندیاں, Kalabagh کالا باغ, Daud Khel داؤد خیل, Kamar Mushani کمر مشانی, Wan Bhachran واں بھچراں, Harnoli ہرنولی, Musa Khel موسیٰ خیل, Chashma چشمہ, Chakrala چکڑالہ
+ملتان: Shujabad شجاع آباد, Jalalpur Pirwala جلالپور پیروالا, Qadirpur Ran قادر پور راں, Makhdoom Rashid مخدوم رشید, Basti Malook بستی ملوک, Bosan بوسن, Lar لاڑ
+مظفر گڑھ: Alipur علی پور, Jatoi جتوئی, Khangarh خان گڑھ, Shah Jamal شاہ جمال, Karam Dad Qureshi کرم داد قریشی, Rohillanwali روہیلانوالی, Basira بصیرہ, Shehr Sultan شہر سلطان, Khairpur Sadat خیرپور سادات, Seetpur سیت پور, Rangpur رنگ پور
+کوٹ ادو: Chowk Sarwar Shaheed چوک سرور شہید, Daira Din Panah دائرہ دین پناہ, Sinawan سنانواں, Gurmani گرمانی, Mahmood Kot محمود کوٹ, Gujrat گجرات, Ehsanpur احسان پور
+نارووال: Shakargarh شکرگڑھ, Zafarwal ظفر وال, Baddomalhi بدوملہی, Noor Kot نورکوٹ, Ahmadabad احمد آباد, Kartarpur کرتارپور
+ننکانہ صاحب: Sangla Hill سانگلہ ہل, Shahkot شاہکوٹ, Warburton واربرٹن, Bucheki بچیکی, Mor Khunda موڑ کھنڈا, Syedwala سید والا
+اوکاڑہ: Depalpur دیپالپور, Renala Khurd رینالہ خورد, Hujra Shah Muqeem حجرہ شاہ مقیم, Basirpur بصیر پور, Haveli Lakha حویلی لکھا, Mandi Ahmadabad منڈی احمد آباد, Shergarh شیر گڑھ, Gogera گوگیرہ
+پاکپتن: Arifwala عارف والا, Qabula قبولہ, Malka Hans ملکہ ہانس, Bunga Hayat بنگہ حیات, Noorpur نور پور
+راولپنڈی: Gujar Khan گوجر خان, Taxila ٹیکسلا, Wah Cantt واہ کینٹ, Kahuta کہوٹہ, Kallar Syedan کلر سیداں, Rawat روات, Mandra مندرہ, Daultala دولتالہ, Chakri چکری, Adiala اڈیالہ, Sukho سکھو, Bewal بیول
+مری: Kotli Sattian کوٹلی ستیاں, Patriata پتریاٹہ, Lower Topa لوئر ٹوپہ, Jhika Gali جھیکا گلی
+رحیم یار خان: Sadiqabad صادق آباد, Khanpur خان پور, Liaquatpur لیاقت پور, Zahir Pir ظاہر پیر, Kot Samaba کوٹ سمابہ, Rukan Pur رکن پور, Feroza فیروزہ, Allahabad الہ آباد, Kot Sabzal کوٹ سبزل, Tarinda Muhammad Panah ترنڈہ محمد پناہ
+راجن پور: Jampur جام پور, Rojhan روجھان, Fazilpur فاضل پور, Dajal داجل, Kot Mithan کوٹ مٹھن, Muhammadpur Dewan محمد پور دیوان, Umerkot عمرکوٹ
+ساہیوال: Chichawatni چیچہ وطنی, Harappa ہڑپہ, Kassowal کسووال, Noor Shah نور شاہ, Iqbal Nagar اقبال نگر, Yousafwala یوسف والا, Ghaziabad غازی آباد
+سرگودھا: Bhalwal بھلوال, Shahpur شاہ پور, Sillanwali سلانوالی, Sahiwal ساہیوال, Kot Momin کوٹ مومن, Bhera بھیرہ, Phularwan پھلروان, Miani میانی, Farooka فروکہ, Jhawarian جھاوریاں, Bhagtanwala بھاگٹانوالہ, Laksian لکسیاں, Shahpur Saddar شاہ پور صدر, Midh Ranjha مڈھ رانجھا
+شیخوپورہ: Muridke مریدکے, Ferozewala فیروز والا, Safdarabad صفدر آباد, Sharaqpur شرقپور, Narang Mandi نارنگ منڈی, Khanqah Dogran خانقاہ ڈوگراں, Manawala مانانوالہ, Farooqabad فاروق آباد, Kot Abdul Malik کوٹ عبدالمالک, Jandiala Sher Khan جنڈیالہ شیر خان
+سیالکوٹ: Daska ڈسکہ, Pasrur پسرور, Sambrial سمبڑیال, Chawinda چونڈہ, Kotli Loharan کوٹلی لوہاراں, Bhopalwala بھوپال والا, Uggoki اگوکی, Head Marala ہیڈ مرالہ, Badiana بڈیانہ, Begowala بیگووالا, Satrah ستراہ, Qila Kalar Wala قلعہ کالر والا
+ٹوبہ ٹیک سنگھ: Gojra گوجرہ, Kamalia کمالیہ, Pir Mahal پیر محل, Rajana رجانہ, Sandhilianwali سندھیلیانوالی, Nia Lahore نیا لاہور
+وہاڑی: Burewala بورے والا, Mailsi میلسی, Gaggo Mandi گگو منڈی, Karampur کرم پور, Tibba Sultanpur ٹبہ سلطان پور, Machiwal ماچھیوال, Garha Mor گڑھا موڑ, Luddan لڈن, Dokota ڈوکوٹہ
+کراچی: Korangi کورنگی, Malir ملیر, Landhi لانڈھی, Lyari لیاری, Orangi Town اورنگی ٹاؤن, Baldia Town بلدیہ ٹاؤن, Gulshan-e-Iqbal گلشن اقبال, North Karachi نارتھ کراچی, Clifton کلفٹن, Saddar صدر, Gadap گڈاپ, Bin Qasim بن قاسم
+کراچی وسطی: North Nazimabad نارتھ ناظم آباد, Nazimabad ناظم آباد, New Karachi نیو کراچی, Gulberg گلبرگ, Liaquatabad لیاقت آباد, North Karachi نارتھ کراچی
+کراچی شرقی: Gulshan-e-Iqbal گلشن اقبال, Gulistan-e-Johar گلستان جوہر, Jamshed Town جمشید ٹاؤن, Ferozabad فیروز آباد
+کراچی جنوبی: Saddar صدر, Clifton کلفٹن, Lyari لیاری, Defence ڈیفنس, Garden گارڈن
+کراچی غربی: Orangi Town اورنگی ٹاؤن, Manghopir منگھوپیر, Surjani Town سرجانی ٹاؤن
+کورنگی: Landhi لانڈھی, Shah Faisal Colony شاہ فیصل کالونی, Model Colony ماڈل کالونی
+ملیر: Gadap گڈاپ, Bin Qasim بن قاسم, Murad Memon مراد میمن, Gulshan-e-Hadeed گلشن حدید
+کیماڑی: Baldia Town بلدیہ ٹاؤن, SITE سائٹ, Mauripur ماڑی پور
+حیدرآباد: Latifabad لطیف آباد, Qasimabad قاسم آباد, Tando Jam ٹنڈو جام, Hatri ہٹڑی, Husri ہوسڑی
+سکھر: Rohri روہڑی, Pano Aqil پنو عاقل, Salehpat صالح پٹ, Kandhra کندھرا
+لاڑکانہ: Ratodero رتوڈیرو, Dokri ڈوکری, Bakrani باقرانی, Naudero نوڈیرو, Garhi Khuda Bakhsh گڑھی خدا بخش, Badah باڈہ, Arija آریجا
+میرپورخاص: Digri ڈگری, Kot Ghulam Muhammad کوٹ غلام محمد, Jhuddo جھڈو, Sindhri سندھڑی, Mirwah Gorchani میرواہ گورچانی, Naukot نوکوٹ
+نواب شاہ (شہید بینظیر آباد): Nawabshah نواب شاہ, Sakrand سکرنڈ, Daur دوڑ, Qazi Ahmed قاضی احمد, Bandhi باندھی
+نوشہرو فیروز: Moro مورو, Kandiaro کنڈیارو, Bhiria بھریا, Mehrabpur محراب پور, Tharushah تھارو شاہ, Padidan پڈعیدن, Halani ہالانی
+دادو: Mehar میہڑ, Khairpur Nathan Shah خیرپور ناتھن شاہ, Johi جوہی, Sita Road سیتا روڈ, Radhan Station رادھن سٹیشن
+جامشورو: Kotri کوٹری, Sehwan سیہون, Thano Bula Khan تھانہ بولا خان, Manjhand مانجھند, Nooriabad نوری آباد, Sann سن
+تھرپارکر: Mithi مٹھی, Islamkot اسلام کوٹ, Diplo ڈیپلو, Chachro چھاچھرو, Nagarparkar نگر پارکر, Dahli ڈاہلی
+ٹنڈو الہ یار: Chamber چمبڑ, Jhando Mari جھنڈو مری, Usman Shah Huri عثمان شاہ ہڑی
+ٹنڈو محمد خان: Bulri Shah Karim بلڑی شاہ کریم, Tando Ghulam Hyder ٹنڈو غلام حیدر
+بدین: Matli ماتلی, Tando Bago ٹنڈو باگو, Golarchi گولارچی, Talhar تلہار, Khoski کھوسکی
+ٹھٹھہ: Mirpur Sakro میرپور ساکرو, Gharo گھارو, Keti Bandar کیٹی بندر, Ghorabari گھوڑا باری, Makli مکلی, Dhabeji دھابیجی
+سجاول: Mirpur Bathoro میرپور بٹھورو, Jati جاتی, Shah Bandar شاہ بندر, Chuhar Jamali چوہڑ جمالی, Daro دڑو
+مٹیاری: Hala ہالا, Saeedabad سعید آباد, Bhit Shah بھٹ شاہ, Khyber خیبر, New Saeedabad نیو سعید آباد
+شکارپور: Garhi Yasin گڑھی یاسین, Lakhi لکھی, Khanpur خانپور, Madeji مدیجی, Chak چک
+گھوٹکی: Mirpur Mathelo میرپور ماتھیلو, Daharki ڈہرکی, Ubauro اوباوڑو, Khangarh خان گڑھ, Adilpur عادل پور
+خیرپور: Gambat گمبٹ, Kot Diji کوٹ ڈیجی, Kingri کنگری, Sobho Dero سوبھو ڈیرو, Thari Mirwah ٹھری میرواہ, Faiz Ganj فیض گنج, Nara نارا, Ranipur رانی پور, Pir Jo Goth پیر جو گوٹھ
+قمبر شہدادکوٹ: Qambar قمبر, Shahdadkot شہدادکوٹ, Miro Khan میرو خان, Naseerabad نصیر آباد, Warah وارہ, Qubo Saeed Khan قبو سعید خان, Sijawal Junejo سجاول جونیجو
+جیکب آباد: Thul ٹھل, Garhi Khairo گڑھی خیرو
+کشمور: Kandhkot کندھ کوٹ, Tangwani تنگوانی, Guddu گڈو, Ghouspur غوث پور, Karampur کرم پور
+سانگھڑ: Shahdadpur شہدادپور, Tando Adam ٹنڈو آدم, Khipro کھپرو, Sinjhoro سنجھورو, Jam Nawaz Ali جام نواز علی
+عمرکوٹ: Kunri کنری, Samaro سامارو, Pithoro پتھورو, Nabisar نبی سر, Dhoro Naro ڈھورو نارو
+پشاور: Hayatabad حیات آباد, Badaber بڈھ بیر, Chamkani چمکنی, Mathra متھرا, Hassan Khel حسن خیل, Shahi Bala شاہی بالا
+مردان: Takht Bhai تخت بھائی, Katlang کاٹلنگ, Rustam رستم, Shahbaz Garhi شہباز گڑھی, Toru طورو, Sheikh Maltoon شیخ ملتون
+ایبٹ آباد: Havelian حویلیاں, Nathia Gali نتھیا گلی, Lora لورہ, Nawan Shehr نواں شہر, Kakul کاکول, Mirpur میرپور
+سوات: Mingora مینگورہ, Saidu Sharif سیدو شریف, Matta مٹہ, Kabal کبل, Barikot بریکوٹ, Khwazakhela خوازہ خیلہ, Bahrain بحرین, Kalam کالام, Madyan مدین, Charbagh چارباغ
+ڈیرہ اسماعیل خان: Paharpur پہاڑ پور, Kulachi کلاچی, Paroa پروآ, Daraban درابن, Panyala پنیالہ, Darazinda درازندہ
+کوہاٹ: Lachi لاچی, Gumbat گمبٹ, Dara Adam Khel درہ آدم خیل, Billitang بلی ٹنگ, Usterzai استرزئی
+بنوں: Domel ڈومیل, Kakki ککی, Ghoriwala غوری والہ, Mamash Khel مماش خیل, Surani سورانی
+ہری پور: Ghazi غازی, Khanpur خانپور, Hattar حطار, Kot Najibullah کوٹ نجیب اللہ, Sarai Saleh سرائے صالح, Rehana ریحانہ
+مانسہرہ: Balakot بالاکوٹ, Oghi اوگی, Baffa بفہ, Shinkiari شنکیاری, Naran ناران, Kaghan کاغان, Darband دربند, Garhi Habibullah گڑھی حبیب اللہ
+صوابی: Topi ٹوپی, Lahor لاہور, Razar رزڑ, Zaida زیدہ, Tordher تورڈھیر, Yar Hussain یار حسین, Shewa شیوہ, Marghuz مرغز
+نوشہرہ: Pabbi پبی, Akora Khattak اکوڑہ خٹک, Jehangira جہانگیرہ, Risalpur رسالپور, Cherat چراٹ, Khairabad خیر آباد, Nizampur نظام پور, Pir Piai پیر پیائی
+چارسدہ: Tangi تنگی, Shabqadar شبقدر, Utmanzai اتمانزئی, Umarzai عمرزئی, Sardheri سردھیری, Rajjar رجڑ
+کرک: Takht-e-Nasrati تخت نصرتی, Banda Daud Shah بانڈہ داؤد شاہ, Sabir Abad صابر آباد, Latambar لتمبر
+ہنگو: Thall ٹل, Doaba دوآبہ, Tora Wari تورہ وڑی, Naryab ناریاب
+ملاکنڈ: Batkhela بٹ خیلہ, Dargai درگئی, Thana تھانہ, Sakhakot سخاکوٹ, Agra آگرہ
+بونیر: Daggar ڈگر, Pir Baba پیر بابا, Swari سواڑی, Totalai طوطالئی, Chamla چملہ, Gagra گاگرہ
+شانگلہ: Alpuri الپوری, Besham بشام, Puran پورن, Chakesar چکیسر, Martung مارتونگ
+باجوڑ: Khar خار, Nawagai ناواگئی, Inayat Kalay عنایت کلے, Mamund ماموند, Salarzai سالارزئی
+خیبر: Landi Kotal لنڈی کوتل, Jamrud جمرود, Bara باڑہ, Tirah تیراہ
+مہمند: Ghalanai غلنئی, Ekkaghund یکہ غنڈ, Pindiali پنڈیالی
+اورکزئی: Kalaya کلایہ, Ghiljo غلجو, Dabori ڈبوری
+کرم: Parachinar پاراچنار, Sadda صدہ, Alizai علیزئی
+شمالی وزیرستان: Miranshah میران شاہ, Mir Ali میر علی, Razmak رزمک, Datta Khel دتہ خیل
+جنوبی وزیرستان: Wana وانا, Ladha لدھا, Makeen مکین, Sararogha سراروغہ
+اپر جنوبی وزیرستان: Ladha لدھا, Makeen مکین, Sararogha سراروغہ, Spinkai Raghzai سپنکئی رغزئی
+لوئر جنوبی وزیرستان: Wana وانا, Shakai شکئی, Birmal برمل
+ٹانک: Jandola جنڈولہ, Gomal گومل, Mullazai ملازئی
+لکی مروت: Naurang نورنگ, Ghazni Khel غزنی خیل, Tajori تاجہ زئی, Pezu پیزو
+بٹگرام: Allai الائی, Thakot تھاکوٹ, Banna بنہ
+تورغر: Judba جدباء, Kandar کنڈر
+کوہستان: Dassu داسو, Pattan پٹن, Komila کومیلہ
+اپر کوہستان: Dassu داسو, Kandia کندیا, Komila کومیلہ
+لوئر کوہستان: Pattan پٹن, Ranolia رانولیہ, Dubair دبیر
+لوئر دیر: Timergara تیمرگرہ, Chakdara چکدرہ, Samar Bagh ثمر باغ, Munda منڈا, Lal Qila لال قلعہ, Talash تالاش
+اپر دیر: Dir دیر, Wari واڑی, Sheringal شرینگل, Barawal براول, Kumrat کمراٹ
+لوئر چترال: Chitral چترال, Drosh دروش, Ayun ایون, Garam Chashma گرم چشمہ
+اپر چترال: Booni بونی, Mastuj مستوج, Torkhow تورکھو, Mulkhow موڑکھو
+کوئٹہ: Kuchlak کچلاک, Satellite Town سیٹلائٹ ٹاؤن, Panjpai پنجپائی, Hanna ہنہ, Sariab سریاب
+پشین: Khanozai خانوزئی, Barshore برشور, Huramzai حرمزئی, Saranan سرانان
+قلعہ عبداللہ: Gulistan گلستان, Dobandi دوبندی, Jungle Pir Alizai جنگل پیر علیزئی
+چاغی: Dalbandin دالبندین, Nok Kundi نوکنڈی, Taftan تفتان, Chagai چاغی
+خاران: Besima بسیمہ
+واشک: Mashkel ماشکیل, Besima بسیمہ, Nag ناگ
+پنجگور: Parom پروم, Gichk گچک, Chitkan چتکان
+کیچ (تربت): Turbat تربت, Tump تمپ, Mand مند, Buleda بلیدہ, Dasht دشت, Hoshab ہوشاب
+گوادر: Pasni پسنی, Ormara اورماڑہ, Jiwani جیوانی, Suntsar سنٹ سر
+آواران: Mashkay مشکے, Jhao جھاؤ
+لسبیلہ: Bela بیلہ, Uthal اوتھل, Winder وندر, Lakhra لاکھڑا, Gadani گڈانی
+حب: Gadani گڈانی, Winder وندر, Sakran ساکران, Dureji دریجی
+خضدار: Wadh وڈھ, Nal نال, Zehri زہری, Karakh کرخ, Moola مولہ
+قلات: Mangochar منگوچر, Johan جوہان, Gazg گزگ
+مستونگ: Dasht دشت, Kirdgap کردگاپ, Khad Kucha کھڈ کوچہ
+سبی: Lehri لہڑی, Mall مل, Talli تلی
+ہرنائی: Shahrig شاہرگ, Khost خوست
+زیارت: Sanjavi سنجاوی, Kawas کواس
+کوہلو: Maiwand میوند, Kahan کاہان
+ڈیرہ بگٹی: Sui سوئی, Phelawagh پھیلاوغ
+نصیرآباد: Dera Murad Jamali ڈیرہ مراد جمالی, Chattar چھتر, Tamboo تمبو, Baba Kot بابا کوٹ
+جعفرآباد: Dera Allah Yar ڈیرہ اللہ یار, Jhat Pat جھٹ پٹ, Gandakha گنداخہ
+جھل مگسی: Gandawah گنداواہ, Mirpur میرپور
+کچھی (بولان): Dhadar ڈھاڈر, Mach مچھ, Bhag بھاگ, Sani سنی
+صحبت پور: Faridabad فرید آباد, Hair Din ہیردین
+لورالائی: Mekhtar میختر, Bori بوری
+بارکھان: Rakni رکنی
+موسیٰ خیل: Musakhel Bazar موسیٰ خیل بازار, Kingri کنگری, Drug درگ
+قلعہ سیف اللہ: Muslim Bagh مسلم باغ, Loiband لوئی بند, Badini بادینی
+ژوب: Qamar Din Karez قمر دین کاریز, Sambaza سمبازہ
+شیرانی: Mani Khwa مانی خوا
+اسلام آباد: Bhara Kahu بھارہ کہو, Tarlai ترلائی, Tarnol ترنول, Golra گولڑہ, Sihala سہالہ, Nilore نیلور, Chak Shahzad چک شہزاد, Rawat روات, Bani Gala بنی گالہ
+مظفر آباد: Pattika پٹہکہ, Garhi Dupatta گڑھی دوپٹہ, Naseerabad نصیر آباد
+جہلم ویلی (ہٹیاں بالا): Hattian Bala ہٹیاں بالا, Chinari چناری, Chakothi چکوٹھی, Leepa لیپہ, Chikar چکار
+نیلم: Athmuqam اٹھمقام, Sharda شاردہ, Kel کیل, Kundal Shahi کنڈل شاہی, Keran کیرن
+میرپور: Dadyal ڈڈیال, Chakswari چکسواری, Islamgarh اسلام گڑھ, Mangla منگلا, Jatlan جاتلاں, Khari Sharif کھڑی شریف
+کوٹلی: Sehnsa سہنسہ, Nakyal نکیال, Khuiratta کھوئی رٹہ, Fatehpur Thakyala فتح پور تھکیالہ, Charhoi چڑہوئی, Tatta Pani تتہ پانی
+بھمبر: Barnala برنالہ, Samahni سماہنی, Chowki چوکی
+باغ: Dhirkot دھیرکوٹ, Harighel ہاڑی گہل, Arja ارجہ, Birpani بیر پانی
+حویلی: Kahuta کہوٹہ, Forward Kahuta فارورڈ کہوٹہ, Khurshidabad خورشید آباد
+راولاکوٹ (پونچھ): Rawalakot راولاکوٹ, Hajira ہجیرہ, Abbaspur عباسپور, Thorar تھوراڑ, Khaigala کھائی گلہ
+راولاکوٹ: Hajira ہجیرہ, Abbaspur عباسپور, Thorar تھوراڑ, Khaigala کھائی گلہ
+سدھنوتی: Pallandri پلندری, Trarkhal تراڑ کھل, Mang منگ, Baloch بلوچ
+گلگت: Danyor دنیور, Juglot جگلوٹ, Nomal نومل, Jutial جوٹیال
+ہنزہ: Karimabad کریم آباد, Aliabad علی آباد, Gulmit گلمت, Sost سوست, Passu پسو
+نگر: Nagarkhas نگر خاص, Chalt چھلت, Sikandarabad سکندر آباد
+غذر: Gahkuch گاہکوچ, Punial پونیال, Ishkoman اشکومن, Sher Qilla شیر قلعہ
+گوپس یاسین: Gupis گوپس, Yasin یاسین, Phander پھنڈر
+سکردو: Gamba گمبہ, Hussainabad حسین آباد, Kachura کچورا
+گانچھے: Khaplu خپلو, Daghoni ڈغونی, Mashabrum مشہ بروم
+دیامر: Chilas چلاس, Babusar بابوسر
+استور: Eidgah عیدگاہ, Shounter شونٹر, Gorikot گوریکوٹ
+کھرمنگ: Tolti طولتی, Mehdiabad مہدی آباد
+شگر: Skoro سکورو, Dassu داسو`;
+  const sf = (f, d) => { try{ const v = f(); return v == null ? d : v; }catch(e){ return d; } }, $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LS = { g(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, s(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} } };
+  const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev', toast = (t, ms) => sf(() => showToast(t, ms || 3000));
+  const distEn = d => sf(() => LOCATION_EN[d], '') || d || '';
+  /* ---------- ناموں کا ملاپ ---------- */
+  const uni = t => String(t || '').toLowerCase().normalize('NFKC').replace(/[\u064b-\u0670\u200b-\u200f\u0640]/g, '').replace(/[يىئ]/g, 'ی').replace(/ك/g, 'ک').replace(/[ةۃهھۂ]/g, 'ہ').replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و');
+  const key = t => uni(t).replace(/[^a-z0-9\u0621-\u06d3]/g, '');
+  const UR = {'ب':'b','پ':'p','ت':'t','ٹ':'t','ط':'t','ث':'s','س':'s','ص':'s','ج':'j','ذ':'z','ز':'z','ژ':'z','ض':'z','ظ':'z','چ':'C','خ':'k','ک':'k','ق':'k','د':'d','ڈ':'d','ر':'r','ڑ':'r','ش':'S','غ':'g','گ':'g','ف':'f','ل':'l','م':'m','ن':'n','ں':'n'};
+  /* آواز کا ڈھانچہ: «فتح پور» = «Fateh Pur» = «Fatehpur» */
+  const skel = t => { let s = key(t), o = ''; if(/[\u0621-\u06d3]/.test(s)){ for(const c of s) o += UR[c] || (/\d/.test(c) ? c : ''); return o; }
+    s = s.replace(/ph/g, 'f').replace(/([bcdfgjklmnprstvz])\1/g, '$1').replace(/ch/g, 'C').replace(/sh/g, 'S').replace(/ck/g, 'k').replace(/x/g, 'ks').replace(/[cq]/g, 'k'); return s.replace(/[aeiouywhv]/g, ''); };
+  const lev = (a, b) => { if(Math.abs(a.length - b.length) > 2) return 9; let p = Array.from({length: b.length + 1}, (_, i) => i); for(let i = 1; i <= a.length; i++){ const q = [i]; for(let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
+  const sameScript = (a, b) => /[\u0621-\u06d3]/.test(a) === /[\u0621-\u06d3]/.test(b), digs = t => key(t).replace(/\D/g, '');
+  const same = (a, b) => { const x = key(a), y = key(b); if(!x || !y || digs(a) !== digs(b)) return false; if(x === y) return true; const s = skel(a), t = skel(b); if(s.length >= 2 && s === t) return s.length > 2 || !sameScript(x, y) || lev(x, y) <= 2; const n = Math.min(x.length, y.length); return sameScript(x, y) && n >= 5 && lev(x, y) <= (n >= 9 ? 2 : 1); };
+  const nice = t => { t = String(t || '').replace(/[<>"|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60); return /[A-Za-z]/.test(t) ? t.replace(/\b[a-z]/g, c => c.toUpperCase()) : t; };
+  /* ---------- پورے ملک کی فہرست ---------- */
+  const P = {}; RAW.split('\n').forEach(l => { const i = l.indexOf(':'); if(i < 0) return; P[l.slice(0, i)] = l.slice(i + 1).split(',').map(x => { const m = /^(.*?) ([\u0600-\u06ff].*)$/.exec(x.trim()); return m ? {n: m[1], u: m[2]} : null; }).filter(Boolean); });
+  const base = d => { const L = P[d] || [], e = distEn(d); return /[A-Za-z]/.test(e) && !/[(]|^(Upper|Lower|North|South|Karachi) /.test(e) && !L.some(x => x.n === e) ? [{n: e, u: d}].concat(L) : L; };
+  const allD = () => sf(() => Array.from(new Set([].concat.apply([], Object.values(DISTRICTS)))), []) || Object.keys(P);
+  /* ---------- سرور کا نقشہ ---------- */
+  let M = sf(() => JSON.parse(LS.g('mcsCityNm') || 'null'), null) || {v: 0, a: {}, d: {}}, memo = new Map();
+  const alias = (c, d) => { const x = M.a[(d || '') + '|' + key(c)]; return x ? x.to : ''; };
+  const fix = (c, d) => { if(!c) return c; const k = (d || '') + '|' + c; if(memo.has(k)) return memo.get(k); const v = alias(c, d) || c; memo.set(k, v); return v; };
+  /* نیا لکھا نام: نقشہ، پھر فہرست کا بالکل وہی نام (اردو ہو تو اس کی انگلش) */
+  const exact = (c, d) => { const a = alias(c, d); if(a) return a; const k = key(c), h = base(d).find(x => key(x.n) === k || key(x.u) === k); if(h) return alias(h.n, d) || h.n; const r = used(d).find(x => key(x.n) === k); return r ? r.n : ''; };
+  function used(d){ const m = new Map(); sf(() => [store.services, store.doctors].forEach(L => (L || []).forEach(r => { if(!r || !r.city || (d && (r.district || '') !== d) || sf(() => isBlankVal(r.city), false)) return; const n = fix(String(r.city).trim(), r.district || ''); m.set(n, (m.get(n) || 0) + 1); }))); return Array.from(m, x => ({n: x[0], u: '', c: x[1]})); }
+  const fixRec = r => { if(r && r.city){ const v = fix(r.city, r.district || ''); if(v !== r.city){ r.city = v; return 1; } } return 0; };
+  function fixAll(){ if(!Object.keys(M.a).length) return 0; let n = 0; sf(() => [store.services, store.doctors, typeof pendingApprovals !== 'undefined' ? pendingApprovals : []].forEach(L => (L || []).forEach(r => { n += fixRec(r); }))); return n; }
+  if(typeof window.saveStore === 'function'){ const o = window.saveStore; window.saveStore = saveStore = function(){ sf(fixAll); return o.apply(this, arguments); }; }
+  function put(j){ if(!j || !j.ok || !j.a) return; const less = Object.keys(M.a).some(k => !j.a[k]); M = {v: j.v, a: j.a, d: j.d || {}}; memo = new Map(); LS.s('mcsCityNm', JSON.stringify(M)); if(less) LS.s('mcsDirV', null);   /* واپس کیا گیا نام: ریکارڈ کی اصل نقل دوبارہ آئے */
+    sf(() => saveStore()); sf(() => ccApplyCity(true)); sf(() => refreshVisibleLists()); }
+  const post = async (path, b, h) => (await fetch(API + path, {method: 'POST', headers: Object.assign({'Content-Type': 'text/plain'}, h || {}), body: JSON.stringify(b)})).json();
+  let last = 0; async function load(){ if(Date.now() - last < 6e5 || !navigator.onLine) return; last = Date.now(); try{ put(await post('/mcscity', {op: 'names', v: M.v})); }catch(e){ last = 0; } }
+  setTimeout(load, 3500); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(load, 1500); });
+
+  /* ---------- لکھتے ہی فہرست ---------- */
+  function find(q, d, n){ const k = key(q), s = skel(q), seen = new Set(), out = [], L = d ? [d] : allD();
+    L.forEach(x => base(x).map(y => Object.assign({d: x, std: 1}, y)).concat(used(x).filter(y => !base(x).some(z => same(z.n, y.n) || same(z.u, y.n))).map(y => Object.assign({d: x}, y))).forEach(y => { y = Object.assign({}, y, {n: alias(y.n, x) || y.n}); const id = x + '|' + key(y.n); if(seen.has(id)) return; let w = 9; const a = key(y.n), b = key(y.u);
+      if(!k) w = d ? 5 : 9; else if(a === k || b === k) w = 0; else if(a.indexOf(k) === 0 || (b && b.indexOf(k) === 0)) w = 1; else if(same(y.n, q) || (y.u && same(y.u, q))) w = 2; else if(s.length > 1 && (skel(y.n).indexOf(s) === 0 || (y.u && skel(y.u).indexOf(s) === 0))) w = 3; else if(k.length > 2 && (a.indexOf(k) > 0 || (b && b.indexOf(k) > 0))) w = 4;
+      if(w < 9){ if(!d && !y.std && seen.has('u|' + a)) return; seen.add(id); out.push(Object.assign(y, {w: w})); } }));
+    return out.sort((a, b) => a.w - b.w || (b.c || 0) - (a.c || 0) || a.n.localeCompare(b.n, 'en')).slice(0, n || 7); }
+  const near = (q, d) => find(q, d, 5).filter(x => x.w <= 2);
+  const row = (x, i, d) => '<button type="button" data-ci="' + i + '"><span>' + E(x.n) + (d ? '' : '<small>' + E(distEn(x.d)) + '</small>') + '</span>' + (x.u ? '<i>' + E(x.u) + '</i>' : '') + '</button>';
+  function panel(host, q, d, pick, ask){ let p = host.nextElementSibling; if(!p || !p.classList.contains('cty8')){ p = document.createElement('div'); p.className = 'cty8'; p.setAttribute('data-noen', '1'); host.insertAdjacentElement('afterend', p); ['mousedown', 'touchstart'].forEach(ev => p.addEventListener(ev, e => { if(ev === 'mousedown') e.preventDefault(); e.stopPropagation(); }, {passive: ev !== 'mousedown'})); }
+    const L = ask ? near(q, d) : find(q, d), add = q.length > 1 && !L.some(x => x.w === 0); if(!L.length && !add){ p.remove(); return; }
+    p.innerHTML = (ask ? '<div class="q">Did you mean one of these?</div>' : '') + L.map((x, i) => row(x, i, d)).join('') + (add ? '<button type="button" class="nw" data-ci="new"><span>' + (ask ? 'No, my city is “' : '➕ Add “') + E(nice(q)) + '”</span></button>' : '');
+    p.onclick = e => { const b = e.target.closest('[data-ci]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const x = b.dataset.ci === 'new' ? {n: nice(q), d: d, neu: 1} : L[+b.dataset.ci]; if(x.neu && !ask && near(q, d).length) return panel(host, q, d, pick, 1); p.remove(); pick(x); }; }
+  const FLD = {rgCity: 'rgDist', npCity: 'npDist', rfCity: 'rfDist', bzCi: 'bzDi', epCity: 'epDist'}, dOf = id => sf(() => { const e = $(FLD[id]); return e && !e.hidden ? e.value : ''; }, '');
+  const hostOf = i => i.closest('.f,.f8,.ep-wa,.fld') || i;
+  const closeP = i => { const p = hostOf(i).nextElementSibling; if(p && p.classList.contains('cty8')) p.remove(); };
+  const setV = (i, v) => { i.value = v; i.dataset.ok = v; ['input', 'change'].forEach(n => i.dispatchEvent(new Event(n, {bubbles: true}))); };
+  let mute = 0;
+  const openP = (i, ask) => panel(hostOf(i), i.value.trim(), dOf(i.id), x => { mute = 1; setV(i, x.n); mute = 0; }, ask);
+  document.addEventListener('focusin', e => { const i = e.target; if(i && FLD[i.id] && i.tagName === 'INPUT'){ i.setAttribute('autocomplete', 'off'); if(!(i.value && i.dataset.ok === i.value)) openP(i); } });
+  document.addEventListener('input', e => { const i = e.target; if(i && FLD[i.id] && i.tagName === 'INPUT' && !mute) openP(i); }, true);
+  document.addEventListener('focusout', e => { const i = e.target; if(!i || !FLD[i.id] || i.tagName !== 'INPUT') return; setTimeout(() => { if(document.activeElement === i || !i.isConnected) return; const p = hostOf(i).nextElementSibling; if(p && p.querySelector && p.querySelector('.q')) return; closeP(i); const v = i.value.trim(), x = v && exact(v, dOf(i.id)); if(x){ mute = 1; if(x !== v) setV(i, x); else i.dataset.ok = v; mute = 0; } }, 220); });
+  /* محفوظ کرنے سے پہلے: درست نام، یا '' (ملتے نام سامنے کھل گئے، بندہ چنے) */
+  function check(id, d, prev){ const i = $(id), v = String((i && i.value) || '').replace(/\s+/g, ' ').trim(); if(!v) return ''; if(prev && v === prev) return v; const x = exact(v, d); if(x){ mute = 1; if(x !== v) setV(i, x); mute = 0; return x; } if(i.dataset.ok === v || !near(v, d).length) return nice(v); openP(i, 1); return ''; }
+
+  /* ---------- میرا شہر: نام، موسم، نماز سب اسی کے ---------- */
+  const user = () => sf(() => uaMe().user, null) || {};
+  const mob = () => String(user().mobile || sf(() => (agMe() || codevMe() || {}).phone, '') || LS.g('mcsLastMob') || '').replace(/\D/g, '').slice(-10);
+  const myDist = () => LS.g('mcsCityDist') || (LS.g('mcsLocalCity') || user().locality ? user().district : '') || sf(() => mpRec().rec.district, '') || user().district || '';
+  function setMine(n, d, geo){ n = nice(n); if(n.length < 2) return; d = d || user().district || '';
+    LS.s('mcsCityTyped_' + mob(), n); LS.s('mcsLocalCity', n); LS.s('mcsCityDist', d || null); LS.s('mcsHomeCity', n);
+    if(geo){ const G = sf(() => ccLS('mcsCityGeo'), null) || {}; G[n + '|' + d] = geo; sf(() => ccLS('mcsCityGeo', G)); }
+    const a = sf(() => uaMe(), null); if(a && a.user){ a.user.locality = n; LS.s('mcsAuth', JSON.stringify(a)); post('/mcsauth', {op: 'setdist', tok: a.tok, locality: n}).catch(() => {}); }
+    sf(() => mcsMyCity()); sf(() => ccApplyCity(true)); sf(() => ccCityWeather()); sf(() => hlRenderSoon()); }
+  /* فون کی لوکیشن سے: فہرست میں ملے تو وہی سپیلنگ */
+  function fromGeo(g){ const c = (g && g.cands || []).filter(Boolean), dl = allD().filter(d => c.some(x => key(x) === key(d) || key(x).replace(/district|ضلع/g, '') === key(distEn(d)))); let hit = null;
+    c.some(x => dl.some(d => { const h = base(d).find(y => same(y.n, x) || same(y.u, x)); if(h && key(h.n) !== key(distEn(d))) hit = {n: h.n, d: d}; return !!hit; }) || false); if(!hit && dl[0]) hit = {n: distEn(dl[0]), d: dl[0]};
+    if(!hit){ const n = sf(() => ccCleanName(g.city), ''); if(n) hit = {n: n, d: ''}; } if(hit) setMine(alias(hit.n, hit.d) || hit.n, hit.d, {lat: g.lat, lon: g.lon}); return hit; }
+  /* پہلی بار / شہر بدلیں: ایک ہی خانہ */
+  function askInto(box, done, all){ const i = box.querySelector('input'), d = all ? '' : (user().district || ''); const go = () => panel(i, i.value.trim(), d && (!i.value.trim() || find(i.value.trim(), d, 1).length) ? d : '', x => done(x.n, x.d || user().district || '')); i.setAttribute('autocomplete', 'off'); i.oninput = go; go(); }
+  window.ccRenderCityPick = function(){ const m = $('cityPickModal'); if(m) askInto(m, (n, d) => { closeModal('cityPickModal'); setMine(n, d); toast('📍 ' + n); }); };
+  window.mcsCity = {fix: fix, check: check, exact: exact, find: find, same: same, key: key, skel: skel, setMine: setMine, myDist: myDist, fromGeo: fromGeo, askInto: askInto, fixAll: fixAll, base: base, map: () => M};
+
+  /* ---------- «City Names» — صرف Super Admin / Admin ---------- */
+  let tab = 'dup', acc = [], G = [], q = '';
+  const isAdm = () => sf(() => isAdminSignedIn || codevOn(), false);
+  async function adm(path, b){ if(!sf(() => isAdminSignedIn, false) && sf(() => codevOn(), false)){ const c = codevMe(); return post(path, Object.assign({}, b, {cdphone: c.phone, cdpin: c.pin})); } return post(path, b, await vfAdminHdr()); }
+  function names(){ const D = {}; const add = (c, d) => { c = String(c || '').trim(); if(!c || sf(() => isBlankVal(c), false)) return; c = fix(c, d); const o = D[d] = D[d] || new Map(); o.set(c, (o.get(c) || 0) + 1); };
+    sf(() => [store.services, store.doctors].forEach(L => L.forEach(r => add(r.city, r.district || '')))); acc.forEach(a => { if(!a.city) return; let d = a.district || ''; const k = key(a.city), h = z => base(z).some(y => key(y.n) === k || key(y.u) === k); if(!h(d)) d = allD().find(h) || d; add(a.city, d); });   /* بندہ دوسرے ضلع کا شہر بھی چن سکتا ہے */ return D; }
+  function groups(){ const D = names(), out = []; Object.keys(D).forEach(d => { const L = Array.from(D[d], x => ({n: x[0], c: x[1]})), B = base(d); const U = L.map((_, i) => i), f = i => U[i] === i ? i : (U[i] = f(U[i])); const apart = (a, b) => { const s = [key(a), key(b)].sort(); return !!M.d[d + '|' + s[0] + '|' + s[1]]; };
+      const stdOf = n => B.find(y => key(y.n) === key(n) || key(y.u) === key(n)) || B.find(y => same(y.n, n) || same(y.u, n));
+      for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++){ const a = L[i].n, b = L[j].n; if(!apart(a, b) && (same(a, b) || (stdOf(a) && stdOf(a) === stdOf(b)))) U[f(i)] = f(j); }
+      const g = {}; L.forEach((x, i) => { (g[f(i)] = g[f(i)] || []).push(x); });
+      Object.values(g).forEach(x => { x.sort((a, b) => b.c - a.c); const s = stdOf(x[0].n) || x.map(y => stdOf(y.n)).find(Boolean); let std = s ? (alias(s.n, d) || s.n) : ''; if(std && x.some(y => apart(y.n, std))) std = ''; if(std && !x.some(y => y.n === std) && !M.a[d + '|' + key(x[0].n)] && !x.some(y => Object.keys(M.a).some(k => k.indexOf(d + '|') === 0 && M.a[k].to === y.n))) x.push({n: std, c: 0}); if(x.length > 1) out.push({d: d, L: x, to: std && x.some(y => y.n === std) ? std : x[0].n, std: std}); }); });
+    return out.sort((a, b) => b.L.reduce((t, x) => t + x.c, 0) - a.L.reduce((t, x) => t + x.c, 0)); }
+  const cnt = n => n ? n + (n === 1 ? ' record' : ' records') : 'standard list';
+  function draw(){ const o = $('cty871'); if(!o) return; G = groups(); let h = '<div class="hd"><button type="button" data-c="x" aria-label="Back">←</button><b>City Names</b></div><div class="in"><div class="tb">' + [['dup', 'Same city (' + G.length + ')'], ['all', 'All cities'], ['fix', 'Fixed (' + Object.keys(M.a).length + ')']].map(t => '<button type="button" data-c="t-' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
+    if(tab === 'dup') h += G.length ? G.map((g, i) => '<div class="cd" data-g="' + i + '"><h4>📍 ' + E(distEn(g.d) || 'No district') + ' — choose the right name</h4>' + g.L.map((x, j) => '<label class="r"><input type="radio" name="cg' + i + '" value="' + j + '"' + (x.n === g.to ? ' checked' : '') + '><b dir="auto">' + E(x.n) + '</b>' + (x.n === g.std ? '<em>Standard</em>' : '') + '<small>' + cnt(x.c) + '</small></label>').join('') + '<input class="ot" placeholder="Or type the right name" maxlength="60" dir="auto"><div class="bt"><button type="button" data-c="one">✅ Make one name</button><button type="button" class="g" data-c="diff">Different cities</button></div></div>').join('') : '<div class="em">✅ No repeated city names.<br>Every city has one spelling.</div>';
+    if(tab === 'all'){ h += '<input class="ot" id="ctyQ" placeholder="🔍 Search city or district" value="' + E(q) + '" style="margin:0 0 10px"><div class="cd" id="ctyL"></div>'; }
+    if(tab === 'fix'){ const K = Object.keys(M.a).sort((a, b) => M.a[b].at - M.a[a].at); h += K.length ? '<div class="cd">' + K.map(k => '<div class="r"><b dir="ltr"><bdi>' + E(M.a[k].n || k.split('|')[1]) + '</bdi> → <bdi>' + E(M.a[k].to) + '</bdi><br><small>' + E(distEn(k.split('|')[0])) + ' • ' + E(M.a[k].by) + '</small></b><button type="button" class="un" data-c="un" data-k="' + E(k) + '">Undo</button></div>').join('') + '</div>' : '<div class="em">Nothing is fixed yet.</div>'; }
+    o.innerHTML = h + '</div>'; if(tab === 'all'){ const i = $('ctyQ'); i.oninput = () => { q = i.value; all(); }; all(); } }
+  function all(){ const D = names(), k = key(q), L = []; Object.keys(D).forEach(d => D[d].forEach((c, n) => { if(!k || key(n).indexOf(k) >= 0 || key(distEn(d)).indexOf(k) >= 0 || key(d).indexOf(k) >= 0) L.push({d: d, n: n, c: c}); })); L.sort((a, b) => distEn(a.d).localeCompare(distEn(b.d), 'en') || b.c - a.c); $('ctyL').innerHTML = L.slice(0, 300).map(x => '<div class="r"><b dir="auto">' + E(x.n) + '<br><small>' + E(distEn(x.d) || 'No district') + ' • ' + cnt(x.c) + '</small></b><button type="button" class="un" data-c="ren" data-d="' + E(x.d) + '" data-n="' + E(x.n) + '">Rename</button></div>').join('') || '<div class="em">No city found</div>'; }
+  let busy = 0; async function send(b, okT){ if(busy) return; busy = 1; toast('⏳ Saving…', 1500); let r = null; try{ r = await adm('/mcscity', b); }catch(e){} busy = 0; if(!r || !r.ok) return toast('⚠️ Not saved — ' + (r && r.reason === 'admin_only' ? 'please log in as Admin again' : 'please try again')); put(r); const y = $('cty871').scrollTop; draw(); $('cty871').scrollTop = y; toast(okT); }
+  function merge(d, to, L){ to = nice(to); const names = L.filter(x => x !== to); if(!names.length) return toast('Only one name here'); if(!confirm('Make one name?\n\n' + names.join('\n') + '\n\n→ ' + to + '   (' + distEn(d) + ')\n\nEveryone will see “' + to + '”.')) return; send({op: 'nmerge', dist: d, to: to, tk: key(to), list: L.map(n => ({k: key(n), n: n}))}, '✅ ' + to); }
+  function click(e){ const b = e.target.closest('[data-c]'); if(!b) return; const c = b.dataset.c, o = $('cty871'), card = b.closest('[data-g]'), g = card && G[+card.dataset.g];
+    if(c === 'x') return shut(); if(c.indexOf('t-') === 0){ tab = c.slice(2); draw(); o.scrollTop = 0; return; }
+    if(c === 'one'){ const t = card.querySelector('.ot').value.trim(), r = card.querySelector('input[type=radio]:checked'); return merge(g.d, t || g.L[+r.value].n, g.L.filter(x => x.c || x.n !== t).map(x => x.n)); }
+    if(c === 'diff'){ if(confirm('Keep these as different cities?')) send({op: 'ndiff', dist: g.d, list: g.L.map(x => ({k: key(x.n), n: x.n}))}, '✅ Saved'); return; }
+    if(c === 'un'){ const i = b.dataset.k.indexOf('|'); if(confirm('Bring back the old spelling?')) send({op: 'nundo', dist: b.dataset.k.slice(0, i), list: [{k: b.dataset.k.slice(i + 1)}]}, '✅ Undone'); return; }
+    if(c === 'ren'){ const t = prompt('Right name for “' + b.dataset.n + '” (' + distEn(b.dataset.d) + ')', exact(b.dataset.n, b.dataset.d) || b.dataset.n); if(t && t.trim() && t.trim() !== b.dataset.n) merge(b.dataset.d, t, [b.dataset.n]); } }
+  function shut(){ const o = $('cty871'); if(o){ o.classList.remove('on'); o.innerHTML = ''; } }
+  window.mcsCityAdm = async function(){ if(!isAdm()) return toast('Admin only'); let o = $('cty871'); if(!o){ o = document.createElement('div'); o.id = 'cty871'; o.setAttribute('data-noen', '1'); document.body.appendChild(o); o.addEventListener('click', click); ['touchstart', 'touchmove', 'pointerdown', 'pointermove', 'pointerup'].forEach(ev => o.addEventListener(ev, e => e.stopPropagation(), {passive: true})); sf(() => window.mcsNavPush && mcsNavPush('cty871', shut, 'on')); }
+    tab = 'dup'; q = ''; o.classList.add('on'); draw(); last = 0; load().then(() => { if(o.classList.contains('on')) draw(); });
+    try{ const r = await adm('/mcsauth', {op: 'acctadm', all: true, q: []}); if(r && r.ok){ acc = r.list || []; if(o.classList.contains('on') && !o.querySelector('.ot:focus')) draw(); } }catch(e){} };
+  window.mcsCityDup = () => sf(() => groups().length, 0);
 })();
 </script>
 <script>mcsLd(97, 100)</script>   <!-- MCS#866: ہمیشہ سب سے آخر میں رہے — نیا کوڈ اس سے اوپر -->
