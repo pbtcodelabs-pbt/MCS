@@ -9,7 +9,7 @@
 /* Same version string as index.html's APP_VERSION and the release zip
    filename (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS0311TU125) — keep these three in sync
    on every release so it's always clear which files go together. */
-const CACHE_NAME = 'mcs-cache-MCS#877';
+const CACHE_NAME = 'mcs-cache-MCS#878';
 /* 🌐 0312TH (مالک کا حکم — نئے پتے پر «This site can't be reached / ERR_FAILED»): Cloudflare Pages پر index.html → «/» موڑ (308)؛
    موڑا ہوا جواب صفحہ کھولنے (navigate) میں کروم رد کر دیتا ہے۔ یہاں ہر navigate جواب صاف (موڑ کے بغیر) اور خالی ہو تو سیدھا نیٹ — کبھی ERR_FAILED نہیں۔ */
 try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav) return;
@@ -173,7 +173,7 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { t: 'My City Shines', b: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(d.t || 'My City Shines', {
-    body: d.b || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192-maskable.png', tag: d.tag || 'mcs', renotify: true,
+    body: d.b || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192-maskable.png', tag: d.tag || 'mcs', renotify: true, requireInteraction: d.k === 'rem', vibrate: d.k === 'rem' ? [500, 200, 500, 200, 500, 200, 800] : [200, 100, 200],
     data: { url: d.u || './' }
   }));
 });
