@@ -103,6 +103,7 @@ $('dq').addEventListener('keydown',function(e){ if(e.key==='Enter') e.preventDef
 /* Super Admin کی جوڑی ہوئی قسمیں (لنک کے &c= سے) */
 try{ JSON.parse(Q.get('c')||'[]').forEach(function(a){ var cat=String(a[0]||''), nm=String(a[1]||'').replace(/[<>"]/g,'').slice(0,60); if(!nm) return;
   if(/[\u0600-\u06ff]/.test(cat+nm)) return;   /* MCS#837 (#869): فارم مکمل انگلش — اردو نام والی قسم نہ دکھائیں */
+  var was=String(a[2]||''); if(was){ if(!cat) CT.forEach(function(c){ if(c[0]===was){ c[0]=c[1]=nm; } }); else CT.forEach(function(c){ if(c[0]===cat) c[2].forEach(function(s){ if(s[0]===was) s[0]=nm; }); }); return; }   /* MCS#874: ایڈمن کا بدلا ہوا نام */
   var c=CT.find(function(c){return c[0]===(cat||nm);});
   if(!cat){ if(!c) CT.push([nm,nm,[]]); return; }
   if(c&&!c[2].some(function(s){return s[0]===nm;})) c[2].push([nm,nm]); }); }catch(e){}
@@ -113,6 +114,10 @@ function v(i){ return $(i).value.replace(/[<>"]/g,'').replace(/\s+/g,' ').trim()
 function crc(s){ var x=0x811c9dc5; for(var i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619)>>>0; } return ('0000000'+x.toString(16)).slice(-8); }
 function clr(el){ el.classList.remove('bad'); var e=/^[dmy]$/.test(el.id)?$('eD'):el.nextElementSibling; if(e&&e.classList.contains('e')) e.textContent=''; }
 ['input','change'].forEach(function(n){ $('f').addEventListener(n,function(e){ clr(e.target); if(e.target.id==='ty'&&n==='change') subs(); }); });
+/* MCS#874: لازمی خانہ خالی چھوڑ کر آگے بڑھیں تو اسی وقت سرخ */
+var MUST=['name','mob','d','m','y','dist','bn','ty','su','city','addr'];
+$('f').addEventListener('focusin',function(e){ MUST.some(function(i){ var x=$(i); if(!x||x===e.target||!(x.compareDocumentPosition(e.target)&4)) return x===e.target; if(x.offsetParent&&!v(i)) x.classList.add('bad'); }); });
+$('f').addEventListener('focusout',function(e){ var t=e.target; if(MUST.indexOf(t.id)>=0) setTimeout(function(){ if(document.activeElement!==t&&!v(t.id)) t.classList.add('bad'); },150); });
 document.querySelectorAll('.k').forEach(function(b){ b.onclick=function(){ kind=b.dataset.k; document.querySelectorAll('.k').forEach(function(x){ x.classList.toggle('on',x===b); }); }; });
 function build(){
   var E=[], bad=function(id,t){ E.push(id); $(id).classList.add('bad'); (/^[dmy]$/.test(id)?$('eD'):$(id).nextElementSibling).textContent=t; }, need=function(id,n,t){ if(v(id).length<n) bad(id,t); };
