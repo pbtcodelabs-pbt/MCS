@@ -9,7 +9,7 @@
 /* Same version string as index.html's APP_VERSION and the release zip
    filename (MCS+DD+MM+DAYLETTERS+3-digit serial, e.g. MCS0311TU125) — keep these three in sync
    on every release so it's always clear which files go together. */
-const CACHE_NAME = 'mcs-cache-MCS#876';
+const CACHE_NAME = 'mcs-cache-MCS#877';
 /* 🌐 0312TH (مالک کا حکم — نئے پتے پر «This site can't be reached / ERR_FAILED»): Cloudflare Pages پر index.html → «/» موڑ (308)؛
    موڑا ہوا جواب صفحہ کھولنے (navigate) میں کروم رد کر دیتا ہے۔ یہاں ہر navigate جواب صاف (موڑ کے بغیر) اور خالی ہو تو سیدھا نیٹ — کبھی ERR_FAILED نہیں۔ */
 try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav) return;
@@ -21,6 +21,13 @@ try { (function () { const o = FetchEvent.prototype.respondWith; if (o.__pbtNav)
 /* MCS0311TU125: فونٹ (10-13MB) الگ مستقل کیش میں — ہر ورژن پر مٹتے نہیں تھے تو ہر اپڈیٹ کے بعد دوبارہ
    ڈاؤن لوڈ ہوتے اور تب تک نوری نستعلیق/کشیدہ نظر نہیں آتا تھا۔ */
 const FONT_CACHE = 'mcs-fonts-v1';
+/* MCS#877: فائربیس وغیرہ کی فائلوں کے پتے میں ورژن ہے، اس لیے ایک بار اتری تو ہر اپڈیٹ کے بعد بھی رہتی ہیں؛ پہلی انسٹال پر ہی محفوظ، تاکہ نیٹ کے بغیر بھی ایپ فوراً اور پوری کھلے۔ ورژن index.html والا ہی رکھیں */
+const LIB_CACHE = 'mcs-lib-v1';
+const LIBS = ['app', 'firestore', 'auth'].map((n) => 'https://www.gstatic.com/firebasejs/12.19.0/firebase-' + n + '.js');
+const isLib = (url) => (url.hostname === 'www.gstatic.com' && /\/firebasejs\//.test(url.pathname)) || url.hostname === 'cdn.jsdelivr.net';
+const SMALL_FONTS = ['./fonts/Selawik-Regular.woff2', './fonts/Selawik-Bold.woff2'];
+const keepFonts = () => caches.open(FONT_CACHE).then((c) => Promise.all(SMALL_FONTS.map((u) => c.match(u).then((h) => h || c.add(u).catch(() => {})))));
+const keepLibs = () => caches.open(LIB_CACHE).then((c) => Promise.all(LIBS.map((u) => c.match(u).then((h) => h || c.add(u).catch(() => {})))));
 const isFontReq = (url) => /\.(ttf|otf|woff2?)$/i.test(url.pathname);
 /* Font files (fonts/*.ttf) are intentionally NOT in APP_SHELL below —
    they are large (10-13MB each) and would slow down or risk failing the
@@ -65,6 +72,7 @@ async function freshIndex(cache) {
   throw lastErr || new Error('index');
 }
 self.addEventListener('install', (event) => {
+  event.waitUntil(Promise.race([Promise.all([keepLibs(), keepFonts()]), new Promise((r) => setTimeout(r, 6000))]).catch(() => {}));   /* نہ ملے تو انسٹال نہیں رکتی */
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) =>
@@ -113,6 +121,11 @@ self.addEventListener('fetch', (event) => {
   /* MCS#857: پالیسی اور اکاؤنٹ حذف والے صفحے ہمیشہ سیدھے سرور سے — پہلے ان کی جگہ ایپ کا ہوم کھل جاتا تھا */
   if (url.origin === self.location.origin && /\/(privacy|delete-account)(\.html)?$/.test(url.pathname)) return;
 
+  if (isLib(url)) {
+    event.respondWith(caches.open(LIB_CACHE).then((c) => c.match(event.request).then((hit) => hit || fetch(event.request).then((r) => { if (r && r.status === 200) c.put(event.request, r.clone()); return r; }))));
+    return;
+  }
+
   if (isFontReq(url)) {
     event.respondWith(
       caches.open(FONT_CACHE).then((cache) =>
@@ -138,7 +151,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    /* MCS#877: «icon-192.png?v=…» کی نقل «icon-192.png» کے نام سے محفوظ ہے — نیٹ کے بغیر ٹوٹی تصویر نہ آئے */
+    caches.match(event.request).then((c0) => c0 || (url.origin === self.location.origin && /\/icons\//.test(url.pathname) ? caches.match(event.request, { ignoreSearch: true }) : c0)).then((cached) => {
       const networkFetch = fetch(event.request)
         .then((response) => {
           if (response && response.status === 200) {
