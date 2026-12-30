@@ -9625,10 +9625,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#888";
+const APP_VERSION = "MCS#889";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#889":"⏰ Mission Alarm now has its own small window: time (AM/PM), daily or chosen days, mission photo and sound.",
   "MCS#888":"⏰ Wake-up Mission: loud alarm tones, your alarm sound repeats until the same photo is taken, and the screen is no longer kept awake.",
   "MCS#887":"📸 Wake-up Mission: add a mission photo to a reminder. The alarm stops only after you take the same photo again with the camera.",
   "MCS#886":"🖼️🎙️ Reminders: add a photo or your own voice. At reminder time the photo opens full screen in the app and the voice plays.",
@@ -26520,6 +26521,60 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
       ph += 2 * Math.PI * f / R; d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, Math.sin(ph) * 3)) * g * 32000, true); }
     return new Blob([d.buffer], { type: 'audio/wav' });
   }
+  /* MCS#889: مختصر الارم — وقت (AM/PM)، روزانہ یا چنے ہوئے دن، تصویر، آواز */
+  function sheet9(){
+    if(document.getElementById('al9')) return;
+    const w = document.createElement('div'); w.id = 'al9'; w.setAttribute('data-noen', '');
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;font-family:sans-serif';
+    const opt = (from, to, sel) => { let h = ''; for(let i = from; i <= to; i++) h += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + String(i).padStart(2, '0') + '</option>'; return h; };
+    w.innerHTML = '<style>#al9 .bx{background:#fff;color:#0b2e1d;width:100%;max-width:440px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box}#al9 [hidden]{display:none!important}#al9 .rw{display:flex;gap:8px;margin:10px 0;align-items:center}#al9 select,#al9 button{flex:1;min-width:0;padding:11px 4px;border:1.5px solid #0f5132;border-radius:10px;background:#fff;color:#0f5132;font:700 15px sans-serif}#al9 .on,#al9 .sv{background:#0f5132;color:#fff}#al9 .dy button{font-size:12px;padding:9px 0}#al9 .er{color:#b91c1c;font:700 13px sans-serif;text-align:center}</style>'
+      + '<div class="bx"><b>⏰ Mission Alarm</b>'
+      + '<div class="rw"><select class="hh" aria-label="Hour">' + opt(1, 12, 6) + '</select><select class="mm" aria-label="Minute">' + opt(0, 59, 0) + '</select><select class="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>'
+      + '<div class="rw"><button type="button" class="dl on">🔁 Daily ▾</button></div><div class="rw dy" hidden>' + ['Su','Mo','Tu','We','Th','Fr','Sa'].map((d, i) => '<button type="button" class="on" data-d="' + i + '">' + d + '</button>').join('') + '</div>'
+      + '<div class="rw"><button type="button" class="ph">📷 Mission Photo</button></div>'
+      + '<div class="rw"><select class="sd" aria-label="Alarm sound"><option value="siren">🚨 Siren</option><option value="beep">⏰ Beep</option><option value="bell">🔔 Bell</option></select><button type="button" class="fl">🎵 Audio</button><button type="button" class="rc">🎙️ Record</button><input type="file" accept="audio/*" hidden></div>'
+      + '<div class="er"></div><div class="rw"><button type="button" class="sv">Set Alarm</button><button type="button" class="cl">Cancel</button></div></div>';
+    document.body.appendChild(w);
+    const q = s => w.querySelector(s), er = q('.er'), days = [...w.querySelectorAll('[data-d]')], fi = q('input');
+    let photo = null, own = null, mr = null, busy = false;
+    const stopRec = () => { if(mr && mr.state !== 'inactive') mr.stop(); };
+    q('.cl').onclick = () => { stopRec(); w.remove(); };
+    q('.dl').onclick = () => { q('.dy').hidden = !q('.dy').hidden; };
+    days.forEach(b => b.onclick = () => { b.classList.toggle('on'); const n = days.filter(x => x.classList.contains('on')).length; q('.dl').textContent = n === 7 ? '🔁 Daily ▾' : '📅 Selected days (' + n + ') ▾'; });
+    q('.ph').onclick = () => cam8('Take Photo', null, c => { if(sig8p(c, .9, 0, 0).energy < 3){ er.textContent = 'Photo is too plain or dark. Take another.'; return; } c.toBlob(b => { if(b){ photo = b; er.textContent = ''; q('.ph').textContent = '✅ Photo ready (tap to retake)'; } }, 'image/jpeg', .9); }, () => { er.textContent = 'Please allow the camera.'; });
+    q('.fl').onclick = () => fi.click();
+    fi.onchange = () => { if(fi.files[0]){ own = fi.files[0]; q('.fl').textContent = '✅ Audio'; q('.rc').textContent = '🎙️ Record'; } };
+    q('.sd').onchange = () => { own = null; q('.fl').textContent = '🎵 Audio'; q('.rc').textContent = '🎙️ Record'; };
+    q('.rc').onclick = async () => {
+      if(mr && mr.state === 'recording'){ mr.stop(); return; }
+      try{ const s = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = []; if(!w.isConnected){ s.getTracks().forEach(t => t.stop()); return; }
+        mr = new MediaRecorder(s); mr.ondataavailable = e => parts.push(e.data); mr.onstop = () => { s.getTracks().forEach(t => t.stop()); own = new Blob(parts, { type: mr.mimeType }); q('.rc').textContent = '✅ Recorded'; q('.fl').textContent = '🎵 Audio'; };
+        mr.start(); q('.rc').textContent = '⏹ Stop'; setTimeout(stopRec, 120e3);
+      }catch(e){ er.textContent = 'Please allow the microphone.'; }
+    };
+    q('.sv').onclick = async () => {
+      if(busy) return;
+      const on = days.filter(b => b.classList.contains('on')).map(b => +b.dataset.d);
+      if(!photo){ er.textContent = 'Take the mission photo first.'; return; }
+      if(!on.length){ er.textContent = 'Choose at least one day.'; return; }
+      if(mr && mr.state === 'recording'){ er.textContent = 'Stop the recording first.'; return; }
+      busy = true; er.textContent = 'Saving…';
+      try{
+        if(window.Notification && Notification.permission === 'default') Notification.requestPermission();
+        const h = (+q('.hh').value % 12) + (q('.ap').value === 'PM' ? 12 : 0), min = +q('.mm').value, au = own || tone8(q('.sd').value);
+        for(const d of (on.length === 7 ? [null] : on.slice())){
+          const t = new Date(); t.setHours(h, min, 0, 0);
+          while(t.getTime() <= Date.now() || (d !== null && t.getDay() !== d)) t.setDate(t.getDate() + 1);
+          const md = 'al9' + Date.now().toString(36) + (d === null ? '' : d);
+          if(!(await mPut(md, { img: null, au, ms: photo }))) throw 0;
+          const r = await call({ act: 'add', title: 'Mission Alarm', descr: d === null ? 'Daily' : 'Every ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d], at: t.getTime(), rep: d === null ? 'daily' : 'weekly', inapp: true, push: true, md, ms: true });
+          if(!r || r.ok === false) throw 0;
+          const chip = days.find(b => +b.dataset.d === d); if(chip) chip.classList.remove('on');
+        }
+        w.remove(); toast('✅ Alarm set');
+      }catch(e){ busy = false; er.textContent = 'Could not save the alarm. Try again.'; }
+    };
+  }
   function cam8(label, ref, shot, fail){
     const file = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.onchange = () => { const x = f.files[0]; if(!x) return; const im = new Image(), u = URL.createObjectURL(x); im.onload = () => { const k = Math.min(1, 960 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); shot(c); }; im.onerror = () => { URL.revokeObjectURL(u); fail(); }; im.src = u; }; f.click(); };
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ file(); return; }
@@ -26722,13 +26777,13 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     let m = { img: null, au: null, ms: null }, mr = null, done = null, busy8 = false; const t = {}, urls = [];
     const q = s => p.querySelector(s), er = q('#rmEr'), rc = q('.rc8'), fp = q('.fp8'), fa = q('.fa8');
     const draw = () => { urls.splice(0).forEach(u => URL.revokeObjectURL(u)); const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
-      q('.pm8').innerHTML = m.ms ? `<div><img alt="Mission photo" src="${url(m.ms)}"><button type="button" data-x="ms" aria-label="Remove mission photo">✕</button></div>` : ''; q('.pv8').innerHTML = (m.img ? `<div><img alt="Reminder photo" src="${url(m.img)}"><button type="button" data-x="img" aria-label="Remove photo">✕</button></div>` : '') + (m.au ? `<div><audio controls src="${url(m.au)}"></audio><button type="button" data-x="au" aria-label="Remove voice">✕</button></div>` : '');
+      q('.pv8').innerHTML = (m.img ? `<div><img alt="Reminder photo" src="${url(m.img)}"><button type="button" data-x="img" aria-label="Remove photo">✕</button></div>` : '') + (m.au ? `<div><audio controls src="${url(m.au)}"></audio><button type="button" data-x="au" aria-label="Remove voice">✕</button></div>` : '');
       p.querySelectorAll('.pv8 button').forEach(b => b.onclick = () => set(b.dataset.x, null)); };
     const set = (k, v) => { m[k] = v; t[k] = 1; draw(); };
     const ready = key ? mGet(key).then(x => { if(!x) return; if(!t.img) m.img = x.img || null; if(!t.au) m.au = x.au || null; if(!t.ms) m.ms = x.ms || null; draw(); }) : Promise.resolve();
     q('.pk8').onclick = () => fp.click(); q('.af8').onclick = () => fa.click();
-    q('.ms8').onclick = () => { er.textContent = ''; cam8('Take Photo', null, c => { if(sig8p(c, .9, 0, 0).energy < 3){ er.textContent = '⚠️ This photo is too plain or dark. Turn on the light and photograph something with clear details.'; return; } c.toBlob(b => { if(b) set('ms', b); }, 'image/jpeg', .9); }, () => { er.textContent = '⚠️ Please allow the camera.'; }); };
-    q('.ms8').parentNode.querySelectorAll('.tn8').forEach(b => b.onclick = () => set('au', tone8(b.dataset.t)));
+    /* MCS#889: «Mission Alarm» کا الگ بٹن — ریمائنڈر فارم کے اوپر */
+    { const mb = document.createElement('button'); mb.type = 'button'; mb.textContent = '⏰ Mission Alarm'; mb.style.cssText = 'display:block;width:100%;margin:0 0 14px;padding:13px;border:0;border-radius:12px;background:#0f5132;color:#fff;font:800 16px sans-serif'; mb.onclick = () => sheet9(); const fm = q('.md8').parentNode; fm.insertBefore(mb, fm.firstChild); }
 
     fp.onchange = () => { const f = fp.files[0]; fp.value = ''; if(!f) return; er.textContent = ''; const im = new Image(), u = URL.createObjectURL(f), bad = () => { er.textContent = '⚠️ This photo could not be opened.'; };
       im.onerror = () => { URL.revokeObjectURL(u); bad(); };
@@ -26772,7 +26827,6 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
         <label><input type="checkbox" id="rmIn"${v && v.inapp === false ? '' : ' checked'}><span>In-App Notification <small>(Inside MCS App)</small></span></label>
         <label><input type="checkbox" id="rmPu"${v && v.push === false ? '' : ' checked'}><span>Mobile Push Notification <small>(Top of Mobile Screen)</small></span></label></div>
       <label class="l"><span>🖼️ Photo &amp; Voice <small>(Optional)</small></span></label><div class="md8"><button type="button" class="pk8">🖼️ Choose Photo</button><button type="button" class="rc8">🎙️ Record Voice</button><button type="button" class="af8">🎵 Choose Audio</button><input type="file" class="fp8" accept="image/*" hidden><input type="file" class="fa8" accept="audio/*" hidden><div class="pv8"></div></div>
-      <label class="l"><span>📸 Wake-up Mission <small>(Optional)</small></span></label><div class="md8"><button type="button" class="ms8">📷 Take Mission Photo</button><div class="pv8 pm8"></div><small>The alarm stops only when you take this same photo again. If the app is closed, tap the notification to open it.</small><small>🔊 Alarm sound: record your voice or choose any audio (e.g. Quran) above, or pick a loud tone:</small><button type="button" class="tn8" data-t="siren">🚨 Siren</button><button type="button" class="tn8" data-t="beep">⏰ Beep</button><button type="button" class="tn8" data-t="bell">🔔 Bell</button></div>
       <div class="er" id="rmEr"></div>
       <div class="fb"><button type="button" class="sv">🔔 Save Reminder</button><button type="button" class="cx">✕ Cancel</button></div></div>`);
     p.querySelectorAll('.rp input').forEach(r => r.onchange = () => p.querySelectorAll('.rp label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)));
