@@ -5231,6 +5231,16 @@ html body #screen-home #hdr2.h229 .x-dpw{display:block}
 #rm674lst .tx small{display:block;margin-top:3px;font-size:12px;color:#64748b}
 #rm674lst .go2{flex:none;align-self:center;font-size:13px;font-weight:900;color:#fff;background:#dc2626;border-radius:999px;padding:5px 10px}
 #rm674lst .del{flex:none;align-self:center;border:0;background:none;font-size:20px;cursor:pointer}
+/* MCS#885 (#1074): گھنٹی میں «My Reminders» ڈراپ ڈاؤن — ہر ریمائنڈر ایک لائن میں: ✏️ بدلیں، 🔁 دوبارہ لگائیں، 🗑️ حذف */
+#rm674lst .dh8{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 6px;border:0;border-radius:12px;padding:9px 12px;background:linear-gradient(#17683c,#0d4a2a);color:#fff;font:800 14.5px 'Segoe UI',Arial,sans-serif;cursor:pointer;text-align:start}
+#rm674lst .dh8 span{flex:1}
+#rm674lst .dh8 em{font-style:normal;background:#fde047;color:#0f3d24;border-radius:999px;min-width:24px;padding:1px 7px;text-align:center;font-size:13px}
+#rm674lst .rw8{display:flex;align-items:center;gap:4px;background:#f3f8f4;border:1.5px solid #d3e6d9;border-inline-start:4px solid #17803f;border-radius:11px;padding:3px 4px 3px 8px;margin-bottom:5px;white-space:nowrap}
+#rm674lst .rw8 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:2;color:#0f3d24;text-align:start}
+#rm674lst .rw8 small{flex:none;font-size:11px;font-weight:700;color:#0f5132;margin-inline-end:2px}
+#rm674lst .rw8 button{flex:none;width:27px;height:32px;padding:0;border:0;background:none;font-size:16px;cursor:pointer}
+#rm674lst .rw8.old8{background:#f4f5f7;border-color:#dde1e7;border-inline-start-color:#94a3b8}
+#rm674lst .rw8.old8 b,#rm674lst .rw8.old8 small{color:#64748b}
 #rm674lst .em{text-align:center;color:#475569;padding:22px 8px;font-size:15px}
 #rm674lst .ft{flex:none;display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #rm674lst .ft button{flex:1;border:0;border-radius:13px;padding:11px 6px;font:800 14.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
@@ -9588,10 +9598,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#884";
+const APP_VERSION = "MCS#885";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#885":"⏰ Reminders: tap the bell to see all your reminders in one drop-down list, one line each, with Edit, Set Again and Delete.",
   "MCS#884":"🧭 Qibla Finder: Compass Accuracy and Calibrate button, plus a new Compass Calibration page. 🏠 Add New button removed from the Home business card.",
   "MCS#883":"🏠 New Home button in the middle of the bottom bar. It stays on every page: one tap and you are back Home.",
   "MCS#882":"🧹 The Edit form is now exactly the same simple form as Register Business. Extra boxes (hours, weekly off, brand, services, extra photos) are gone.",
@@ -26511,25 +26522,46 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
     w.addEventListener('click', e => { if(e.target === w) w.remove(); });
     document.body.appendChild(w); drawList(); refresh();
   }
+  /* MCS#885 (#1074): پہلے والے (بج چکے) ریمائنڈر بھی فہرست میں — وہیں سے دوبارہ لگ سکیں؛ حذف کیے ہوئے نہیں */
+  let ddOpen = true;
+  const sig8 = r => r.title + '|' + (r.descr || '');
+  function pastRems(){ const m = mine(); if(!m) return []; const seen = {}; m.rems.filter(r => r.active).forEach(r => { seen[sig8(r)] = 1; });
+    return m.rems.filter(r => !r.active && r.st !== 'cancel').sort((a, b) => b.at - a.at).filter(r => !seen[sig8(r)] && (seen[sig8(r)] = 1)); }
+  function when8(t, rep){
+    const d = new Date(t), tm = fmtT(t);
+    if(rep === 'daily') return 'Daily ' + tm;
+    if(rep === 'weekly') return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' weekly ' + tm;
+    if(rep === 'monthly') return 'Monthly ' + d.getDate() + ' · ' + tm;
+    return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: '2-digit' }) + ' · ' + tm;
+  }
+  function row8(r, old){
+    const b = (cls, attr, ic, lbl) => `<button type="button"${cls ? ` class="${cls}"` : ''} ${attr}="${E(r.id)}" aria-label="${lbl}" title="${lbl}">${ic}</button>`;
+    return `<div class="rw8${old ? ' old8' : ''}"><b dir="auto">${E(r.title)}</b><small>${old ? '✓ ' : ''}${E(when8(old ? r.at : r.nxt, r.rep))}</small>${old ? '' : b('ed8', 'data-e', '✏️', 'Edit reminder')}${b('ag8', 'data-a', '🔁', 'Set again')}${b(old ? 'dx8' : 'del', old ? 'data-x' : 'data-r', '🗑️', 'Delete reminder')}</div>`;
+  }
   function drawList(){
     const w = document.getElementById('rm674lst'); if(!w) return; const cd = w.querySelector('.cd');
     const due = (L && L.due) || [], dueIds = {}; due.forEach(x => { dueIds[x.id] = 1; });
     const rems = activeRems().filter(r => !dueIds['lr:' + r.id]).sort((a, b) => (a.nxt || 0) - (b.nxt || 0));
     const notes = ((L && L.notes) || []).filter(n => !n.rd && !dueIds[n.id]).slice(0, 8);
     const total = due.length + rems.length + notes.length;
+    const past = pastRems();
     let h = `<div class="hd">My City <span>Shines</span><button type="button" class="x" aria-label="Close">✕</button></div>
       <div class="bl2"><span class="b">🔔</span><b>Reminders<em>${total}</em></b></div><div class="lb">`;
     if(!L) h += '<div class="em">⏳ Loading…</div>';
     else {
       if(due.length) h += '<div class="sc">⚠️ Action Required</div>' + due.map(n => `<div class="it ur" data-d="${E(n.id)}"><div class="ic">${IC[n.typ] || '🔔'}</div><div class="tx"><b>${E(n.title)}</b>${n.msg ? `<p>${E(n.msg)}</p>` : ''}<small>${E(fmtD(n.due || n.ts))} · ${E(fmtT(n.due || n.ts))}</small></div><span class="go2">Open ›</span></div>`).join('');
-      if(rems.length) h += '<div class="sc">⏰ My Reminders</div>' + phBar() + rems.map(r => `<div class="it"><div class="ic">⏰</div><div class="tx"><b>${E(r.title)}</b>${r.descr ? `<p>${E(r.descr)}</p>` : ''}<small>${r.active ? 'Next: ' : 'Due '}${E(fmtD(r.nxt))} · ${E(fmtT(r.nxt))} · ${E({ once: 'Once', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[r.rep] || r.rep || '')}</small></div>${r.active ? `<button type="button" class="del ed8" data-e="${E(r.id)}" aria-label="Edit reminder">✏️</button><button type="button" class="del" data-r="${E(r.id)}" aria-label="Cancel reminder">🗑️</button>` : ''}</div>`).join('');
+      if(rems.length || past.length) h += `<button type="button" class="dh8" aria-expanded="${ddOpen}"><span>⏰ My Reminders</span><em>${rems.length + past.length}</em><i>${ddOpen ? '▲' : '▼'}</i></button>` + (ddOpen ? (rems.length ? phBar() : '') + rems.map(r => row8(r, false)).join('') + past.map(r => row8(r, true)).join('') : '');
       if(notes.length) h += '<div class="sc">🔔 New Notifications</div>' + notes.map(n => `<div class="it nw" data-n="${E(n.id)}"><div class="ic">${IC[n.typ] || '🔔'}</div><div class="tx"><b>${E(n.title)}</b>${n.msg ? `<p>${E(n.msg)}</p>` : ''}<small>${E(fmtD(n.ts))} · ${E(fmtT(n.ts))}</small></div></div>`).join('');
-      if(!total) h += '<div class="em">🔕 No reminders right now.</div>';
+      if(!total && !past.length) h += '<div class="em">🔕 No reminders right now.</div>';
     }
     h += `</div><div class="ft"><button type="button" class="ad">＋ Add Reminder</button><button type="button" class="al">🔔 All Notifications</button></div>`;
     cd.innerHTML = h;
     cd.querySelector('.x').onclick = () => w.remove(); phBind(cd);
     cd.querySelectorAll('.ed8').forEach(el => el.onclick = e => { e.stopPropagation(); const r = rems.find(x => x.id === el.dataset.e); w.remove(); addForm(null, r); });
+    const dh = cd.querySelector('.dh8'); if(dh) dh.onclick = e => { e.stopPropagation(); ddOpen = !ddOpen; drawList(); };
+    cd.querySelectorAll('.ag8').forEach(el => el.onclick = e => { e.stopPropagation(); const r = rems.concat(past).find(x => x.id === el.dataset.a); if(r){ w.remove(); addForm(null, null, Object.assign({}, r, { at: r.nxt || r.at })); } });
+    cd.querySelectorAll('.dx8').forEach(el => el.onclick = async e => { e.stopPropagation(); const r = past.find(x => x.id === el.dataset.x); if(!r || !confirm('Delete this reminder from the list?')) return;
+      const same = ((mine() || {}).rems || []).filter(x => !x.active && x.st !== 'cancel' && sig8(x) === sig8(r)); for(const x of same) await call({ act: 'cancel', id: x.id }); drawList(); });
     cd.querySelector('.ad').onclick = () => { w.remove(); addForm(); };
     cd.querySelector('.al').onclick = () => { w.remove(); center(); };
     cd.querySelectorAll('.it[data-d]').forEach(el => el.onclick = () => { const n = due.find(x => x.id === el.dataset.d); if(n){ w.remove(); pop(n, due.length); } });
@@ -26563,18 +26595,19 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   }
 
   /* ——— «Add New Reminder» (دوسری تصویر جیسا) ——— */
-  function addForm(ev, ed){   /* ed = پرانا ریمائنڈر: وہیں ✏️ سے بدلیں */
-    const d = new Date(ed ? ed.nxt : Date.now() + 60 * 60e3); d.setSeconds(0, 0); const pad = x => String(x).padStart(2, '0');
+  function addForm(ev, ed, cp){   /* ed = پرانا ریمائنڈر: وہیں ✏️ سے بدلیں؛ cp = 🔁 وہی ریمائنڈر دوبارہ (نیا بنتا ہے، پرانا ویسا ہی) */
+    const d = new Date(ed ? ed.nxt : Date.now() + 60 * 60e3); d.setSeconds(0, 0); const pad = x => String(x).padStart(2, '0'), v = ed || cp;
+    if(cp){ const o = new Date(cp.at), n = new Date(); d.setTime(n.getTime()); d.setHours(o.getHours(), o.getMinutes(), 0, 0); if(d.getTime() < n.getTime() + 60e3) d.setDate(d.getDate() + 1); }
     const p = page('rm674add', '<span style="color:#fff">My City</span> <span>Shines</span>', `<div class="cdx">
-      <div class="fh"><div class="cal">📅</div><div><h2>${ed ? 'Edit Reminder' : 'Add New Reminder'}</h2><p>${ed ? 'Change anything here, then tap Save.' : 'Create a personal reminder and get in-app and mobile notifications on time.'}</p></div></div>
-      <label class="l">🏷️ Reminder Title <s>*</s></label><input class="fi" id="rmT" maxlength="120" placeholder="e.g. Renew MCS Subscription" value="${E(ed ? ed.title : '')}">
-      <label class="l">📝 Reminder Description</label><textarea class="fi" id="rmD" maxlength="600" placeholder="e.g. My City Shines subscription will expire soon. Renew before the due date.">${E(ed ? ed.descr : '')}</textarea>
+      <div class="fh"><div class="cal">📅</div><div><h2>${ed ? 'Edit Reminder' : cp ? 'Set Again' : 'Add New Reminder'}</h2><p>${ed ? 'Change anything here, then tap Save.' : cp ? 'Change the date or time, then tap Save.' : 'Create a personal reminder and get in-app and mobile notifications on time.'}</p></div></div>
+      <label class="l">🏷️ Reminder Title <s>*</s></label><input class="fi" id="rmT" maxlength="120" placeholder="e.g. Renew MCS Subscription" value="${E(v ? v.title : '')}">
+      <label class="l">📝 Reminder Description</label><textarea class="fi" id="rmD" maxlength="600" placeholder="e.g. My City Shines subscription will expire soon. Renew before the due date.">${E(v ? v.descr : '')}</textarea>
       <div class="two"><div><label class="l">📆 Reminder Date <s>*</s></label><input class="fi" type="date" id="rmDt" value="${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}"></div>
         <div><label class="l">🕘 Reminder Time <s>*</s></label><input class="fi" type="time" id="rmTm" value="${pad(d.getHours())}:${pad(d.getMinutes())}"></div></div>
-      <label class="l">🔁 Repeat <s>*</s></label><div class="rp">${[['once', 'Once'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']].map(x => { const on = x[0] === ((ed && ed.rep) || 'once'); return `<label class="${on ? 'on' : ''}"><input type="radio" name="rmR" value="${x[0]}"${on ? ' checked' : ''}>${x[1]}</label>`; }).join('')}</div>
+      <label class="l">🔁 Repeat <s>*</s></label><div class="rp">${[['once', 'Once'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']].map(x => { const on = x[0] === ((v && v.rep) || 'once'); return `<label class="${on ? 'on' : ''}"><input type="radio" name="rmR" value="${x[0]}"${on ? ' checked' : ''}>${x[1]}</label>`; }).join('')}</div>
       <label class="l">🔔 Notification Method</label><div class="nm">
-        <label><input type="checkbox" id="rmIn"${ed && ed.inapp === false ? '' : ' checked'}><span>In-App Notification <small>(Inside MCS App)</small></span></label>
-        <label><input type="checkbox" id="rmPu"${ed && ed.push === false ? '' : ' checked'}><span>Mobile Push Notification <small>(Top of Mobile Screen)</small></span></label></div>
+        <label><input type="checkbox" id="rmIn"${v && v.inapp === false ? '' : ' checked'}><span>In-App Notification <small>(Inside MCS App)</small></span></label>
+        <label><input type="checkbox" id="rmPu"${v && v.push === false ? '' : ' checked'}><span>Mobile Push Notification <small>(Top of Mobile Screen)</small></span></label></div>
       <div class="er" id="rmEr"></div>
       <div class="fb"><button type="button" class="sv">🔔 Save Reminder</button><button type="button" class="cx">✕ Cancel</button></div></div>`);
     p.querySelectorAll('.rp input').forEach(r => r.onchange = () => p.querySelectorAll('.rp label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)));
