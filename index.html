@@ -8490,6 +8490,11 @@ html body .rg8.sb .sg small{display:block;color:#fff;font-size:14px;font-weight:
 html body .rg8.sb .rb{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;min-height:50px;margin-top:15px;border:2.5px solid #fff;border-radius:14px;background:linear-gradient(180deg,#00752f,#00481f);color:#fff;font:700 clamp(15px,4.6vw,18px)/1.2 'Segoe UI',Selawik,Arial,sans-serif;box-shadow:0 1px 7px rgba(0,0,0,.28);padding:0 8px;cursor:pointer}
 html body .rg8.sb .rb:disabled{background:linear-gradient(180deg,#adadad,#a0a0a0);color:#fff;opacity:1;cursor:default}
 .rg8.sb .rb svg{width:30px;height:30px}
+html body .rg8.sb .nh{position:relative;display:flex;align-items:center;gap:13px;width:100%;margin:13px 0 4px;padding:9px 38px 9px 13px;border:1.6px solid #07602f;border-radius:12px;background:#fff;color:#0a4424;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(0,60,30,.14)}
+.rg8.sb .nh svg{flex:none;width:28px;height:28px;fill:none;stroke:#07602f;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+.rg8.sb .nh svg.cv{position:absolute;right:11px;top:50%;width:18px;height:18px;transform:translateY(-50%)}
+.rg8.sb .nh span{min-width:0;font:800 clamp(15px,4.4vw,18px)/1.25 'Segoe UI',Selawik,Arial,sans-serif}
+.rg8.sb .nh small{display:block;font:600 clamp(11.5px,3.2vw,13.5px)/1.35 'Segoe UI',Selawik,Arial,sans-serif;color:#33523f}
 html body .rg8.sb .nf{display:flex;align-items:center;gap:15px;margin-top:15px;border:1.3px solid #92cdf3;border-radius:11px;background:#e7f3fe;padding:9px 12px;color:#0a1c5c;font-size:clamp(12.5px,3.62vw,15px);line-height:1.32;font-weight:600}
 .rg8.sb .nf svg{width:26px;height:26px}
 /* MCS#873: بدلتے وقت کے خانے */
@@ -9631,10 +9636,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#893";
+const APP_VERSION = "MCS#894";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#894":"🔒 Every business without an active subscription, old or new, now opens «Get Subscription» before the edit form. «Need Help?» button added on that page.",
   "MCS#893":"🏪 Sign up no longer creates a business card. Home shows «Add Your Business Profile»: first the Google Play subscription, then the business form.",
   "MCS#892":"🔗 App share: new short message with the poster; the business and record counts are removed from the message and the poster.",
   "MCS#891":"📋 New paste boxes: paste your Signup referral message on the Sign Up page, and your Business referral message on the Add Business form.",
@@ -19011,18 +19017,18 @@ if('serviceWorker' in navigator){
   function ver(){ try{ return APP_VERSION; }catch(e){ return ''; } }
   function addW(ok, fail){ var s = document.createElement('script'); s.src = WU; s.setAttribute('data-app', 'MCS'); s.setAttribute('data-ver', ver()); s.onload = function(){ if(ok) ok(); }; s.onerror = function(){ if(fail) fail(); }; document.head.appendChild(s); }
   function lift(){ var n = 0, t = setInterval(function(){ try{ [].forEach.call(document.querySelectorAll('iframe[src*="/help/"]'), function(f){ var e = f; while(e && e !== document.body && e !== document.documentElement){ var p = getComputedStyle(e).position; if(e === f || p === 'fixed' || p === 'absolute') e.style.zIndex = '2147483600'; e = e.parentElement; } }); }catch(x){} if(++n > 8) clearInterval(t); }, 300); }
-  function tryOpen(){
-    try{ if(window.PBTHelp && typeof window.PBTHelp.open === 'function'){ window.PBTHelp.open({ app: 'MCS', ver: ver() }); lift(); return true; } }catch(e){}
+  function tryOpen(o){
+    try{ if(window.PBTHelp && typeof window.PBTHelp.open === 'function'){ window.PBTHelp.open(Object.assign({}, o, { app: 'MCS', ver: ver() })); lift(); return true; } }catch(e){}
     try{ var f = window.openHelpDesk; if(typeof f === 'function' && !f.__mcs){ f(); lift(); return true; } }catch(e){}
     return false;
   }
   function fallback(){ try{ window.open(PG, '_blank'); }catch(e){ try{ location.href = PG; }catch(x){} } }
-  window.mcsHD = function(){
-    if(tryOpen()) return;
+  window.mcsHD = function(o){
+    if(tryOpen(o)) return;
     if(loading) return;
     try{ showToast('HELP کھل رہا ہے…', 1500); }catch(e){}
     loading = true;
-    addW(function(){ loading = false; setTimeout(function(){ if(!tryOpen()) fallback(); }, 250); }, function(){ loading = false; fallback(); });
+    addW(function(){ loading = false; setTimeout(function(){ if(!tryOpen(o)) fallback(); }, 250); }, function(){ loading = false; fallback(); });
   };
   window.addEventListener('load', function(){ if(typeof window.openHelpDesk !== 'function'){ var g = function(){ window.mcsHD(); }; g.__mcs = 1; try{ window.openHelpDesk = g; }catch(e){} } });
   addW();
@@ -22839,8 +22845,7 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
    (1) اکاؤنٹ ID کی شکل: MCS001، MCS002 … (بڑے حروف، بغیر ڈیش / وقفہ، تین ہندسے) — ترتیب سرور دیتا ہے، یہاں صرف شکل
    (2) ہوم کے ہیڈر میں لاگ اِن بندے کی ID
    (3) منظوری / ایک سال دینے کے بعد کوئی کوڈ نہیں — کاروبار خود رجسٹر؛ پیغام میں صرف ID اور لاگ اِن کا طریقہ
-   (4) دکاندار PIN سے لاگ اِن کرے تو اس کا منظور شدہ کارڈ (اسی موبائل نمبر کا) خود اس کے فون میں جڑ جاتا ہے
-   (5) رجسٹریشن مکمل ہونے پر پہلی بار کھولنے پر نستعلیق میں مبارکباد کا کارڈ */
+   (4) دکاندار PIN سے لاگ اِن کرے تو اس کا منظور شدہ کارڈ (اسی موبائل نمبر کا) خود اس کے فون میں جڑ جاتا ہے */
 (function(){
   'use strict';
   var LS = { get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:function(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} } };
@@ -22900,22 +22905,7 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
     }catch(e){}
   }
 
-  /* (5) مبارکباد کا کارڈ — ہر کارڈ کے لیے ایک ہی بار */
-  function welcome(){
-    try{
-      var a = uaMe(); if(!a || !a.user || document.getElementById('mcsCg673')) return; var k = d10(a.user.mobile); if(k.length !== 10) return;
-      var groups = [['service', store.services || []], ['doctor', store.doctors || []]];
-      for(var gi = 0; gi < groups.length; gi++){ var kind = groups[gi][0], arr = groups[gi][1];
-        for(var i = 0; i < arr.length; i++){ var r = arr[i];
-          if(!r || r.approved === false || d10(r.whatsapp) !== k || r.category === 'emergencyNumbers' || r.category === 'govOffices') continue;
-          var act = pfActEntry(r, kind); if(!act || !act.until || act.until <= Date.now() || mpIsTrialSpan(act.since, act.until)) continue;
-          if((act.until - Date.now()) / 864e5 < 300) continue;   /* تازہ ایک سال کی ممبرشپ ہی */
-          var flag = 'mcsWelcomed:' + pfKeyOf(r, kind); if(LS.get(flag)) continue;
-          LS.set(flag, '1'); return mcsCongrats(pfKeyOf(r, kind), { until: act.until });
-        } }
-    }catch(e){}
-  }
-  function tick(){ chip(); adopt(); welcome(); }
+  function tick(){ chip(); adopt(); }
   window.addEventListener('load', function(){ setTimeout(tick, 1500); });
   setInterval(tick, 3000);
 })();
@@ -23956,14 +23946,6 @@ window.rcClearDp = async function(kind, id){
 })();
 </script>
 
-<script id="mcsCongrats470">
-/* MCS1611MO470: 90 دن والا پرومو کوڈ مکمل ختم؛ صرف مبارکباد کے بعد دوسرا ویلکم نہ آنے والا حصہ رکھا */
-(function(){
-  const oc = window.mcsCongrats;
-  if(typeof oc === 'function') window.mcsCongrats = function(rk, j){ const r = oc.apply(this, arguments); try{ if(rk){ localStorage.setItem('mcsWelcomed:' + rk, '1'); const W = JSON.parse(localStorage.getItem('mcsMemWelcome') || '{}'); W[rk] = Date.now(); localStorage.setItem('mcsMemWelcome', JSON.stringify(W)); } }catch(e){} /* MCS1611MO465: مبارکباد کے بعد دوسرا «خوش آمدید / ویلکم» پاپ اپ نہیں */ return r; };
-})();
-</script>
-
 <script id="mcsDir466">
 /* MCS1611MO466 (مالک کا حکم، ہیلپ ڈیسک #268):
    (1) فائربیس کی لمٹ: صرف MCS نمبر والے کارڈ (mcsLive) لائیو پڑھے جاتے ہیں؛ باقی کارڈ سرور کی نقل (AIO worker /mcsdir، gzip) سے — ہر فون پر فائربیس کی کوئی پڑھائی نہیں۔
@@ -24870,7 +24852,7 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
 <script id="mcsAct537">
 /* MCS1811WE537 (مالک کا حکم — کوڈ کا نظام ختم):
    (1) رجسٹریشن کا خلاصہ (کاروبار، شناختی کارڈ، تصویر، فون) سرور کو — ہیلپ ڈیسک «📋 New MCS» میں نظر آئے
-   (2) ہیلپ ڈیسک سے ایک سال ایکٹیو ہوتے ہی: کاروبار لائیو (mcsGoLive) + ایک بار مبارکباد + «MCS Agent بنیں» */
+   (2) ہیلپ ڈیسک سے ایک سال ایکٹیو ہوتے ہی: کاروبار خاموشی سے لائیو (mcsGoLive)۔ MCS#894: ایپ میں کوئی مبارکباد نہیں، وہ صرف Google Play کی خریداری پر */
 (function(){
   var API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/mcsauth';
   function lsG(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -24907,16 +24889,15 @@ window.mxTestGo = function(){ if(window.MCS_TEST && typeof window.mcsTestMenu ==
   function watch(){
     var L = []; try{ L = typeof mpListReal === 'function' ? (mpListReal() || []) : []; }catch(e){}
     var seen = {}; try{ seen = JSON.parse(lsG('mcsAct537') || '{}') || {}; }catch(e){}
-    var ch = false, fire = '', fireU = 0;
+    var ch = false;
     L.forEach(function(x){ try{
       var rk = x.p && x.p.rk; if(!rk) return; var on = !!pfActive(x.rec);
       if(on && x.rec && x.rec.mcsLive !== true){ try{ mcsGoLive(rk); }catch(e){} }
       if(seen[rk] === undefined){ seen[rk] = on ? 1 : 0; ch = true; }
-      else if(on && !seen[rk]){ seen[rk] = 1; ch = true; fire = rk; fireU = (x.p && x.p.until) || 0; }
+      else if(on && !seen[rk]){ seen[rk] = 1; ch = true; }
       else if(!on && seen[rk]){ seen[rk] = 0; ch = true; }
     }catch(e){} });
     if(ch) lsS('mcsAct537', JSON.stringify(seen));
-    if(fire) try{ mcsCongrats(fire, {until: fireU}); }catch(e){}
     return L.some(function(x){ try{ return !pfActive(x.rec); }catch(e){ return false; } });
   }
   var n = 0;
@@ -34112,12 +34093,13 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
 
   /* ---------- Get Subscription (نمونہ 1)۔ rk = پہلے سے موجود کارڈ کی سبسکرپشن (تجدید / پرانا بغیر سبسکرپشن کارڈ) ---------- */
   const badge = '<svg class="bd" viewBox="0 0 120 140" aria-hidden="true"><path d="M28 86L9 124l19-3 11 17 17-40zM92 86l19 38-19-3-11 17-17-40z" fill="#0a7a30"/><path d="M28 86L9 124l19-3 8-26zM92 86l19 38-19-3-8-26z" fill="#0c9a3e"/><g fill="#e9a70c">' + Array.from({length: 24}, (_, i) => '<circle cx="' + (60 + 51 * Math.cos(i * Math.PI / 12)).toFixed(1) + '" cy="' + (57 + 51 * Math.sin(i * Math.PI / 12)).toFixed(1) + '" r="7"/>').join('') + '<circle cx="60" cy="57" r="52"/></g><circle cx="60" cy="57" r="46" fill="#fff" /><circle cx="60" cy="57" r="44.500" fill="#d99a08"/><circle cx="60" cy="57" r="43" fill="#fdf0c0"/><path d="M47 34l-3-13 9 6 7-10 7 10 9-6-3 13z" fill="#e0a10c"/><rect x="47" y="35.500" width="26" height="3" fill="#e0a10c"/><text x="60" y="57" text-anchor="middle" font-family="Segoe UI,Selawik,Arial,sans-serif" font-weight="800" font-size="17" fill="#0a4424">MCS</text><text x="60" y="71" text-anchor="middle" font-family="Segoe UI,Selawik,Arial,sans-serif" font-weight="800" font-size="13.500" fill="#0a4424" textLength="80" lengthAdjust="spacingAndGlyphs">Membership</text><path d="M32 76h56" stroke="#ecd48a"/><g fill="#e0a10c"><path id="rgst" d="M60 79.500l2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z"/><path d="M43 80l2 4.100 4.500.6-3.300 3.200.8 4.500-4-2.100-4 2.100.8-4.500-3.300-3.200 4.500-.6zM77 80l2 4.100 4.500.6-3.300 3.200.8 4.500-4-2.100-4 2.100.8-4.500-3.300-3.200 4.500-.6z"/></g></svg>';
-  function subHtml(ok){ return '<div class="rg8 sb" translate="no">' + head() + '<div class="hr">' + heroBg(84) + shopArt(1) + '<div class="tx"><b>Add Business or Professional</b></div></div><div class="bo"><div class="gs1">Get Subscription to register Business or Profession</div>'
+  function subHtml(ok, ed){ return '<div class="rg8 sb" translate="no">' + head() + '<div class="hr">' + heroBg(84) + shopArt(1) + '<div class="tx"><b>' + (ed ? 'Edit' : 'Add') + ' Business or Professional</b></div></div><div class="bo"><div class="gs1">Get Subscription to ' + (ed ? 'edit' : 'register') + ' Business or Profession</div>'
     + '<div class="mb">' + badge + '<span class="ln"></span><div class="rt"><div>' + I.cal + 'One Year (12 Months)</div><div>' + I.bag + 'Single Business Profile</div></div></div>'
     + '<button type="button" class="sg" data-g="buy">' + I.play + '<i></i><span>Get Subscription<small>via Google Play Store</small></span>' + I.next.replace('<svg', '<svg class="cv"') + '</button>'
-    + '<button type="button" class="rb" data-g="reg"' + (ok ? '' : ' disabled') + '>' + I.shop + 'Register Business or Professional</button><div class="er" id="rgSubEr" role="alert"></div>'
-    + '<div class="nf">' + I.info + '<span>Register Business or Professional is available after getting an active subscription.</span></div></div></div>'; }
-  function subOpen(o){ o = o || {}; P = {rk: o.rk || '', free: o.rk ? '' : (free()[0] || '')}; open('sub', subHtml(!!P.free)); sf(() => mcsPlayPrep(true)); if(!P.rk) refresh(); }
+    + '<button type="button" class="rb" data-g="reg"' + (ok ? '' : ' disabled') + '>' + I.shop + (ed ? 'Edit' : 'Register') + ' Business or Professional</button><div class="er" id="rgSubEr" role="alert"></div>'
+    + '<div class="nf">' + I.info + '<span>' + (ed ? 'Edit' : 'Register') + ' Business or Professional is available after getting an active subscription.</span></div>'
+    + '<button type="button" class="nh" data-g="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2zM18 19c0 1.700-2 2.500-5 2.500"/></svg><span>Need Help?<small>Can’t get your Google Play subscription? Message us</small></span>' + I.next.replace('<svg', '<svg class="cv"') + '</button></div></div>'; }
+  function subOpen(o){ o = o || {}; P = {rk: o.rk || '', free: o.rk ? '' : (free()[0] || ''), ed: o.rec || null}; open('sub', subHtml(!!P.free, !!o.rk)); sf(() => mcsPlayPrep(true)); if(!P.rk) refresh(); }
   /* سرور کی تازہ فہرست + اس گوگل اکاؤنٹ کی خریداری (نیا فون / دوبارہ انسٹال) */
   async function refresh(){ try{ await pfLoadList(); }catch(e){} if(!free().length) try{ await mcsPlaySync(true); }catch(e){} if(page === 'sub' && !P.rk){ P.free = free()[0] || ''; const b = document.querySelector('#rg870 .rb'); if(b) b.disabled = !P.free; } }
   /* واحد دروازہ: ہوم، Add New، My Portal، ایڈمن — سب یہیں آتے ہیں */
@@ -34125,10 +34107,12 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
     if(!sf(() => uaMe(), null) && !sf(() => isAdminSignedIn, false)){ sf(() => uaNeedAcct(() => mcsRegBiz())); return; }
     if(myMob().length !== 10){ toast('Please log in with your MCS account first'); sf(() => uaLogin()); return; }
     const k = free()[0]; if(k && await srvOk(k) > 0) return formOpen(k); subOpen(); };
-  window.mcsSubOpen = rk => subOpen({rk: rk});
+  window.mcsSubOpen = rk => subOpen({rk: rk, rec: cardOf(rk)});
+  function subHelp(){ const u = sf(() => uaMe().user, null) || {}, r = P.ed || {}, n = r.nameEn || r.nameUr || r.name || '', id = sf(() => mcsSidFmt(u.sid || u.id || ''), '');
+    mcsHD({text: ['I need help with my Google Play subscription.', n && 'Business: ' + n, r.whatsapp && 'Business mobile: ' + r.whatsapp, (u.name || id) && 'Account: ' + [u.name, id].filter(Boolean).join(' · ')].filter(Boolean).join('\n'), name: u.name || '', phone: u.mobile || ''}); }
   /* My Information کے بٹن: اپنا پہلا کاروبار جس کی سبسکرپشن چالو نہیں */
   /* mcsPlayFinish یہاں بتاتا ہے: خریداری تصدیق ہو گئی */
-  window.mcsSubDone = function(rk){ if(!slot(rk) || cardOf(rk)) return false; P = {rk: '', free: rk}; open('sub', subHtml(true)); toast('✅ Subscription is active — now register your business', 4500); return true; };
+  window.mcsSubDone = function(rk){ if(!slot(rk) || cardOf(rk)){ if(page === 'sub') close(); return false; } sf(() => localStorage.setItem('mcsBought894', rk)); P = {rk: '', free: rk}; open('sub', subHtml(true)); toast('✅ Subscription is active — now register your business', 4500); return true; };
 
   /* ---------- کاروبار / پروفیشن کا ایک ہی فارم (نمونہ 3): نیا بنانا، بدلنا، ایڈمن کی منظوری — سب یہی (MCS#873؛ پرانے دو ایڈٹ فارم حذف) ---------- */
   const cats = () => Array.isArray(window.MCS_CATS) ? MCS_CATS : [];
@@ -34236,7 +34220,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
       else { try{ svcMyBasicAdd(r.id); }catch(x){} try{ mpAdd('service', r, true); }catch(x){} try{ await syncServiceCreateToFirebase(r); }catch(x){} try{ await mcsGoLive(p.rk); }catch(x){} try{ localStorage.removeItem('mcsSubKey870'); }catch(x){} }
       refreshAll(); end();
       if(upd){ toast('✅ Business profile updated'); const from = p.from; close(); try{ if(pfCur && pfCur.rec && pfCur.rec.id === r.id) pfGet(p.rk).then(j => { pfCur.prof = j; pfRender(); }).catch(() => pfRender()); }catch(x){} if(from === 'orc') sf(() => orcOpen()); return; }
-      const rk = p.rk; formOpen(rk, r); toast('✅ Business profile created'); try{ mcsCongrats(rk, {until: (pfAct[rk] || {}).until}); }catch(x){}
+      const rk = p.rk; formOpen(rk, r); toast('✅ Business profile created'); try{ if(localStorage.getItem('mcsBought894') === rk){ localStorage.removeItem('mcsBought894'); mcsCongrats(rk, {until: (pfAct[rk] || {}).until}); } }catch(x){}   /* MCS#894: مبارکباد صرف Google Play کی خریداری پر */
     }catch(x){ end(); return B('', 'Not saved — please try again'); }
   }
   const refreshAll = () => [() => renderServiceList('list'), () => renderDoctorList('list'), () => mpRender(), () => hlRenderSoon(), () => n788Render()].forEach(f => sf(f));
@@ -34254,10 +34238,11 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   window.mcsEdit = function(kind, id, o){ kind = kind === 'doctor' ? 'doctor' : 'service'; sf(() => mcsWaitPromote(kind, id)); const r = pfRecById(kind, id); if(!r) return toast('This record was not found — refresh and try again');
     if(!sf(() => admUi(), false) && !sf(() => codevOn(), false)){ const mine = sf(() => pfOwnsStrict(r), false); if(!mine || !sf(() => uaMe(), null)) return toast(mine ? '🔒 First log in with your own MCS account' : '🔒 Only the owner of this business can edit it', 4000); }
     if((r.more || {}).ptype === 'place' && window.mcsPlEdit793) return mcsPlEdit793(r.id);
+    /* MCS#894 (عبدالحفیظ صاحب کا حکم): سبسکرپشن چالو نہ ہو تو فارم کسی کے لیے نہیں کھلتا — نیا کاروبار ہو یا نظام سے پہلے کا، مالک کھولے یا ایڈمن؛ ہر ✏️ / «?» / Complete Profile پر یہی سبسکرپشن کا صفحہ۔ صرف ایمرجنسی نمبر / سرکاری دفاتر اور ممبر کارڈ کاروبار نہیں */
     const rk = sf(() => pfKeyOf(r, kind), ''), go = () => { sf(() => closeModal('pfModal')); formOpen(rk, r, Object.assign({kind: kind}, o)); };
-    if(priv() || (kind === 'service' && NUM[r.category]) || sf(() => pfActive(r), false)) return go();
-    /* MCS#893 (عبدالحفیظ صاحب کا حکم): سبسکرپشن چالو نہ ہو تو فارم کسی راستے سے نہیں کھلتا، صرف Google Play سبسکرپشن کا صفحہ */
-    srvOk(rk).then(t => { if(t > 0) return go(); if(t < 0) return toast('No internet — please check your connection and try again'); sf(() => closeModal('pfModal')); subOpen({rk: rk}); }); };
+    if((kind === 'service' && (NUM[r.category] || r.category === 'mcsAgent')) || sf(() => pfActive(r), false)) return go();
+    sf(() => closeModal('pfModal')); subOpen({rk: rk, rec: r}); const mine = P;
+    srvOk(rk).then(t => { if(t > 0 && page === 'sub' && P === mine) go(); }); };   /* فون کی فہرست پرانی ہو اور سرور پر چالو ہو تو فارم */
 
   /* ---------- میری معلومات / ایڈمن: کسی بھی اکاؤنٹ کی معلومات — تصویر، نام، رابطہ، شہر سب ایک صفحے پر ---------- */
   window.mcsMeEdit = function(acc, o){ o = o || {}; const me = !acc, a = sf(() => uaMe(), null), u = me ? (a && a.user) : acc; if(!u) return toast('Please log in with your MCS account first'); P = {acc: acc || null, u: u, done: o.done, ph: {}}; const v = x => mob(x) || '';
@@ -34281,6 +34266,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
   const small = async s => { for(const q of [[320, .82], [260, .75], [200, .7]]){ const d = await pfSquare(s, q[0], q[1]); if(d.length < 58000) return d; } return ''; };
   function onClick(e){ const b = e.target.closest('[data-g]'); if(!b || b.disabled) return; const g = b.dataset.g, o = $('rg870'), w = b.dataset.w;
     if(g === 'back') return close(); if(g === 'menu') return menu(o.firstChild, [['Home', () => { close(); sf(() => goHome()); }], ['My Businesses', () => { close(); sf(() => n788Open('bizinfo')); }]]);
+    if(g === 'help') return subHelp();
     if(g === 'buy'){ const k = P.rk || subKey(); if(!k) return; return mcsPlayBuy(k); }
     if(g === 'reg'){ if(P.free) formOpen(P.free); return; }
     if(g === 'map') return mcsLoc827.pick('rg');
