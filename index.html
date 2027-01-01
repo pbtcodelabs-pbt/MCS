@@ -9625,10 +9625,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#891";
+const APP_VERSION = "MCS#892";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#892":"🔗 App share: new short message with the poster; the business and record counts are removed from the message and the poster.",
   "MCS#891":"📋 New paste boxes: paste your Signup referral message on the Sign Up page, and your Business referral message on the Add Business form.",
   "MCS#890":"⏰ Tap the bell for Reminders or Mission Alarm. New voice mission: say your own phrase a set number of times to stop the alarm.",
   "MCS#889":"⏰ Mission Alarm now has its own small window: time (AM/PM), daily or chosen days, mission photo and sound.",
@@ -12784,7 +12785,6 @@ function ownerCaptionText(kind, item){
   if(item.whatsapp) lines.push('📞 ' + waPhoneDisplay(item.whatsapp));
   lines.push(...(shortRecordId(kind, item) ? ['🆔 ' + shortRecordId(kind, item)] : []),
     '', 'یہ پورے شہر کے دکانداروں، کاروباری اور پیشہ ور لوگوں کی ڈائریکٹری ہے — سب کے لیے آسانی اور کام کی چیز۔',
-    ...(mcsJoinLines().length ? ['', ...mcsJoinLines()] : []),
     '', '✅ اپنی تفصیل چیک کر لیں — کوئی غلطی ہو یا تبدیلی چاہیں تو ہمیں بتا دیں۔',
     '📲 ایپ پلے اسٹور سے ڈاؤن لوڈ کر کے دیکھیں:', MCS_PLAY_URL,
     '⭐ اچھی لگے اور رجسٹریشن مکمل کرنا چاہیں تو ایپ میں اپنے کارڈ پر «📝 رجسٹریشن مکمل کریں» سے درخواست دے دیں۔',
@@ -12828,7 +12828,7 @@ function shareCaptionText(kind, item){
     `👤 ${item.nameUr||item.name||''}${catLabel?' — '+catLabel:''}`];
   if(item.city||item.area) lines.push('📍 ' + [item.area,item.city].filter(Boolean).join('، '));
   if(item.whatsapp) lines.push('📞 ' + waPhoneDisplay(item.whatsapp));
-  lines.push('', appPromoCaptionText());
+  lines.push('', MCS_SHARE_MSG);
   return lines.join('\n');
 }
 /* MCS2310FR041: پوسٹر پر "GET IT ON Google Play" کا بٹن اور سرچ کی لائن — cx درمیان، y بٹن کا اوپر */
@@ -13175,8 +13175,7 @@ function buildAppPromoCanvas(customText, opts){
       // user's text: size slider = biggest size wanted, always shrinks to stay inside the box
       ctx.fillStyle = txtColor;
       (function(){
-        const _jc = mcsJoinCounts(), _hasJ = _jc.total > 0;
-        const boxTop = cardTop+45, boxH = _hasJ ? 250 : 350, maxW = W-190;
+        const boxTop = cardTop+45, boxH = 350, maxW = W-190;
         const paras = promoBody.split(/\n+/);
         let fs = po.size, lines = [], lh = 0;
         while(fs >= 12){
@@ -13194,27 +13193,6 @@ function buildAppPromoCanvas(customText, opts){
         ctx.restore();
       })();
 
-      // MCS1011TU287: دو کیپسول — اتنے کاروبار، اتنے پیشہ ور + ترغیب کی سطر
-      {
-        const jc = mcsJoinCounts();
-        if(jc.total > 0){
-          const caps = [];
-          if(jc.biz) caps.push({n:jc.rb + '/' + jc.biz, t:'کاروبار رجسٹرڈ', c1:'#22c55e', c2:'#15803d'});
-          if(jc.pro) caps.push({n:jc.rp + '/' + jc.pro, t:'پیشہ ور رجسٹرڈ', c1:'#38bdf8', c2:'#0369a1'});
-          const cw = 300, ch = 66, gap = 24, cy = cardTop+310;
-          const totalW = caps.length*cw + (caps.length-1)*gap;
-          caps.forEach((cp, i)=>{
-            const cx0 = W/2 - totalW/2 + i*(cw+gap);
-            const cg = ctx.createLinearGradient(0,cy,0,cy+ch); cg.addColorStop(0,cp.c1); cg.addColorStop(1,cp.c2);
-            ctx.save(); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4; ctx.fillStyle = cg; shareRoundRect(ctx, cx0, cy, cw, ch, ch/2); ctx.fill(); ctx.restore();
-            ctx.save(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2.5; shareRoundRect(ctx, cx0, cy, cw, ch, ch/2); ctx.stroke(); ctx.restore();
-            ctx.save(); ctx.fillStyle='#fff'; ctx.direction='ltr'; ctx.textAlign='center'; ctx.font='800 38px Arial, sans-serif'; ctx.fillText(String(cp.n), cx0+cw*0.28, cy+ch/2+13); ctx.restore();
-            ctx.save(); ctx.fillStyle='#fff'; ctx.direction='rtl'; ctx.textAlign='center'; ctx.font=`800 30px "${FF}", sans-serif`; ctx.fillText(cp.t, cx0+cw*0.68, cy+ch/2+11); ctx.restore();
-          });
-          ctx.save(); ctx.direction='rtl'; ctx.textAlign='center'; ctx.fillStyle = txtColor; ctx.font = `700 25px "${FF}", sans-serif`;
-          ctx.fillText('کل ریکارڈ میں سے رجسٹرڈ — آپ بھی اپنا کاروبار رجسٹر کرائیں!', W/2, cy+ch+34); ctx.restore();
-        }
-      }
       // MCS0511TH163 (مالک کا حکم): پوسٹر پر ذاتی نمبر / ایڈمن کا نام / Gmail نہیں — مسئلہ / مشورہ صرف ایپ کے Help Desk سے
       {
         const pillW = 560, pillH = 74, pillY = cardTop+440, pillX = W/2 - pillW/2;
@@ -13262,34 +13240,7 @@ function buildAppPromoCanvas(customText, opts){
 }
 const DEFAULT_PROMO_TEXT = 'یہ آپ کی اپنی ایپ ہے — اپنے علاقے کے دکاندار، بزنس اور ہنرمند خود فیڈ کریں۔ آپ کی ضرورتیں سہولت سے پوری ہوں گی اور گرد و نواح کے لوگوں کو بھی آسانی ہوگی۔ بالکل فری، بالکل لائیو!';
 /* MCS0511TH163 (مالک کا حکم): ایپ / کارڈ شیئر کا ایک ہی پیغام — ایڈمن کا نام / ذاتی نمبر / Gmail کبھی نہیں (رابطہ صرف Help Desk) */
-const MCS_SHARE_MSG = "🌟 My City Shines — مائی سٹی شائنز\nآپ کے شہر کی ڈیجیٹل بزنس ڈائریکٹری!\n\nاب اپنے شہر اور علاقے کے دکانداروں، کاروباری افراد، سروس پرووائیڈرز اور ہنرمندوں کو ایک ہی پلیٹ فارم پر تلاش کریں۔\n\n🏪 اپنا کاروبار یا پیشہ رجسٹر کریں اور پورے پاکستان سے نئے صارفین اور آرڈرز حاصل کرنے کے مواقع پیدا کریں۔\n\n🤝 اپنے شہر کو ڈیجیٹل بنائیں!\nآپ جتنے کاروبار، دکانوں اور ہنرمندوں کے ریکارڈ شامل کریں گے، اتنا ہی آپ اور آپ کے علاقے کے لوگوں کو فائدہ ہوگا۔\n\nاہم خصوصیات:\n✅ مکمل مفت ایپ\n✅ لائیو اپڈیٹس اور ڈیجیٹل بزنس ڈائریکٹری\n✅ کاروبار، دکانوں اور خدمات کی تلاش\n✅ آسان رابطہ اور معلومات تک رسائی\n✅ اپنے کاروبار اور پیشے کی تشہیر\n✅ پورے پاکستان میں صارفین تک رسائی کے مواقع\n\n📲 ابھی ایپ انسٹال کریں:\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines\n\n🔍 یا Google Play Store پر MyCityShines (ایک لفظ) لکھ کر سرچ کریں۔\n\n🌟 آئیے! مل کر اپنے شہروں کو روشن، ڈیجیٹل اور کاروباری مواقع سے بھرپور بنائیں۔\n\nMy City Shines — آپ کا شہر، آپ کا کاروبار، آپ کا ڈیجیٹل پلیٹ فارم!";
-/* MCS1011TU287 (مالک کا حکم): ترغیب — «اب تک اتنے کاروبار اور اتنے پیشہ ور شامل ہو چکے ہیں، تعداد روز بڑھ رہی ہے، آپ بھی جلدی انٹری کریں» — شیئر متن، کارڈ بھیجنے والے پیغام اور پوسٹر (کیپسول) تینوں میں */
-function mcsJoinCounts(){
-  /* MCS2311MO661 (مالک کا حکم): شیئر میں «کل ریکارڈ» اور اس میں سے «رجسٹرڈ» دونوں — پہلے ہر ریکارڈ کو رجسٹرڈ کہہ دیتے تھے */
-  let biz = 0, pro = 0, rb = 0, rp = 0;
-  try{
-    const grpOf = k => (CATEGORY_META[k] && CATEGORY_META[k].group) || 'professional';
-    const isReg = r => { try{ return r.mcsLive === true || r.stage === 'registered' || (typeof pfActive === 'function' && pfActive(r)); }catch(e){ return false; } };
-    (store.services || []).forEach(r=>{
-      if(!r || r.approved === false || r.category === 'emergencyNumbers' || r.category === 'govOffices') return;
-      const rg = isReg(r);
-      if(grpOf(r.category) === 'business'){ biz++; if(rg) rb++; } else { pro++; if(rg) rp++; }
-    });
-    (store.doctors || []).forEach(r=>{ if(r && r.approved !== false){ pro++; if(isReg(r)) rp++; } });
-  }catch(e){}
-  return {biz, pro, rb, rp, total: biz + pro, reg: rb + rp};
-}
-function mcsJoinLines(){
-  const c = mcsJoinCounts(); if(c.total < 1) return [];
-  return ['📈 مائی سٹی شائنز میں اس وقت کل *' + c.total + '* ریکارڈ ہیں (🏪 ' + c.biz + ' کاروبار  |  🧑‍🔧 ' + c.pro + ' پیشہ ور) — ان میں سے *' + c.reg + '* رجسٹرڈ ہو چکے ہیں (🏪 ' + c.rb + '  |  🧑‍🔧 ' + c.rp + ')۔',
-    '👉 آپ بھی اپنا کاروبار رجسٹر کرائیں تاکہ نئے نئے گاہک آپ کو دیکھ سکیں، آپ کا کاروبار پھلے پھولے، اور پورے علاقے میں آپ کا اشتہار، آپ کی خدمات اور سروسز آپ کے گاہکوں تک پہنچیں۔'];
-}
-function appPromoCaptionText(){
-  const j = mcsJoinLines(); if(!j.length) return MCS_SHARE_MSG;
-  const mark = '\n\nاہم خصوصیات:';
-  const i = MCS_SHARE_MSG.indexOf(mark);
-  return i < 0 ? MCS_SHARE_MSG : MCS_SHARE_MSG.slice(0, i) + '\n\n' + j.join('\n') + MCS_SHARE_MSG.slice(i);
-}
+const MCS_SHARE_MSG = "🌟 My City Shines — مائی سٹی شائنز\n\n🏙️ آپ کے شہر کی ڈیجیٹل بزنس ڈائریکٹری!\n\nاپنے شہر کے کاروبار، دکانیں، خدمات اور ہنرمند اب ایک ہی پلیٹ فارم پر تلاش کریں!\n\n🏪 اپنا کاروبار یا پیشہ رجسٹر کروائیں اور نئے گاہکوں تک پہنچنے کے مواقع حاصل کریں۔\n\n🤝 آئیے، مل کر اپنے شہر کو ڈیجیٹل بنائیں!\n\n📲 ایپ بالکل مفت ڈاؤن لوڈ کریں:\n\n👉 https://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines\n\n✨ اپنا کاروبار رجسٹر کروائیں، دوسروں کو بھی متعارف کروائیں اور اپنے شہر کی ترقی میں حصہ ڈالیں!\n\nMy City Shines — آپ کا شہر، آپ کا کاروبار، آپ کی پہچان! 🌟";   /* MCS#892: عمران صاحب والا مختصر میسج؛ کاروباروں کی تعداد دوبارہ نہ لگائیں */
 /* نیا فونٹ شامل کرنا ہو تو صرف یہاں ایک لائن بڑھا دیں (name = @font-face والا نام) */
 const PROMO_FONTS = [
   { name:'Jameel Noori Nastaleeq Kasheeda', label:'جمیل نوری نستعلیق (کشیدہ)' },
@@ -13355,7 +13306,7 @@ function sharePromoFromModal(target){
   const txt = document.getElementById('promoTextInput').value.trim();
   try{ store.promoText = (txt && txt !== DEFAULT_PROMO_TEXT) ? txt : ''; store.promoOpts = {...promoOpts}; saveStore(); }catch(e){}   /* MCS0811SU229: فون کی یادداشت بھری ہو تب بھی شیئر نہ رکے */
   /* MCS2810WE070: ہر بٹن تصویر کے ساتھ فون کی شیئر فہرست کھولتا ہے */
-  const caption = appPromoCaptionText();
+  const caption = MCS_SHARE_MSG;
   if(target==='copy'){ promoCopyText(caption).then(ok=> showToast(ok ? '📋 پیغام اور لنک کاپی ہو گیا — جہاں چاہیں پیسٹ کریں' : 'کاپی نہیں ہو سکا')); return; }
   if(target==='sms'){ location.href = 'sms:?body=' + encodeURIComponent(caption); return; }
   if(target){ promoShareTo(target==='sheet' ? 'any' : target, txt, caption); return; }
@@ -13403,7 +13354,7 @@ function promoCopyText(t){
 }
 async function shareAppPromo(customText, opts){
   showToast('کارڈ بن رہا ہے...');
-  const caption = appPromoCaptionText();
+  const caption = MCS_SHARE_MSG;
   try{
     try{ await document.fonts.load(`700 40px "${(opts||{}).fontFamily||DEFAULT_PROMO_OPTS.fontFamily}"`); }catch(e){}
     const canvas = await buildAppPromoCanvas(customText, opts);
