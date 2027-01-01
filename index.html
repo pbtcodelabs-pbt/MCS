@@ -8999,7 +8999,7 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
       <div class="backup-card" id="adminPanelBox" style="display:none;">
         <div class="backup-card-title">🛡️ زیر منظوری اندراجات</div>
         <div id="pendingApprovalsWrap"></div>
-        <button class="btn block" style="margin-top:8px;background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff" onclick="pfPendOpen()">⏳ نئے کاروبار کی منظوری <b id="pfPendN"></b> <small>— دکانداروں کی خود بنائی</small></button>
+        <button class="btn block" style="margin-top:8px;background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff" onclick="mrqOpen()">⏳ نئے کاروبار کی منظوری <b id="pfPendN"></b> <small>— دکانداروں کی خود بنائی</small></button>
         <button class="btn block" style="margin-top:10px;background:linear-gradient(135deg,#0f766e,#0d3b66);color:#fff" onclick="agAdminOpen()">🤝 ایجنٹ اور ریفرل کوڈ <small id="agAdminCount"></small></button>
       </div>
 
@@ -9426,10 +9426,11 @@ html body.nav-on.mcsIn #uaOv .uaCity{height:130px !important}
    home page badge, so the on-screen text always matches the zip/GitHub
    file that produced it. Update this to match the zip name on every release. */
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem('mcsTwaRef', '1'); }catch(e){}   /* MCS2211SU612: Play Store سے کھلنے کا نشان — ایپ کے اندر ری لوڈ ہو تو referrer مٹ جاتا ہے */
-const APP_VERSION = "MCS#895";
+const APP_VERSION = "MCS#896";
 /* ہر ریلیز پر ایک چھوٹی لائن — اپڈیٹ مکمل والے کارڈ میں دکھتی ہے */
 /* ⚠️ نوٹ اردو میں لکھنا لازمی ہے (مالک کا حکم)۔ ہر نئی ریلیز پر یہاں اسی ورژن کے نام سے نئی سطر لکھنا لازمی ہے — جو کام ہوا وہی لکھیں، پرانی سطر دوبارہ نہ دکھے */
 const UPDATE_NOTES = {
+  "MCS#896":"🧹 Admin review is now one clean page in English. The old help-request list and duplicate approval page are removed.",
   "MCS#895":"🧹 Old step buttons, the old percent bar and old duplicate pages are removed. Cards are cleaner, and «This is my business» on a profile works again.",
   "MCS#894":"🔒 Every business without an active subscription, old or new, now opens «Get Subscription» before the edit form. «Need Help?» button added on that page.",
   "MCS#893":"🏪 Sign up no longer creates a business card. Home shows «Add Your Business Profile»: first the Google Play subscription, then the business form.",
@@ -10815,12 +10816,6 @@ async function mpTrialWarn(p, rec, left){
 }
 /* MCS0511TH157: ایڈمن — دکانداروں کی خود بنائی ممبرشپس جو منظوری کی منتظر ہیں */
 function pfPendList(){ return Object.entries(pfAct).filter(([rk, x]) => x && x.pend).map(([rk]) => { const svc = store.services.find(r => pfKeyOf(r, 'service') === rk); if(svc) return {kind:'service', rec:svc, rk}; const d = store.doctors.find(r => pfKeyOf(r, 'doctor') === rk); return d ? {kind:'doctor', rec:d, rk} : {kind:'', rec:null, rk}; }); }
-function pfPendOpen(){
-  const L = pfPendList();
-  agModal(`<div class="ag-hd">⏳ نئے کاروبار کی منظوری <small>(${L.length})</small></div>` + (L.length ? L.map(x => x.rec
-    ? `<button type="button" class="mp-more" onclick="closeModal('agModal');pfOpen('${x.kind}','${escapeAttr(x.rec.id)}')">${clsRecIcon(x.rec, x.kind)} ${escapeHtml(x.rec.nameUr||x.rec.name||'')} <small>${escapeHtml([x.rec.area, x.rec.city].filter(Boolean).join('، '))} — کھول کر دیکھیں، پھر ✅ منظور</small></button>`
-    : `<div class="cp-hint" dir="ltr">${escapeHtml(x.rk)} — ریکارڈ اس فون پر نہیں ملا</div>`).join('') : '<div class="cp-hint" style="text-align:center">✅ کوئی نیا کاروبار منظوری کا منتظر نہیں</div>'));
-}
 /* MCS2311MO662: 8 سے 15 دن باقی — اس مدت میں صرف ایک بار؛ 7 دن یا کم — روز ایک بار */
 function mpWarnDue(p, left){
   try{
@@ -19005,7 +19000,7 @@ window.mcsMobFmt = function(m){ const d = String(m || '').replace(/\D/g, '').rep
     else if(role === 'agent') idBox = `<div class="lgIdBox"><div class="t">My City Shines ID</div><div class="lgChip sm" dir="ltr">${esc(lgMobFmt(agM))}</div></div>`;
     else if(role === 'admin') idBox = `<div class="lgIdBox"><div class="t">My City Shines ID</div><div class="lgChip sm" dir="ltr">${esc(admG)}</div></div>`;
     else idIn = lgField('uaId', 'user', 'MCS ID or Mobile No. (e.g. MCS002)', { ac:'username' });
-    if(role === 'admin') secret = `<label class="uaF">${IC.lock}<input id="uaPw" class="uaMask" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Enter PIN" autocomplete="off" name="mcs_admin_secret" oninput="lgErr('')"><button type="button" class="uaEye" onclick="uaEyeA('uaPw', this)">🙈</button></label>`;
+    if(role === 'admin') secret = `<label class="uaF">${IC.lock}<input id="uaPw" class="uaMask" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Enter PIN" autocomplete="off" name="mcs_admin_secret" oninput="const e=document.getElementById('uaErr');if(e)e.textContent=''"><button type="button" class="uaEye" onclick="uaEyeA('uaPw', this)">🙈</button></label>`;
     else secret = `<label class="uaF">${IC.lock}<input id="uaPw" type="password" ${master ? '' : 'inputmode="numeric" pattern="[0-9]*" maxlength="6"'} autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Enter PIN" autocomplete="off" name="mcs_pin_${role}" oninput="lgPinIn(this)"><button type="button" class="uaEye" onclick="uaEye('uaPw', this)">🙈</button></label>`;
     const other = role === 'any' ? '' : `<div class="lgLinks c"><a onclick="lgUseOther()">Use another account / <span data-noen>دوسرا اکاؤنٹ</span></a></div>`;
     const fg = role === 'agent' ? 'uaAgForgot()' : (role === 'admin' ? 'lgAdmForgot()' : 'uaForgot()');
@@ -21830,9 +21825,7 @@ async function mrqLoad(force){
   try{ const cd = mrqIsCd() ? codevMe() : null; const hdr = cd ? {'Content-Type':'text/plain'} : await vfAdminHdr(); const bd = cd ? {op:'list', as:'cd', phone: cd.phone, pin: cd.pin} : {op:'list'}; const j = await (await fetch(PF_API + '/preq', {method:'POST', headers: hdr, body: JSON.stringify(bd)})).json(); if(j && j.ok){ MRQ = j.list || []; _mrqAt = Date.now(); try{ pendingHomeListRender(); }catch(e){} } }catch(e){}
   _mrqBusy = false;
 }
-const mrqIsHelp = x => !!(x && x.data && x.data.kind === 'help');
-const mrqOpenList = () => MRQ.filter(x => !mrqIsHelp(x) && (x.st === 'new' || x.st === 'pend' || x.st === 'info'));
-const mrqHelpList = () => MRQ.filter(x => mrqIsHelp(x) && (x.st === 'new' || x.st === 'pend' || x.st === 'info'));
+const mrqOpenList = () => MRQ.filter(x => (x.data || {}).kind !== 'help' && (x.st === 'new' || x.st === 'pend' || x.st === 'info'));
 (function(){
   const _old = window.pendingHomeListRender;
   window.pendingHomeListRender = function(){
@@ -21848,64 +21841,9 @@ const mrqHelpList = () => MRQ.filter(x => mrqIsHelp(x) && (x.st === 'new' || x.s
   };
 })();
 
-/* ===== MCS2111SA596 (مالک کا حکم): «رہنمائی درکار ہے» — دکاندار کو Play Store سے خریداری میں مشکل ہو تو ایڈمن کے ہوم پر پٹی + پاپ اپ؛ کال / واٹس ایپ کے بٹن ساتھ ===== */
-function mrqHelpForm(d, row, E){
-  const f = d.form || {}, t = String(f.s || ''); if(!t) return '';
-  const ok = t[1] === '1';
-  return `<div class="mrq-r"><span>📋 فارم</span><b>${t[0] === '1' ? '✅' : '⬜'} اکاؤنٹ · ${ok ? '✅' : '⬜'} بزنس کارڈ · ${t[2] === '1' ? '✅ لائیو' : '⏳ سبسکرپشن باقی'}</b></div>`
-    + row('🏪 نام (اردو)', E(f.nu)) + row('🏪 Name (English)', E(f.ne)) + row('👤 مالک', E(f.ow)) + row('🏢 ادارہ / برانڈ', E(f.org)) + row('📍 مکمل پتہ', E(f.ad))
-    + row('🗂️ قسم', E([f.pt, f.mc].filter(Boolean).join(' / '))) + row('🏷️ سب ٹائپ', E(f.subs)) + row('🛒 خدمات / چیزیں', E(f.prods))
-    + row('🪪 شناختی کارڈ', f.cn ? '✅ بھرا ہوا' + (f.exp ? ' · میعاد ' + E(f.exp) : '') : '⬜ باقی') + row('🤝 ریفرل', E(f.ref))
-    + (ok ? '<div class="mrq-tx" dir="rtl" style="background:#ecfdf5">✅ فارم مکمل ہے — صرف Google Play خریداری میں رہنمائی درکار ہے۔ فارم ایڈٹ کرنے کی ضرورت نہیں۔</div>' : '');
-}
-function mrqHelpCard(x, i){
-  const E = escapeHtml, d = x.data || {}, ph = String(d.mobile || '').replace(/\D/g, '').slice(-10), wa = String(d.wa || d.mobile || '').replace(/\D/g, '').slice(-10);
-  const nm = d.name || d.prof || '';
-  const msg = 'السلام علیکم! ' + nm + ' صاحب، مائی سٹی شائنز (MCS) کی طرف سے رابطہ۔ آپ کو ایپ میں پلے سٹور سے ممبرشپ لینے میں مشکل آ رہی ہے، ہم آپ کی رہنمائی کرنا چاہتے ہیں۔ براہِ کرم بتائیں کیا ایرر آ رہا ہے؟';
-  const row = (k, v) => v ? `<div class="mrq-r"><span>${k}</span><b dir="auto">${v}</b></div>` : '';
-  let f = null; try{ const b = stKey(d.mobile); if(b){ const r = (store.services || []).find(z => z && stKey(z.whatsapp) === b); if(r) f = r; } }catch(e){}
-  return `<div class="mrq-c" data-st="${x.st}">
-    <div class="mrq-h"><b>🙋 رہنمائی درکار ہے</b><i class="mrq-tg ${x.st === 'new' ? 'n' : 'p'}">${x.st === 'new' ? '🆕' : '⏸️'}</i></div>
-    <div class="mrq-sm">📩 ${mrqAgo(x.ts)}</div>
-    <div class="mrq-tx" dir="rtl">${mrqIsDev() ? 'محترم عبدالحفیظ' : 'محترم ایڈمن'}! مائی سٹی شائنز (MCS) کا ایک کسٹمر رجسٹریشن مکمل کرنا چاہتا ہے — پلے سٹور سے ممبرشپ لینے میں اسے رہنمائی چاہیے۔</div>
-    ${row('👤 نام', E(nm))}${row('🏪 کاروبار', E(d.prof))}${row('🆔 MCS ID', d.uid ? `<bdi dir="ltr">${E(d.uid)}</bdi>` : '')}${row('📱 موبائل', ph ? `<a href="tel:0${ph}">0${ph}</a>` : '')}${row('💬 واٹس ایپ', wa ? `0${wa}` : '')}${row('✉️ Gmail', E(d.gmail))}${row('📍 شہر', E([d.area, d.city].filter(Boolean).join('، ')))}${mrqHelpForm(d, row, E)}${row('🔎 فون کی تشخیص', E(d.dx || '').replace(/\n/g, '<br>'))}
-    <div class="mrq-b">
-      ${ph ? `<a class="ca" href="tel:0${ph}">📞 کال</a>` : ''}${wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/92${wa}?text=${encodeURIComponent(msg)}">💬 واٹس ایپ</a>` : ''}
-      ${ph ? `<button type="button" class="ch" onclick="mrqChat(${i})">💬 چیٹ</button>` : ''}
-      ${mrqIsCd() ? '' : `<button type="button" class="ok" onclick="mrqHelpDone(${i})">✅ مسئلہ حل ہو گیا</button>`}
-    </div></div>`;
-}
-function mrqHelpOpen(){
-  const L = mrqHelpList(); window._mrqShown = L;
-  agModal(`<div class="ag-hd">🙋 رہنمائی درکار ہے <small>Need assistance (${L.length})</small></div>
-    <button type="button" class="btn block secondary" style="margin:0 0 8px" onclick="mrqLoad(true).then(mrqHelpOpen)">🔄 تازہ کریں</button>
-    ${L.length ? L.map((x, i) => mrqHelpCard(x, i)).join('') : '<div class="cp-hint" style="text-align:center">✅ ابھی کوئی نہیں</div>'}`);
-}
-async function mrqHelpDone(i){
-  const ok = await mrqSet(i, 'done', 'رہنمائی مکمل'); if(ok === false) return;   /* دکاندار کے فون پر ٹِک خود ختم ہو جاتا ہے */
-  setTimeout(mrqHelpOpen, 200);
-}
-(function(){
-  const _o = window.pendingHomeListRender;
-  window.pendingHomeListRender = function(){
-    try{ _o && _o(); }catch(e){}
-    const box = document.getElementById('pendingHomeList'); if(!box) return;
-    let s = document.getElementById('mrqHelpStrip');
-    const L = mrqCan() ? mrqHelpList() : [];
-    if(!L.length){ if(s) s.remove(); return; }
-    if(!s){ s = document.createElement('button'); s.type = 'button'; s.id = 'mrqHelpStrip'; s.className = 'mrq-strip'; s.style.cssText = 'background:linear-gradient(135deg,#fff7ed,#ffedd5);border-color:#fb923c'; s.onclick = () => mrqHelpOpen(); }
-    s.innerHTML = `<span class="mrq-ic">🙋</span><span class="mrq-t"><b>🙋 رہنمائی درکار ہے — ${L.length}</b><small>${L.slice(0, 3).map(x => escapeHtml((x.data && (x.data.name || x.data.prof)) || x.rec)).join(' • ')}</small></span><span class="mrq-go">›</span>`;
-    box.style.display = 'flex'; if(box.firstChild !== s) box.insertBefore(s, box.firstChild);
-    try{   /* مالک کے ہوم پر نیا پیغام آئے تو ایک بار خود پاپ اپ */
-      if(!mrqIsDev()) return;
-      const seen = JSON.parse(localStorage.getItem('mcsHlpSeen') || '{}'); const nw = L.find(x => x.st === 'new' && String(seen[x.rec]) !== String(x.ts));
-      if(nw){ seen[nw.rec] = String(nw.ts); localStorage.setItem('mcsHlpSeen', JSON.stringify(seen)); setTimeout(mrqHelpOpen, 600); }
-    }catch(e){}
-  };
-})();
 function mrqAgo(t){ const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
 function mrqOpen(){
-  const E = escapeHtml, L = mrqOpenList(), done = MRQ.filter(x => !mrqIsHelp(x) && (x.st === 'done' || x.st === 'rej'));
+  const E = escapeHtml, L = mrqOpenList(), done = MRQ.filter(x => (x.data || {}).kind !== 'help' && (x.st === 'done' || x.st === 'rej'));
   const tag = st => st === 'new' ? '<i class="mrq-tg n">🆕 New</i>' : st === 'pend' ? '<i class="mrq-tg p">⏸️ Pending</i>' : st === 'info' ? '<i class="mrq-tg i">❓ Details asked</i>' : st === 'done' ? '<i class="mrq-tg d">✅ Reviewed</i>' : '<i class="mrq-tg r">❌ Not approved</i>';
   const row = (k, v) => v ? `<div class="mrq-r"><span>${k}</span><b dir="auto">${v}</b></div>` : '';
   const card = (x, i) => { const d = x.data || {}, ph = String(d.mobile || '').replace(/\D/g, '').slice(-10), mem = !x.has ? '⚠️ Not on server yet' : x.pend ? '⏳ Waiting (shopkeeper made it)' : (x.until > Date.now() ? '✅ Active till ' + new Date(x.until).toLocaleDateString('en-GB') : '⛔ Expired / not active');
@@ -21916,7 +21854,7 @@ function mrqOpen(){
       ${row('🏷️ Category', E(d.cat))}${row('📍 Place', E([d.area, d.city].filter(Boolean).join(', ')))}${row('🤝 Brought by', E(d.ref ? refN(d.ref) + (d.refName ? ' — ' + d.refName : '') : 'PBT (came by self)'))}${row('⭐ Membership now', mem)}
       ${d.text ? `<div class="mrq-tx" dir="auto">📝 ${E(d.text)}</div>` : ''}${x.note ? `<div class="mrq-nt" dir="auto">💬 Your last message: ${E(x.note)}</div>` : ''}
       ${x.st === 'done' || x.st === 'rej' ? '' : `<div class="mrq-b">
-        ${mrqIsCd() ? '' : `<button type="button" class="ok" onclick="mrqApprove(${i})">✅ Reviewed — Done / جائزہ مکمل</button>
+        ${mrqIsCd() ? '' : `<button type="button" class="ok" onclick="mrqApprove(${i})">✅ Reviewed — Done</button>
         <button type="button" class="in" onclick="mrqInfo(${i})">❓ Ask more details</button>
         <button type="button" class="pd" onclick="mrqSet(${i}, 'pend')">⏸️ Review later</button>`}
         <button type="button" class="ch" onclick="mrqChat(${i})">💬 Chat with owner</button>
@@ -21965,15 +21903,28 @@ function mrqView(i){
   if(!f) return showToast('This business card is not on this phone yet — search it by mobile number');
   closeModal('agModal'); pfOpen(f[0], f[1].id);
 }
-async function mrqApprove(i){
-  if(mrqCdBlock()) return;   /* MCS1411SA397: منظوری = فارم کا جائزہ؛ مدت ادائیگی (Google Play) سے بنتی ہے، یہاں سے کوئی سال نہیں دیا جاتا */
-  const x = (window._mrqShown || [])[i]; if(!x) return; const d = x.data || {};
-  const chk = []; try{ const rec = store.services.find(r => pfKeyOf(r, 'service') === x.rec) || store.doctors.find(r => pfKeyOf(r, 'doctor') === x.rec); if(rec){
-    const own = (rec.more && rec.more.ptype) ? '' : '⚠️ Profile type missing'; if(own) chk.push(own);
-    if(!(rec.nameUr || rec.name)) chk.push('⚠️ Business name missing'); if(!rec.city) chk.push('⚠️ City missing'); if(!rec.address) chk.push('⚠️ Address missing'); } }catch(e){}
-  if(!confirm('Mark this business as reviewed? (It is already live — if something needs a change, use Chat / Call first.)\n\n🏪 ' + (d.prof || '') + '\n👤 ' + (d.name || '') + '\n📱 ' + (d.mobile || '') + '\n📍 ' + [d.area, d.city].filter(Boolean).join(', ') + (chk.length ? '\n\n' + chk.join('\n') : '') + '\n\nReviewed?')) return;
-  await mrqSet(i, 'done', 'آپ کا فارم جانچ لیا گیا — شکریہ');
-  try{ hlRenderSoon(); }catch(e){}
+/* MCS#896: جائزہ مکمل — ایک ہی فنکشن (پہلے تین تہیں ایک دوسرے پر چڑھی تھیں)؛ سال یہاں سے نہیں ملتا، مدت صرف Google Play سے */
+function mrqRecOf(rk){ const s1 = store.services.find(r => pfKeyOf(r, 'service') === rk); if(s1) return ['service', s1]; const d1 = store.doctors.find(r => pfKeyOf(r, 'doctor') === rk); return d1 ? ['doctor', d1] : null; }
+function mrqApprove(i){
+  if(mrqCdBlock()) return;
+  const x = (window._mrqShown || [])[i]; if(!x) return;
+  const E = escapeHtml, d = x.data || {}, ph = String(d.mobile || '').replace(/\D/g, '').slice(-10), row = (k, v) => v ? `<div class="mrq-r"><span>${k}</span><b dir="auto">${E(v)}</b></div>` : '';
+  let f = null; try{ f = mrqRecOf(x.rec); }catch(e){}
+  const r = f && f[1], miss = r ? [!(r.nameUr || r.name) && 'Business name', !r.city && 'City', !r.address && 'Address'].filter(Boolean) : [];
+  agModal(`<div class="ag-hd">✅ Mark as reviewed <small>This business is already live</small></div>
+    <div class="mem-pk">${row('🏪 Business', d.prof)}${row('👤 Name', d.name)}${row('📱 Mobile', ph ? '0' + ph : '')}${row('📍 Place', [d.area, d.city, d.district].filter(Boolean).join(', '))}</div>
+    ${miss.length ? `<div class="cp-hint" style="font-weight:800;color:#b45309;text-align:center" dir="ltr">⚠️ Missing: ${miss.join(', ')}</div>` : ''}
+    <button type="button" class="btn block secondary" onclick="mrqView(${i})">👁️ View full profile</button>
+    <button type="button" class="mem-play" style="margin-top:8px" id="mrqGo">✅ Yes, checked — Done</button>
+    <button type="button" class="mem-alt" onclick="closeModal('agModal')">Not now</button>`);
+  document.getElementById('mrqGo').onclick = async () => {
+    closeModal('agModal');
+    if(!x.has && isAdminSignedIn){ try{ const hdr = await vfAdminHdr(), post = (p, b) => fetch(PF_API + p, {method:'POST', headers: hdr, body: JSON.stringify(b)}); const j = await (await post('/pclaim', {rec: x.rec})).json(); if(j && j.key){ await post('/padmin', {rec: x.rec, act: 'free'}); x.has = true; x.since = j.since; x.until = j.until; } }catch(e){} }
+    if(!(await mrqSet(i, 'done', 'Your business form has been checked. Thank you.'))) return;
+    try{ const FB = window.MCSFirebase, id = (r && r.fsId) || d.fsId, col = f ? (f[0] === 'doctor' ? 'doctors' : 'services') : (d.col || 'services');
+      if(FB && id && (!r || r.approved === false)){ await FB.updateDoc(FB.doc(FB.db, col, id), {approved: true}); if(r){ r.approved = true; saveStore(); refreshVisibleLists(); } } }catch(e){}
+    try{ hlRenderSoon(); }catch(e){}
+  };
 }
 /* دکاندار کے فون پر: ایڈمن کا جواب (مزید تفصیل / منظور نہیں) */
 async function mrqMine(){
@@ -22091,29 +22042,6 @@ setInterval(() => { try{ if(typeof isAdminSignedIn === 'undefined' || !isAdminSi
 })();
 </script>
 <script id="mcsPkReg333">
-/* ممبرشپ کی منظوری: کارڈ + سرور کی ممبرشپ ایک ساتھ، پھر مبارکباد (MCS#873: پرانا «دوسروں کے لیے رجسٹریشن» والا حصہ جڑ سے حذف) */
-(function(){
-  'use strict';
-  // منظوری: کارڈ منظور + سرور پر ممبرشپ نہ ہو تو بنے + تیار لاگ اِن میسج (MCS-INV)
-  const _ma = window.mrqApprove;
-  if(typeof _ma === 'function') window.mrqApprove = mrqApprove = async function(i){
-    const x = (window._mrqShown || [])[i];
-    if(x && !x.has && isAdminSignedIn){
-      try{
-        const hdr = await vfAdminHdr();
-        const j0 = await (await fetch(PF_API + '/pclaim', { method: 'POST', headers: hdr, body: JSON.stringify({ rec: x.rec }) })).json();
-        if(j0 && j0.key){ await fetch(PF_API + '/padmin', { method: 'POST', headers: hdr, body: JSON.stringify({ rec: x.rec, act: 'free' }) }); x.has = true; x.since = j0.since; x.until = j0.until; }
-      }catch(e){}
-    }
-    let f = null; try{ const s1 = store.services.find(r => pfKeyOf(r, 'service') === x.rec); if(s1) f = ['service', s1]; else { const d1 = store.doctors.find(r => pfKeyOf(r, 'doctor') === x.rec); if(d1) f = ['doctor', d1]; } }catch(e){}
-    const r = await _ma.apply(this, arguments);
-    try{
-      if(f && f[1].approved === false && f[1].fsId && window.MCSFirebase){ const FB = window.MCSFirebase; const col = f[0] === 'doctor' ? 'doctors' : 'services';
-        await FB.updateDoc(FB.doc(FB.db, col, f[1].fsId), { approved: true }); f[1].approved = true; saveStore(); try{ refreshVisibleLists(); }catch(e){} }
-    }catch(e){}
-    return r;
-  };
-})();
 </script>
 <script id="mcsTH344">
 /* MCS1211TH344 (مالک کا حکم):
@@ -22309,7 +22237,7 @@ setTimeout(function(){ try{ if(typeof isAdminSignedIn !== 'undefined' && isAdmin
     var h = $('hdr2'); if(!h || h.classList.contains('h229')) return;
     var mv = function(el, to){ if(el && to) to.appendChild(el); };
     var box = document.createElement('div'); box.className = 'x229';
-    box.innerHTML = '<div class="xc xl"></div><div class="xc xm"><div class="x-clk" dir="ltr"><span>🕒</span><span id="x229clk"></span></div></div><div class="xc xr"><div class="x-dpw"><img class="x-dp" id="x229dp" alt="" onclick="try{ptSelfieAsk()}catch(e){}"></div></div>';
+    box.innerHTML = '<div class="xc xl"></div><div class="xc xm"><div class="x-clk" dir="ltr"><span>🕒</span><span id="x229clk"></span></div></div><div class="xc xr"><div class="x-dpw"><img class="x-dp" id="x229dp" alt=""></div></div>';
     var L = box.children[0], M = box.children[1], R = box.children[2];
     mv(h.querySelector('.h2-title'), L);
     var idl = document.createElement('div'); idl.className = 'x-id'; idl.setAttribute('data-noen', ''); mv($('h2Ver'), idl); var ai = document.createElement('b'); ai.id = 'x229aid'; idl.appendChild(ai); L.appendChild(idl);
@@ -22491,24 +22419,6 @@ setTimeout(function(){ try{ if(typeof isAdminSignedIn !== 'undefined' && isAdmin
     try{ mrqSend(rk, {self: 1, fsId: rec.fsId || rec.id, col: kind === 'doctor' ? 'doctors' : 'services', name: own.owner || u.name || rec.nameUr || '', mobile: rec.whatsapp || u.mobile || '', wa: more.wa2 || '', gmail: more.email || '', prof: (rec.nameUr || rec.name || '') + (cat ? ' (' + cat + ')' : ''), cat, city: rec.city || '', area: rec.area || '', district: rec.district || '', ref: more.ref || '', refName: (typeof rpkNameOf === 'function' && more.ref) ? (rpkNameOf(more.ref) || '') : '', uid: (typeof agDev === 'function' ? agDev() : ''), kind: kind || 'service', sid: u.sid || '', text: ''}); }catch(e){}
   };
   window.memFlowRk = rk => mcsSubOpen(rk);   /* MCS#870: سبسکرپشن کا ایک ہی صفحہ (نمونہ 1) */
-  /* MCS1211TH381: ایڈمن کی منظوری — (1) پورا خلاصہ اردو میں «سب چیک کر لیا؟» (2) پاس ورڈ (اندر yearPwOk) → ایک سال + کارڈ منظور؛ خود رجسٹریشن والے کو کوئی پیغام نہیں بنتا */
-  const _ap = window.mrqApprove;
-  if(typeof _ap === 'function') window.mrqApprove = mrqApprove = function(i){
-    const x = (window._mrqShown || [])[i]; if(!x) return; const d = x.data || {}, ph = String(d.mobile || '').replace(/\D/g, '').slice(-10);
-    const row = (k, v) => v ? `<div class="mrq-r"><span>${k}</span><b dir="auto">${E(v)}</b></div>` : '';
-    agModal(`<div class="ag-hd">✅ جائزہ مکمل <small>Mark as reviewed — بزنس پہلے ہی لائیو ہے</small></div>
-      <div class="mem-pk" style="text-align:right">${row('🏪 کاروبار', d.prof)}${row('👤 نام', d.name)}${row('📱 موبائل', ph ? '0' + ph : '')}${row('📍 جگہ', [d.area, d.city, d.district].filter(Boolean).join('، '))}${row('🤝 لانے والا', d.ref ? refN(d.ref) + (d.refName ? ' — ' + d.refName : '') : 'PBT')}${row('🆔 ID', x.sid ? mcsSidFmt(x.sid) : '')}</div>
-      <div class="cp-hint" style="font-weight:800;color:#b45309;text-align:center" dir="ltr">⚠️ Admin, have you checked everything in the form? Nothing missing, no mistake?</div>
-      <button type="button" class="btn block secondary" onclick="mrqView(${i})">👁️ پورا فارم دیکھیں</button>
-      <button type="button" class="mem-play" style="margin-top:8px" id="mrqGo381">✅ ہاں، فارم دیکھ لیا — جائزہ مکمل</button>
-      <button type="button" class="mem-alt" onclick="closeModal('agModal')">ابھی نہیں</button>`);
-    document.getElementById('mrqGo381').onclick = async () => {
-      closeModal('agModal'); const oc = window.confirm; window.confirm = () => true;
-      let r; try{ setTimeout(() => { window.confirm = oc; }, 300); r = await _ap.call(this, i); }finally{ window.confirm = oc; }
-      try{ if(x.st === 'done' && d.fsId && window.MCSFirebase){ const FB = window.MCSFirebase; await FB.updateDoc(FB.doc(FB.db, d.col || 'services', d.fsId), {approved: true}); } }catch(e){}
-      if(x.st === 'done') showToast('✅ جائزہ مکمل — ' + (d.prof || ''), 4500);
-      return r; };
-  };
 })();
 </script>
 
@@ -29257,7 +29167,7 @@ window.nrSavePlace=function(){if(!check('np',[['npName','Place Name'],['npType',
       return h + '</div>';
     }
     const pend = sf(() => pendingApprovals.length, 0), pfn = String((document.getElementById('pfPendN') || {}).textContent || '').replace(/\D/g, ''), p = sf(() => ptDevProf(), {});
-    h += head('Daily') + list(fr('shield', 'blue', 'Pending Approvals', 'New entries', 'ptDevPend', pend) + fr('history', 'amber', 'Membership Approvals', 'New businesses', 'pfPendOpen', +pfn)
+    h += head('Daily') + list(fr('shield', 'blue', 'Pending Approvals', 'New entries', 'ptDevPend', pend) + fr('history', 'amber', 'Membership Approvals', 'New businesses', 'mrqOpen', +pfn)
       + fr('people', 'blue', 'Visitors', 'Who opened the app', 'vlOpen'));
     h += head('Business & Members') + list(fr('store', 'blue', 'Business Hub', 'Already listed records', 'bzHubOpen') + fr('pin', 'red', 'City Names', 'One spelling for every city', 'mcsCityAdm', sf(() => mcsCityDup(), 0)) + fr('store', 'violet', 'Search & Edit Any Business', 'All filters, edit in place', 'bzFindOpen')
       + fr('store', 'green', 'My Registered Businesses', 'Membership and days left', 'devBizOpen') + fr('people', 'amber', 'Referral Members List', 'Name, city and photo', 'agRosterOpen')
